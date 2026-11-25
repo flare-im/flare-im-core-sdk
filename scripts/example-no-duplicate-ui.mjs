@@ -6,16 +6,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
 
 const removedUiIslands = [
-  "../flare-core-examples/apps/flare-core-web-app/src/views",
-  "../flare-core-examples/apps/flare-core-web-app/src/workbench/app/message-enhancements/components/MessageBatchToolbar.vue",
-  "../flare-core-examples/apps/flare-core-tauri-app/src/views",
-  "../flare-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/message_bubble.dart",
-  "../flare-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/content_view.dart",
-  "../flare-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/message_style.dart",
-  "../flare-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/views",
-  "../flare-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageBubbleViews.swift",
-  "../flare-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageMediaViews.swift",
-  "../flare-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageRichViews.swift",
+  "../flare-im-core-examples/apps/flare-core-web-app/src/views",
+  "../flare-im-core-examples/apps/flare-core-web-app/src/workbench/app/message-enhancements/components/MessageBatchToolbar.vue",
+  "../flare-im-core-examples/apps/flare-core-tauri-app/src/views",
+  "../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/message_bubble.dart",
+  "../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/content_view.dart",
+  "../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/message_style.dart",
+  "../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/views",
+  "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageBubbleViews.swift",
+  "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageMediaViews.swift",
+  "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageRichViews.swift",
 ];
 
 for (const relative of removedUiIslands) {
@@ -28,25 +28,25 @@ for (const relative of removedUiIslands) {
 }
 
 const publicDelegates = [
-  ["../flare-core-examples/shared/vue-reference/ReferenceApp.vue", ["FlareUiProvider", "provideFlareSdk", "router-view"]],
-  ["../flare-core-examples/shared/vue-reference/workbench/app/components/FlareChatWorkspace.vue", ["FlareChatWorkspace", "FlareConversationHeader", "FlareComposer", "FlareMessageList", "FlareMessageBatchToolbar", "FlarePinnedMessageBar"]],
-  ["../flare-core-examples/shared/vue-reference/workbench/app/components/FlareWorkbenchLayout.vue", ["WorkbenchShell", "FlareComposerActionPanel", "MessagePreviewModal"]],
-  ["../flare-core-examples/shared/vue-reference/workbench/app/components/MessagePreviewModal.vue", ["FlareMessageContentView", "FlareMarkdownPreview"]],
-  ["../flare-core-examples/shared/vue-reference/workbench/app/components/ConversationListPanel.vue", ["FlareConversationListContainer", "FlareConversationList", "FlareConversationRow", "FlareScreenHeader"]],
-  ["../flare-core-examples/apps/flare-core-flutter-app/lib/interface/shell/workbench_shell.dart", ["FlareIMAppKit"]],
-  ["../flare-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/conversation_item/conversation_item.dart", ["FlareConversationRow"]],
-  ["../flare-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/composer/message_composer.dart", ["FlareComposer"]],
-  ["../flare-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/sdk_message_bubble_adapter.dart", ["FlareMessageBubble", "FlareReactionSummary"]],
-  ["../flare-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/message_long_press_menu.dart", ["FlareMessageActionSheet", "FlareModal"]],
-  ["../flare-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/media_viewer/image_preview_modal.dart", ["FlareImagePreview"]],
-  ["../flare-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/shell/FlareApp.kt", ["IMAppKit"]],
-  ["../flare-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/messagerow/MessageRowView.kt", ["MessageBubble", "com.flare.im.ui.MessageActionSheet", "FlareMessageActionAvailability"]],
-  ["../flare-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/composer/ComposerView.kt", ["com.flare.im.ui.Composer"]],
-  ["../flare-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/messagerow/MessageContentPrimitives.kt", ["ImagePreview"]],
-  ["../flare-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Shell/RootWorkbenchView.swift", ["IMAppKitView"]],
-  ["../flare-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageRowViews.swift", ["MessageBubbleView", "MessageActionSheetView", "FlareMessageActionAvailability", "ReactionSummaryView"]],
-  ["../flare-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/Composer/ComposerView.swift", ["FlareIMUI.ComposerView"]],
-  ["../flare-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/Media/MediaPreviewSheet.swift", ["ImagePreviewView"]],
+  ["../flare-im-core-examples/shared/vue-reference/ReferenceApp.vue", ["FlareUiProvider", "provideFlareSdk", "router-view"]],
+  ["../flare-im-core-examples/shared/vue-reference/workbench/app/components/FlareChatWorkspace.vue", ["FlareChatWorkspace", "FlareConversationHeader", "FlareComposer", "FlareMessageList", "FlareMessageBatchToolbar", "FlarePinnedMessageBar"]],
+  ["../flare-im-core-examples/shared/vue-reference/workbench/app/components/FlareWorkbenchLayout.vue", ["WorkbenchShell", "FlareComposerActionPanel", "MessagePreviewModal"]],
+  ["../flare-im-core-examples/shared/vue-reference/workbench/app/components/MessagePreviewModal.vue", ["FlareMessageContentView", "FlareMarkdownPreview"]],
+  ["../flare-im-core-examples/shared/vue-reference/workbench/app/components/ConversationListPanel.vue", ["FlareConversationListContainer", "FlareConversationList", "FlareConversationRow", "FlareScreenHeader"]],
+  ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/shell/workbench_shell.dart", ["FlareIMAppKit"]],
+  ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/conversation_item/conversation_item.dart", ["FlareConversationRow"]],
+  ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/composer/message_composer.dart", ["FlareComposer"]],
+  ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/sdk_message_bubble_adapter.dart", ["FlareMessageBubble", "FlareReactionSummary"]],
+  ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/message_long_press_menu.dart", ["FlareMessageActionSheet", "FlareModal"]],
+  ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/media_viewer/image_preview_modal.dart", ["FlareImagePreview"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/shell/FlareApp.kt", ["IMAppKit"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/messagerow/MessageRowView.kt", ["MessageBubble", "com.flare.im.ui.MessageActionSheet", "FlareMessageActionAvailability"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/composer/ComposerView.kt", ["com.flare.im.ui.Composer"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/messagerow/MessageContentPrimitives.kt", ["ImagePreview"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Shell/RootWorkbenchView.swift", ["IMAppKitView"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageRowViews.swift", ["MessageBubbleView", "MessageActionSheetView", "FlareMessageActionAvailability", "ReactionSummaryView"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/Composer/ComposerView.swift", ["FlareIMUI.ComposerView"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/Media/MediaPreviewSheet.swift", ["ImagePreviewView"]],
 ];
 
 for (const [relative, symbols] of publicDelegates) {
@@ -66,17 +66,17 @@ for (const [relative, symbols] of publicDelegates) {
 // this guards against.
 const forbiddenExampleSources = [
   [
-    "../flare-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/messagerow",
+    "../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/messagerow",
     /^import androidx\.compose\.material3\.DropdownMenu\b/m,
     "message actions render through the kit MessageActionSheet, not a Material DropdownMenu",
   ],
   [
-    "../flare-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging",
+    "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging",
     /\bstruct\s+MessageActionSheet\s*:\s*View\b/,
     "message actions render through the kit MessageActionSheetView, not an app-drawn sheet",
   ],
   [
-    "../flare-core-examples/apps/flare-core-ios-app/Sources/FlareImApp",
+    "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp",
     /\bstruct\s+MessageActionAvailability\b|\bstatic\s+func\s+availability\s*\(/,
     "message action availability is the core's answer, not an app-side copy of the rules",
   ],
@@ -98,7 +98,7 @@ for (const [relative, pattern, reason] of forbiddenExampleSources) {
 }
 
 const webChatStyles = fs.readFileSync(
-  path.join(root, "../flare-core-examples/shared/vue-reference/workbench/app/styles/routes/chat.css"),
+  path.join(root, "../flare-im-core-examples/shared/vue-reference/workbench/app/styles/routes/chat.css"),
   "utf8",
 );
 const forbiddenMessageSelectors = [

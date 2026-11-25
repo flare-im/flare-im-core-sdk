@@ -6,20 +6,20 @@ import { fileURLToPath } from "node:url";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const sdkRoot = resolve(scriptDir, "../../..");
 const repoRoot = resolve(sdkRoot, "..");
-const examplesRoot = join(repoRoot, "flare-core-examples");
+const examplesRoot = join(repoRoot, "flare-im-core-examples");
 
 const scanRoots = [
-  "../flare-core-examples/shared/vue-reference",
+  "../flare-im-core-examples/shared/vue-reference",
   "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/Bridge",
   "packages/flare-core-flutter-sdk/lib/src/bridge",
-  "../flare-core-examples/apps/flare-core-web-app/src",
-  "../flare-core-examples/apps/flare-core-tauri-app/src",
-  "../flare-core-examples/apps/flare-core-electron-app/src",
-  "../flare-core-examples/apps/flare-core-uni-app/src",
-  "../flare-core-examples/apps/flare-core-flutter-app/lib/application",
-  "../flare-core-examples/apps/flare-core-flutter-app/lib/interface",
-  "../flare-core-examples/apps/flare-core-rn-app/src",
-  "../flare-core-examples/apps/flare-core-ios-app/Sources",
+  "../flare-im-core-examples/apps/flare-core-web-app/src",
+  "../flare-im-core-examples/apps/flare-core-tauri-app/src",
+  "../flare-im-core-examples/apps/flare-core-electron-app/src",
+  "../flare-im-core-examples/apps/flare-core-uni-app/src",
+  "../flare-im-core-examples/apps/flare-core-flutter-app/lib/application",
+  "../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface",
+  "../flare-im-core-examples/apps/flare-core-rn-app/src",
+  "../flare-im-core-examples/apps/flare-core-ios-app/Sources",
 ];
 
 // 扫描根写死一串相对路径，而仓库拆分后其中若干已经不在本仓（vue-im-ui 迁去
@@ -161,17 +161,17 @@ const forbiddenPatterns = [
   {
     name: "flutter provider conversation resort",
     pattern: /\bstate\s*=\s*[\s\S]{0,500}\.sort\s*\(/,
-    pathIncludes: "../flare-core-examples/apps/flare-core-flutter-app/lib/application/providers/conversation_state_provider.dart",
+    pathIncludes: "../flare-im-core-examples/apps/flare-core-flutter-app/lib/application/providers/conversation_state_provider.dart",
   },
   {
     name: "flutter provider timeline resort",
     pattern: /(\bstate\s*=\s*[\s\S]{0,500}\.sort\s*\(|\breturn\s+\w+\s*\.\.sort\s*\()/,
-    pathIncludes: "../flare-core-examples/apps/flare-core-flutter-app/lib/application/providers/message_state_provider.dart",
+    pathIncludes: "../flare-im-core-examples/apps/flare-core-flutter-app/lib/application/providers/message_state_provider.dart",
   },
   {
     name: "flutter conversation preview projection",
     pattern: /\blastMessagePreview\s*:\s*message\.content\.previewText\b/,
-    pathIncludes: "../flare-core-examples/apps/flare-core-flutter-app/lib/application/providers/conversation_state_provider.dart",
+    pathIncludes: "../flare-im-core-examples/apps/flare-core-flutter-app/lib/application/providers/conversation_state_provider.dart",
   },
   {
     name: "capability operation switch",
@@ -181,11 +181,11 @@ const forbiddenPatterns = [
 ];
 
 const runtimeSeedScanRoots = [
-  { base: sdkRoot, rel: "../flare-core-examples/apps/flare-core-flutter-app/lib/interface" },
-  { base: sdkRoot, rel: "../flare-core-examples/apps/flare-core-tauri-app/src" },
-  { base: sdkRoot, rel: "../flare-core-examples/apps/flare-core-electron-app/src" },
-  { base: sdkRoot, rel: "../flare-core-examples/apps/flare-core-uni-app/src" },
-  { base: sdkRoot, rel: "../flare-core-examples/apps/flare-core-rn-app/src" },
+  { base: sdkRoot, rel: "../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface" },
+  { base: sdkRoot, rel: "../flare-im-core-examples/apps/flare-core-tauri-app/src" },
+  { base: sdkRoot, rel: "../flare-im-core-examples/apps/flare-core-electron-app/src" },
+  { base: sdkRoot, rel: "../flare-im-core-examples/apps/flare-core-uni-app/src" },
+  { base: sdkRoot, rel: "../flare-im-core-examples/apps/flare-core-rn-app/src" },
 ];
 
 const forbiddenRuntimeSeedPatterns = [
@@ -223,13 +223,13 @@ const forbiddenAssetPatterns = new Map([
 const sharedAssetSources = new Map([
   [
     "emoji-locales.json",
-    new Set(["../flare-core-examples/shared/assets/i18n/emoji-locales.json"]),
+    new Set(["../flare-im-core-examples/shared/assets/i18n/emoji-locales.json"]),
   ],
   [
     "app_defaults.json",
     new Set([
-      "../flare-core-examples/shared/assets/config/app_defaults.json",
-      "../flare-core-examples/apps/flare-core-flutter-app/assets/config/app_defaults.json",
+      "../flare-im-core-examples/shared/assets/config/app_defaults.json",
+      "../flare-im-core-examples/apps/flare-core-flutter-app/assets/config/app_defaults.json",
     ]),
   ],
 ]);

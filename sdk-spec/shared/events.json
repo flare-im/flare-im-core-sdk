@@ -119,5 +119,5 @@
     }
   ],
   "generated": true,
-  "source": "../flare-core-sdk-engine/bindings/contract/events.json"
+  "source": "../flare-im-core-engine/bindings/contract/events.json"
 }

@@ -15,7 +15,7 @@ import type { NativeBridge } from "../src/contract/bridge_contract";
 import { ConnectionPhase, type ConnectionStatus } from "../src/model";
 
 /**
- * The engine's link status vectors (`flare-core-sdk-engine/tests/vectors/link_status.json`): each case's
+ * The engine's link status vectors (`flare-im-core-engine/tests/vectors/link_status.json`): each case's
  * `expected` is a `connection://status` payload exactly as the core puts it on the wire. Every platform
  * package decodes the same file.
  */
@@ -24,7 +24,7 @@ type Vector = { name: string; expected: WireStatus };
 
 const vectorPath = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../../../flare-core-sdk-engine/tests/vectors/link_status.json",
+  "../../../../flare-im-core-engine/tests/vectors/link_status.json",
 );
 const vectors = (JSON.parse(fs.readFileSync(vectorPath, "utf8")) as { cases: Vector[] }).cases;
 

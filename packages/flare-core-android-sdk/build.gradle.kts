@@ -60,7 +60,7 @@ dependencies {
 
 // LinkStatusVectorTest reads the engine's shared link status vectors. Declared as a test input so a changed
 // vector file reruns the tests instead of Gradle calling them up to date.
-val linkStatusVectors = layout.projectDirectory.file("../../../flare-core-sdk-engine/tests/vectors/link_status.json")
+val linkStatusVectors = layout.projectDirectory.file("../../../flare-im-core-engine/tests/vectors/link_status.json")
 tasks.withType<Test>().configureEach {
     if (linkStatusVectors.asFile.isFile) {
         inputs.file(linkStatusVectors)

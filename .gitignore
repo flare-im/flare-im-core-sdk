@@ -1,4 +1,4 @@
-# Legacy nested checkouts. The five reference apps now live in flare-core-examples.
+# Legacy nested checkouts. The five reference apps now live in flare-im-core-examples.
 examples/flare-core-web-app/
 examples/flare-core-flutter-app/
 examples/flare-core-ios-app/

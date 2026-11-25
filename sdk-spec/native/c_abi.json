@@ -1,6 +1,6 @@
 {
   "contract": "flare-im-ffi/v2",
-  "source": "../../flare-core-sdk-engine/bindings/c",
+  "source": "../../flare-im-core-engine/bindings/c",
   "defaults": {
     "callback": "FlareResultCallback",
     "asyncReturn": "i32 immediate_submit_code",

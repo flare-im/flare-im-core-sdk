@@ -14,7 +14,7 @@
 > - **`HttpHookTokenValidator`** —— 把 token POST 到你自己的接口，
 >   **这是接入自有用户体系的入口**。
 >
-> 业务规则同理：`flare-core-server/crates/flare-im-hooks` 提供 9 个扩展点
+> 业务规则同理：`flare-im-core-server/crates/flare-im-hooks` 提供 9 个扩展点
 > （PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction /
 > ConversationLifecycle / ConversationMember / GetConversationParticipants）。
 >
@@ -53,8 +53,8 @@ await client.init({
 App
   -> L3 typed platform facade
   -> L2 runtime adapter
-  -> L1 C ABI: ../flare-core-sdk-engine/bindings/c
-  -> L0 Rust core: ../flare-core-sdk-engine
+  -> L1 C ABI: ../flare-im-core-engine/bindings/c
+  -> L0 Rust core: ../flare-im-core-engine
 ```
 
 ## 目录结构
@@ -109,7 +109,7 @@ cargo xtask wire-boundary-check
 
 | 想做什么 | 去哪里 |
 |---|---|
-| **五分钟跑起来** | [QUICKSTART](https://github.com/flare-im/flare-core-server/blob/main/docs/QUICKSTART.zh-CN.md) —— 起服务、手签 token、调通接口，**不需要自建用户体系** |
+| **五分钟跑起来** | [QUICKSTART](https://github.com/flare-im/flare-im-core-server/blob/main/docs/QUICKSTART.zh-CN.md) —— 起服务、手签 token、调通接口，**不需要自建用户体系** |
 | 接入自己的用户系统 | 实现 `TokenValidator`（`CoreJwtTokenValidator` 本地验签 / `HttpHookTokenValidator` 调你的接口） |
 | 加自己的业务规则 | `flare-im-hooks` 的 9 个扩展点：PreSend / PostSend / Delivery / Recall / MessageRead / MessageReaction / ConversationLifecycle / ConversationMember / GetConversationParticipants |
 | 做界面 | [`@flare-im/vue-ui`](https://www.npmjs.com/package/@flare-im/vue-ui) —— 107 个组件，四端一致的契约 |
@@ -124,9 +124,9 @@ cargo xtask wire-boundary-check
 
 咨询：`flare1522@163.com`
 
-> 边界划分与不变承诺见 [GOVERNANCE](https://github.com/flare-im/flare-core-server/blob/main/.github/GOVERNANCE.md)。
+> 边界划分与不变承诺见 [GOVERNANCE](https://github.com/flare-im/flare-im-core-server/blob/main/.github/GOVERNANCE.md)。
 > 简言之：**已开源的不会被收回，鉴权与 hooks 契约永远开源、不会为逼迫付费而阉割。**
 
 ## 集成示例
 
-各端接入方式见 [独立 Core Demo](examples/README.md)。共享的发送、排序和同步行为由 [Rust SDK 引擎](https://github.com/flare-im/flare-core-sdk-engine) 维护。
+各端接入方式见 [独立 Core Demo](examples/README.md)。共享的发送、排序和同步行为由 [Rust SDK 引擎](https://github.com/flare-im/flare-im-core-engine) 维护。

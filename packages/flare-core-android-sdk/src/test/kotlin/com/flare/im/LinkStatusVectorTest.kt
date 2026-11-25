@@ -18,7 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The engine's link status vectors (`flare-core-sdk-engine/tests/vectors/link_status.json`): each case's
+ * The engine's link status vectors (`flare-im-core-engine/tests/vectors/link_status.json`): each case's
  * `expected` is a `connection://status` payload exactly as the core puts it on the wire. Every platform
  * package decodes the same file.
  */
@@ -109,7 +109,7 @@ class LinkStatusVectorTest {
     }
 
     private fun vectorFile(): File {
-        val relative = "flare-core-sdk-engine/tests/vectors/link_status.json"
+        val relative = "flare-im-core-engine/tests/vectors/link_status.json"
         var dir: File? = File(".").absoluteFile
         while (dir != null) {
             val candidate = File(dir, relative)

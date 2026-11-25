@@ -4,12 +4,12 @@ import 'dart:io';
 import 'package:flare_core_flutter_sdk/flare_core_flutter_sdk.dart';
 import 'package:test/test.dart';
 
-/// The engine's link status vectors (`flare-core-sdk-engine/tests/vectors/link_status.json`): each
+/// The engine's link status vectors (`flare-im-core-engine/tests/vectors/link_status.json`): each
 /// case's `expected` is a `connection://status` payload exactly as the core puts it on the wire.
 /// Every platform package decodes the same file.
 void main() {
   final table = jsonDecode(
-    File('../../../flare-core-sdk-engine/tests/vectors/link_status.json')
+    File('../../../flare-im-core-engine/tests/vectors/link_status.json')
         .readAsStringSync(),
   ) as Map<String, dynamic>;
   final cases = (table['cases'] as List).cast<Map<String, dynamic>>();

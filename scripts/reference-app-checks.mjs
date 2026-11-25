@@ -4,18 +4,18 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire(path.join(root, '../flare-core-examples/apps/flare-core-web-app/package.json'));
+const require = createRequire(path.join(root, '../flare-im-core-examples/apps/flare-core-web-app/package.json'));
 const ts = require('typescript');
 const { parse } = require('@vue/compiler-sfc');
 const postcss = require('postcss');
 const uiPackage = JSON.parse(fs.readFileSync(path.join(root, '../flare-im-design/packages/vue-im-ui/package.json'), 'utf8'));
 const exports = new Set(Object.keys(uiPackage.exports).map(key => key === '.' ? '@flare-im/vue-ui' : `@flare-im/vue-ui/${key.slice(2)}`));
 const roots = [
-  '../flare-core-examples/shared/vue-reference',
-  ...['web', 'tauri', 'electron', 'uni'].map(platform => `../flare-core-examples/apps/flare-core-${platform}-app/src`),
-  '../flare-core-examples/apps/flare-core-flutter-app/lib',
-  '../flare-core-examples/apps/flare-core-android-app/app/src/main',
-  '../flare-core-examples/apps/flare-core-ios-app/Sources',
+  '../flare-im-core-examples/shared/vue-reference',
+  ...['web', 'tauri', 'electron', 'uni'].map(platform => `../flare-im-core-examples/apps/flare-core-${platform}-app/src`),
+  '../flare-im-core-examples/apps/flare-core-flutter-app/lib',
+  '../flare-im-core-examples/apps/flare-core-android-app/app/src/main',
+  '../flare-im-core-examples/apps/flare-core-ios-app/Sources',
 ];
 const extensions = new Set(['.ts', '.vue', '.css', '.scss', '.dart', '.kt', '.swift']);
 const excluded = new Set(['node_modules', '.git', 'build', '.build', 'dist', '.dart_tool']);

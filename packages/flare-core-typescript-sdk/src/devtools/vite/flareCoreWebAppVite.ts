@@ -12,7 +12,7 @@ export type FlareCoreWebAppViteOptions = {
    */
   appDistribution?: string;
   /**
-   * Directory holding flare-core-sdk-engine and flare-im-design. Defaults to the nearest such
+   * Directory holding flare-im-core-engine and flare-im-design. Defaults to the nearest such
    * directory above this SDK package, then above `appDir`.
    */
   workspaceRoot?: string;

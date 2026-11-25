@@ -1,11 +1,11 @@
 CARGO ?= cargo
 # The sibling core repo. `.cargo/config.toml` forwards `cargo xtask` to the same
 # path; change both together if the checkout layout ever changes.
-CORE_DIR ?= $(CURDIR)/../flare-core-sdk-engine
+CORE_DIR ?= $(CURDIR)/../flare-im-core-engine
 # Single source of truth for built native artifacts: the core repo's dist/ folder.
 # Populate it from the core repo with:  cd $(CORE_DIR) && make dist
 CORE_DIST ?= $(CORE_DIR)/dist
-EXAMPLES_DIR ?= ../flare-core-examples/apps
+EXAMPLES_DIR ?= ../flare-im-core-examples/apps
 PACKAGES_DIR ?= packages
 NATIVE_ARTIFACTS_DIR ?= native/artifacts
 
@@ -29,9 +29,9 @@ help:
 	@printf '  %-20s %s\n' 'make sync' 'android + ios + flutter (one command)'
 	@printf '  %-20s %s\n' 'make sync-host' 'dist/host -> SDK native/artifacts/host'
 	@printf '  %-20s %s\n' 'make sync-android' 'dist/android/<abi>/*.so -> app + SDK + flutter jniLibs'
-	@printf '  %-20s %s\n' 'make sync-ios' 'dist/{host,ios} -> ../flare-core-examples/apps/flare-core-ios-app/FFI'
+	@printf '  %-20s %s\n' 'make sync-ios' 'dist/{host,ios} -> ../flare-im-core-examples/apps/flare-core-ios-app/FFI'
 	@printf '  %-20s %s\n' 'make sync-flutter' 'dist/{host,ios} -> flutter macOS dylib + iOS universal .a'
-	@printf '%s\n' '(tauri/web wasm: the bundler resolves it from flare-core-sdk-engine/bindings/wasm/pkg; no copy needed)'
+	@printf '%s\n' '(tauri/web wasm: the bundler resolves it from flare-im-core-engine/bindings/wasm/pkg; no copy needed)'
 
 .PHONY: sync
 sync: sync-host sync-android sync-ios sync-flutter ## Distribute core dist/ into all native platform locations

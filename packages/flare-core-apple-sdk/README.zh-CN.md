@@ -2,7 +2,7 @@
 
 [English](README.md) · 中文
 
-本包是 `flare-core-sdk-engine/bindings/c` 之上的类型化适配层。
+本包是 `flare-im-core-engine/bindings/c` 之上的类型化适配层。
 
 - 状态：`contract-synced`
 - 异步模型：async/await + AsyncStream

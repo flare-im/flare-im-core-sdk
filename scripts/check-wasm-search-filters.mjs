@@ -5,9 +5,9 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 
-const require = createRequire(new URL("../../flare-core-examples/apps/flare-core-web-app/package.json", import.meta.url));
+const require = createRequire(new URL("../../flare-im-core-examples/apps/flare-core-web-app/package.json", import.meta.url));
 const { chromium } = require("@playwright/test");
-const pkg = new URL("../../flare-core-sdk-engine/bindings/wasm/pkg/", import.meta.url);
+const pkg = new URL("../../flare-im-core-engine/bindings/wasm/pkg/", import.meta.url);
 let server;
 let base = process.argv[2];
 if (!base) {

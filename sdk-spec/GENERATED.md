@@ -4,7 +4,7 @@
 
 - API version: `2.0.0`
 - FFI contract: `flare-im-ffi/v2`
-- Core source: `../flare-core-sdk-engine`
+- Core source: `../flare-im-core-engine`
 
 ## Modules
 

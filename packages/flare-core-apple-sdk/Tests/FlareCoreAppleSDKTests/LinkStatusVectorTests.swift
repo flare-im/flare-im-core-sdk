@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import FlareCoreAppleSDK
 
-/// The engine's link status vectors (`flare-core-sdk-engine/tests/vectors/link_status.json`): each case's
+/// The engine's link status vectors (`flare-im-core-engine/tests/vectors/link_status.json`): each case's
 /// `expected` is a `connection://status` payload exactly as the core puts it on the wire. Every platform
 /// package decodes the same file.
 final class LinkStatusVectorTests: XCTestCase {
@@ -93,7 +93,7 @@ final class LinkStatusVectorTests: XCTestCase {
     private func vectors() throws -> [Vector] {
         var root = URL(fileURLWithPath: #filePath)
         for _ in 0..<6 { root.deleteLastPathComponent() }
-        let url = root.appendingPathComponent("flare-core-sdk-engine/tests/vectors/link_status.json")
+        let url = root.appendingPathComponent("flare-im-core-engine/tests/vectors/link_status.json")
         let table = try XCTUnwrap(
             JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any], "unreadable \(url.path)")
         let cases = try XCTUnwrap(table["cases"] as? [[String: Any]])

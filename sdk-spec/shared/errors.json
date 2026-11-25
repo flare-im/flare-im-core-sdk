@@ -202,5 +202,5 @@
       "typed": "SdkErrorCode union from generated errorCodes"
     }
   },
-  "source": "../flare-core-sdk-engine/bindings/contract/errors.json"
+  "source": "../flare-im-core-engine/bindings/contract/errors.json"
 }

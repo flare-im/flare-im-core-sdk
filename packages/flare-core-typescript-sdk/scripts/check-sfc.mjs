@@ -20,7 +20,7 @@ import { createRequire } from "node:module";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "../../..");
-const examplesDir = path.resolve(repoRoot, "../flare-core-examples");
+const examplesDir = path.resolve(repoRoot, "../flare-im-core-examples");
 function appDirectory(name) {
   const root = path.join(examplesDir, "apps");
   return path.join(root, `flare-core-${name}-app`);
@@ -73,7 +73,7 @@ async function loadCompilerSfc() {
   }
   throw new Error(
     "Could not resolve @vue/compiler-sfc from any example app or the repo root. " +
-      "Run `npm install` in ../flare-core-examples/apps/flare-core-web-app first.",
+      "Run `npm install` in ../flare-im-core-examples/apps/flare-core-web-app first.",
   );
 }
 

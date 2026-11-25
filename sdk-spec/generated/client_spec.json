@@ -303,7 +303,7 @@
     }
   ],
   "ffiContractVersion": "flare-im-ffi/v2",
-  "ffiEntry": "../flare-core-sdk-engine/bindings/c",
+  "ffiEntry": "../flare-im-core-engine/bindings/c",
   "generated": true,
   "include": {
     "errors": "shared/errors.json",
@@ -888,7 +888,7 @@
         "summary": "Build with content message"
       }
     ],
-    "source": "../flare-core-sdk-engine/bindings/contract/apis.json#message_builder"
+    "source": "../flare-im-core-engine/bindings/contract/apis.json#message_builder"
   },
   "modelGroups": [
     {
@@ -961,7 +961,7 @@
           }
         }
       ],
-      "source": "../flare-core-sdk-engine/bindings/contract/generated/model_schemas"
+      "source": "../flare-im-core-engine/bindings/contract/generated/model_schemas"
     },
     {
       "description": "Core-owned conversation DTOs derived from Rust JsonSchema.",
@@ -1610,7 +1610,7 @@
           }
         }
       ],
-      "source": "../flare-core-sdk-engine/bindings/contract/generated/model_schemas"
+      "source": "../flare-im-core-engine/bindings/contract/generated/model_schemas"
     },
     {
       "description": "Core-owned message DTOs derived from Rust JsonSchema.",
@@ -2048,7 +2048,7 @@
           }
         }
       ],
-      "source": "../flare-core-sdk-engine/bindings/contract/generated/model_schemas"
+      "source": "../flare-im-core-engine/bindings/contract/generated/model_schemas"
     },
     {
       "description": "Core-owned notification DTOs (user notification settings, focus, background presenter, snapshot directory, background refresh) derived from Rust JsonSchema.",
@@ -2342,7 +2342,7 @@
           }
         }
       ],
-      "source": "../flare-core-sdk-engine/bindings/contract/generated/model_schemas"
+      "source": "../flare-im-core-engine/bindings/contract/generated/model_schemas"
     },
     {
       "description": "Core-owned DTOs derived from Rust JsonSchema.",
@@ -2722,7 +2722,7 @@
           }
         }
       ],
-      "source": "../flare-core-sdk-engine/bindings/contract/generated/model_schemas"
+      "source": "../flare-im-core-engine/bindings/contract/generated/model_schemas"
     },
     {
       "description": "Core-owned sync DTOs derived from Rust JsonSchema.",
@@ -2890,7 +2890,7 @@
           }
         }
       ],
-      "source": "../flare-core-sdk-engine/bindings/contract/generated/model_schemas"
+      "source": "../flare-im-core-engine/bindings/contract/generated/model_schemas"
     },
     {
       "description": "Session utility request and response models.",
@@ -3249,7 +3249,7 @@
       ]
     },
     {
-      "description": "Conversation models mirrored from flare-core-sdk-engine/src/model/conversation.rs.",
+      "description": "Conversation models mirrored from flare-im-core-engine/src/model/conversation.rs.",
       "enums": [
         {
           "description": "Shape of a projected DisplayName.",
@@ -3921,7 +3921,7 @@
       ]
     },
     {
-      "description": "Message models mirrored from flare-core-sdk-engine/src/model/message.rs and message_elem.rs.",
+      "description": "Message models mirrored from flare-im-core-engine/src/model/message.rs and message_elem.rs.",
       "enums": [
         {
           "description": "Stage reached by an outbound message.",
@@ -10778,7 +10778,7 @@
         "requestEncoding": "host-callback"
       }
     },
-    "source": "../../flare-core-sdk-engine/bindings/c",
+    "source": "../../flare-im-core-engine/bindings/c",
     "transports": {
       "capability-dispatch-json": {
         "description": "Call flare_capability_dispatch_json with a stable capability operation id and JSON parameters.",
@@ -10903,6 +10903,6 @@
     "stable semantics use typed fields, not metadata",
     "platform APIs keep canonical method names"
   ],
-  "source": "../flare-core-sdk-engine/bindings/contract/events.json",
-  "sourceOfTruth": "../flare-core-sdk-engine"
+  "source": "../flare-im-core-engine/bindings/contract/events.json",
+  "sourceOfTruth": "../flare-im-core-engine"
 }

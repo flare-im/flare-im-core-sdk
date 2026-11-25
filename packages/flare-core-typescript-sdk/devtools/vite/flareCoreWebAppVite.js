@@ -294,21 +294,21 @@ function realPath(target) {
 /** The nearest directory above `start` holding the engine checkout, or null outside a workspace. */
 function findWorkspaceRoot(start) {
   for (let dir = path.resolve(start); ; dir = path.dirname(dir)) {
-    if (fs.existsSync(path.join(dir, "flare-core-sdk-engine/bindings/wasm"))) return dir;
+    if (fs.existsSync(path.join(dir, "flare-im-core-engine/bindings/wasm"))) return dir;
     if (path.dirname(dir) === dir) return null;
   }
 }
 function createFlareCoreWebAppViteConfig(options) {
   const appDir = options.appDir;
   const sdkRoot = realPath(sdkPackageRoot);
-  // The workspace holds the engine (wasm binding) and flare-im-design next to flare-core-sdk.
+  // The workspace holds the engine (wasm binding) and flare-im-design next to flare-im-core-sdk.
   // Found from the SDK package first (a linked or source SDK sits inside it), then from the app;
   // the app's own depth in the tree does not matter.
   const repoRoot = path.resolve(
     options.workspaceRoot ?? findWorkspaceRoot(sdkRoot) ?? findWorkspaceRoot(appDir) ?? appDir
   );
   const wasmBindingRoot = options.wasmBindingRoot === null ? null : path.resolve(
-    options.wasmBindingRoot ?? path.join(repoRoot, "flare-core-sdk-engine/bindings/wasm/pkg")
+    options.wasmBindingRoot ?? path.join(repoRoot, "flare-im-core-engine/bindings/wasm/pkg")
   );
   const typeScriptSdkRoot = path.resolve(options.sdkSourceRoot ?? path.join(sdkRoot, "src"));
   const vueImUiRoot = path.resolve(repoRoot, "flare-im-design/packages/vue-im-ui/src");
@@ -446,7 +446,7 @@ function createFlareCoreWebAppViteConfig(options) {
               if (
                 normalizedId.includes("@flare-im/sdk") ||
                 normalizedId.includes("/flare-core-typescript-sdk/") ||
-                normalizedId.includes("flare-core-sdk-engine/bindings")
+                normalizedId.includes("flare-im-core-engine/bindings")
               ) {
                 return "flare-sdk";
               }

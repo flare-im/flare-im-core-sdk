@@ -2,8 +2,8 @@
   "name": "flare-im-core-client-sdk",
   "apiVersion": "2.0.0",
   "ffiContractVersion": "flare-im-ffi/v2",
-  "sourceOfTruth": "../flare-core-sdk-engine",
-  "ffiEntry": "../flare-core-sdk-engine/bindings/c",
+  "sourceOfTruth": "../flare-im-core-engine",
+  "ffiEntry": "../flare-im-core-engine/bindings/c",
   "principles": [
     "flare-im-core-sdk owns IM behavior",
     "bindings/c is the only native boundary",

@@ -17,8 +17,8 @@ The Rust core remains the only place for IM behavior. This workspace owns platfo
 App
   -> L3 typed platform facade
   -> L2 runtime adapter
-  -> L1 C ABI: ../flare-core-sdk-engine/bindings/c
-  -> L0 Rust core: ../flare-core-sdk-engine
+  -> L1 C ABI: ../flare-im-core-engine/bindings/c
+  -> L0 Rust core: ../flare-im-core-engine
 ```
 
 ## Directory Map
@@ -73,16 +73,16 @@ Common `make` targets:
 
 | Goal | Start here |
 | --- | --- |
-| Start a Core messaging server | [Core quickstart](https://github.com/flare-im/flare-core-server/blob/main/docs/QUICKSTART.md) |
-| Connect your own identity provider | [Core authentication and token issuance](https://github.com/flare-im/flare-core-server/blob/main/docs/AUTH-TOKEN-ISSUANCE.md) |
-| Add business rules around messaging | [Core hook contract](https://github.com/flare-im/flare-core-server/blob/main/docs/HOOK-PLUGIN-CONTRACT.md) |
+| Start a Core messaging server | [Core quickstart](https://github.com/flare-im/flare-im-core-server/blob/main/docs/QUICKSTART.md) |
+| Connect your own identity provider | [Core authentication and token issuance](https://github.com/flare-im/flare-im-core-server/blob/main/docs/AUTH-TOKEN-ISSUANCE.md) |
+| Add business rules around messaging | [Core hook contract](https://github.com/flare-im/flare-im-core-server/blob/main/docs/HOOK-PLUGIN-CONTRACT.md) |
 | Build an IM interface | [Flare UI](https://github.com/flare-im/flare-im-design) |
 | Report a security issue | [Security policy](.github/SECURITY.md) |
 
 ## Identity and Social Features
 
-The open-source Core provides messaging infrastructure. You can connect your own identity and business logic through the Core authentication and hook contracts. Flare Social is maintained separately and provides accounts, contacts, group management, and moments. See the [Core governance policy](https://github.com/flare-im/flare-core-server/blob/main/.github/GOVERNANCE.md) for the open-source boundary.
+The open-source Core provides messaging infrastructure. You can connect your own identity and business logic through the Core authentication and hook contracts. Flare Social is maintained separately and provides accounts, contacts, group management, and moments. See the [Core governance policy](https://github.com/flare-im/flare-im-core-server/blob/main/.github/GOVERNANCE.md) for the open-source boundary.
 
 ## Integration Examples
 
-Use the [Core demos](examples/README.md) for platform wiring. Changes to shared send, ordering, or sync behavior belong in the [Rust SDK engine](https://github.com/flare-im/flare-core-sdk-engine).
+Use the [Core demos](examples/README.md) for platform wiring. Changes to shared send, ordering, or sync behavior belong in the [Rust SDK engine](https://github.com/flare-im/flare-im-core-engine).

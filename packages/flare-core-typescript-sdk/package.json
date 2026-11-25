@@ -79,7 +79,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/flare-im/flare-core-sdk.git",
+    "url": "https://github.com/flare-im/flare-im-core-sdk.git",
     "directory": "packages/flare-core-typescript-sdk"
   },
   "publishConfig": {
