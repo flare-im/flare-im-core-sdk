@@ -3,7 +3,7 @@
  *
  * Contract constants (operations, events, errors).
  */
-export const ffiContractVersion = 'flare-im-ffi/v2' as const;
+export const ffiContractVersion = 'flare-im-core-ffi/v2' as const;
 /** Canonical SDK module keys. */
 export type SdkModule = 'session' | 'connection' | 'update' | 'lifecycle' | 'conversations' | 'message_builder' | 'messages' | 'sync' | 'user' | 'presence' | 'media' | 'capabilities' | 'views' | 'events' | 'diagnostics';
 /** Canonical operation identifiers shared by every platform SDK. */

@@ -302,7 +302,7 @@
       "type": "view"
     }
   ],
-  "ffiContractVersion": "flare-im-ffi/v2",
+  "ffiContractVersion": "flare-im-core-ffi/v2",
   "ffiEntry": "../flare-im-core-engine/bindings/c",
   "generated": true,
   "include": {
@@ -10609,7 +10609,7 @@
   ],
   "name": "flare-im-core-client-sdk",
   "native": {
-    "contract": "flare-im-ffi/v2",
+    "contract": "flare-im-core-ffi/v2",
     "defaults": {
       "asyncReturn": "i32 immediate_submit_code",
       "callback": "FlareResultCallback",

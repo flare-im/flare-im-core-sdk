@@ -4,7 +4,7 @@ English · [Simplified Chinese](README.zh-CN.md)
 
 ## Integration Boundary
 
-The open-source stack provides business-neutral messaging and pluggable authentication. Use the Core quickstart with a locally signed token or integrate your identity service through the Core authentication contract. Flare Social provides account and social features in a separate stack. See [Governance](.github/GOVERNANCE.md) for the boundary.
+The open-source stack provides business-neutral messaging and pluggable authentication. Use the Core quickstart with a locally signed token or integrate your identity service through the Core authentication contract. Flare IM provides account and social features in a separate stack. See [Governance](.github/GOVERNANCE.md) for the boundary.
 
 
 This workspace contains typed client SDK adapters for `flare-im-core-sdk`.
@@ -81,7 +81,7 @@ Common `make` targets:
 
 ## Identity and Social Features
 
-The open-source Core provides messaging infrastructure. You can connect your own identity and business logic through the Core authentication and hook contracts. Flare Social is maintained separately and provides accounts, contacts, group management, and moments. See the [Core governance policy](https://github.com/flare-im/flare-im-core-server/blob/main/.github/GOVERNANCE.md) for the open-source boundary.
+The open-source Core provides messaging infrastructure. You can connect your own identity and business logic through the Core authentication and hook contracts. Flare IM is maintained separately and provides accounts, contacts, group management, and moments. See the [Core governance policy](https://github.com/flare-im/flare-im-core-server/blob/main/.github/GOVERNANCE.md) for the open-source boundary.
 
 ## Integration Examples
 

@@ -87,7 +87,7 @@ void main() {
     });
   });
 
-  // Needs a built `libflare_im_core_sdk_ffi` speaking flare-im-ffi/v2.
+  // Needs a built `libflare_im_core_sdk_ffi` speaking flare-im-core-ffi/v2.
   final library = Platform.environment['FLARE_FFI_TEST_LIBRARY'];
   test('the C ABI installs, answers and removes a refresher', () async {
     final bridge = FfiNativeBridge(libraryPath: library);

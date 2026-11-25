@@ -117,7 +117,7 @@ worker）提供 `onActivate(listener)`，通知器同样处理。这个子路径
 
 - 契约状态：`contract-synced`
 - 异步模型：Promise + 事件订阅
-- FFI 契约：`flare-im-ffi/v1`
+- FFI 契约：`flare-im-core-ffi/v1`
 
 ## 许可
 

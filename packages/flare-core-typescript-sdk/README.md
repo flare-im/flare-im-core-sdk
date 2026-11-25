@@ -159,7 +159,7 @@ what lets all seven platforms share one implementation.
 
 - Contract status: `contract-synced`
 - Async model: Promise + event subscription
-- FFI contract: `flare-im-ffi/v1`
+- FFI contract: `flare-im-core-ffi/v1`
 
 ## License
 

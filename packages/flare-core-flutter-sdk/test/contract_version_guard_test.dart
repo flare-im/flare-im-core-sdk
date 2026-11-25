@@ -27,7 +27,7 @@ void main() {
 
     test('rejects mismatched native contract version', () {
       expect(
-        () => assertFfiContractVersion('flare-im-ffi/v0'),
+        () => assertFfiContractVersion('flare-im-core-ffi/v0'),
         throwsA(
           isA<FlareSdkException>()
               .having(
@@ -37,7 +37,7 @@ void main() {
               .having((error) => error.details, 'details',
                   containsPair('expected', kFlareFfiContractVersion))
               .having((error) => error.details, 'details',
-                  containsPair('actual', 'flare-im-ffi/v0')),
+                  containsPair('actual', 'flare-im-core-ffi/v0')),
         ),
       );
     });

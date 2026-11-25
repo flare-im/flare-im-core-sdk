@@ -18,10 +18,10 @@ const contracts = [
   ["../flare-im-core-examples/apps/flare-core-tauri-app/src/integration/referenceRuntime.ts", ["FlareCoreSdk.createClient", "createTauriPlatformAdapter", "setUnreadCount"]],
   ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/shell/workbench_shell.dart", ["FlareIMAppKit"]],
   ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/infrastructure/sdk/flare_core_sdk_wrapper.dart", ["FlareCoreFlutter.createClient", "sendMessage"]],
-  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/shell/FlareApp.kt", ["IMAppKit"]],
-  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/core/session/AppSession.kt", ["FlareImClient", "sdk.connect", "subscribeEvents"]],
-  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Shell/RootWorkbenchView.swift", ["IMAppKitView"]],
-  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Core/Session/AppSession.swift", ["FlareImClientProtocol", "client.connect", "installEventSubscriptions"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/core/app/features/shell/FlareApp.kt", ["IMAppKit"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/core/app/core/session/AppSession.kt", ["FlareImClient", "sdk.connect", "subscribeEvents"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Shell/RootWorkbenchView.swift", ["IMAppKitView"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Core/Session/AppSession.swift", ["FlareImClientProtocol", "client.connect", "installEventSubscriptions"]],
 ];
 
 const focusedReferenceSurfaces = [
@@ -30,8 +30,8 @@ const focusedReferenceSurfaces = [
   ["../flare-im-core-examples/apps/flare-core-tauri-app/src/router.ts", [/contacts/, /groups/]],
   ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/shell/workbench_shell.dart", [/id:\s*'contacts'/, /id:\s*'groups'/]],
   ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/router/app_router.dart", [/path:\s*'\/contacts'/, /path:\s*'\/groups'/]],
-  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/shell/FlareApp.kt", [/FlareApplicationNavigationItem\("contacts"/, /FlareApplicationNavigationItem\("groups"/]],
-  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Shell/RootWorkbenchView.swift", [/\.init\(id:\s*"contacts"/, /\.init\(id:\s*"groups"/]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/core/app/features/shell/FlareApp.kt", [/FlareApplicationNavigationItem\("contacts"/, /FlareApplicationNavigationItem\("groups"/]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Shell/RootWorkbenchView.swift", [/\.init\(id:\s*"contacts"/, /\.init\(id:\s*"groups"/]],
 ];
 
 for (const [relative, symbols] of contracts) {

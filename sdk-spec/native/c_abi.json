@@ -1,5 +1,5 @@
 {
-  "contract": "flare-im-ffi/v2",
+  "contract": "flare-im-core-ffi/v2",
   "source": "../../flare-im-core-engine/bindings/c",
   "defaults": {
     "callback": "FlareResultCallback",

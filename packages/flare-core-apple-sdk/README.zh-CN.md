@@ -6,7 +6,7 @@
 
 - 状态：`contract-synced`
 - 异步模型：async/await + AsyncStream
-- FFI 契约：`flare-im-ffi/v2`
+- FFI 契约：`flare-im-core-ffi/v2`
 
 不要在这里加 IM 业务逻辑。行为加到 `flare-im-core-sdk`，经 `bindings/c` 暴露，再更新 `sdk-spec/manifest.json`。
 
@@ -14,7 +14,7 @@
 
 与 `FlarePlatformLifecycle` 一样不依赖引擎：通知权限、APNs 登记、静默推送、前台展示、点击与角标。所有决定都归引擎，
 模块问宿主（`FlarePushHost`）再照做。核心客户端的宿主是 `CorePushHost`，社交 SDK 的宿主是
-`FlareSocialSdk.makePushHost()`。模块能链接进应用扩展，不做方法交换。
+`FlareIMSdk.makePushHost()`。模块能链接进应用扩展，不做方法交换。
 
 ### 应用要加的
 

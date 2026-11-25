@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-export const ffiContractVersion: string = 'flare-im-ffi/v2';
+export const ffiContractVersion: string = 'flare-im-core-ffi/v2';
 
 export const SdkOperations = {
   sdkCreate: 'sdk.create',

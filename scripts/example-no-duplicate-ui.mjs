@@ -13,9 +13,9 @@ const removedUiIslands = [
   "../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/content_view.dart",
   "../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/message_style.dart",
   "../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/views",
-  "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageBubbleViews.swift",
-  "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageMediaViews.swift",
-  "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageRichViews.swift",
+  "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Messaging/MessageRow/MessageBubbleViews.swift",
+  "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Messaging/MessageRow/MessageMediaViews.swift",
+  "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Messaging/MessageRow/MessageRichViews.swift",
 ];
 
 for (const relative of removedUiIslands) {
@@ -39,14 +39,14 @@ const publicDelegates = [
   ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/sdk_message_bubble_adapter.dart", ["FlareMessageBubble", "FlareReactionSummary"]],
   ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/message/message_long_press_menu.dart", ["FlareMessageActionSheet", "FlareModal"]],
   ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/widgets/media_viewer/image_preview_modal.dart", ["FlareImagePreview"]],
-  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/shell/FlareApp.kt", ["IMAppKit"]],
-  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/messagerow/MessageRowView.kt", ["MessageBubble", "com.flare.im.ui.MessageActionSheet", "FlareMessageActionAvailability"]],
-  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/composer/ComposerView.kt", ["com.flare.im.ui.Composer"]],
-  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/messagerow/MessageContentPrimitives.kt", ["ImagePreview"]],
-  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Shell/RootWorkbenchView.swift", ["IMAppKitView"]],
-  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/MessageRow/MessageRowViews.swift", ["MessageBubbleView", "MessageActionSheetView", "FlareMessageActionAvailability", "ReactionSummaryView"]],
-  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/Composer/ComposerView.swift", ["FlareIMUI.ComposerView"]],
-  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging/Media/MediaPreviewSheet.swift", ["ImagePreviewView"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/core/app/features/shell/FlareApp.kt", ["IMAppKit"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/core/app/features/messaging/messagerow/MessageRowView.kt", ["MessageBubble", "com.flare.im.ui.MessageActionSheet", "FlareMessageActionAvailability"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/core/app/features/messaging/composer/ComposerView.kt", ["com.flare.im.ui.Composer"]],
+  ["../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/core/app/features/messaging/messagerow/MessageContentPrimitives.kt", ["ImagePreview"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Shell/RootWorkbenchView.swift", ["IMAppKitView"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Messaging/MessageRow/MessageRowViews.swift", ["MessageBubbleView", "MessageActionSheetView", "FlareMessageActionAvailability", "ReactionSummaryView"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Messaging/Composer/ComposerView.swift", ["FlareIMUI.ComposerView"]],
+  ["../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Messaging/Media/MediaPreviewSheet.swift", ["ImagePreviewView"]],
 ];
 
 for (const [relative, symbols] of publicDelegates) {
@@ -66,17 +66,17 @@ for (const [relative, symbols] of publicDelegates) {
 // this guards against.
 const forbiddenExampleSources = [
   [
-    "../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/app/features/messaging/messagerow",
+    "../flare-im-core-examples/apps/flare-core-android-app/app/src/main/kotlin/com/flare/im/core/app/features/messaging/messagerow",
     /^import androidx\.compose\.material3\.DropdownMenu\b/m,
     "message actions render through the kit MessageActionSheet, not a Material DropdownMenu",
   ],
   [
-    "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp/Features/Messaging",
+    "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp/Features/Messaging",
     /\bstruct\s+MessageActionSheet\s*:\s*View\b/,
     "message actions render through the kit MessageActionSheetView, not an app-drawn sheet",
   ],
   [
-    "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImApp",
+    "../flare-im-core-examples/apps/flare-core-ios-app/Sources/FlareImCoreApp",
     /\bstruct\s+MessageActionAvailability\b|\bstatic\s+func\s+availability\s*\(/,
     "message action availability is the core's answer, not an app-side copy of the rules",
   ],
