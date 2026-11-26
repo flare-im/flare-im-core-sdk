@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { NativeCallMap, type ConnectTokenRefresher } from "../../generated/contract/bridge_contract";
-import { ffiContractVersion } from "../../contract/sdk_contract";
+import { ffiContractVersion } from "../../generated/contract/sdk_contract";
 import { WasmNativeBridge } from "../../generated/bridge/wasmNativeBridge";
 import {
   FlareSdkException,

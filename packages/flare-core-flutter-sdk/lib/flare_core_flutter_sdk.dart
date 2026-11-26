@@ -1,7 +1,7 @@
 library flare_core_flutter_sdk;
 
 export 'src/generated/api/api.dart';
-export 'src/contract/contract.dart';
+export 'src/generated/contract/contract.dart';
 export 'src/generated/contract/bridge_contract.dart';
 export 'src/generated/callback/callback.dart';
 export 'src/generated/listener/listener.dart';

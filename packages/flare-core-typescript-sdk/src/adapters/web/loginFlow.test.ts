@@ -6,7 +6,7 @@ import { LoginFlowMockBridge, operations } from "./testing/loginFlowMockBridge";
 import { loadWasmRuntimeForTests, wasmPkgAvailable } from "./testing/loadWasmRuntimeForTests";
 import { WebFlareImClient } from "./webFlareImClient";
 import { WasmNativeBridge } from "../../generated/bridge/wasmNativeBridge";
-import { ffiContractVersion } from "../../contract/sdk_contract";
+import { ffiContractVersion } from "../../generated/contract/sdk_contract";
 import { LifecycleEventName } from "../../generated/model";
 
 const requestGoldenDir = new URL(

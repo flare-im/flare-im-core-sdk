@@ -1,4 +1,4 @@
-import '../contract/contract.dart' show kFlareFfiContractVersion;
+import '../generated/contract/contract.dart' show kFlareFfiContractVersion;
 import '../flare_core_sdk.dart';
 
 const String kFfiContractVersionOperation = 'diagnostics.ffi_contract_version';

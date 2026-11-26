@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ffiContractVersion } from "../src/contract/sdk_contract";
+import { ffiContractVersion } from "../src/generated/contract/sdk_contract";
 
 const clientSdkRoot = path.resolve(process.cwd(), "../..");
 const flareRoot = path.resolve(clientSdkRoot, "..");
@@ -52,15 +52,15 @@ describe("contract version policy", () => {
 
     const androidContract = readText(path.join(
       clientSdkRoot,
-      "packages/flare-core-android-sdk/src/main/kotlin/com/flare/im/contract/SdkContract.kt",
+      "packages/flare-core-android-sdk/src/main/kotlin/com/flare/im/generated/contract/SdkContract.kt",
     ));
     const appleContract = readText(path.join(
       clientSdkRoot,
-      "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/Contract/SdkContract.swift",
+      "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/generated/Contract/SdkContract.swift",
     ));
     const flutterContract = readText(path.join(
       clientSdkRoot,
-      "packages/flare-core-flutter-sdk/lib/src/contract/contract.dart",
+      "packages/flare-core-flutter-sdk/lib/src/generated/contract/contract.dart",
     ));
 
     expect(capture(androidContract, /FFI_CONTRACT_VERSION:\s*String\s*=\s*"([^"]+)"/, "Android FFI contract")).toBe(expectedFfi);

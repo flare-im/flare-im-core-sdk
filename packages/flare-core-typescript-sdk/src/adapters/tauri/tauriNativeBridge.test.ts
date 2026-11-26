@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NativeCallMap } from '../../generated/contract/bridge_contract';
-import { ffiContractVersion } from '../../contract/sdk_contract';
+import { ffiContractVersion } from '../../generated/contract/sdk_contract';
 
 const tauri = vi.hoisted(() => ({
   invoke: vi.fn(),

@@ -1,4 +1,4 @@
-export * from './contract/SdkContract';
+export * from './generated/contract/SdkContract';
 export * from './generated/contract/BridgeContract';
 export * from './generated/api';
 export * from './generated/model';

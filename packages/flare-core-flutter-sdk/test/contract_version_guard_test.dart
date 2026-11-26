@@ -1,5 +1,5 @@
 import 'package:flare_core_flutter_sdk/src/bridge/contract_version_guard.dart';
-import 'package:flare_core_flutter_sdk/src/contract/contract.dart';
+import 'package:flare_core_flutter_sdk/src/generated/contract/contract.dart';
 import 'package:flare_core_flutter_sdk/src/flare_core_sdk.dart';
 import 'package:test/test.dart';
 
