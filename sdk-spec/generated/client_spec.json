@@ -10607,7 +10607,7 @@
       ]
     }
   ],
-  "name": "flare-im-core-client-sdk",
+  "name": "flare-im-core-sdk",
   "native": {
     "contract": "flare-im-core-ffi/v2",
     "defaults": {

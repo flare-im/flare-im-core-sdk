@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { protectedMediaPreview } from "../src/protectedMediaPreview";
 
-const source = "http://127.0.0.1:56200/private/realname/owner-materials/a/b?grant=synthetic";
+const source = "http://127.0.0.1:56200/private/docs/owner-materials/a/b?grant=synthetic";
 function options() {
   const request = vi.fn<typeof fetch>(async () => new Response(new Uint8Array([1, 2]), { headers: { "content-type": "image/png" } }));
   return { signal: new AbortController().signal, origin: "http://127.0.0.1:1435", fetch: request,

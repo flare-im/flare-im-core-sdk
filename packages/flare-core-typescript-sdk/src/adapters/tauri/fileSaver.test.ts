@@ -3,7 +3,7 @@ import {
   createTauriGeneratedFileSaver,
   MAX_TAURI_GENERATED_FILE_BYTES,
   type TauriGeneratedFileInvoker,
-} from './generatedFileSave';
+} from './fileSaver';
 
 const token = '01234567-89ab-4cde-8f01-23456789abcd';
 const path = `/app/cache/generated-files/generated-${token}.bin`;

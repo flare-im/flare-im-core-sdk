@@ -94,13 +94,13 @@ describe("plugin UI runtime adapter", () => {
     expect(await host.invokeAction(message, "vote", { messageId: "server-9", conversationId: "group-1", userGesture: true }))
       .toEqual({ kind: "operation", response: { success: true, data: { messageState: { version: 4, values: {} } } } });
     expect(request).toEqual({ message, messageId: "server-9", conversationId: "group-1", platform: "tauri", actionId: "vote", userGesture: true });
-    api.invokeAction = async () => ({ kind: "host", target: { kind: "page", page: "wallet" }, payload: {} });
+    api.invokeAction = async () => ({ kind: "host", target: { kind: "page", page: "demo" }, payload: {} });
     await expect(host.invokeAction(message, "vote", { userGesture: true })).rejects.toThrow("Plugin target unavailable");
     const pages: unknown[] = [];
     const navigating = new PluginUiSession(api, "web", undefined, undefined, (page, args) => { pages.push([page, args]); });
     await navigating.invokeAction(message, "vote", { userGesture: true });
     // A card's page target opens a page of the card's plugin, whatever page stack the host has open.
-    expect(pages).toEqual([[{ pluginId: message.pluginId, page: "wallet" }, {}]]);
+    expect(pages).toEqual([[{ pluginId: message.pluginId, page: "demo" }, {}]]);
   });
   it("drops an action result from a previous session", async () => {
     const api = port(); let release!: (value: unknown) => void;
@@ -195,29 +195,29 @@ describe("plugin UI card protocol v2", () => {
     const api = port(); const sent: Record<string, unknown>[] = [];
     api.pluginPage = async (request) => {
       sent.push(request);
-      return { available: true, title: "Wallet", fields: [{ label: "Balance", value: "¥1.00" }], actions: [],
+      return { available: true, title: "Demo", fields: [{ label: "Balance", value: "¥1.00" }], actions: [],
         blocks: [{ kind: "rows", source: "x.history", columns: [], rows: [{ key: "l1", cells: [], actions: [{ id: "hide", input: { lineId: "l1" } }],
           badge: { text: "Received", tone: "success" } }], actions: [] }],
         nextCursor: "c2", data: { currency: "CNY" } };
     };
     const opened: Array<[unknown, unknown]> = [];
     const host = new PluginUiSession(api, "web", () => "zh-CN", undefined, (page, args) => { opened.push([page, args]); });
-    const view = await host.page("example.poll", "example.poll.wallet", { args: { currency: "CNY" }, filters: { kind: "claim" } });
-    expect(sent[0]).toEqual({ pluginId: "example.poll", page: "example.poll.wallet", platform: "web", locale: "zh-CN",
+    const view = await host.page("example.poll", "example.poll.demo", { args: { currency: "CNY" }, filters: { kind: "claim" } });
+    expect(sent[0]).toEqual({ pluginId: "example.poll", page: "example.poll.demo", platform: "web", locale: "zh-CN",
       arguments: { currency: "CNY" }, filters: { kind: "claim" } });
     expect(view.nextCursor).toBe("c2");
     expect(view.data).toEqual({ currency: "CNY" });
-    await host.page("example.poll", "example.poll.wallet", { page: { cursor: "c2", previous: view } });
+    await host.page("example.poll", "example.poll.demo", { page: { cursor: "c2", previous: view } });
     expect(sent[1]).toMatchObject({ cursor: "c2", previous: view });
     await expect(host.page("example.poll", "p", { page: { cursor: "c", previous: view }, refresh: view })).rejects.toThrow();
     const actions: Record<string, unknown>[] = [];
     api.invokePageAction = async (request) => { actions.push({ ...request }); return { kind: "host", target: { kind: "page", page: "example.poll.history" }, payload: { currency: "CNY" } }; };
-    await host.invokePageAction("example.poll", "example.poll.wallet", "history", { data: view.data, userGesture: true });
-    expect(actions[0]).toEqual({ pluginId: "example.poll", page: "example.poll.wallet", actionId: "history", platform: "web", locale: "zh-CN", userGesture: true,
+    await host.invokePageAction("example.poll", "example.poll.demo", "history", { data: view.data, userGesture: true });
+    expect(actions[0]).toEqual({ pluginId: "example.poll", page: "example.poll.demo", actionId: "history", platform: "web", locale: "zh-CN", userGesture: true,
       data: { currency: "CNY" } });
     expect(opened).toEqual([[{ pluginId: "example.poll", page: "example.poll.history" }, { currency: "CNY" }]]);
     const bare = new PluginUiSession(port(), "web");
-    await expect(bare.page("example.poll", "example.poll.wallet")).rejects.toThrow("Plugin page unavailable");
+    await expect(bare.page("example.poll", "example.poll.demo")).rejects.toThrow("Plugin page unavailable");
   });
   it("hands a page action to the port's page action call, which frames it; the card action call is never used for it", async () => {
     const api = port(); const card: unknown[] = []; const pages: unknown[] = [];
@@ -225,16 +225,16 @@ describe("plugin UI card protocol v2", () => {
     api.invokePageAction = async (request) => { pages.push({ ...request }); return { kind: "formErrors", errors: [{ input: "amount", issue: "required" }] }; };
     const native = { capabilities: ["clipboardWrite"] as const, invoke: async () => null };
     const host = new PluginUiSession(api, "android", () => "en-US", native);
-    const outcome = await host.invokePageAction("flare.wallet", "flare.wallet.history", "open", { row: { key: "e-1", input: { entryId: "e-1" } },
+    const outcome = await host.invokePageAction("plugin.sample", "plugin.sample.history", "open", { row: { key: "e-1", input: { entryId: "e-1" } },
       conversationId: "conv-1", userGesture: true, formValues: { note: "hi" }, selection: [0] });
     expect(outcome).toEqual({ kind: "formErrors", errors: [{ input: "amount", issue: "required" }] });
     expect(card).toEqual([]);
-    expect(pages).toEqual([{ pluginId: "flare.wallet", page: "flare.wallet.history", actionId: "open", platform: "android", locale: "en-US", userGesture: true,
+    expect(pages).toEqual([{ pluginId: "plugin.sample", page: "plugin.sample.history", actionId: "open", platform: "android", locale: "en-US", userGesture: true,
       row: { key: "e-1", input: { entryId: "e-1" } }, conversationId: "conv-1", formValues: { note: "hi" }, selection: [0] }]);
     // An answer that arrives after the session changed (sign-out, another account) is not acted on.
     let release!: (value: unknown) => void;
     api.invokePageAction = () => new Promise((resolve) => { release = resolve; });
-    const pending = host.invokePageAction("flare.wallet", "flare.wallet.home", "refresh", { userGesture: false });
+    const pending = host.invokePageAction("plugin.sample", "plugin.sample.home", "refresh", { userGesture: false });
     host.reset(); release({ kind: "operation", response: { success: true } });
     await expect(pending).rejects.toThrow("Plugin session changed");
   });
@@ -281,13 +281,13 @@ describe("plugin UI card protocol v2", () => {
   });
   it("keeps a page's tabs, and none on an inert page", async () => {
     const api = port();
-    const tabs = [{ page: "flare.redpacket.page.received", label: "收到的", selected: true }, { page: "flare.redpacket.page.sent", label: "发出的", selected: false }];
-    let answer: Record<string, unknown> = { available: true, title: "红包记录", fields: [], actions: [], tabs };
+    const tabs = [{ page: "plugin.example.page.received", label: "收到的", selected: true }, { page: "plugin.example.page.sent", label: "发出的", selected: false }];
+    let answer: Record<string, unknown> = { available: true, title: "示例记录", fields: [], actions: [], tabs };
     api.pluginPage = async () => answer;
     const session = new PluginUiSession(api, "web");
-    expect((await session.page("flare.redpacket", "flare.redpacket.page.received")).tabs).toEqual(tabs);
+    expect((await session.page("plugin.example", "plugin.example.page.received")).tabs).toEqual(tabs);
     answer = { available: false, title: "", fields: [], actions: [], tabs };
-    expect((await session.page("flare.redpacket", "flare.redpacket.page.received")).tabs).toBeUndefined();
+    expect((await session.page("plugin.example", "plugin.example.page.received")).tabs).toBeUndefined();
   });
   it("maps the host's UI language onto the manifest locales", () => {
     for (const tag of ["en", "en-US", "en-GB", " EN-au "]) expect(pluginManifestLocale(tag)).toBe("en-US");
@@ -326,35 +326,35 @@ describe("plugin UI card protocol v2", () => {
   });
 });
 describe("plugin host capabilities through the engine", () => {
-  const order = { orderId: "o-1", amount: "12.50", currency: "CNY", payee: "Alice", title: "Transfer", expiresAtMs: 9e12, operation: "flare.wallet.payments.confirm" };
+  const order = { orderId: "o-1", amount: "12.50", currency: "CNY", payee: "Alice", title: "Transfer", expiresAtMs: 9e12, operation: "plugin.sample.payments.confirm" };
   it("confirms a payment order an operation returned and answers with the transient operation's response", async () => {
     const api = port(); const asked: unknown[] = [];
     api.invokePageAction = async () => ({ kind: "operation", response: { success: true, data: { confirmation: order } }, confirmation: order });
     api.capabilityInvoke = async (request) => { asked.push(request); return { kind: "operation", response: { success: true, data: { paid: true } } }; };
     const session = new PluginUiSession(api, "web", () => "zh-CN");
-    const outcome = await session.invokePageAction("flare.wallet", "flare.wallet.page.confirm", "pay", { conversationId: "c-1", userGesture: true });
+    const outcome = await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { conversationId: "c-1", userGesture: true });
     expect(outcome).toEqual({ kind: "operation", response: { success: true, data: { paid: true } } });
-    expect(asked).toEqual([{ pluginId: "flare.wallet", capability: "paymentConfirmation", orderId: "o-1", platform: "web", locale: "zh-CN", conversationId: "c-1", userGesture: true }]);
+    expect(asked).toEqual([{ pluginId: "plugin.sample", capability: "paymentConfirmation", orderId: "o-1", platform: "web", locale: "zh-CN", conversationId: "c-1", userGesture: true }]);
     // The confirmation's last answer keeps the plugin's words for a refusal.
     api.capabilityInvoke = async () => ({ kind: "operation", response: { success: false, data: { errorCode: "LIMIT" } }, message: "超出单日限额" });
-    expect(await session.invokePageAction("flare.wallet", "flare.wallet.page.confirm", "pay", { userGesture: true }))
+    expect(await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { userGesture: true }))
       .toEqual({ kind: "operation", response: { success: false, data: { errorCode: "LIMIT" } }, message: "超出单日限额" });
     // Without the engine route the order is never reported as paid.
     delete api.capabilityInvoke;
-    expect(await session.invokePageAction("flare.wallet", "flare.wallet.page.confirm", "pay", { userGesture: true }))
+    expect(await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { userGesture: true }))
       .toEqual({ kind: "declined", reason: "unavailable" });
   });
   it("opens the pay action's continuation page once the engine confirmed the payment", async () => {
     const api = port(); const opened: unknown[] = [];
     api.invokePageAction = async () => ({ kind: "operation", response: { success: true, data: { confirmation: order } }, confirmation: order });
-    api.capabilityInvoke = async () => ({ kind: "host", target: { kind: "page", page: "flare.wallet.page.result" }, payload: { commandId: "cmd-1" } });
+    api.capabilityInvoke = async () => ({ kind: "host", target: { kind: "page", page: "plugin.sample.page.result" }, payload: { commandId: "cmd-1" } });
     const session = new PluginUiSession(api, "web", () => "zh-CN", undefined, (target, args) => { opened.push([target, args]); });
-    const outcome = await session.invokePageAction("flare.wallet", "flare.wallet.page.confirm", "pay", { conversationId: "c-1", userGesture: true });
+    const outcome = await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { conversationId: "c-1", userGesture: true });
     expect(outcome.kind).toBe("host");
-    expect(opened).toEqual([[{ pluginId: "flare.wallet", page: "flare.wallet.page.result", conversationId: "c-1" }, { commandId: "cmd-1" }]]);
+    expect(opened).toEqual([[{ pluginId: "plugin.sample", page: "plugin.sample.page.result", conversationId: "c-1" }, { commandId: "cmd-1" }]]);
     // A cancelled confirmation opens nothing.
     api.capabilityInvoke = async () => ({ kind: "cancelled" });
-    expect(await session.invokePageAction("flare.wallet", "flare.wallet.page.confirm", "pay", { userGesture: true }))
+    expect(await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { userGesture: true }))
       .toEqual({ kind: "declined", reason: "cancelled" });
     expect(opened).toHaveLength(1);
   });
@@ -363,11 +363,11 @@ describe("plugin host capabilities through the engine", () => {
     api.invokePageAction = async () => ({ kind: "host", target: { kind: "native", capability: "documentCapture", params: { side: "front" }, into: "front" }, payload: {} });
     api.capabilityInvoke = async (request) => { asked.push({ ...request }); return { kind: "input", input: "front", value: { fileId: "file:f-1" } }; };
     const session = new PluginUiSession(api, "web", () => "en-US");
-    const outcome = await session.invokePageAction("flare.realname", "flare.realname.page.documents", "captureFront",
+    const outcome = await session.invokePageAction("plugin.docs", "plugin.docs.page.documents", "captureFront",
       { userGesture: true, data: { application: { applicationId: "a-1" } }, formValues: { back: null }, arguments: { applicationId: "a-1" } });
     expect(outcome).toEqual({ kind: "input", input: "front", value: { fileId: "file:f-1" } });
-    expect(asked[0]).toEqual({ pluginId: "flare.realname", capability: "documentCapture", params: { side: "front" }, into: "front", platform: "web",
-      locale: "en-US", page: { pluginId: "flare.realname", page: "flare.realname.page.documents" }, arguments: { applicationId: "a-1" },
+    expect(asked[0]).toEqual({ pluginId: "plugin.docs", capability: "documentCapture", params: { side: "front" }, into: "front", platform: "web",
+      locale: "en-US", page: { pluginId: "plugin.docs", page: "plugin.docs.page.documents" }, arguments: { applicationId: "a-1" },
       data: { application: { applicationId: "a-1" } }, formValues: { back: null }, userGesture: true });
   });
   it("reads a refusal, a cancel and anything unknown as declined", async () => {

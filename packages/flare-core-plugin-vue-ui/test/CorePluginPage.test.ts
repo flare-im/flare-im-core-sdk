@@ -15,10 +15,10 @@ import type { NativePluginBridge, PluginNativeContext, PluginUiPort } from "@fla
 import { CorePluginPage, corePluginPageEntry, provideCorePluginNativeBridge, type CorePluginPageEntry } from "../src/index";
 import { fakePort } from "./support";
 
-const root: CorePluginPageEntry = { pluginId: "flare.redpacket", page: "flare.redpacket.wallet", title: "Wallet" };
-/** The wallet page as the core resolves it: its view, the data a page action binds over, and a next page. */
+const root: CorePluginPageEntry = { pluginId: "plugin.example", page: "plugin.example.demo", title: "Demo" };
+/** The demo page as the core resolves it: its view, the data a page action binds over, and a next page. */
 const page = (extra: Record<string, unknown> = {}) => ({
-  available: true, title: "Wallet", fields: [{ label: "Balance", value: "¥12.30" }], actions: [{ id: "history", label: "History" }],
+  available: true, title: "Demo", fields: [{ label: "Balance", value: "¥12.30" }], actions: [{ id: "history", label: "History" }],
   data: { balanceText: "¥12.30" }, nextCursor: "c2", ...extra,
 });
 
@@ -76,7 +76,7 @@ async function openStack(kinds: Kind[], props: Record<string, unknown> = {}) {
   const at = (request: Record<string, unknown>) => Number(String(request.page).slice(1));
   const port = pagePort(async (request) => page({ nextCursor: null, ...kindViews[kinds[at(request)]] }),
     async (request) => ({ kind: "host", target: { kind: "page", page: `p${at(request) + 1}` }, payload: {} }));
-  const rendered = render(port, { root: { pluginId: root.pluginId, page: "p0", title: "Wallet", conversationId: "chat-1" }, ...props });
+  const rendered = render(port, { root: { pluginId: root.pluginId, page: "p0", title: "Demo", conversationId: "chat-1" }, ...props });
   await flushPromises();
   for (let next = 1; next < kinds.length; next++) {
     rendered.host().vm.$emit("action", "next", { page: rendered.host().props("page"), data: {} });
@@ -132,13 +132,13 @@ describe("CorePluginPage", () => {
     expect(wrapper.get("[data-custom-content]").text()).toBe("Correct amount");
   });
   it("continues an explicit navigation into its host-approved prompt once, in the destination context", async () => {
-    const prompt = vi.fn(() => ({ actionId: "authorize", operation: "wallet.prompt" }));
+    const prompt = vi.fn(() => ({ actionId: "authorize", operation: "demo.prompt" }));
     const invoke = vi.fn(async (request: Record<string, unknown>) => request.page === root.page
-      ? { kind: "host", target: { kind: "page", pluginId: "wallet", page: "checkout" }, payload: { intentId: "intent" } }
+      ? { kind: "host", target: { kind: "page", pluginId: "demo", page: "checkout" }, payload: { intentId: "intent" } }
       : { kind: "operation", response: { success: false } });
     const port = pagePort(async request => page(request.page === "checkout" ? {
       data: { intentId: "intent", amount: "1.00" },
-      actions: [{ id: "authorize", label: "Continue", target: { kind: "operation", operation: "wallet.prompt" } }],
+      actions: [{ id: "authorize", label: "Continue", target: { kind: "operation", operation: "demo.prompt" } }],
     } : {}), invoke);
     const { host } = render(port, { promptOnNavigate: prompt, omitVisible: true });
     await flushPromises();
@@ -147,7 +147,7 @@ describe("CorePluginPage", () => {
     host().vm.$emit("action", "prepare", { page: host().props("page"), data: {} });
     await flushPromises();
     expect(invoke).toHaveBeenCalledTimes(2);
-    expect(invoke).toHaveBeenLastCalledWith(expect.objectContaining({ pluginId: "wallet", page: "checkout", actionId: "authorize",
+    expect(invoke).toHaveBeenLastCalledWith(expect.objectContaining({ pluginId: "demo", page: "checkout", actionId: "authorize",
       data: { intentId: "intent", amount: "1.00" }, userGesture: true }));
     host().vm.$emit("refresh"); await flushPromises();
     host().vm.$emit("back"); await flushPromises();
@@ -158,12 +158,12 @@ describe("CorePluginPage", () => {
   it.each([
     { actions: [] },
     { actions: [{ id: "authorize", label: "Continue", target: { kind: "operation", operation: "other.operation" } }] },
-    { actions: [{ id: "authorize", label: "Continue", target: { kind: "operation", operation: "wallet.prompt" }, form: ["amount"] }] },
-    { actions: [{ id: "authorize", label: "Continue", target: { kind: "operation", operation: "wallet.prompt" }, confirm: "Are you sure?" }] },
+    { actions: [{ id: "authorize", label: "Continue", target: { kind: "operation", operation: "demo.prompt" }, form: ["amount"] }] },
+    { actions: [{ id: "authorize", label: "Continue", target: { kind: "operation", operation: "demo.prompt" }, confirm: "Are you sure?" }] },
   ])("keeps unavailable, changed or additional-consent actions manual: %j", async ({ actions }) => {
     const invoke = vi.fn(async () => ({ kind: "host", target: { kind: "page", page: "checkout" }, payload: {} }));
     const port = pagePort(async request => page(request.page === "checkout" ? { actions } : {}), invoke);
-    const { host } = render(port, { promptOnNavigate: () => ({ actionId: "authorize", operation: "wallet.prompt" }) });
+    const { host } = render(port, { promptOnNavigate: () => ({ actionId: "authorize", operation: "demo.prompt" }) });
     await flushPromises();
     host().vm.$emit("action", "prepare", { page: host().props("page"), data: {} }); await flushPromises();
     expect(invoke).toHaveBeenCalledOnce();
@@ -212,11 +212,11 @@ describe("CorePluginPage", () => {
     const pending = deferred<unknown>();
     const invoke = vi.fn(async () => ({ kind: "host", target: { kind: "page", page: "checkout" }, payload: {} }));
     const port = pagePort(async request => request.page === "checkout" ? pending.promise : page(), invoke);
-    const { host, rootRef } = render(port, { promptOnNavigate: () => ({ actionId: "authorize", operation: "wallet.prompt" }) });
+    const { host, rootRef } = render(port, { promptOnNavigate: () => ({ actionId: "authorize", operation: "demo.prompt" }) });
     await flushPromises();
     host().vm.$emit("action", "prepare", { page: host().props("page"), data: {} }); await flushPromises();
     rootRef.value = { ...root }; await flushPromises();
-    pending.resolve(page({ actions: [{ id: "authorize", label: "Continue", target: { kind: "operation", operation: "wallet.prompt" } }] }));
+    pending.resolve(page({ actions: [{ id: "authorize", label: "Continue", target: { kind: "operation", operation: "demo.prompt" } }] }));
     await flushPromises();
     expect(invoke).toHaveBeenCalledOnce();
     expect(host().props("page")).toEqual({ pluginId: root.pluginId, page: root.page });
@@ -296,7 +296,7 @@ describe("CorePluginPage", () => {
   it("finishes the owning flow after a nested payment page posts, without popping a single page or reloading", async () => {
     const posted = { conversationId: "chat-1", serverMsgId: "srv-1", clientMsgId: "client-1" };
     const invoke = vi.fn()
-      .mockResolvedValueOnce({ kind: "host", target: { kind: "page", pluginId: "flare.wallet", page: "wallet.authorize" }, conversationId: "chat-1", payload: { paymentId: "pay-1" } })
+      .mockResolvedValueOnce({ kind: "host", target: { kind: "page", pluginId: "plugin.sample", page: "demo.authorize" }, conversationId: "chat-1", payload: { paymentId: "pay-1" } })
       .mockResolvedValueOnce({ kind: "operation", response: { success: true, data: { posted } } });
     const port = pagePort(async () => page(), invoke);
     const onPosted = vi.fn();
@@ -304,7 +304,7 @@ describe("CorePluginPage", () => {
     await flushPromises();
     host().vm.$emit("action", "authorize", { page: host().props("page"), data: {} });
     await flushPromises();
-    expect(host().props("page")).toEqual({ pluginId: "flare.wallet", page: "wallet.authorize" });
+    expect(host().props("page")).toEqual({ pluginId: "plugin.sample", page: "demo.authorize" });
     expect(onPosted).not.toHaveBeenCalled();
     host().vm.$emit("action", "commit", { page: host().props("page"), data: {} });
     await flushPromises();
@@ -380,9 +380,9 @@ describe("CorePluginPage", () => {
     expect(port.pluginPage).not.toHaveBeenCalled();
     portRef.value = port;
     await flushPromises();
-    expect(calls(port)).toEqual([{ pluginId: "flare.redpacket", page: "flare.redpacket.wallet", platform: "web", locale: "en-US" }]);
-    expect(host().props()).toMatchObject({ page: { pluginId: "flare.redpacket", page: "flare.redpacket.wallet" }, title: "Wallet", loading: false,
-      back: true, view: { title: "Wallet", data: { balanceText: "¥12.30" }, nextCursor: "c2" } });
+    expect(calls(port)).toEqual([{ pluginId: "plugin.example", page: "plugin.example.demo", platform: "web", locale: "en-US" }]);
+    expect(host().props()).toMatchObject({ page: { pluginId: "plugin.example", page: "plugin.example.demo" }, title: "Demo", loading: false,
+      back: true, view: { title: "Demo", data: { balanceText: "¥12.30" }, nextCursor: "c2" } });
   });
 
   it("loads more with the cursor and the shown page, filters from the first page, refreshes with the shown page", async () => {
@@ -404,7 +404,7 @@ describe("CorePluginPage", () => {
     expect(host().props("filters")).toEqual({ kind: "claim" });
     host().vm.$emit("refresh");
     await flushPromises();
-    expect(calls(port)[3]).toMatchObject({ refresh: true, previous: expect.objectContaining({ title: "Wallet" }), filters: { kind: "claim" } });
+    expect(calls(port)[3]).toMatchObject({ refresh: true, previous: expect.objectContaining({ title: "Demo" }), filters: { kind: "claim" } });
     expect(calls(port)[3]).not.toHaveProperty("cursor");
     expect(calls(port)).toHaveLength(4);
   });
@@ -464,7 +464,7 @@ describe("CorePluginPage", () => {
     expect(calls(port)).toHaveLength(count);
     failed.reject(new Error("filter unavailable"));
     await flushPromises();
-    expect(host().props()).toMatchObject({ filters: {direction: "income"}, refreshing: false, view: {title: "Wallet"}, error: "The page didn't load" });
+    expect(host().props()).toMatchObject({ filters: {direction: "income"}, refreshing: false, view: {title: "Demo"}, error: "The page didn't load" });
   });
 
   it("clears only read errors on a paging retry, preserving financial form errors and settlement", async () => {
@@ -496,13 +496,13 @@ describe("CorePluginPage", () => {
 
   it.each(["formErrors", "reject", "navigate"])("keeps a new route's financial action locked when an old action settles (%s)", async (kind) => {
     const old = deferred<unknown>(), current = deferred<unknown>();
-    const port = pagePort(async () => page(), async () => ({kind: "host", target: {kind: "page", page: "wallet.detail"}, payload: {walletId: "original"}}));
+    const port = pagePort(async () => page(), async () => ({kind: "host", target: {kind: "page", page: "demo.detail"}, payload: {demoId: "original"}}));
     const {host} = render(port);
     await flushPromises();
     host().vm.$emit("action", "detail", {page: {pluginId: root.pluginId, page: root.page}});
     await flushPromises();
     port.invokePageAction.mockImplementationOnce(() => old.promise);
-    host().vm.$emit("action", "oldSubmit", {page: {pluginId: root.pluginId, page: "wallet.detail"}, formValues: {amount: "1"}});
+    host().vm.$emit("action", "oldSubmit", {page: {pluginId: root.pluginId, page: "demo.detail"}, formValues: {amount: "1"}});
     await flushPromises();
     host().vm.$emit("back");
     await flushPromises();
@@ -556,24 +556,24 @@ describe("CorePluginPage", () => {
   });
 
   it("shows an uncovered page's last view at once and re-reads it quietly on back", async () => {
-    let wallet = 1;
-    const port = pagePort(async (request) => request.page === "acme.task.board" ? page({ title: "Board" }) : page({ title: `Wallet ${wallet}` }),
+    let demo = 1;
+    const port = pagePort(async (request) => request.page === "acme.task.board" ? page({ title: "Board" }) : page({ title: `Demo ${demo}` }),
       async () => ({ kind: "host", target: { kind: "page", page: "acme.task.board" }, payload: {} }));
     const { host } = render(port);
     await flushPromises();
     host().vm.$emit("action", "history", { page: { pluginId: root.pluginId, page: root.page }, data: {} });
     await flushPromises();
-    wallet = 2;
+    demo = 2;
     const reread = deferred<unknown>();
     port.pluginPage.mockImplementationOnce(() => reread.promise);
     host().vm.$emit("back");
     await nextTick();
-    // The wallet is back on screen while it is read again, never a blank first load.
-    expect(host().props()).toMatchObject({ page: { page: root.page }, view: { title: "Wallet 1" }, loading: false, refreshing: true });
+    // The demo is back on screen while it is read again, never a blank first load.
+    expect(host().props()).toMatchObject({ page: { page: root.page }, view: { title: "Demo 1" }, loading: false, refreshing: true });
     expect(calls(port).at(-1)).toMatchObject({ page: root.page, refresh: true });
-    reread.resolve(page({ title: "Wallet 2" }));
+    reread.resolve(page({ title: "Demo 2" }));
     await flushPromises();
-    expect(host().props()).toMatchObject({ view: { title: "Wallet 2" }, refreshing: false });
+    expect(host().props()).toMatchObject({ view: { title: "Demo 2" }, refreshing: false });
   });
 
   describe("done (§12.1, plugin-refresh-vectors doneTarget)", () => {
@@ -636,12 +636,12 @@ describe("CorePluginPage", () => {
     expect(await refusal({ kind: "operation", response: { success: false, data: { errorCode: "PAYMENT_PASSWORD_INVALID" } } })).toBe("Wrong payment password");
     expect(await refusal({ kind: "operation", response: { success: false, error: "sdk.plugin.rate_limited" } })).toBe("Too many tries");
     expect(await refusal({ kind: "host", target: { kind: "native", capability: "reauthenticate" }, payload: {} })).toBe("Too many tries");
-    expect(await refusal({ kind: "operation", response: { success: false, data: { errorCode: "WALLET_FROZEN" } } }))
+    expect(await refusal({ kind: "operation", response: { success: false, data: { errorCode: "PLUGIN_EXAMPLE_FROZEN" } } }))
       .toBe("Plugin command rejected. Check permission and business state.");
     // The plugin's own words for the code come first, over the host's mapping and the kit's line.
     expect(await refusal({ kind: "operation", response: { success: false, data: { errorCode: "PAYMENT_PASSWORD_INVALID" } }, message: "该证件号已被其他账号使用" }))
       .toBe("该证件号已被其他账号使用");
-    expect(await refusal({ kind: "operation", response: { success: false, data: { errorCode: "WALLET_FROZEN" } }, message: "Account frozen" }))
+    expect(await refusal({ kind: "operation", response: { success: false, data: { errorCode: "PLUGIN_EXAMPLE_FROZEN" } }, message: "Account frozen" }))
       .toBe("Account frozen");
   });
 
@@ -665,7 +665,7 @@ describe("CorePluginPage", () => {
       actions: [{ id: known ? "ack" : "retry", label: known ? "Acknowledge result" : "Retry original" }] }),
     async () => {
       known = true;
-      return { kind: "operation", response: { success: false, data: { errorCode: "WALLET_REJECTED" } } };
+      return { kind: "operation", response: { success: false, data: { errorCode: "PLUGIN_EXAMPLE_REJECTED" } } };
     });
     const { host } = render(port);
     await flushPromises();
@@ -678,15 +678,15 @@ describe("CorePluginPage", () => {
   });
 
   it("pushes the page a target opens with its own plugin and the payload as arguments; back pops it, then leaves", async () => {
-    const port = pagePort(async (request) => page({ title: request.page === "acme.task.board" ? "Board" : "Wallet" }),
+    const port = pagePort(async (request) => page({ title: request.page === "acme.task.board" ? "Board" : "Demo" }),
       async () => ({ kind: "host", target: { kind: "page", page: "acme.task.board" }, payload: { boardId: "b1" } }));
     const { host, onBack } = render(port);
     await flushPromises();
     host().vm.$emit("action", "history", { page: { pluginId: root.pluginId, page: root.page }, data: {} });
     await flushPromises();
     // The target is the page of the plugin whose page ran the action.
-    expect(calls(port).at(-1)).toMatchObject({ pluginId: "flare.redpacket", page: "acme.task.board", arguments: { boardId: "b1" } });
-    expect(host().props()).toMatchObject({ page: { pluginId: "flare.redpacket", page: "acme.task.board" }, title: "Wallet" });
+    expect(calls(port).at(-1)).toMatchObject({ pluginId: "plugin.example", page: "acme.task.board", arguments: { boardId: "b1" } });
+    expect(host().props()).toMatchObject({ page: { pluginId: "plugin.example", page: "acme.task.board" }, title: "Demo" });
     host().vm.$emit("back");
     await flushPromises();
     expect(host().props("page")).toEqual({ pluginId: root.pluginId, page: root.page });
@@ -697,17 +697,17 @@ describe("CorePluginPage", () => {
   });
 
   it("replaces the shown page with a chosen tab, keeping its arguments and adding no back step", async () => {
-    const records: CorePluginPageEntry = { pluginId: "flare.redpacket", page: "flare.redpacket.page.received", title: "Red packets", args: { scope: "me" } };
+    const records: CorePluginPageEntry = { pluginId: "plugin.example", page: "plugin.example.page.received", title: "Red packets", args: { scope: "me" } };
     const port = pagePort(async (request) => page({ nextCursor: null, tabs: [
-      { page: "flare.redpacket.page.received", label: "Received", selected: request.page === "flare.redpacket.page.received" },
-      { page: "flare.redpacket.page.sent", label: "Sent", selected: request.page === "flare.redpacket.page.sent" }] }));
+      { page: "plugin.example.page.received", label: "Received", selected: request.page === "plugin.example.page.received" },
+      { page: "plugin.example.page.sent", label: "Sent", selected: request.page === "plugin.example.page.sent" }] }));
     const { host, onBack } = render(port, { root: records });
     await flushPromises();
     expect(host().props("view")?.tabs?.[0]).toMatchObject({ selected: true });
-    host().vm.$emit("tab", "flare.redpacket.page.sent");
+    host().vm.$emit("tab", "plugin.example.page.sent");
     await flushPromises();
-    expect(calls(port).at(-1)).toMatchObject({ pluginId: "flare.redpacket", page: "flare.redpacket.page.sent", arguments: { scope: "me" } });
-    expect(host().props("page")).toEqual({ pluginId: "flare.redpacket", page: "flare.redpacket.page.sent" });
+    expect(calls(port).at(-1)).toMatchObject({ pluginId: "plugin.example", page: "plugin.example.page.sent", arguments: { scope: "me" } });
+    expect(host().props("page")).toEqual({ pluginId: "plugin.example", page: "plugin.example.page.sent" });
     expect(host().props("view")?.tabs?.[1]).toMatchObject({ selected: true });
     // The tab took the root's place: back leaves.
     host().vm.$emit("back");
@@ -803,14 +803,14 @@ describe("CorePluginPage", () => {
     const port = pagePort(async () => page());
     const { host } = render(port);
     await flushPromises();
-    host().vm.$emit("qrRefresh", { operation: "flare.wallet.receive_code", valuePath: "/code" });
+    host().vm.$emit("qrRefresh", { operation: "plugin.sample.receive_code", valuePath: "/code" });
     await flushPromises();
-    expect(port.dispatch).toHaveBeenCalledWith({ capabilityId: "flare.wallet.receive_code", payload: {} });
+    expect(port.dispatch).toHaveBeenCalledWith({ capabilityId: "plugin.sample.receive_code", payload: {} });
     expect(calls(port)).toHaveLength(2);
     expect(calls(port)[1]).toMatchObject({ refresh: true });
     // A refused query keeps the shown page.
     port.dispatch.mockRejectedValueOnce(new Error("denied"));
-    host().vm.$emit("qrRefresh", { operation: "flare.wallet.receive_code", valuePath: "/code" });
+    host().vm.$emit("qrRefresh", { operation: "plugin.sample.receive_code", valuePath: "/code" });
     await flushPromises();
     expect(calls(port)).toHaveLength(2);
   });
@@ -904,7 +904,7 @@ describe("CorePluginPage", () => {
     const response = () => new Response(new Uint8Array([1, 2]), { headers: { "content-type": "image/png" } });
     request.mockResolvedValueOnce(response());
     const port = pagePort(async () => page(), async () => ({ kind: "operation", response: {
-      success: true, data: { readUrl: "http://127.0.0.1:56200/private/realname/owner-materials/a/b?grant=synthetic" },
+      success: true, data: { readUrl: "http://127.0.0.1:56200/private/docs/owner-materials/a/b?grant=synthetic" },
     } }));
     try {
       const { host, visibleRef } = render(port);

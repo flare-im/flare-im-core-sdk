@@ -5,13 +5,13 @@ import { FlareEmptyState, FlareSettingsList, FlareUiProvider } from "@flare-im/v
 import ConsentList, { type CorePluginConsentPort } from "../src/CorePluginConsentList.vue";
 
 const texts = { empty: "No saved permissions", revokeTitle: "Revoke permission", revokeDescription: "Ask again next time", revoke: "Revoke", failed: "Could not update permissions" };
-const consent = { pluginId: "test.wallet", capability: "documentCapture", level: 0 };
+const consent = { pluginId: "test.demo", capability: "documentCapture", level: 0 };
 const mounted: ReturnType<typeof mount>[] = [];
 afterEach(() => { mounted.splice(0).forEach(w => w.unmount()); });
 function render(initial: CorePluginConsentPort | null) {
   const port = shallowRef(initial);
   const wrapper = mount(defineComponent({ setup: () => () => h(FlareUiProvider, { locale: "en-US" }, {
-    default: () => h(ConsentList, { port: port.value, texts, pluginName: () => "Wallet" }),
+    default: () => h(ConsentList, { port: port.value, texts, pluginName: () => "Demo" }),
   }) }), { attachTo: document.body });
   mounted.push(wrapper);
   return { wrapper, port };

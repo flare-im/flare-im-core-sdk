@@ -25,7 +25,7 @@ const contracts = [
 ];
 
 const focusedReferenceSurfaces = [
-  ["../flare-im-core-examples/shared/vue-reference/ReferenceApp.vue", [/id:\s*"contacts"/, /id:\s*"groups"/, /Flare(?:Contact|Friend|Group|Relation)/]],
+  ["../flare-im-core-examples/shared/vue-reference/ReferenceApp.vue", [/id:\s*"contacts"/, /id:\s*"groups"/, /Flare(?:Contact|Group|Relation)/]],
   ["../flare-im-core-examples/apps/flare-core-web-app/src/router.ts", [/contacts/, /groups/]],
   ["../flare-im-core-examples/apps/flare-core-tauri-app/src/router.ts", [/contacts/, /groups/]],
   ["../flare-im-core-examples/apps/flare-core-flutter-app/lib/interface/shell/workbench_shell.dart", [/id:\s*'contacts'/, /id:\s*'groups'/]],

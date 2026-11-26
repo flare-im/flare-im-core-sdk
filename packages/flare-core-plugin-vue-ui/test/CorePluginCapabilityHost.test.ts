@@ -24,7 +24,7 @@ function render(props: Record<string, unknown> = {}, recorder?: FlareVoiceRecord
     useFlareI18nProvider("en-US");
     if (recorder) provideFlareVoiceRecorder(recorder);
     return () => h(CorePluginCapabilityHost as Component, { requests: hub.requests, complete, paymentPasswordLabel: "Payment PIN",
-      pluginName: (id: string) => (id === "flare.wallet" ? "Wallet" : undefined), ...props });
+      pluginName: (id: string) => (id === "plugin.sample" ? "Demo" : undefined), ...props });
   } }), { attachTo: document.body });
   mounted.push(wrapper);
   return { wrapper, hub, complete };
@@ -41,10 +41,10 @@ describe("CorePluginCapabilityHost", () => {
 
   it("answers consent with the viewer's decision as it is, with the plugin's name", async () => {
     const { wrapper, hub, complete } = render();
-    hub.announce({ requestId: 7, method: "consent", request: { pluginId: "flare.wallet", pluginVersion: "0.6.0", capability: "paymentConfirmation" } });
+    hub.announce({ requestId: 7, method: "consent", request: { pluginId: "plugin.sample", pluginVersion: "0.6.0", capability: "paymentConfirmation" } });
     await flushPromises();
     const consent = wrapper.getComponent(FlareCapabilityConsent);
-    expect(consent.props("pluginName")).toBe("Wallet");
+    expect(consent.props("pluginName")).toBe("Demo");
     expect(consent.props("capability")).toBe("paymentConfirmation");
     consent.vm.$emit("decide", "once");
     await flushPromises();
@@ -54,14 +54,14 @@ describe("CorePluginCapabilityHost", () => {
 
   it("hands a captured document photo to the page once, then answers the file", async () => {
     const { wrapper, hub, complete } = render();
-    hub.announce({ requestId: 4, method: "captureDocument", request: { pluginId: "flare.realname", side: "back" } });
+    hub.announce({ requestId: 4, method: "captureDocument", request: { pluginId: "plugin.docs", side: "back" } });
     await flushPromises();
     wrapper.getComponent(FlareDocumentCapture).vm.$emit("done", { fileName: "back.jpg", contentType: "image/jpeg", bytes: new Uint8Array([1, 2, 3]) });
     await flushPromises();
-    const photo = takeCapturedPhoto("flare.realname", "back");
+    const photo = takeCapturedPhoto("plugin.docs", "back");
     expect(photo?.type).toBe("image/jpeg");
     expect(photo?.size).toBe(3);
-    expect(takeCapturedPhoto("flare.realname", "back")).toBeUndefined();
+    expect(takeCapturedPhoto("plugin.docs", "back")).toBeUndefined();
     expect(complete).toHaveBeenCalledWith(4, { file: { fileName: "back.jpg", contentType: "image/jpeg", bytes: [1, 2, 3] } });
   });
 
@@ -81,8 +81,8 @@ describe("CorePluginCapabilityHost", () => {
   it("confirms a payment with the six-digit password as the proof and keeps nothing", async () => {
     const { wrapper, hub, complete } = render();
     const order = { orderId: "o-1", amount: "12.50", currency: "CNY", payee: "Alice", title: "Transfer", expiresAtMs: Date.now() + 600000,
-      operation: "flare.wallet.payments.confirm" };
-    hub.announce({ requestId: 9, method: "confirmPayment", request: { pluginId: "flare.wallet", order } });
+      operation: "plugin.sample.payments.confirm" };
+    hub.announce({ requestId: 9, method: "confirmPayment", request: { pluginId: "plugin.sample", order } });
     await flushPromises();
     const sheet = wrapper.getComponent(FlarePaymentConfirmation);
     expect(sheet.props("order")).toMatchObject({ orderId: "o-1", amount: "12.50", payee: "Alice" });
@@ -108,7 +108,7 @@ describe("CorePluginCapabilityHost", () => {
       field.dispatchEvent(new Event("input"));
       await flushPromises();
     };
-    hub.announce({ requestId: 20, method: "confirmPayment", request: { pluginId: "flare.redpacket", order, reportsOutcome: true } });
+    hub.announce({ requestId: 20, method: "confirmPayment", request: { pluginId: "plugin.example", order, reportsOutcome: true } });
     await flushPromises();
     // The credential slot is the kit's six cells; five digits keep confirm off.
     expect(wrapper.findComponent(FlarePinInput).exists()).toBe(true);
@@ -125,7 +125,7 @@ describe("CorePluginCapabilityHost", () => {
     await flushPromises();
     expect(complete).toHaveBeenCalledTimes(1);
     // The provider refused it: the engine asks again for the same order, with why.
-    hub.announce({ requestId: 21, method: "confirmPayment", request: { pluginId: "flare.redpacket", order, reportsOutcome: true,
+    hub.announce({ requestId: 21, method: "confirmPayment", request: { pluginId: "plugin.example", order, reportsOutcome: true,
       error: { key: "sdk.plugin.rejected", code: "PAYMENT_PASSWORD_INVALID" } } });
     await flushPromises();
     const sheet = wrapper.getComponent(FlarePaymentConfirmation);
@@ -138,10 +138,10 @@ describe("CorePluginCapabilityHost", () => {
     expect(complete).toHaveBeenLastCalledWith(21, { confirmation: { method: "paymentPassword", password: "654321" } });
     expect(wrapper.getComponent(FlarePaymentConfirmation).props("error")).toBeUndefined();
     // A notice for another order changes nothing; the one for this order closes the sheet, unanswered.
-    hub.announce({ requestId: 22, method: "paymentSettled", request: { pluginId: "flare.redpacket", orderId: "o-other" } });
+    hub.announce({ requestId: 22, method: "paymentSettled", request: { pluginId: "plugin.example", orderId: "o-other" } });
     await flushPromises();
     expect(wrapper.findComponent(FlarePaymentConfirmation).exists()).toBe(true);
-    hub.announce({ requestId: 23, method: "paymentSettled", request: { pluginId: "flare.redpacket", orderId: "o-7" } });
+    hub.announce({ requestId: 23, method: "paymentSettled", request: { pluginId: "plugin.example", orderId: "o-7" } });
     await flushPromises();
     expect(wrapper.findComponent(FlarePaymentConfirmation).exists()).toBe(false);
     expect(complete).toHaveBeenCalledTimes(2);
@@ -151,42 +151,42 @@ describe("CorePluginCapabilityHost", () => {
     const errorText = () => "Wrong PIN";
     const { wrapper, hub } = render({ errorText });
     const order = { orderId: "o-8", amount: "1", currency: "CNY", payee: "Bob", title: "Gift", expiresAtMs: Date.now() + 600000 };
-    hub.announce({ requestId: 30, method: "confirmPayment", request: { pluginId: "flare.wallet", order, reportsOutcome: true,
+    hub.announce({ requestId: 30, method: "confirmPayment", request: { pluginId: "plugin.sample", order, reportsOutcome: true,
       error: { key: "sdk.plugin.rejected", code: "PAYMENT_PASSWORD_INVALID", message: "支付密码错误，请重新输入" } } });
     await flushPromises();
     expect(wrapper.getComponent(FlarePaymentConfirmation).props("error")).toBe("支付密码错误，请重新输入");
   });
 
   it("names the plugin the order is for when the host knows it, else the requesting plugin", async () => {
-    const names: Record<string, string> = { "flare.wallet": "Wallet", "acme.gift": "Gift box" };
+    const names: Record<string, string> = { "plugin.sample": "Demo", "acme.gift": "Gift box" };
     const { wrapper, hub } = render({ pluginName: (id: string) => names[id] });
     const order = { orderId: "o-9", amount: "1", currency: "CNY", payee: "Bob", title: "Gift", expiresAtMs: Date.now() + 600000 };
-    hub.announce({ requestId: 40, method: "confirmPayment", request: { pluginId: "flare.wallet", order: { ...order, requestedBy: "acme.gift" } } });
+    hub.announce({ requestId: 40, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { ...order, requestedBy: "acme.gift" } } });
     await flushPromises();
     expect(wrapper.getComponent(FlarePaymentConfirmation).props("pluginName")).toBe("Gift box");
     wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("cancel");
-    hub.announce({ requestId: 41, method: "confirmPayment", request: { pluginId: "flare.wallet", order: { ...order, orderId: "o-10", requestedBy: "acme.unknown" } } });
+    hub.announce({ requestId: 41, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { ...order, orderId: "o-10", requestedBy: "acme.unknown" } } });
     await flushPromises();
-    expect(wrapper.getComponent(FlarePaymentConfirmation).props("pluginName")).toBe("Wallet");
+    expect(wrapper.getComponent(FlarePaymentConfirmation).props("pluginName")).toBe("Demo");
   });
 
   it("shows a short balance formatted, and top up answers cancelled then opens the page of the requesting plugin", async () => {
     const openPage = vi.fn();
     const { wrapper, hub, complete } = render({ onOpenPage: openPage });
     const order = { orderId: "o-5", amount: "26.64", currency: "CNY", payee: "Red packet", title: "Lucky", expiresAtMs: Date.now() + 600000,
-      shortfall: "6.64", topUp: { kind: "page", page: "flare.wallet.page.recharge" } };
-    hub.announce({ requestId: 11, method: "confirmPayment", request: { pluginId: "flare.redpacket", order } });
+      shortfall: "6.64", topUp: { kind: "page", page: "plugin.sample.page.recharge" } };
+    hub.announce({ requestId: 11, method: "confirmPayment", request: { pluginId: "plugin.example", order } });
     await flushPromises();
     expect(wrapper.getComponent(FlarePaymentConfirmation).props("shortfall")).toBe("¥6.64");
     wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("topUp");
     await flushPromises();
     expect(complete).toHaveBeenCalledWith(11, { cancelled: true });
     // No pluginId on the target: the plugin that asked for the payment.
-    expect(openPage).toHaveBeenCalledWith({ pluginId: "flare.redpacket", page: "flare.wallet.page.recharge" });
+    expect(openPage).toHaveBeenCalledWith({ pluginId: "plugin.example", page: "plugin.sample.page.recharge" });
     expect(complete.mock.invocationCallOrder[0]).toBeLessThan(openPage.mock.invocationCallOrder[0]);
     expect(wrapper.findComponent(FlarePaymentConfirmation).exists()).toBe(false);
     // Without the engine's shortfall nothing is short, and a zero or malformed one is ignored.
-    hub.announce({ requestId: 12, method: "confirmPayment", request: { pluginId: "flare.wallet", order: { ...order, orderId: "o-6", shortfall: "0.00", topUp: undefined } } });
+    hub.announce({ requestId: 12, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { ...order, orderId: "o-6", shortfall: "0.00", topUp: undefined } } });
     await flushPromises();
     expect(wrapper.getComponent(FlarePaymentConfirmation).props("shortfall")).toBeUndefined();
   });
@@ -194,8 +194,8 @@ describe("CorePluginCapabilityHost", () => {
   it("keeps an expired payment open until the viewer starts again, then answers cancelled once", async () => {
     const { wrapper, hub, complete } = render();
     const order = { orderId: "o-2", amount: "1", currency: "CNY", payee: "Bob", title: "Gift", expiresAtMs: Date.now() + 600000 };
-    hub.announce({ requestId: 4, method: "confirmPayment", request: { pluginId: "flare.wallet", order } });
-    hub.announce({ requestId: 6, method: "confirmPayment", request: { pluginId: "flare.wallet", order: { ...order, orderId: "o-4" } } });
+    hub.announce({ requestId: 4, method: "confirmPayment", request: { pluginId: "plugin.sample", order } });
+    hub.announce({ requestId: 6, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { ...order, orderId: "o-4" } } });
     await flushPromises();
     // §4.3: expiry leaves the panel in the kit's expired state; nothing is answered yet.
     wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("expire");
@@ -213,11 +213,11 @@ describe("CorePluginCapabilityHost", () => {
   it("cancels a payment the viewer backs out of, and refuses an order it cannot show", async () => {
     const { wrapper, hub, complete } = render();
     const order = { orderId: "o-2", amount: "1", currency: "CNY", payee: "Bob", title: "Gift", expiresAtMs: Date.now() + 600000 };
-    hub.announce({ requestId: 4, method: "confirmPayment", request: { pluginId: "flare.wallet", order } });
+    hub.announce({ requestId: 4, method: "confirmPayment", request: { pluginId: "plugin.sample", order } });
     await flushPromises();
     wrapper.getComponent(FlarePaymentConfirmation).vm.$emit("cancel");
     await flushPromises();
-    hub.announce({ requestId: 5, method: "confirmPayment", request: { pluginId: "flare.wallet", order: { orderId: "o-3" } } });
+    hub.announce({ requestId: 5, method: "confirmPayment", request: { pluginId: "plugin.sample", order: { orderId: "o-3" } } });
     await flushPromises();
     expect(complete.mock.calls).toEqual([[4, { cancelled: true }], [5, { unavailable: true }]]);
   });

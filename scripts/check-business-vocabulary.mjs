@@ -1,19 +1,19 @@
-// Core stays generic: no business word "social" (any case) in a tracked file's name or content.
-// Only this gate spells the word.
+// Core stays generic: no retired business word (any case) in a tracked file's name or content.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const allowedFiles = new Set(["scripts/check-business-vocabulary.mjs"]);
+// Split so this gate does not carry the word it forbids.
+const word = new RegExp("soc" + "ial", "i");
 
 const violations = [];
 const files = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 })
   .split("\0")
-  .filter((file) => file && !allowedFiles.has(file));
+  .filter(Boolean);
 for (const file of files) {
-  if (/social/i.test(file)) violations.push(`${file}: file name`);
+  if (word.test(file)) violations.push(`${file}: file name`);
   let text;
   try {
     text = readFileSync(join(root, file), "utf8");
@@ -21,7 +21,7 @@ for (const file of files) {
     continue; // deleted in the working tree, or a submodule
   }
   text.split("\n").forEach((line, index) => {
-    if (/social/i.test(line)) violations.push(`${file}:${index + 1}: ${line.trim()}`);
+    if (word.test(line)) violations.push(`${file}:${index + 1}: ${line.trim()}`);
   });
 }
 if (violations.length) {

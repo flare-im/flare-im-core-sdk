@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false });
 /**
- * A plugin page (a wallet, a ledger) hosted on the core SDK: the kit's FlarePluginPage over `pluginPage`. The 我 entries
+ * A plugin page (a ledger, a dashboard) hosted on the core SDK: the kit's FlarePluginPage over `pluginPage`. The 我 entries
  * of plugins and the page targets of card actions open here.
  *
  * The page document, its source, paging, rows and actions are declared by the plugin and resolved by Core; this only
