@@ -1,17 +1,11 @@
 // Core stays generic: no business word "social" (any case) in a tracked file's name or content.
-// Allowed: the plugin-protocol names renamed in a later wave, and this gate.
+// Only this gate spells the word.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const allowedTokens = [
-  "FLARE_PLUGIN_RESOURCE_SOCIAL_GROUP_URL",
-  "social_group_authority",
-  "social.group.member.read",
-  "SocialGroupMemberRead",
-];
 const allowedFiles = new Set(["scripts/check-business-vocabulary.mjs"]);
 
 const violations = [];
@@ -27,8 +21,7 @@ for (const file of files) {
     continue; // deleted in the working tree, or a submodule
   }
   text.split("\n").forEach((line, index) => {
-    const stripped = allowedTokens.reduce((rest, token) => rest.replaceAll(token, ""), line);
-    if (/social/i.test(stripped)) violations.push(`${file}:${index + 1}: ${line.trim()}`);
+    if (/social/i.test(line)) violations.push(`${file}:${index + 1}: ${line.trim()}`);
   });
 }
 if (violations.length) {
