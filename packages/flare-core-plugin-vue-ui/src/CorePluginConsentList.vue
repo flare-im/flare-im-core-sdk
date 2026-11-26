@@ -16,7 +16,7 @@ import {
   type FlareSettingsSection,
 } from "@flare-im/vue-ui";
 
-/** The consent calls of the social SDK's `plugins`. */
+/** The consent calls of the IM SDK's `plugins`. */
 export interface CorePluginConsentPort {
   capabilityConsents(request?: { pluginId?: string }): Promise<Record<string, unknown>>;
   revokeCapabilityConsent(request: { pluginId: string; capability?: string }): Promise<Record<string, unknown>>;

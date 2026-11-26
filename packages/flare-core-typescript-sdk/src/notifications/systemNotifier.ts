@@ -12,7 +12,7 @@ import { browserNotificationPresenter } from "./browserPresenter";
  * design kit, not to the notifier.
  *
  * Free of the wasm runtime and of every bridge: the core client's `client.events` is an event source as it is, and
- * SDKs with their own runtime (the social SDK's `notification` module) hand in theirs.
+ * SDKs with their own runtime (the IM SDK's `notification` module) hand in theirs.
  */
 
 /** A listener registration: the core client's `EventSubscription`, or a plain removal function. */

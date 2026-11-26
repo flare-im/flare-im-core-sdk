@@ -60,7 +60,7 @@ export const pluginUiErrorTextKey: InjectionKey<CorePluginErrorText> = Symbol("c
 export interface CorePluginHost {
   /** Browsing long card records can use a full-height page on Web hosts. */
   detailPresentation?: "sheet" | "page";
-  /** `update.plugin_upgrade_status` for an upgrade placeholder's `minBuild` (the social SDK's `plugins.upgradeStatus`). */
+  /** `update.plugin_upgrade_status` for an upgrade placeholder's `minBuild` (the IM SDK's `plugins.upgradeStatus`). */
   upgradeStatus?: (minBuild?: number) => Promise<FlarePluginUpgradeStatus>;
   /** `update.open_flow`: the "Update" key of an upgrade notice; the app's update prompt draws the flow. */
   openUpdate?: () => Promise<void>;
@@ -77,7 +77,7 @@ export interface CorePluginHost {
 
 /** What a browser or webview host provides for plugin web bundles. */
 export interface CorePluginBundleHost {
-  /** The engine's bundle routes (the social SDK's `plugins` facade). */
+  /** The engine's bundle routes (the IM SDK's `plugins` facade). */
   port: PluginBundlePort;
   /** The engine's bundle events (`im://plugin_bundle_event`), routed into it by the host. */
   events: PluginBundleEventHub;

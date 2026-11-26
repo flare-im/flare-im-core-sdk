@@ -228,7 +228,7 @@ export async function buildLocalImageGroupMessage(
 export { WebMediaApi, type WebDownloadProgress } from "../adapters/web/media/WebMediaApi";
 export { supportsDownloadDirectoryPicker } from "../adapters/web/media/browserDownload";
 
-/** The core op call a web app already has (a social SDK bridge, a worker): `op` like `media.resolve_access`. */
+/** The core op call a web app already has (an IM SDK bridge, a worker): `op` like `media.resolve_access`. */
 export type CoreMediaInvoke = (op: string, params: Record<string, unknown>) => Promise<unknown>;
 
 /**

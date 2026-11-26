@@ -5,7 +5,7 @@ plugins {
 
 // PlatformLifecycle on its own: the default network and the process lifecycle reported through two
 // injected functions. No native library and no SDK types, so a host that brings its own engine (the
-// social app's C ABI) reuses it without a second copy of the core engine; the core package depends on
+// IM app's C ABI) reuses it without a second copy of the core engine; the core package depends on
 // it and wires it to its client.
 android {
     namespace = "com.flare.im.lifecycle"

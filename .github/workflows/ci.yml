@@ -36,6 +36,17 @@ jobs:
       - name: 单元测试
         run: npx vitest run
 
+  business-vocabulary:
+    name: 无业务词
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # Core 保持通用：业务词只允许出现在脚本列出的保留项里。
+      - run: node scripts/check-business-vocabulary.mjs
+
   spec-consistency:
     name: sdk-spec 契约一致性
     runs-on: ubuntu-latest

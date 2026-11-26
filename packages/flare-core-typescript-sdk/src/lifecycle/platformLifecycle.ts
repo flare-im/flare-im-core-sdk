@@ -7,7 +7,7 @@ import type { SetAppStateRequest } from "../model/set_app_state_request";
  * Platform lifecycle for TypeScript runtimes.
  *
  * Free of the wasm runtime and of every bridge: it only needs the two report functions it is
- * built with, so other SDKs with their own runtime (the social SDK) reuse it through
+ * built with, so other SDKs with their own runtime (the IM SDK) reuse it through
  * `@flare-im/sdk/lifecycle`. The core client's `init` installs one wired to its own
  * `connection.notifyNetworkChange` and `lifecycle.setAppState` (unless
  * `installPlatformLifecycle: false`); `dispose`, `uninit` and `hardReset` remove it. The core's

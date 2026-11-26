@@ -140,7 +140,7 @@ void main() {
       final golden = _golden('events/send_failed_with_error.json');
       final error = sdkErrorPayloadFromJson(golden['error']);
       expect(_errorWire(error), golden['error']);
-      expect(error?.machineReason, 'SOCIAL_CARD_SCOPE_FRIENDS');
+      expect(error?.machineReason, 'EXAMPLE_POLICY_DENIED');
     });
 
     test('delivers the golden through the event decoder', () async {

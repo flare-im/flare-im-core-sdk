@@ -555,7 +555,7 @@ describe("DefaultEventsApi direct event callbacks", () => {
     expect(failed.clientMsgId).toBe(golden.clientMsgId);
     expect(failed.reason).toBe(golden.reason);
     expect(failed.error).toEqual(golden.error);
-    expect(failed.error?.machineReason).toBe("SOCIAL_CARD_SCOPE_FRIENDS");
+    expect(failed.error?.machineReason).toBe("EXAMPLE_POLICY_DENIED");
   });
 
   it("reads the empty typed reason of a local send failure as no reason", () => {

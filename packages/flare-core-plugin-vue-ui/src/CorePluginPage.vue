@@ -77,7 +77,7 @@ const props = withDefaults(defineProps<{
   mapPageView?: (page: FlarePluginPageRef, view: PluginPagePresentation) => PluginPagePresentation;
   /** Trusted host policy only: continue a user action into its guarded consent prompt. */
   promptOnNavigate?: CorePluginPagePromptPolicy;
-  /** The core SDK's plugin port (the social SDK's `plugins`); nothing loads while it is null. */
+  /** The core SDK's plugin port (the IM SDK's `plugins`); nothing loads while it is null. */
   port: PluginUiPort | null;
   platform: PluginPlatform;
   /** Names and avatars of the people a page shows. */

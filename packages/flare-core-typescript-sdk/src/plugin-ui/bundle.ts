@@ -7,7 +7,7 @@
  * envelopes and draws what the engine hands it. Envelopes travel to the engine as JSON text, as the routes take them.
  */
 
-/** `capability.plugin_bundle_*` on the plugin port (the social SDK's `plugins` facade). Each resolves with Core's JSON. */
+/** `capability.plugin_bundle_*` on the plugin port (the IM SDK's `plugins` facade). Each resolves with Core's JSON. */
 export interface PluginBundlePort {
   /** `{pluginId, contributionId, route?, arguments?, presentation?, conversation?, locale, theme, hostOrigin?}` → {@link PluginBundleOpened}. */
   pluginBundleOpen(request: PluginBundleOpenRequest): Promise<Record<string, unknown>>;

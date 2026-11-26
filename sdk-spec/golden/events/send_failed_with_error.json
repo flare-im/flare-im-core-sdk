@@ -1,10 +1,10 @@
 {
   "clientMsgId": "cm-card-1",
-  "reason": "only friends can share this card",
+  "reason": "denied by a send policy",
   "error": {
     "code": "PERMISSION_DENIED",
-    "machineReason": "SOCIAL_CARD_SCOPE_FRIENDS",
-    "message": "only friends can share this card",
+    "machineReason": "EXAMPLE_POLICY_DENIED",
+    "message": "denied by a send policy",
     "operation": "message.send",
     "retryable": false,
     "details": {

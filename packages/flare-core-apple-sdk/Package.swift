@@ -9,7 +9,7 @@ let package = Package(
     ],
     products: [
         .library(name: "FlareCoreAppleSDK", targets: ["FlareCoreAppleSDK"]),
-        // Network / foreground reporting and app info without the engine: other SDKs (social) that
+        // Network / foreground reporting and app info without the engine: other SDKs (the IM SDK) that
         // ship their own FFI library depend on this alone.
         .library(name: "FlarePlatformLifecycle", targets: ["FlarePlatformLifecycle"]),
     ],

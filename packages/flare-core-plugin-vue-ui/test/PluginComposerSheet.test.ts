@@ -235,7 +235,7 @@ describe("PluginComposerSheet", () => {
 });
 
 describe("composer menu exports", () => {
-  it("still parse, lay out and route the social SDK's menu", () => {
+  it("still parse, lay out and route the IM SDK's menu", () => {
     const menu = parseComposerMenu({ tools: ["emoji", "attachments"], actions: [
       { id: "image", kind: "feature", featureKey: "chat.image", icon: "image", order: 10 },
       { ...item, icon: "task" },

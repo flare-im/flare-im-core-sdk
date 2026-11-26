@@ -91,7 +91,7 @@ notifications.stop();
 - Nothing shows before the permission is granted, and nothing fails without it. `permission()` reads it.
 - Presentations with surface `inApp` are the in-app banner's (the design kit), not the notifier's.
 - The event source is anything with `onNotificationPresent` and `onNotificationClear` returning a subscription, a
-  removal function or a promise of one: `client.events` as it is, or the social SDK's `notification` module.
+  removal function or a promise of one: `client.events` as it is, or the IM SDK's `notification` module.
 - The app still reports the conversation on screen with `client.notification.setFocus({ conversationId })`; desktop
   and web never call `setBackgroundPresenter`.
 

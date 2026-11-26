@@ -81,7 +81,7 @@ notifications.stop();
 - 没授权时什么都不显示，也不报错；`permission()` 读当前权限。
 - surface 为 `inApp` 的归应用内横幅（设计库），通知器不管。
 - 事件源是任何带 `onNotificationPresent`、`onNotificationClear` 的对象，返回订阅、退订函数或它们的 Promise 都行：
-  `client.events` 直接可用，社交 SDK 的 `notification` 模块也可以。
+  `client.events` 直接可用，IM SDK 的 `notification` 模块也可以。
 - 应用照样用 `client.notification.setFocus({ conversationId })` 报正在看的会话；桌面与 Web 不调 `setBackgroundPresenter`。
 
 worker 显示的通知，点击落在 worker 里。应用的 `sw.ts` 加一行转给页面，页面像处理其他点击一样打开会话（之前的页面

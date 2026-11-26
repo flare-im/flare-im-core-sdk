@@ -106,7 +106,7 @@ final class DisplayNameWireTests: XCTestCase {
         XCTAssertEqual(event.reason, golden["reason"] as? String)
         let error = try XCTUnwrap(event.error)
         XCTAssertEqual(error.code, expected["code"] as? String)
-        XCTAssertEqual(error.machineReason, "SOCIAL_CARD_SCOPE_FRIENDS")
+        XCTAssertEqual(error.machineReason, "EXAMPLE_POLICY_DENIED")
         XCTAssertEqual(error.machineReason, expected["machineReason"] as? String)
         XCTAssertEqual(error.message, expected["message"] as? String)
         XCTAssertEqual(error.operation, expected["operation"] as? String)

@@ -4,7 +4,7 @@ import Foundation
 /// （`app.version` / `app.build` / `app.distribution`），服务端据此做版本兼容判断与排查。
 ///
 /// 默认从 `Bundle.main` 自动采集；宿主在 init 配置的 `app` 对象里显式给的 `version` / `build` /
-/// `distribution` 一律优先，这里只补缺的键。不依赖引擎，社交 SDK 等其它 SDK 可以同样使用。
+/// `distribution` 一律优先，这里只补缺的键。不依赖引擎，IM SDK 等其它 SDK 可以同样使用。
 public struct FlareAppInfo: Sendable, Equatable {
     /// 版本名，对应 `CFBundleShortVersionString`。
     public var appVersion: String?

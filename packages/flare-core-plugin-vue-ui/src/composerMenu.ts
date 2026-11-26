@@ -1,7 +1,7 @@
 import { onBeforeUnmount, shallowRef, watch } from "vue";
 import { FLARE_STANDARD_COMPOSER_TOOL_IDS, type FlarePluginAction, type FlarePluginViewModel } from "@flare-im/vue-ui";
 
-/** The optional tools and entries from the Social SDK menu; the server authorizes every action. */
+/** The optional tools and entries from the IM SDK menu; the server authorizes every action. */
 export type ComposerToolId = "emoji" | "mention" | "voice" | "image" | "richText" | "attachments";
 
 export interface ComposerFeatureItem {

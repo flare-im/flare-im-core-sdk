@@ -13,7 +13,7 @@
 ## 平台推送（`FlarePlatformPush`）
 
 与 `FlarePlatformLifecycle` 一样不依赖引擎：通知权限、APNs 登记、静默推送、前台展示、点击与角标。所有决定都归引擎，
-模块问宿主（`FlarePushHost`）再照做。核心客户端的宿主是 `CorePushHost`，社交 SDK 的宿主是
+模块问宿主（`FlarePushHost`）再照做。核心客户端的宿主是 `CorePushHost`，IM SDK 的宿主是
 `FlareIMSdk.makePushHost()`。模块能链接进应用扩展，不做方法交换。
 
 ### 应用要加的
@@ -91,7 +91,7 @@ for await route in appDelegate.push.routes() {
 | `setLocale(_:)` | 应用内的语言（BCP 47），令牌登记用它代替系统语言；变了立刻重新登记。nil 或空白回到系统语言。 |
 | `routes()` | 点击去向，已经核对属于当前账号。 |
 | `PlatformPushConfiguration` | `appGroupIdentifier`、`hasNotificationServiceExtension`、`backgroundRefreshTaskIdentifier`；见下文。 |
-| `PlatformPushWire` | 契约 JSON（驼峰键）与值类型之间的转换，给经 JSON 透传的宿主用（社交 SDK、Flutter 桥）；`clearCorrection(_:)`、`badgeCorrection(_:)` 读 `notification.clear` 与 `notification.badge` 的载荷。 |
+| `PlatformPushWire` | 契约 JSON（驼峰键）与值类型之间的转换，给经 JSON 透传的宿主用（IM SDK、Flutter 桥）；`clearCorrection(_:)`、`badgeCorrection(_:)` 读 `notification.clear` 与 `notification.badge` 的载荷。 |
 | `FlarePushHost.notificationCorrections()` | 宿主的更正流（`PlatformNotificationCorrection`：`clear(collapseIds:)`、`clearAll`、`badge(_:)`）。模块在接着宿主期间读它，`detach`、再次 `attach`、`signOut`、`stop` 时取消读取，宿主在流结束时退掉事件订阅。`CorePushHost` 把客户端的 `notification.clear` 与 `notification.badge` 事件转成它。 |
 
 ### 行为
@@ -154,7 +154,7 @@ let push = PlatformPush(configuration: PlatformPushConfiguration(
   15 分钟后；运行时最多等 3 秒宿主（冷启动时会话正在恢复），先排好下一次，再调
   `FlarePushHost.backgroundRefresh(budgetMs: 25000)`（引擎的 `notification.backgroundRefresh`：一次唤醒加增量同步），按结果
   结束任务。系统提前收回时间时按未完成结束；`signOut()` 撤掉排着的那次。
-- 只转发令牌、推送与点击的宿主不用实现这两个宿主方法：缺省不写快照，后台刷新按未完成结束。`CorePushHost` 与社交 SDK
+- 只转发令牌、推送与点击的宿主不用实现这两个宿主方法：缺省不写快照，后台刷新按未完成结束。`CorePushHost` 与 IM SDK
   的宿主两个都实现。
 
 ### 应用不要做的
