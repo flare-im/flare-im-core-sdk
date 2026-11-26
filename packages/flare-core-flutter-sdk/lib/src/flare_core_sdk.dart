@@ -2,7 +2,7 @@ import 'dart:ffi';
 
 import 'contract/bridge_contract.dart';
 import 'bridge/ffi_native_bridge.dart';
-import 'adapter/default_flare_im_client.dart';
+import 'generated/adapter/default_flare_im_client.dart';
 import 'bridge/native_library_loader.dart';
 
 /// Public entry point for creating a Flutter client backed by the core SDK FFI.

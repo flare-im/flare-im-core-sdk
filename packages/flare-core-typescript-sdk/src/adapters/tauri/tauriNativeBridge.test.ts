@@ -53,7 +53,7 @@ describe('Tauri TypeScript SDK adapter', () => {
 
   it('rejects with the structured SDK error the command rejected with', async () => {
     const { TauriNativeBridge } = await import('./index');
-    const { FlareSdkException } = await import('../../bridge/flareSdkException');
+    const { FlareSdkException } = await import('../../generated/bridge/flareSdkException');
     const bridge = new TauriNativeBridge();
     tauri.invoke.mockImplementation(async (command: string) => {
       if (command === 'sdk_ffi_contract_version') {

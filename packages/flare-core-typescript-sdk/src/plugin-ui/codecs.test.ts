@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pluginUiEvaluationRequestToMap } from "../adapter/codec/wireCodec";
+import { pluginUiEvaluationRequestToMap } from "../generated/adapter/codec/wireCodec";
 
 describe("generated plugin request codecs", () => {
   it("preserves nested UI evaluation data", () => {

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { FlareWasmRuntime } from "../../../bridge/wasmNativeBridge";
+import type { FlareWasmRuntime } from "../../../generated/bridge/wasmNativeBridge";
 
 const WASM_DIR = path.resolve(
   fileURLToPath(new URL(".", import.meta.url)),

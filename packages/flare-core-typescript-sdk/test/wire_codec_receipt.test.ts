@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { messageFromJson, messageReceiptViewFromJson } from "../src/adapter/codec/wireCodec";
+import { messageFromJson, messageReceiptViewFromJson } from "../src/generated/adapter/codec/wireCodec";
 import { MessageReceiptStatus } from "../src/model";
 
 const wire = {

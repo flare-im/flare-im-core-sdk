@@ -1,4 +1,4 @@
-import 'package:flare_core_flutter_sdk/src/adapter/codec/wire_codec.dart';
+import 'package:flare_core_flutter_sdk/src/generated/adapter/codec/wire_codec.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DefaultFlareImClient } from "../adapter/defaultFlareImClient";
+import { DefaultFlareImClient } from "../generated/adapter/defaultFlareImClient";
 import type { NativeBridge, NativeCallDescriptor } from "../contract/bridge_contract";
 import { AppState } from "../model/app_state";
 import { NetworkInterfaceKind } from "../model/network_interface_kind";

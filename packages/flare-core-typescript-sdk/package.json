@@ -30,8 +30,8 @@
       "default": "./devtools/vite/flareCoreWebAppVite.js"
     },
     "./media": "./src/media/index.ts",
-    "./adapter/*": "./src/adapter/*.ts",
-    "./bridge/*": "./src/bridge/*.ts",
+    "./adapter/*": "./src/generated/adapter/*.ts",
+    "./bridge/*": "./src/generated/bridge/*.ts",
     "./lifecycle": "./src/lifecycle/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./web": "./src/adapters/web/index.ts",

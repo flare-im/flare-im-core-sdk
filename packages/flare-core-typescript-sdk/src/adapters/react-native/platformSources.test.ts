@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DefaultFlareImClient } from "../../adapter/defaultFlareImClient";
+import { DefaultFlareImClient } from "../../generated/adapter/defaultFlareImClient";
 import type { NativeBridge, NativeCallDescriptor } from "../../contract/bridge_contract";
 import { PlatformLifecycle, registerPlatformLifecycleSources } from "../../lifecycle/platformLifecycle";
 import { reactNativeLifecycleSources, type ReactNativeAppStateModule } from "./platformSources";

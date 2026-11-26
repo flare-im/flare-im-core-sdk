@@ -1,0 +1,2223 @@
+// GENERATED. Do not edit by hand.
+import { FlareSdkException } from '../../bridge/flareSdkException';
+import {
+  AppState,
+  AudioContentPayload,
+  BackgroundRefreshRequest,
+  BackgroundRefreshResult,
+  BootstrapHomeTimelineRequest,
+  BuildAnnouncementMessageRequest,
+  BuildAudioMessageRequest,
+  BuildCardMessageRequest,
+  BuildCustomMessageRequest,
+  BuildEmojiMessageRequest,
+  BuildFileMessageRequest,
+  BuildForwardMessageRequest,
+  BuildImageGroupMessageRequest,
+  BuildImageMessageRequest,
+  BuildLinkCardMessageRequest,
+  BuildLocationMessageRequest,
+  BuildMiniProgramMessageRequest,
+  BuildNotificationMessageRequest,
+  BuildPlaceholderMessageRequest,
+  BuildQuoteMessageRequest,
+  BuildRichDocMessageRequest,
+  BuildScheduleMessageRequest,
+  BuildStickerMessageRequest,
+  BuildSystemMessageRequest,
+  BuildTaskMessageRequest,
+  BuildTextMessageRequest,
+  BuildThreadReplyMessageRequest,
+  BuildTypedMessageRequest,
+  BuildVideoMessageRequest,
+  BuildVoteMessageRequest,
+  BuildWithContentMessageRequest,
+  ClearPushTokenRequest,
+  CloseViewRequest,
+  CloseViewResponse,
+  CompleteConnectTokenRefreshRequest,
+  ConnectionEventName,
+  ConnectionPhase,
+  ConnectionQuality,
+  ConnectionStatus,
+  ConnectionSyncStateEvent,
+  Conversation,
+  ConversationEvent,
+  ConversationEventName,
+  ConversationHistoryBackfillRequest,
+  ConversationHistoryBackfillResponse,
+  ConversationListQuery,
+  ConversationParticipant,
+  ConversationTimelineSnapshot,
+  ConversationTotalUnreadResponse,
+  ConversationType,
+  ConversationVersion,
+  CoreEndpoints,
+  CreateTextMessageRequest,
+  DisplayName,
+  DisplayNameKind,
+  EmojiContentPayload,
+  EndpointUpdate,
+  ExtensionEvent,
+  FileContentPayload,
+  ForwardContentPayload,
+  ForwardSourceMessage,
+  HandleRemoteMessageRequest,
+  HeartbeatEffectiveIntervalResponse,
+  HomeTimelineSnapshot,
+  ImageContentPayload,
+  ImageGroupContentPayload,
+  ImageGroupItem,
+  LifecycleEvent,
+  LifecycleEventName,
+  ListConversationsResponse,
+  ListMessageBuildCatalogResponse,
+  ListMessagesRequest,
+  ListMessagesResponse,
+  LoadNewerTimelineViewRequest,
+  LoadOlderTimelineViewRequest,
+  MediaSourceInfo,
+  MediaTransferCancellation,
+  MediaTransferRequest,
+  MediaUploadOptions,
+  MediaUploadPurpose,
+  MediaUploadRecovery,
+  MediaUploadRecoveryRequest,
+  Message,
+  MessageBuildCatalogEntry,
+  MessageBuildOp,
+  MessageByKeyResponse,
+  MessageContent,
+  MessageContentType,
+  MessageEventName,
+  MessageKey,
+  MessageLocalState,
+  MessageMutationEvent,
+  MessagePreview,
+  MessageReadReceiptMembersRequest,
+  MessageReadSummary,
+  MessageReceiptStatus,
+  MessageReceiptView,
+  MessageReceivedBatchEvent,
+  MessageReceivedEvent,
+  MessageSearchKind,
+  MessageSearchQuery,
+  MessageSendAckEvent,
+  MessageSendFailedEvent,
+  MessageSendStage,
+  MultiDeviceAlertPolicy,
+  NameEntity,
+  NameSource,
+  NetworkChangeRequest,
+  NetworkInterfaceKind,
+  NormalizeRichDocFromDocJsonRequest,
+  NormalizeRichDocFromHtmlRequest,
+  NormalizeRichDocFromMarkdownRequest,
+  NotificationBadgeEvent,
+  NotificationClearEvent,
+  NotificationEventName,
+  NotificationPresentation,
+  NotificationPreview,
+  NotificationTapResult,
+  OpenConversationListViewRequest,
+  OpenConversationTimelineRequest,
+  OpenTimelineViewRequest,
+  PluginBundleEvent,
+  PluginCapabilityCompletion,
+  PluginCapabilityRequestEvent,
+  PluginCatalogChangedEvent,
+  PluginCommandRequest,
+  PluginEventName,
+  PluginHostProfile,
+  PluginRealtimeEvent,
+  PluginUiEvaluationRequest,
+  PresenceChangedEvent,
+  ProgressEvent,
+  ProgressEventName,
+  PushLifecycleStatus,
+  PushTokenInput,
+  QuietHours,
+  ReactionChangedEvent,
+  ReactionEntry,
+  ReadReceiptEvent,
+  RemoteMessageOutcome,
+  ResolveNotificationTapRequest,
+  RichDocV2Normalized,
+  RuntimeHealthResponse,
+  SdkErrorPayload,
+  SdkEventEnvelope,
+  SdkEventKind,
+  SendMessageRequest,
+  SendMessageResponse,
+  ServerClockResponse,
+  SetAppStateRequest,
+  SetBackgroundPresenterRequest,
+  SetConnectTokenRefresherRequest,
+  SetHeartbeatNatTimeoutRequest,
+  SetNotificationFocusRequest,
+  SetNotificationSnapshotDirectoryRequest,
+  SetProtocolModeRequest,
+  SetPushPermissionRequest,
+  StartupHomeSyncRequest,
+  StartupHomeSyncResponse,
+  StickerContentPayload,
+  SyncConversationSummariesRequest,
+  SyncConversationSummariesResponse,
+  SyncEvent,
+  SyncEventName,
+  TextContentPayload,
+  TimelineAnchor,
+  TimelineSyncState,
+  TimelineViewPageResponse,
+  TimelineViewRequest,
+  TimelineViewSnapshot,
+  TypingAggregateEvent,
+  TypingEvent,
+  UpdateConversationDraftRequest,
+  UpdateUserNotificationSettingsRequest,
+  UserNotificationSettings,
+  VideoContentPayload,
+  ViewDelta,
+  ViewDeltaOp,
+  ViewOpenResponse,
+  ViewSnapshot,
+  ViewUpdate,
+} from '../../../model';
+
+
+const CONVERSATION_TYPE_WIRE_VALUES: ConversationType[] = [ConversationType.Unspecified, ConversationType.Single, ConversationType.Group, ConversationType.Ai, ConversationType.System, ConversationType.Customer, ConversationType.Temp, ConversationType.Channel, ConversationType.Broadcast];
+const TIMELINE_SYNC_STATE_WIRE_VALUES: TimelineSyncState[] = [TimelineSyncState.LocalReady, TimelineSyncState.Synced, TimelineSyncState.Partial];
+const MESSAGE_CONTENT_TYPE_WIRE_VALUES: MessageContentType[] = [MessageContentType.Text, MessageContentType.Image, MessageContentType.Video, MessageContentType.Audio, MessageContentType.File, MessageContentType.Location, MessageContentType.Card, MessageContentType.Sticker, MessageContentType.Emoji, MessageContentType.Quote, MessageContentType.LinkCard, MessageContentType.Forward, MessageContentType.Thread, MessageContentType.MiniProgram, MessageContentType.RichText, MessageContentType.ImageGroup, MessageContentType.System, MessageContentType.Notification, MessageContentType.Vote, MessageContentType.Task, MessageContentType.Schedule, MessageContentType.Announcement, MessageContentType.Custom, MessageContentType.Placeholder];
+
+
+
+export function messageContentToWireMap(request: MessageContent): Record<string, unknown> {
+  const out: Record<string, unknown> = {
+    contentType: request.contentType,
+    ...request.data,
+  };
+  if (request.contentType === MessageContentType.Text && out.mentions === undefined) {
+    out.mentions = [];
+  }
+  return out;
+}
+
+export function coreEndpointsToMap(request: CoreEndpoints): Record<string, unknown> {
+  return {
+  baseUrl: request.baseUrl,
+  ...(request.mediaBaseUrl !== undefined ? { mediaBaseUrl: request.mediaBaseUrl } : {}),
+  ...(request.quicUrl !== undefined ? { quicUrl: request.quicUrl } : {}),
+  websocketUrl: request.websocketUrl,
+  };
+}
+
+export function endpointUpdateToMap(request: EndpointUpdate): Record<string, unknown> {
+  return {
+  changed: request.changed,
+  revision: request.revision,
+  };
+}
+
+export function conversationParticipantToMap(request: ConversationParticipant): Record<string, unknown> {
+  return {
+  attributes: request.attributes,
+  joinedAt: request.joinedAt,
+  muted: request.muted,
+  name: displayNameToMap(request.name),
+  nickname: request.nickname,
+  pinned: request.pinned,
+  roles: request.roles,
+  userId: request.userId,
+  };
+}
+
+export function messagePreviewToMap(request: MessagePreview): Record<string, unknown> {
+  return {
+  messageId: request.messageId,
+  senderId: request.senderId,
+  text: request.text,
+  time: request.time,
+  type: request.type,
+  };
+}
+
+export function conversationToMap(request: Conversation): Record<string, unknown> {
+  return {
+  avatarUrl: request.avatarUrl,
+  ...(request.badge !== undefined ? { badge: request.badge } : {}),
+  businessType: request.businessType,
+  channelId: request.channelId,
+  conversationId: request.conversationId,
+  conversationType: request.conversationType,
+  createdAt: request.createdAt,
+  ...(request.description !== undefined ? { description: request.description } : {}),
+  displayName: request.displayName,
+  ...(request.draft !== undefined ? { draft: request.draft } : {}),
+  ext: request.ext,
+  isArchived: request.isArchived,
+  isMentionOnly: request.isMentionOnly,
+  isMuted: request.isMuted,
+  isPinned: request.isPinned,
+  ...(request.lastMessage !== undefined ? { lastMessage: messagePreviewToMap(request.lastMessage) } : {}),
+  ...(request.lastMessageAt !== undefined ? { lastMessageAt: request.lastMessageAt } : {}),
+  ...(request.lastMessageId !== undefined ? { lastMessageId: request.lastMessageId } : {}),
+  ...(request.lastMessagePreview !== undefined ? { lastMessagePreview: request.lastMessagePreview } : {}),
+  lastReadSeq: request.lastReadSeq,
+  ...(request.lastSender !== undefined ? { lastSender: displayNameToMap(request.lastSender) } : {}),
+  lastSenderAvatarUrl: request.lastSenderAvatarUrl,
+  ...(request.lastSenderId !== undefined ? { lastSenderId: request.lastSenderId } : {}),
+  lastSenderNickname: request.lastSenderNickname,
+  maxSeq: request.maxSeq,
+  memberPreview: request.memberPreview.map((item) => conversationParticipantToMap(item)),
+  membersCount: request.membersCount,
+  mentionCount: request.mentionCount,
+  mentionMe: request.mentionMe,
+  notifyAll: request.notifyAll,
+  participantVersion: request.participantVersion,
+  participants: request.participants.map((item) => conversationParticipantToMap(item)),
+  peerReadSeq: request.peerReadSeq,
+  ...(request.remark !== undefined ? { remark: request.remark } : {}),
+  ...(request.role !== undefined ? { role: request.role } : {}),
+  title: displayNameToMap(request.title),
+  unreadCount: request.unreadCount,
+  updatedAt: request.updatedAt,
+  ...(request.updatedAtTs !== undefined ? { updatedAtTs: request.updatedAtTs } : {}),
+  version: request.version,
+  visibleAfterSeq: request.visibleAfterSeq,
+  };
+}
+
+export function bootstrapHomeTimelineRequestToMap(request: BootstrapHomeTimelineRequest): Record<string, unknown> {
+  return {
+  conversationLimit: request.conversationLimit,
+  };
+}
+
+export function openConversationTimelineRequestToMap(request: OpenConversationTimelineRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  messageLimit: request.messageLimit,
+  };
+}
+
+export function homeTimelineSnapshotToMap(request: HomeTimelineSnapshot): Record<string, unknown> {
+  return {
+  conversations: request.conversations.map((item) => conversationToMap(item)),
+  syncState: request.syncState,
+  totalUnread: request.totalUnread,
+  };
+}
+
+export function conversationTimelineSnapshotToMap(request: ConversationTimelineSnapshot): Record<string, unknown> {
+  return {
+  ...(request.conversation !== undefined ? { conversation: conversationToMap(request.conversation) } : {}),
+  hasMore: request.hasMore,
+  messages: request.messages.map((item) => messageToMap(item)),
+  };
+}
+
+export function conversationListQueryToMap(request: ConversationListQuery): Record<string, unknown> {
+  return {
+  conversationTypes: request.conversationTypes,
+  ...(request.cursor !== undefined ? { cursor: request.cursor } : {}),
+  hasDraftOnly: request.hasDraftOnly,
+  hasMarkedMessages: request.hasMarkedMessages,
+  includeArchived: request.includeArchived,
+  ...(request.keyword !== undefined ? { keyword: request.keyword } : {}),
+  ...(request.limit !== undefined ? { limit: request.limit } : {}),
+  mentionMeOnly: request.mentionMeOnly,
+  mutedOnly: request.mutedOnly,
+  pinnedOnly: request.pinnedOnly,
+  unreadOnly: request.unreadOnly,
+  };
+}
+
+export function reactionEntryToMap(request: ReactionEntry): Record<string, unknown> {
+  return {
+  count: request.count,
+  emoji: request.emoji,
+  userIds: request.userIds,
+  };
+}
+
+export function messageLocalStateToMap(request: MessageLocalState): Record<string, unknown> {
+  return {
+  failed: request.failed,
+  isLocal: request.isLocal,
+  sending: request.sending,
+  sortTs: request.sortTs,
+  uploadProgress: request.uploadProgress,
+  uploading: request.uploading,
+  };
+}
+
+export function messageSearchQueryToMap(request: MessageSearchQuery): Record<string, unknown> {
+  return {
+  ...(request.conversationId !== undefined ? { conversationId: request.conversationId } : {}),
+  ...(request.fromTime !== undefined ? { fromTime: request.fromTime } : {}),
+  includeRecalled: request.includeRecalled,
+  ...(request.keyword !== undefined ? { keyword: request.keyword } : {}),
+  kinds: request.kinds,
+  limit: request.limit,
+  ...(request.senderId !== undefined ? { senderId: request.senderId } : {}),
+  ...(request.toTime !== undefined ? { toTime: request.toTime } : {}),
+  };
+}
+
+export function notificationClearEventToMap(request: NotificationClearEvent): Record<string, unknown> {
+  return {
+  all: request.all,
+  collapseIds: request.collapseIds,
+  };
+}
+
+export function notificationBadgeEventToMap(request: NotificationBadgeEvent): Record<string, unknown> {
+  return {
+  count: request.count,
+  };
+}
+
+export function quietHoursToMap(request: QuietHours): Record<string, unknown> {
+  return {
+  allowMentions: request.allowMentions,
+  endMinute: request.endMinute,
+  startMinute: request.startMinute,
+  weekdays: request.weekdays,
+  };
+}
+
+export function userNotificationSettingsToMap(request: UserNotificationSettings): Record<string, unknown> {
+  return {
+  multiDevice: request.multiDevice,
+  preview: request.preview,
+  ...(request.quietHours !== undefined ? { quietHours: quietHoursToMap(request.quietHours) } : {}),
+  settingsVersion: request.settingsVersion,
+  };
+}
+
+export function updateUserNotificationSettingsRequestToMap(request: UpdateUserNotificationSettingsRequest): Record<string, unknown> {
+  return {
+  baseSettingsVersion: request.baseSettingsVersion,
+  clearQuietHours: request.clearQuietHours,
+  ...(request.multiDevice !== undefined ? { multiDevice: request.multiDevice } : {}),
+  ...(request.preview !== undefined ? { preview: request.preview } : {}),
+  ...(request.quietHours !== undefined ? { quietHours: quietHoursToMap(request.quietHours) } : {}),
+  };
+}
+
+export function setNotificationFocusRequestToMap(request: SetNotificationFocusRequest): Record<string, unknown> {
+  return {
+  ...(request.conversationId !== undefined ? { conversationId: request.conversationId } : {}),
+  };
+}
+
+export function setBackgroundPresenterRequestToMap(request: SetBackgroundPresenterRequest): Record<string, unknown> {
+  return {
+  attached: request.attached,
+  };
+}
+
+export function setNotificationSnapshotDirectoryRequestToMap(request: SetNotificationSnapshotDirectoryRequest): Record<string, unknown> {
+  return {
+  ...(request.directory !== undefined ? { directory: request.directory } : {}),
+  };
+}
+
+export function backgroundRefreshRequestToMap(request: BackgroundRefreshRequest): Record<string, unknown> {
+  return {
+  budgetMs: request.budgetMs,
+  };
+}
+
+export function backgroundRefreshResultToMap(request: BackgroundRefreshResult): Record<string, unknown> {
+  return {
+  completed: request.completed,
+  };
+}
+
+export function pushTokenInputToMap(request: PushTokenInput): Record<string, unknown> {
+  return {
+  ...(request.appBundle !== undefined ? { appBundle: request.appBundle } : {}),
+  ...(request.appVersion !== undefined ? { appVersion: request.appVersion } : {}),
+  ...(request.capabilities !== undefined ? { capabilities: request.capabilities } : {}),
+  ...(request.environment !== undefined ? { environment: request.environment } : {}),
+  ...(request.locale !== undefined ? { locale: request.locale } : {}),
+  platform: request.platform,
+  provider: request.provider,
+  ...(request.timeZone !== undefined ? { timeZone: request.timeZone } : {}),
+  token: request.token,
+  };
+}
+
+export function clearPushTokenRequestToMap(request: ClearPushTokenRequest): Record<string, unknown> {
+  return {
+  provider: request.provider,
+  };
+}
+
+export function setPushPermissionRequestToMap(request: SetPushPermissionRequest): Record<string, unknown> {
+  return {
+  allowed: request.allowed,
+  };
+}
+
+export function pushLifecycleStatusToMap(request: PushLifecycleStatus): Record<string, unknown> {
+  return {
+  configuredProviders: request.configuredProviders,
+  ...(request.lastError !== undefined ? { lastError: request.lastError } : {}),
+  pendingRevocations: request.pendingRevocations,
+  registeredProviders: request.registeredProviders,
+  state: request.state,
+  };
+}
+
+export function handleRemoteMessageRequestToMap(request: HandleRemoteMessageRequest): Record<string, unknown> {
+  return {
+  ...(request.budgetMs !== undefined ? { budgetMs: request.budgetMs } : {}),
+  payload: request.payload,
+  provider: request.provider,
+  };
+}
+
+export function remoteMessageOutcomeToMap(request: RemoteMessageOutcome): Record<string, unknown> {
+  return {
+  action: request.action,
+  ...(request.badge !== undefined ? { badge: request.badge } : {}),
+  clearCollapseIds: request.clearCollapseIds,
+  ...(request.presentation !== undefined ? { presentation: notificationPresentationToMap(request.presentation) } : {}),
+  ...(request.reason !== undefined ? { reason: request.reason } : {}),
+  };
+}
+
+export function notificationPresentationToMap(request: NotificationPresentation): Record<string, unknown> {
+  return {
+  body: request.body,
+  channel: request.channel,
+  collapseId: request.collapseId,
+  conversationId: request.conversationId,
+  count: request.count,
+  messageId: request.messageId,
+  seq: request.seq,
+  sound: request.sound,
+  surface: request.surface,
+  threadId: request.threadId,
+  title: request.title,
+  };
+}
+
+export function resolveNotificationTapRequestToMap(request: ResolveNotificationTapRequest): Record<string, unknown> {
+  return {
+  payload: request.payload,
+  };
+}
+
+export function notificationTapResultToMap(request: NotificationTapResult): Record<string, unknown> {
+  return {
+  ...(request.conversationId !== undefined ? { conversationId: request.conversationId } : {}),
+  ...(request.messageId !== undefined ? { messageId: request.messageId } : {}),
+  ...(request.seq !== undefined ? { seq: request.seq } : {}),
+  };
+}
+
+export function conversationVersionToMap(request: ConversationVersion): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  version: request.version,
+  };
+}
+
+export function syncConversationSummariesRequestToMap(request: SyncConversationSummariesRequest): Record<string, unknown> {
+  return {
+  knownVersions: request.knownVersions.map((item) => conversationVersionToMap(item)),
+  };
+}
+
+export function syncConversationSummariesResponseToMap(request: SyncConversationSummariesResponse): Record<string, unknown> {
+  return {
+  changedConversations: request.changedConversations.map((item) => conversationVersionToMap(item)),
+  };
+}
+
+export function startupHomeSyncRequestToMap(request: StartupHomeSyncRequest): Record<string, unknown> {
+  return {
+  backfillVisibleHistories: request.backfillVisibleHistories,
+  conversationLimit: request.conversationLimit,
+  historyBackfillLimit: request.historyBackfillLimit,
+  historyBackfillMaxConversations: request.historyBackfillMaxConversations,
+  historyBackfillMaxPagesPerConversation: request.historyBackfillMaxPagesPerConversation,
+  startBackgroundConvergence: request.startBackgroundConvergence,
+  };
+}
+
+export function startupHomeSyncResponseToMap(request: StartupHomeSyncResponse): Record<string, unknown> {
+  return {
+  backgroundConvergenceStarted: request.backgroundConvergenceStarted,
+  coldSyncPerformed: request.coldSyncPerformed,
+  ...(request.degradedReason !== undefined ? { degradedReason: request.degradedReason } : {}),
+  servedFromLocal: request.servedFromLocal,
+  snapshot: homeTimelineSnapshotToMap(request.snapshot),
+  };
+}
+
+export function setHeartbeatNatTimeoutRequestToMap(request: SetHeartbeatNatTimeoutRequest): Record<string, unknown> {
+  return {
+  ...(request.natTimeoutSecs !== undefined ? { natTimeoutSecs: request.natTimeoutSecs } : {}),
+  };
+}
+
+export function heartbeatEffectiveIntervalResponseToMap(request: HeartbeatEffectiveIntervalResponse): Record<string, unknown> {
+  return {
+  connected: request.connected,
+  ...(request.intervalMs !== undefined ? { intervalMs: request.intervalMs } : {}),
+  ...(request.intervalSecs !== undefined ? { intervalSecs: request.intervalSecs } : {}),
+  };
+}
+
+export function setConnectTokenRefresherRequestToMap(request: SetConnectTokenRefresherRequest): Record<string, unknown> {
+  return {
+  enabled: request.enabled,
+  };
+}
+
+export function completeConnectTokenRefreshRequestToMap(request: CompleteConnectTokenRefreshRequest): Record<string, unknown> {
+  return {
+  requestId: request.requestId,
+  ...(request.token !== undefined ? { token: request.token } : {}),
+  };
+}
+
+export function setProtocolModeRequestToMap(request: SetProtocolModeRequest): Record<string, unknown> {
+  return {
+  mode: request.mode,
+  };
+}
+
+export function networkChangeRequestToMap(request: NetworkChangeRequest): Record<string, unknown> {
+  return {
+  available: request.available,
+  ...(request.interface !== undefined ? { interface: request.interface } : {}),
+  expensive: request.expensive,
+  metered: request.metered,
+  ...(request.reason !== undefined ? { reason: request.reason } : {}),
+  ...(request.fingerprintHint !== undefined ? { fingerprintHint: request.fingerprintHint } : {}),
+  };
+}
+
+export function connectionStatusToMap(request: ConnectionStatus): Record<string, unknown> {
+  return {
+  phase: request.phase,
+  ...(request.quality !== undefined ? { quality: request.quality } : {}),
+  ...(request.protocol !== undefined ? { protocol: request.protocol } : {}),
+  ...(request.endpointRevision !== undefined ? { endpointRevision: request.endpointRevision } : {}),
+  ...(request.rttMs !== undefined ? { rttMs: request.rttMs } : {}),
+  attempt: request.attempt,
+  ...(request.nextRetryAt !== undefined ? { nextRetryAt: request.nextRetryAt } : {}),
+  ...(request.reason !== undefined ? { reason: request.reason } : {}),
+  developmentMode: request.developmentMode,
+  };
+}
+
+export function serverClockResponseToMap(request: ServerClockResponse): Record<string, unknown> {
+  return {
+  offsetMs: request.offsetMs,
+  estimated: request.estimated,
+  };
+}
+
+export function setAppStateRequestToMap(request: SetAppStateRequest): Record<string, unknown> {
+  return {
+  appState: request.appState,
+  };
+}
+
+export function runtimeHealthResponseToMap(request: RuntimeHealthResponse): Record<string, unknown> {
+  return {
+  metricsEnabled: request.metricsEnabled,
+  state: request.state,
+  stateCode: request.stateCode,
+  sessionGeneration: request.sessionGeneration,
+  rawSubscriberDroppedTotal: request.rawSubscriberDroppedTotal,
+  metricsJson: request.metricsJson,
+  };
+}
+
+export function displayNameToMap(request: DisplayName): Record<string, unknown> {
+  return {
+  kind: request.kind,
+  ...(request.text !== undefined ? { text: request.text } : {}),
+  ...(request.source !== undefined ? { source: request.source } : {}),
+  ...(request.names !== undefined ? { names: request.names } : {}),
+  ...(request.total !== undefined ? { total: request.total } : {}),
+  ...(request.entity !== undefined ? { entity: request.entity } : {}),
+  ...(request.idTail !== undefined ? { idTail: request.idTail } : {}),
+  };
+}
+
+export function updateConversationDraftRequestToMap(request: UpdateConversationDraftRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  ...(request.draft !== undefined ? { draft: request.draft } : {}),
+  };
+}
+
+export function listConversationsResponseToMap(request: ListConversationsResponse): Record<string, unknown> {
+  return {
+  conversations: request.conversations.map((item) => conversationToMap(item)),
+  };
+}
+
+export function conversationTotalUnreadResponseToMap(request: ConversationTotalUnreadResponse): Record<string, unknown> {
+  return {
+  totalUnread: request.totalUnread,
+  };
+}
+
+export function openTimelineViewRequestToMap(request: OpenTimelineViewRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  messageLimit: request.messageLimit,
+  ...(request.anchor !== undefined ? { anchor: timelineAnchorToMap(request.anchor) } : {}),
+  };
+}
+
+export function timelineAnchorToMap(request: TimelineAnchor): Record<string, unknown> {
+  return {
+  ...(request.messageId !== undefined ? { messageId: request.messageId } : {}),
+  ...(request.seq !== undefined ? { seq: request.seq } : {}),
+  };
+}
+
+export function openConversationListViewRequestToMap(request: OpenConversationListViewRequest): Record<string, unknown> {
+  return {
+  conversationLimit: request.conversationLimit,
+  };
+}
+
+export function loadOlderTimelineViewRequestToMap(request: LoadOlderTimelineViewRequest): Record<string, unknown> {
+  return {
+  viewId: request.viewId,
+  messageLimit: request.messageLimit,
+  };
+}
+
+export function loadNewerTimelineViewRequestToMap(request: LoadNewerTimelineViewRequest): Record<string, unknown> {
+  return {
+  viewId: request.viewId,
+  messageLimit: request.messageLimit,
+  };
+}
+
+export function timelineViewRequestToMap(request: TimelineViewRequest): Record<string, unknown> {
+  return {
+  viewId: request.viewId,
+  };
+}
+
+export function closeViewRequestToMap(request: CloseViewRequest): Record<string, unknown> {
+  return {
+  viewId: request.viewId,
+  };
+}
+
+export function timelineViewSnapshotToMap(request: TimelineViewSnapshot): Record<string, unknown> {
+  return {
+  ...(request.conversation !== undefined ? { conversation: conversationToMap(request.conversation) } : {}),
+  messages: request.messages.map((item) => messageToMap(item)),
+  hasOlder: request.hasOlder,
+  hasNewer: request.hasNewer,
+  attachedToLatest: request.attachedToLatest,
+  ...(request.anchorKey !== undefined ? { anchorKey: request.anchorKey } : {}),
+  };
+}
+
+export function viewSnapshotToMap(request: ViewSnapshot): Record<string, unknown> {
+  return {
+  viewType: request.viewType,
+  data: request.data,
+  };
+}
+
+export function viewOpenResponseToMap(request: ViewOpenResponse): Record<string, unknown> {
+  return {
+  viewId: request.viewId,
+  revision: request.revision,
+  snapshot: viewSnapshotToMap(request.snapshot),
+  };
+}
+
+export function viewDeltaOpToMap(request: ViewDeltaOp): Record<string, unknown> {
+  return {
+  op: request.op,
+  key: request.key,
+  index: request.index,
+  ...(request.fromIndex !== undefined ? { fromIndex: request.fromIndex } : {}),
+  item: request.item,
+  };
+}
+
+export function viewDeltaToMap(request: ViewDelta): Record<string, unknown> {
+  return {
+  viewType: request.viewType,
+  ...(request.prepend !== undefined ? { prepend: request.prepend.map((item) => messageToMap(item)) } : {}),
+  ...(request.append !== undefined ? { append: request.append.map((item) => messageToMap(item)) } : {}),
+  ...(request.upsert !== undefined ? { upsert: request.upsert.map((item) => messageToMap(item)) } : {}),
+  ...(request.remove !== undefined ? { remove: request.remove } : {}),
+  ...(request.reorder !== undefined ? { reorder: request.reorder } : {}),
+  hasOlder: request.hasOlder,
+  hasNewer: request.hasNewer,
+  attachedToLatest: request.attachedToLatest,
+  ...(request.conversation !== undefined ? { conversation: conversationToMap(request.conversation) } : {}),
+  ...(request.ops !== undefined ? { ops: request.ops.map((item) => viewDeltaOpToMap(item)) } : {}),
+  ...(request.totalUnread !== undefined ? { totalUnread: request.totalUnread } : {}),
+  ...(request.syncState !== undefined ? { syncState: request.syncState } : {}),
+  };
+}
+
+export function viewUpdateToMap(request: ViewUpdate): Record<string, unknown> {
+  return {
+  viewId: request.viewId,
+  revision: request.revision,
+  kind: request.kind,
+  ...(request.snapshot !== undefined ? { snapshot: viewSnapshotToMap(request.snapshot) } : {}),
+  ...(request.delta !== undefined ? { delta: viewDeltaToMap(request.delta) } : {}),
+  };
+}
+
+export function timelineViewPageResponseToMap(request: TimelineViewPageResponse): Record<string, unknown> {
+  return {
+  viewId: request.viewId,
+  loadedCount: request.loadedCount,
+  revision: request.revision,
+  };
+}
+
+export function closeViewResponseToMap(request: CloseViewResponse): Record<string, unknown> {
+  return {
+  closed: request.closed,
+  };
+}
+
+export function conversationHistoryBackfillRequestToMap(request: ConversationHistoryBackfillRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  ...(request.limit !== undefined ? { limit: request.limit } : {}),
+  ...(request.maxPages !== undefined ? { maxPages: request.maxPages } : {}),
+  };
+}
+
+export function conversationHistoryBackfillResponseToMap(request: ConversationHistoryBackfillResponse): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  pagesLoaded: request.pagesLoaded,
+  oldestSeqBefore: request.oldestSeqBefore,
+  oldestSeqAfter: request.oldestSeqAfter,
+  hasMore: request.hasMore,
+  completed: request.completed,
+  };
+}
+
+export function messageByKeyResponseToMap(request: MessageByKeyResponse): Record<string, unknown> {
+  return {
+  ...(request.message !== undefined ? { message: messageToMap(request.message) } : {}),
+  };
+}
+
+export function messageContentToMap(request: MessageContent): Record<string, unknown> {
+  return {
+  contentType: request.contentType,
+  data: request.data,
+  };
+}
+
+export function messageReadSummaryToMap(request: MessageReadSummary): Record<string, unknown> {
+  return {
+  readCount: request.readCount,
+  unreadCount: request.unreadCount,
+  total: request.total,
+  };
+}
+
+export function messageReceiptViewToMap(request: MessageReceiptView): Record<string, unknown> {
+  return {
+  status: request.status,
+  ...(request.readSummary !== undefined ? { readSummary: messageReadSummaryToMap(request.readSummary) } : {}),
+  };
+}
+
+export function messageKeyToMap(request: MessageKey): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  senderId: request.senderId,
+  clientMsgId: request.clientMsgId,
+  };
+}
+
+export function createTextMessageRequestToMap(request: CreateTextMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  text: request.text,
+  };
+}
+
+export function sendMessageResponseToMap(request: SendMessageResponse): Record<string, unknown> {
+  return {
+  ackId: request.ackId,
+  serverId: request.serverId,
+  clientMsgId: request.clientMsgId,
+  conversationId: request.conversationId,
+  seq: request.seq,
+  timestamp: request.timestamp,
+  success: request.success,
+  ...(request.stage !== undefined ? { stage: request.stage } : {}),
+  errorCode: request.errorCode,
+  errorMessage: request.errorMessage,
+  };
+}
+
+export function listMessagesRequestToMap(request: ListMessagesRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  beforeSeq: request.beforeSeq,
+  limit: request.limit,
+  };
+}
+
+export function listMessagesResponseToMap(request: ListMessagesResponse): Record<string, unknown> {
+  return {
+  messages: request.messages.map((item) => messageToMap(item)),
+  };
+}
+
+export function messageReadReceiptMembersRequestToMap(request: MessageReadReceiptMembersRequest): Record<string, unknown> {
+  return {
+  payload: request.payload,
+  };
+}
+
+export function mediaSourceInfoToMap(request: MediaSourceInfo): Record<string, unknown> {
+  return {
+  ...(request.uuid !== undefined ? { uuid: request.uuid } : {}),
+  ...(request.imageId !== undefined ? { imageId: request.imageId } : {}),
+  ...(request.url !== undefined ? { url: request.url } : {}),
+  ...(request.mimeType !== undefined ? { mimeType: request.mimeType } : {}),
+  ...(request.size !== undefined ? { size: request.size } : {}),
+  ...(request.width !== undefined ? { width: request.width } : {}),
+  ...(request.height !== undefined ? { height: request.height } : {}),
+  ...(request.blurhash !== undefined ? { blurhash: request.blurhash } : {}),
+  ...(request.durationMs !== undefined ? { durationMs: request.durationMs } : {}),
+  };
+}
+
+export function textContentPayloadToMap(request: TextContentPayload): Record<string, unknown> {
+  return {
+  text: request.text,
+  };
+}
+
+export function imageContentPayloadToMap(request: ImageContentPayload): Record<string, unknown> {
+  return {
+  ...(request.imageId !== undefined ? { imageId: request.imageId } : {}),
+  ...(request.source !== undefined ? { source: mediaSourceInfoToMap(request.source) } : {}),
+  ...(request.thumbnail !== undefined ? { thumbnail: mediaSourceInfoToMap(request.thumbnail) } : {}),
+  ...(request.description !== undefined ? { description: request.description } : {}),
+  };
+}
+
+export function imageGroupItemToMap(request: ImageGroupItem): Record<string, unknown> {
+  return {
+  imageId: request.imageId,
+  ...(request.url !== undefined ? { url: request.url } : {}),
+  ...(request.title !== undefined ? { title: request.title } : {}),
+  ...(request.width !== undefined ? { width: request.width } : {}),
+  ...(request.height !== undefined ? { height: request.height } : {}),
+  };
+}
+
+export function imageGroupContentPayloadToMap(request: ImageGroupContentPayload): Record<string, unknown> {
+  return {
+  images: request.images.map((item) => imageGroupItemToMap(item)),
+  ...(request.title !== undefined ? { title: request.title } : {}),
+  };
+}
+
+export function videoContentPayloadToMap(request: VideoContentPayload): Record<string, unknown> {
+  return {
+  ...(request.videoId !== undefined ? { videoId: request.videoId } : {}),
+  ...(request.source !== undefined ? { source: mediaSourceInfoToMap(request.source) } : {}),
+  ...(request.cover !== undefined ? { cover: mediaSourceInfoToMap(request.cover) } : {}),
+  ...(request.description !== undefined ? { description: request.description } : {}),
+  };
+}
+
+export function audioContentPayloadToMap(request: AudioContentPayload): Record<string, unknown> {
+  return {
+  ...(request.audioId !== undefined ? { audioId: request.audioId } : {}),
+  ...(request.source !== undefined ? { source: mediaSourceInfoToMap(request.source) } : {}),
+  ...(request.durationMs !== undefined ? { durationMs: request.durationMs } : {}),
+  };
+}
+
+export function fileContentPayloadToMap(request: FileContentPayload): Record<string, unknown> {
+  return {
+  ...(request.fileId !== undefined ? { fileId: request.fileId } : {}),
+  ...(request.name !== undefined ? { name: request.name } : {}),
+  ...(request.url !== undefined ? { url: request.url } : {}),
+  ...(request.mimeType !== undefined ? { mimeType: request.mimeType } : {}),
+  ...(request.size !== undefined ? { size: request.size } : {}),
+  };
+}
+
+export function emojiContentPayloadToMap(request: EmojiContentPayload): Record<string, unknown> {
+  return {
+  emoji: request.emoji,
+  };
+}
+
+export function stickerContentPayloadToMap(request: StickerContentPayload): Record<string, unknown> {
+  return {
+  stickerId: request.stickerId,
+  ...(request.packageId !== undefined ? { packageId: request.packageId } : {}),
+  ...(request.url !== undefined ? { url: request.url } : {}),
+  ...(request.width !== undefined ? { width: request.width } : {}),
+  ...(request.height !== undefined ? { height: request.height } : {}),
+  ...(request.format !== undefined ? { format: request.format } : {}),
+  };
+}
+
+export function forwardSourceMessageToMap(request: ForwardSourceMessage): Record<string, unknown> {
+  return {
+  sourceMessageId: request.sourceMessageId,
+  ...(request.sourceConversationId !== undefined ? { sourceConversationId: request.sourceConversationId } : {}),
+  ...(request.sourceSenderId !== undefined ? { sourceSenderId: request.sourceSenderId } : {}),
+  ...(request.plainText !== undefined ? { plainText: request.plainText } : {}),
+  };
+}
+
+export function forwardContentPayloadToMap(request: ForwardContentPayload): Record<string, unknown> {
+  return {
+  merge: request.merge,
+  ...(request.title !== undefined ? { title: request.title } : {}),
+  sourceMessages: request.sourceMessages.map((item) => forwardSourceMessageToMap(item)),
+  };
+}
+
+export function messageBuildCatalogEntryToMap(request: MessageBuildCatalogEntry): Record<string, unknown> {
+  return {
+  op: request.op,
+  method: request.method,
+  requestType: request.requestType,
+  contentType: request.contentType,
+  messageType: request.messageType,
+  summary: request.summary,
+  stability: request.stability,
+  };
+}
+
+export function listMessageBuildCatalogResponseToMap(request: ListMessageBuildCatalogResponse): Record<string, unknown> {
+  return {
+  entries: request.entries.map((item) => messageBuildCatalogEntryToMap(item)),
+  };
+}
+
+export function buildTypedMessageRequestToMap(request: BuildTypedMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  op: request.op,
+  data: request.data,
+  };
+}
+
+export function buildTextMessageRequestToMap(request: BuildTextMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  text: request.text,
+  mentionUsers: (request.mentionUsers ?? []),
+  mentionAll: request.mentionAll ?? false,
+  };
+}
+
+export function buildQuoteMessageRequestToMap(request: BuildQuoteMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  quotedMessageId: request.quotedMessageId,
+  text: request.text,
+  ...(request.quotedSenderId !== undefined ? { quotedSenderId: request.quotedSenderId } : {}),
+  ...(request.quotedTextPreview !== undefined ? { quotedTextPreview: request.quotedTextPreview } : {}),
+  quotedContent: messageContentToWireMap(request.quotedContent),
+  };
+}
+
+export function buildThreadReplyMessageRequestToMap(request: BuildThreadReplyMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  threadId: request.threadId,
+  text: request.text,
+  };
+}
+
+export function buildForwardMessageRequestToMap(request: BuildForwardMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  merge: request.merge,
+  title: request.title,
+  sourceMessages: request.sourceMessages.map((item) => messageToMap(item)),
+  };
+}
+
+export function buildImageMessageRequestToMap(request: BuildImageMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  imageId: request.imageId,
+  ...(request.payload !== undefined ? { payload: imageContentPayloadToMap(request.payload) } : {}),
+  };
+}
+
+export function buildImageGroupMessageRequestToMap(request: BuildImageGroupMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  payload: imageGroupContentPayloadToMap(request.payload),
+  };
+}
+
+export function buildVideoMessageRequestToMap(request: BuildVideoMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  videoId: request.videoId,
+  ...(request.payload !== undefined ? { payload: videoContentPayloadToMap(request.payload) } : {}),
+  };
+}
+
+export function buildAudioMessageRequestToMap(request: BuildAudioMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  audioId: request.audioId,
+  ...(request.payload !== undefined ? { payload: audioContentPayloadToMap(request.payload) } : {}),
+  };
+}
+
+export function buildFileMessageRequestToMap(request: BuildFileMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  fileId: request.fileId,
+  ...(request.payload !== undefined ? { payload: fileContentPayloadToMap(request.payload) } : {}),
+  };
+}
+
+export function buildEmojiMessageRequestToMap(request: BuildEmojiMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  emoji: request.emoji,
+  };
+}
+
+export function buildLocationMessageRequestToMap(request: BuildLocationMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  latitude: request.latitude,
+  longitude: request.longitude,
+  ...(request.title !== undefined ? { title: request.title } : {}),
+  ...(request.address !== undefined ? { address: request.address } : {}),
+  };
+}
+
+export function buildStickerMessageRequestToMap(request: BuildStickerMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  stickerId: request.stickerId,
+  ...(request.packageId !== undefined ? { packageId: request.packageId } : {}),
+  ...(request.payload !== undefined ? { payload: stickerContentPayloadToMap(request.payload) } : {}),
+  };
+}
+
+export function buildLinkCardMessageRequestToMap(request: BuildLinkCardMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  url: request.url,
+  ...(request.title !== undefined ? { title: request.title } : {}),
+  ...(request.description !== undefined ? { description: request.description } : {}),
+  ...(request.thumbnailUrl !== undefined ? { thumbnailUrl: request.thumbnailUrl } : {}),
+  ...(request.siteName !== undefined ? { siteName: request.siteName } : {}),
+  };
+}
+
+export function buildCardMessageRequestToMap(request: BuildCardMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  id: request.id,
+  ...(request.cardType !== undefined ? { cardType: request.cardType } : {}),
+  ...(request.title !== undefined ? { title: request.title } : {}),
+  ...(request.subtitle !== undefined ? { subtitle: request.subtitle } : {}),
+  ...(request.avatar !== undefined ? { avatar: request.avatar } : {}),
+  attributes: request.attributes,
+  };
+}
+
+export function buildMiniProgramMessageRequestToMap(request: BuildMiniProgramMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  appId: request.appId,
+  ...(request.pagePath !== undefined ? { pagePath: request.pagePath } : {}),
+  ...(request.title !== undefined ? { title: request.title } : {}),
+  ...(request.thumbnailUrl !== undefined ? { thumbnailUrl: request.thumbnailUrl } : {}),
+  extra: request.extra,
+  };
+}
+
+export function buildRichDocMessageRequestToMap(request: BuildRichDocMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  docJson: request.docJson,
+  contentSchema: request.contentSchema,
+  plainText: request.plainText,
+  ...(request.inputFormat !== undefined ? { inputFormat: request.inputFormat } : {}),
+  ...(request.inputFormatVersion !== undefined ? { inputFormatVersion: request.inputFormatVersion } : {}),
+  sourcePayload: request.sourcePayload,
+  ...(request.title !== undefined ? { title: request.title } : {}),
+  ...(request.searchText !== undefined ? { searchText: request.searchText } : {}),
+  ...(request.renderHintsJson !== undefined ? { renderHintsJson: request.renderHintsJson } : {}),
+  };
+}
+
+export function normalizeRichDocFromMarkdownRequestToMap(request: NormalizeRichDocFromMarkdownRequest): Record<string, unknown> {
+  return {
+  markdown: request.markdown,
+  };
+}
+
+export function normalizeRichDocFromHtmlRequestToMap(request: NormalizeRichDocFromHtmlRequest): Record<string, unknown> {
+  return {
+  html: request.html,
+  };
+}
+
+export function normalizeRichDocFromDocJsonRequestToMap(request: NormalizeRichDocFromDocJsonRequest): Record<string, unknown> {
+  return {
+  docJson: request.docJson,
+  };
+}
+
+export function richDocV2NormalizedToMap(request: RichDocV2Normalized): Record<string, unknown> {
+  return {
+  docJson: request.docJson,
+  contentSchema: request.contentSchema,
+  version: request.version,
+  plainText: request.plainText,
+  searchText: request.searchText,
+  renderHints: request.renderHints,
+  ...(request.inputFormat !== undefined ? { inputFormat: request.inputFormat } : {}),
+  sourcePayload: request.sourcePayload,
+  };
+}
+
+export function buildSystemMessageRequestToMap(request: BuildSystemMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  eventKind: request.eventKind,
+  body: request.body,
+  };
+}
+
+export function buildNotificationMessageRequestToMap(request: BuildNotificationMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  title: request.title,
+  body: request.body,
+  };
+}
+
+export function buildVoteMessageRequestToMap(request: BuildVoteMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  voteId: request.voteId,
+  title: request.title,
+  options: request.options,
+  participantUserIds: request.participantUserIds,
+  };
+}
+
+export function buildTaskMessageRequestToMap(request: BuildTaskMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  taskId: request.taskId,
+  title: request.title,
+  ...(request.status !== undefined ? { status: request.status } : {}),
+  participantUserIds: request.participantUserIds,
+  };
+}
+
+export function buildScheduleMessageRequestToMap(request: BuildScheduleMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  scheduleId: request.scheduleId,
+  title: request.title,
+  startTimeMs: request.startTimeMs,
+  endTimeMs: request.endTimeMs,
+  participantUserIds: request.participantUserIds,
+  };
+}
+
+export function buildAnnouncementMessageRequestToMap(request: BuildAnnouncementMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  title: request.title,
+  body: request.body,
+  };
+}
+
+export function buildCustomMessageRequestToMap(request: BuildCustomMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  type: request.type,
+  };
+}
+
+export function buildPlaceholderMessageRequestToMap(request: BuildPlaceholderMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  reason: request.reason,
+  };
+}
+
+export function buildWithContentMessageRequestToMap(request: BuildWithContentMessageRequest): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  content: messageContentToWireMap(request.content),
+  };
+}
+
+export function sdkErrorPayloadToMap(request: SdkErrorPayload): Record<string, unknown> {
+  return {
+  code: request.code,
+  ...(request.machineReason !== undefined ? { machineReason: request.machineReason } : {}),
+  message: request.message,
+  ...(request.operation !== undefined ? { operation: request.operation } : {}),
+  retryable: request.retryable,
+  details: request.details,
+  };
+}
+
+export function sdkEventEnvelopeToMap(request: SdkEventEnvelope): Record<string, unknown> {
+  return {
+  eventId: request.eventId,
+  kind: request.kind,
+  name: request.name,
+  occurredAt: request.occurredAt,
+  ...(request.traceId !== undefined ? { traceId: request.traceId } : {}),
+  payload: request.payload,
+  };
+}
+
+export function lifecycleEventToMap(request: LifecycleEvent): Record<string, unknown> {
+  return {
+  name: request.name,
+  operation: request.operation,
+  ...(request.userId !== undefined ? { userId: request.userId } : {}),
+  ...(request.sessionId !== undefined ? { sessionId: request.sessionId } : {}),
+  ...(request.error !== undefined ? { error: sdkErrorPayloadToMap(request.error) } : {}),
+  };
+}
+
+export function connectionSyncStateEventToMap(request: ConnectionSyncStateEvent): Record<string, unknown> {
+  return {
+  state: request.state,
+  };
+}
+
+export function messageReceivedEventToMap(request: MessageReceivedEvent): Record<string, unknown> {
+  return {
+  message: messageToMap(request.message),
+  };
+}
+
+export function messageReceivedBatchEventToMap(request: MessageReceivedBatchEvent): Record<string, unknown> {
+  return {
+  messages: request.messages.map((item) => messageToMap(item)),
+  };
+}
+
+export function messageSendAckEventToMap(request: MessageSendAckEvent): Record<string, unknown> {
+  return {
+  ack: sendMessageResponseToMap(request.ack),
+  };
+}
+
+export function messageSendFailedEventToMap(request: MessageSendFailedEvent): Record<string, unknown> {
+  return {
+  clientMsgId: request.clientMsgId,
+  reason: request.reason,
+  ...(request.error !== undefined ? { error: sdkErrorPayloadToMap(request.error) } : {}),
+  };
+}
+
+export function messageMutationEventToMap(request: MessageMutationEvent): Record<string, unknown> {
+  return {
+  name: request.name,
+  conversationId: request.conversationId,
+  ...(request.messageId !== undefined ? { messageId: request.messageId } : {}),
+  ...(request.serverMsgId !== undefined ? { serverMsgId: request.serverMsgId } : {}),
+  ...(request.userId !== undefined ? { userId: request.userId } : {}),
+  ...(request.reason !== undefined ? { reason: request.reason } : {}),
+  };
+}
+
+export function typingEventToMap(request: TypingEvent): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  userId: request.userId,
+  typing: request.typing,
+  };
+}
+
+export function typingAggregateEventToMap(request: TypingAggregateEvent): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  typingUserIds: request.typingUserIds,
+  typingCount: request.typingCount,
+  };
+}
+
+export function readReceiptEventToMap(request: ReadReceiptEvent): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  userId: request.userId,
+  readSeq: request.readSeq,
+  };
+}
+
+export function reactionChangedEventToMap(request: ReactionChangedEvent): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  serverMsgId: request.serverMsgId,
+  userId: request.userId,
+  emoji: request.emoji,
+  action: request.action,
+  };
+}
+
+export function conversationEventToMap(request: ConversationEvent): Record<string, unknown> {
+  return {
+  name: request.name,
+  ...(request.conversationId !== undefined ? { conversationId: request.conversationId } : {}),
+  conversationIds: request.conversationIds,
+  ...(request.unreadCount !== undefined ? { unreadCount: request.unreadCount } : {}),
+  };
+}
+
+export function presenceChangedEventToMap(request: PresenceChangedEvent): Record<string, unknown> {
+  return {
+  ...(request.conversationId !== undefined ? { conversationId: request.conversationId } : {}),
+  userId: request.userId,
+  status: request.status,
+  extra: request.extra,
+  };
+}
+
+export function progressEventToMap(request: ProgressEvent): Record<string, unknown> {
+  return {
+  name: request.name,
+  operation: request.operation,
+  current: request.current,
+  total: request.total,
+  ...(request.taskId !== undefined ? { taskId: request.taskId } : {}),
+  ...(request.detail !== undefined ? { detail: request.detail } : {}),
+  };
+}
+
+export function syncEventToMap(request: SyncEvent): Record<string, unknown> {
+  return {
+  name: request.name,
+  ...(request.runId !== undefined ? { runId: request.runId } : {}),
+  ...(request.trigger !== undefined ? { trigger: request.trigger } : {}),
+  ...(request.scope !== undefined ? { scope: request.scope } : {}),
+  ...(request.visibility !== undefined ? { visibility: request.visibility } : {}),
+  ...(request.reason !== undefined ? { reason: request.reason } : {}),
+  ...(request.phase !== undefined ? { phase: request.phase } : {}),
+  ...(request.task !== undefined ? { task: request.task } : {}),
+  ...(request.stage !== undefined ? { stage: request.stage } : {}),
+  ...(request.progress !== undefined ? { progress: request.progress } : {}),
+  ...(request.error !== undefined ? { error: sdkErrorPayloadToMap(request.error) } : {}),
+  };
+}
+
+export function pluginRealtimeEventToMap(request: PluginRealtimeEvent): Record<string, unknown> {
+  return {
+  pluginId: request.pluginId,
+  packetType: request.packetType,
+  conversationId: request.conversationId,
+  payload: request.payload,
+  deliveryId: request.deliveryId,
+  expiresAtMs: request.expiresAtMs,
+  };
+}
+
+export function pluginCatalogChangedEventToMap(request: PluginCatalogChangedEvent): Record<string, unknown> {
+  return {
+  version: request.version,
+  };
+}
+
+export function pluginCapabilityRequestEventToMap(request: PluginCapabilityRequestEvent): Record<string, unknown> {
+  return {
+  requestId: request.requestId,
+  method: request.method,
+  request: request.request,
+  };
+}
+
+export function pluginBundleEventToMap(request: PluginBundleEvent): Record<string, unknown> {
+  return {
+  sessionId: request.sessionId,
+  ...(request.envelope !== undefined ? { envelope: request.envelope } : {}),
+  ...(request.close !== undefined ? { close: request.close } : {}),
+  };
+}
+
+export function extensionEventToMap(request: ExtensionEvent): Record<string, unknown> {
+  return {
+  source: request.source,
+  eventType: request.eventType,
+  payload: request.payload,
+  };
+}
+
+export function pluginUiEvaluationRequestToMap(request: PluginUiEvaluationRequest): Record<string, unknown> {
+  return {
+  payload: request.payload,
+  };
+}
+
+export function pluginCapabilityCompletionToMap(request: PluginCapabilityCompletion): Record<string, unknown> {
+  return {
+  requestId: request.requestId,
+  result: request.result,
+  };
+}
+
+export function pluginHostProfileToMap(request: PluginHostProfile): Record<string, unknown> {
+  return {
+  platform: request.platform,
+  kitVocabulary: request.kitVocabulary,
+  ...(request.nativeAllowlist !== undefined ? { nativeAllowlist: request.nativeAllowlist } : {}),
+  bundleRuntime: request.bundleRuntime,
+  };
+}
+
+export function pluginCommandRequestToMap(request: PluginCommandRequest): Record<string, unknown> {
+  return {
+  payload: request.payload,
+  };
+}
+
+export function mediaUploadRecoveryRequestToMap(request: MediaUploadRecoveryRequest): Record<string, unknown> {
+  return {
+  sourceKind: request.sourceKind,
+  };
+}
+
+export function mediaUploadRecoveryToMap(request: MediaUploadRecovery): Record<string, unknown> {
+  return {
+  sameSession: request.sameSession,
+  afterRestart: request.afterRestart,
+  requiresSourceReselection: request.requiresSourceReselection,
+  };
+}
+
+export function mediaTransferRequestToMap(request: MediaTransferRequest): Record<string, unknown> {
+  return {
+  transferId: request.transferId,
+  };
+}
+
+export function mediaTransferCancellationToMap(request: MediaTransferCancellation): Record<string, unknown> {
+  return {
+  cancelled: request.cancelled,
+  };
+}
+
+export function mediaUploadOptionsToMap(request: MediaUploadOptions): Record<string, unknown> {
+  return {
+  ...(request.transferId !== undefined ? { transferId: request.transferId } : {}),
+  ...(request.chunkSize !== undefined ? { chunkSize: request.chunkSize } : {}),
+  ...(request.purpose !== undefined ? { purpose: request.purpose } : {}),
+  };
+}
+
+
+
+export function sendMessageRequestToMap(request: SendMessageRequest): Record<string, unknown> {
+  return { message: messageToWireMap(request.message), ...(request.expectedUserId === undefined ? {} : { expectedUserId: request.expectedUserId }) };
+}
+
+export function messageToWireMap(message: Message): Record<string, unknown> {
+  const content: Record<string, unknown> | undefined = message.content
+    ? {
+        contentType: message.content.contentType,
+        ...message.content.data,
+      }
+    : undefined;
+  return {
+    serverId: message.serverId,
+    clientMsgId: message.clientMsgId,
+    conversationId: message.conversationId,
+    conversationType: message.conversationType,
+    channelId: message.channelId,
+    senderId: message.senderId,
+    source: message.source,
+    conversationSeq: message.conversationSeq,
+    createdAt: message.createdAt,
+    clientCreatedAt: message.clientCreatedAt,
+    messageType: message.messageType,
+    ...(content !== undefined ? { content } : {}),
+    senderName: message.senderName,
+    senderAvatar: message.senderAvatar,
+    senderDisplayName: message.senderDisplayName,
+    ...(message.replyTo !== undefined ? { replyTo: message.replyTo } : {}),
+    ...(message.quotePreview !== undefined ? { quotePreview: message.quotePreview } : {}),
+    ...(message.threadId !== undefined ? { threadId: message.threadId } : {}),
+    status: message.status,
+    isRead: message.isRead,
+    isRecalled: message.isRecalled,
+    isEdited: message.isEdited,
+    mentionUsers: message.mentionUsers,
+    mentionAll: message.mentionAll,
+    attributes: message.attributes,
+    extensions: message.extensions,
+    reactions: message.reactions.map((item) => reactionEntryToMap(item)),
+    ...(message.localState !== undefined ? { localState: messageLocalStateToMap(message.localState) } : {}),
+    textPreview: message.textPreview,
+    timelineKey: message.timelineKey,
+    timelineSortTs: message.timelineSortTs,
+    version: message.version,
+    updatedAt: message.updatedAt,
+  };
+}
+
+export const messageToMap = messageToWireMap;
+
+export function listOfMaps(value: unknown | undefined): Array<Record<string, unknown>> {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .filter((item) => item !== null && typeof item === 'object')
+    .map((item) => item as Record<string, unknown>);
+}
+
+export function requiredListOfMaps(value: unknown | undefined, fieldName: string, context: string): Array<Record<string, unknown>> {
+  if (!Array.isArray(value)) {
+    throw new FlareSdkException('invalidParameter', `${context}.${fieldName} must be an array`, 'wire.decode', { field: `${context}.${fieldName}`, expected: 'array' });
+  }
+  return value.map((item, index) => {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+      throw new FlareSdkException('invalidParameter', `${context}.${fieldName}[${index}] must be an object`, 'wire.decode', { field: `${context}.${fieldName}[${index}]`, expected: 'object' });
+    }
+    return item as Record<string, unknown>;
+  });
+}
+
+export function intValue(value: unknown | undefined): number {
+  if (typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 0) {
+    return value;
+  }
+  throw new FlareSdkException('invalidParameter', 'wire field must be an unsigned integer', 'wire.decode', { expected: 'unsigned integer' });
+}
+
+export function field(json: Record<string, unknown>, key: string): unknown {
+  return json[key];
+}
+
+export function stringValue(value: unknown | undefined): string {
+  if (typeof value === 'string') {
+    return value;
+  }
+  throw new FlareSdkException('invalidParameter', 'wire field must be a string', 'wire.decode', { expected: 'string' });
+}
+
+export function requiredStringField(json: Record<string, unknown>, key: string, context: string): string {
+  const value = field(json, key);
+  if (typeof value !== 'string') {
+    throw new Error(`${context}.${key} is required`);
+  }
+  return value;
+}
+
+export function requiredIntField(json: Record<string, unknown>, key: string, context: string): number {
+  const value = field(json, key);
+  if (value === undefined || value === null) {
+    throw new Error(`${context}.${key} is required`);
+  }
+  if (typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 0) {
+    return value;
+  }
+  throw new Error(`${context}.${key} must be an unsigned integer`);
+}
+
+export function boolValue(value: unknown | undefined): boolean {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+  throw new FlareSdkException('invalidParameter', 'wire field must be a boolean', 'wire.decode', { expected: 'boolean' });
+}
+
+export function requiredStringList(value: unknown | undefined, fieldName: string, context: string): string[] {
+  if (!Array.isArray(value)) {
+    throw new FlareSdkException('invalidParameter', `${context}.${fieldName} must be an array`, 'wire.decode', { field: `${context}.${fieldName}`, expected: 'array' });
+  }
+  return value.map((item, index) => {
+    if (typeof item !== 'string') {
+      throw new FlareSdkException('invalidParameter', `${context}.${fieldName}[${index}] must be a string`, 'wire.decode', { field: `${context}.${fieldName}[${index}]`, expected: 'string' });
+    }
+    return item;
+  });
+}
+
+export function requiredStringMap(value: unknown | undefined, fieldName: string, context: string): Record<string, string> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new FlareSdkException('invalidParameter', `${context}.${fieldName} must be an object`, 'wire.decode', { field: `${context}.${fieldName}`, expected: 'object' });
+  }
+  const out: Record<string, string> = {};
+  for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof item !== 'string') {
+      throw new FlareSdkException('invalidParameter', `${context}.${fieldName}.${key} must be a string`, 'wire.decode', { field: `${context}.${fieldName}.${key}`, expected: 'string' });
+    }
+    out[key] = item;
+  }
+  return out;
+}
+
+export function recordValue(value: unknown | undefined): Record<string, unknown> {
+  if (value === undefined || value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return {};
+  }
+  return value as Record<string, unknown>;
+}
+
+export function messageLocalStateFromJson(value: unknown | undefined): MessageLocalState | undefined {
+  if (value === undefined || value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+  const json = value as Record<string, unknown>;
+  return {
+    sending: boolValue(field(json, 'sending')),
+    failed: boolValue(field(json, 'failed')),
+    isLocal: boolValue(field(json, 'isLocal')),
+    uploading: boolValue(field(json, 'uploading')),
+    uploadProgress: intValue(field(json, 'uploadProgress')),
+    sortTs: intValue(field(json, 'sortTs')),
+  };
+}
+
+export function richDocV2NormalizedFromJson(value: unknown | undefined): RichDocV2Normalized {
+  const json = recordValue(value);
+  const sourcePayload = field(json, 'sourcePayload');
+  return {
+    docJson: stringValue(field(json, 'docJson')),
+    contentSchema: stringValue(field(json, 'contentSchema')),
+    version: intValue(field(json, 'version')),
+    plainText: stringValue(field(json, 'plainText')),
+    searchText: stringValue(field(json, 'searchText')),
+    renderHints: recordValue(field(json, 'renderHints')),
+    ...(field(json, 'inputFormat') !== undefined ? { inputFormat: stringValue(field(json, 'inputFormat')) } : {}),
+    ...(sourcePayload !== undefined && sourcePayload !== null ? { sourcePayload: recordValue(sourcePayload) } : {}),
+  };
+}
+
+const NAME_SOURCE_WIRE_VALUES: NameSource[] = [NameSource.Alias, NameSource.MemberNickname, NameSource.Profile, NameSource.Snapshot, NameSource.Remark, NameSource.Name];
+const NAME_ENTITY_WIRE_VALUES: NameEntity[] = [NameEntity.Person, NameEntity.Group, NameEntity.System, NameEntity.Ai, NameEntity.Customer, NameEntity.Channel, NameEntity.Broadcast, NameEntity.Temp];
+
+function unknownPersonName(): DisplayName {
+  return { kind: DisplayNameKind.Unnamed, entity: NameEntity.Person, idTail: '' };
+}
+
+/**
+ * A projected name: conversation `title` and `lastSender`, message `sender`, participant `name`. An absent value reads
+ * as undefined; {@link requiredDisplayNameField} reads the names every value carries. A value that is there never
+ * fails, by the rule the kits read names with: an unknown `entity` reads as `person`, an unknown `kind`, a `named`
+ * value without text or a value that is not an object reads as an unnamed person without an id tail, an unknown
+ * `source` is dropped.
+ */
+export function displayNameFromJson(value: unknown | undefined): DisplayName | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    return unknownPersonName();
+  }
+  const json = value as Record<string, unknown>;
+  switch (field(json, 'kind')) {
+    case DisplayNameKind.Named: {
+      const text = field(json, 'text');
+      if (typeof text !== 'string') {
+        return unknownPersonName();
+      }
+      const source = field(json, 'source');
+      return typeof source === 'string' && (NAME_SOURCE_WIRE_VALUES as string[]).includes(source)
+        ? { kind: DisplayNameKind.Named, text, source: source as NameSource }
+        : { kind: DisplayNameKind.Named, text };
+    }
+    case DisplayNameKind.Members: {
+      const names = field(json, 'names');
+      const total = field(json, 'total');
+      return {
+        kind: DisplayNameKind.Members,
+        names: Array.isArray(names) ? names.filter((name): name is string => typeof name === 'string') : [],
+        total: typeof total === 'number' && Number.isFinite(total) && total >= 0 ? Math.trunc(total) : 0,
+      };
+    }
+    case DisplayNameKind.Unnamed: {
+      const entity = field(json, 'entity');
+      const idTail = field(json, 'idTail');
+      return {
+        kind: DisplayNameKind.Unnamed,
+        entity: typeof entity === 'string' && (NAME_ENTITY_WIRE_VALUES as string[]).includes(entity) ? (entity as NameEntity) : NameEntity.Person,
+        idTail: typeof idTail === 'string' ? idTail : '',
+      };
+    }
+    default:
+      return unknownPersonName();
+  }
+}
+
+/**
+ * A name the value always carries: conversation `title`, message `sender`, participant `name`. The core and this
+ * package ship together and the core writes these on every value, so a value without one is a contract error, as
+ * with any other required field.
+ */
+export function requiredDisplayNameField(json: Record<string, unknown>, key: string, context: string): DisplayName {
+  const name = displayNameFromJson(field(json, key));
+  if (name === undefined) {
+    throw new Error(`${context}.${key} is required`);
+  }
+  return name;
+}
+
+export function messagePreviewFromJson(value: unknown | undefined): MessagePreview | undefined {
+  if (value === undefined || value === null || typeof value !== 'object') {
+    return undefined;
+  }
+  const json = value as Record<string, unknown>;
+  return {
+    messageId: requiredStringField(json, 'messageId', 'MessagePreview'),
+    senderId: requiredStringField(json, 'senderId', 'MessagePreview'),
+    type: requiredIntField(json, 'type', 'MessagePreview'),
+    text: requiredStringField(json, 'text', 'MessagePreview'),
+    time: requiredIntField(json, 'time', 'MessagePreview'),
+  };
+}
+
+export function conversationParticipantFromJson(value: unknown | undefined): ConversationParticipant {
+  const json = recordValue(value);
+  return {
+    userId: requiredStringField(json, 'userId', 'ConversationParticipant'),
+    roles: requiredStringList(field(json, 'roles'), 'roles', 'ConversationParticipant'),
+    muted: boolValue(field(json, 'muted')),
+    pinned: boolValue(field(json, 'pinned')),
+    attributes: requiredStringMap(field(json, 'attributes'), 'attributes', 'ConversationParticipant'),
+    joinedAt: requiredIntField(json, 'joinedAt', 'ConversationParticipant'),
+    nickname: requiredStringField(json, 'nickname', 'ConversationParticipant'),
+    name: requiredDisplayNameField(json, 'name', 'ConversationParticipant'),
+  };
+}
+
+const MESSAGE_RECEIPT_STATUS_WIRE_VALUES: MessageReceiptStatus[] = [MessageReceiptStatus.Pending, MessageReceiptStatus.Sending, MessageReceiptStatus.Sent, MessageReceiptStatus.Read, MessageReceiptStatus.Failed];
+
+/** The core's receipt projection; undefined when absent or malformed (an older core). */
+export function messageReceiptViewFromJson(value: unknown | undefined): MessageReceiptView | undefined {
+  if (value === undefined || value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+  const json = value as Record<string, unknown>;
+  const status = field(json, 'status');
+  if (typeof status !== 'string' || !(MESSAGE_RECEIPT_STATUS_WIRE_VALUES as string[]).includes(status)) {
+    return undefined;
+  }
+  const rawSummary = field(json, 'readSummary');
+  const summary = rawSummary !== undefined && rawSummary !== null && typeof rawSummary === 'object' && !Array.isArray(rawSummary)
+    ? (rawSummary as Record<string, unknown>)
+    : undefined;
+  const count = (raw: unknown): number | undefined =>
+    typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 ? raw : undefined;
+  const readCount = summary ? count(field(summary, 'readCount')) : undefined;
+  const unreadCount = summary ? count(field(summary, 'unreadCount')) : undefined;
+  const total = summary ? count(field(summary, 'total')) : undefined;
+  const readSummary: MessageReadSummary | undefined =
+    readCount !== undefined && unreadCount !== undefined && total !== undefined && total > 0
+      ? { readCount, unreadCount, total }
+      : undefined;
+  return {
+    status: status as MessageReceiptStatus,
+    ...(readSummary !== undefined ? { readSummary } : {}),
+  };
+}
+
+export function reactionEntryFromJson(value: unknown | undefined): ReactionEntry {
+  const json = recordValue(value);
+  return {
+    emoji: requiredStringField(json, 'emoji', 'ReactionEntry'),
+    userIds: requiredStringList(field(json, 'userIds'), 'userIds', 'ReactionEntry'),
+    count: requiredIntField(json, 'count', 'ReactionEntry'),
+  };
+}
+
+function messageContentTypeFromJson(value: unknown | undefined): MessageContentType {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if ((MESSAGE_CONTENT_TYPE_WIRE_VALUES as string[]).includes(raw)) {
+    return raw as MessageContentType;
+  }
+  throw new FlareSdkException('invalidParameter', `invalid message content type: ${raw || '<empty>'}`, 'wire.message.decode', { field: 'content.contentType' });
+}
+
+function messageContentDataFromJson(rawContent: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(rawContent)) {
+    if (key === 'contentType' || key === 'messageType') {
+      continue;
+    }
+    out[key] = item;
+  }
+  return out;
+}
+
+export function messageFromJson(value: unknown | undefined): Message {
+  const json = recordValue(value);
+  const rawContent = field(json, 'content') as Record<string, unknown> | undefined;
+  const content: MessageContent | undefined = rawContent
+    ? {
+        contentType: messageContentTypeFromJson(field(rawContent, 'contentType')),
+        data: messageContentDataFromJson(rawContent),
+      }
+    : undefined;
+  return {
+    serverId: requiredStringField(json, 'serverId', 'Message'),
+    clientMsgId: requiredStringField(json, 'clientMsgId', 'Message'),
+    conversationId: requiredStringField(json, 'conversationId', 'Message'),
+    conversationType: requiredIntField(json, 'conversationType', 'Message'),
+    channelId: requiredStringField(json, 'channelId', 'Message'),
+    senderId: requiredStringField(json, 'senderId', 'Message'),
+    source: requiredIntField(json, 'source', 'Message'),
+    conversationSeq: requiredIntField(json, 'conversationSeq', 'Message'),
+    createdAt: requiredIntField(json, 'createdAt', 'Message'),
+    clientCreatedAt: requiredIntField(json, 'clientCreatedAt', 'Message'),
+    messageType: requiredIntField(json, 'messageType', 'Message'),
+    ...(content !== undefined ? { content } : {}),
+    senderName: requiredStringField(json, 'senderName', 'Message'),
+    senderAvatar: requiredStringField(json, 'senderAvatar', 'Message'),
+    senderDisplayName: requiredStringField(json, 'senderDisplayName', 'Message'),
+    sender: requiredDisplayNameField(json, 'sender', 'Message'),
+    replyTo: field(json, 'replyTo') as string | undefined,
+    quotePreview: field(json, 'quotePreview') as string | undefined,
+    threadId: field(json, 'threadId') as string | undefined,
+    status: requiredIntField(json, 'status', 'Message'),
+    isRead: boolValue(field(json, 'isRead')),
+    isRecalled: boolValue(field(json, 'isRecalled')),
+    isEdited: boolValue(field(json, 'isEdited')),
+    mentionUsers: requiredStringList(field(json, 'mentionUsers'), 'mentionUsers', 'Message'),
+    mentionAll: boolValue(field(json, 'mentionAll')),
+    attributes: requiredStringMap(field(json, 'attributes'), 'attributes', 'Message'),
+    extensions: recordValue(field(json, 'extensions')),
+    reactions: requiredListOfMaps(field(json, 'reactions'), 'reactions', 'Message').map((item) => reactionEntryFromJson(item)),
+    textPreview: requiredStringField(json, 'textPreview', 'Message'),
+    version: requiredIntField(json, 'version', 'Message'),
+    updatedAt: requiredIntField(json, 'updatedAt', 'Message'),
+    ...(field(json, 'localState') !== undefined ? { localState: messageLocalStateFromJson(field(json, 'localState')) } : {}),
+    timelineKey: requiredStringField(json, 'timelineKey', 'Message'),
+    timelineSortTs: requiredIntField(json, 'timelineSortTs', 'Message'),
+    ...(messageReceiptViewFromJson(field(json, 'receipt')) !== undefined ? { receipt: messageReceiptViewFromJson(field(json, 'receipt')) } : {}),
+  } as Message;
+}
+
+export function sendAckFromJson(value: unknown | undefined): SendMessageResponse {
+  const json = (value ?? {}) as Record<string, unknown>;
+  return {
+    ackId: requiredStringField(json, 'ackId', 'SendMessageResponse'),
+    serverId: requiredStringField(json, 'serverId', 'SendMessageResponse'),
+    clientMsgId: requiredStringField(json, 'clientMsgId', 'SendMessageResponse'),
+    conversationId: requiredStringField(json, 'conversationId', 'SendMessageResponse'),
+    seq: requiredIntField(json, 'seq', 'SendMessageResponse'),
+    timestamp: requiredIntField(json, 'timestamp', 'SendMessageResponse'),
+    success: boolValue(field(json, 'success')),
+    stage: Object.values(MessageSendStage).find(stage => stage === json.stage),
+    errorCode: intValue(field(json, 'errorCode')),
+    errorMessage: stringValue(field(json, 'errorMessage')),
+  };
+}
+
+export function conversationVersionFromJson(value: unknown | undefined): ConversationVersion {
+  const json = recordValue(value);
+  return {
+    conversationId: requiredStringField(json, 'conversationId', 'ConversationVersion'),
+    version: requiredIntField(json, 'version', 'ConversationVersion'),
+  };
+}
+
+export function syncConversationSummariesResponseFromJson(value: unknown | undefined): SyncConversationSummariesResponse {
+  const json = recordValue(value);
+  return {
+    changedConversations: requiredListOfMaps(field(json, 'changedConversations'), 'changedConversations', 'SyncConversationSummariesResponse').map((item) => conversationVersionFromJson(item)),
+  };
+}
+
+export function listConversationsResponseFromJson(value: unknown | undefined): ListConversationsResponse {
+  const json = recordValue(value);
+  return {
+    conversations: requiredListOfMaps(field(json, 'conversations'), 'conversations', 'ListConversationsResponse').map((item) => conversationFromJson(item)),
+  };
+}
+
+export function conversationFromJson(json: Record<string, unknown>): Conversation {
+  const typeRaw = field(json, 'conversationType');
+  const conversationType = typeof typeRaw === 'string' ? typeRaw.trim() : '';
+  if (!(CONVERSATION_TYPE_WIRE_VALUES as string[]).includes(conversationType)) {
+    throw new FlareSdkException('invalidParameter', `invalid conversation type: ${conversationType || '<empty>'}`, 'wire.conversation.decode', { field: 'conversationType' });
+  }
+  const lastSender = displayNameFromJson(field(json, 'lastSender'));
+  return {
+    conversationId: requiredStringField(json, 'conversationId', 'Conversation'),
+    conversationType: conversationType as ConversationType,
+    businessType: requiredStringField(json, 'businessType', 'Conversation'),
+    channelId: requiredStringField(json, 'channelId', 'Conversation'),
+    membersCount: requiredIntField(json, 'membersCount', 'Conversation'),
+    displayName: requiredStringField(json, 'displayName', 'Conversation'),
+    title: requiredDisplayNameField(json, 'title', 'Conversation'),
+    avatarUrl: requiredStringField(json, 'avatarUrl', 'Conversation'),
+    remark: field(json, 'remark') as string | undefined,
+    description: field(json, 'description') as string | undefined,
+    lastMessageId: field(json, 'lastMessageId') as string | undefined,
+    lastSenderId: field(json, 'lastSenderId') as string | undefined,
+    lastMessageAt: field(json, 'lastMessageAt') !== undefined ? intValue(field(json, 'lastMessageAt')) : undefined,
+    lastMessagePreview: field(json, 'lastMessagePreview') as string | undefined,
+    lastMessage: messagePreviewFromJson(field(json, 'lastMessage')),
+    lastSenderNickname: requiredStringField(json, 'lastSenderNickname', 'Conversation'),
+    ...(lastSender !== undefined ? { lastSender } : {}),
+    lastSenderAvatarUrl: requiredStringField(json, 'lastSenderAvatarUrl', 'Conversation'),
+    unreadCount: requiredIntField(json, 'unreadCount', 'Conversation'),
+    lastReadSeq: requiredIntField(json, 'lastReadSeq', 'Conversation'),
+    peerReadSeq: requiredIntField(json, 'peerReadSeq', 'Conversation'),
+    maxSeq: requiredIntField(json, 'maxSeq', 'Conversation'),
+    visibleAfterSeq: requiredIntField(json, 'visibleAfterSeq', 'Conversation'),
+    isPinned: boolValue(field(json, 'isPinned')),
+    isMuted: boolValue(field(json, 'isMuted')),
+    ...(typeof field(json, 'isMentionOnly') === 'boolean' ? { isMentionOnly: field(json, 'isMentionOnly') as boolean } : {}),
+    notifyAll: field(json, 'notifyAll') === true,
+    isArchived: boolValue(field(json, 'isArchived')),
+    version: intValue(field(json, 'version')),
+    updatedAt: requiredIntField(json, 'updatedAt', 'Conversation'),
+    createdAt: requiredIntField(json, 'createdAt', 'Conversation'),
+    updatedAtTs: field(json, 'updatedAtTs') !== undefined ? intValue(field(json, 'updatedAtTs')) : undefined,
+    ext: requiredStringMap(field(json, 'ext'), 'ext', 'Conversation'),
+    participantVersion: requiredIntField(json, 'participantVersion', 'Conversation'),
+    memberPreview: requiredListOfMaps(field(json, 'memberPreview'), 'memberPreview', 'Conversation').map(conversationParticipantFromJson),
+    participants: requiredListOfMaps(field(json, 'participants'), 'participants', 'Conversation').map(conversationParticipantFromJson),
+    draft: field(json, 'draft') as string | undefined,
+    mentionCount: requiredIntField(json, 'mentionCount', 'Conversation'),
+    mentionMe: boolValue(field(json, 'mentionMe')),
+    badge: field(json, 'badge') as string | undefined,
+    role: field(json, 'role') as string | undefined,
+  } as Conversation;
+}
+
+export function listMessagesResponseFromJson(value: unknown | undefined): ListMessagesResponse {
+  const json = (value ?? {}) as Record<string, unknown>;
+  return {
+    messages: requiredListOfMaps(field(json, 'messages'), 'messages', 'ListMessagesResponse').map((item) => messageFromJson(item)),
+  };
+}
+
+export function timelineSyncStateFromJson(value: unknown | undefined): TimelineSyncState {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if ((TIMELINE_SYNC_STATE_WIRE_VALUES as string[]).includes(raw)) {
+    return raw as TimelineSyncState;
+  }
+  throw new FlareSdkException('invalidParameter', `invalid timeline sync state: ${raw || '<empty>'}`, 'wire.timeline.decode', { field: 'syncState' });
+}
+
+export function homeTimelineSnapshotFromJson(value: unknown | undefined): HomeTimelineSnapshot {
+  const json = (value ?? {}) as Record<string, unknown>;
+  return {
+    conversations: requiredListOfMaps(field(json, 'conversations'), 'conversations', 'HomeTimelineSnapshot').map((item) => conversationFromJson(item)),
+    totalUnread: intValue(field(json, 'totalUnread')),
+    syncState: timelineSyncStateFromJson(field(json, 'syncState')),
+  };
+}
+
+export function conversationTimelineSnapshotFromJson(value: unknown | undefined): ConversationTimelineSnapshot {
+  const json = (value ?? {}) as Record<string, unknown>;
+  const conversation = field(json, 'conversation');
+  return {
+    ...(conversation !== undefined && conversation !== null && typeof conversation === 'object'
+      ? { conversation: conversationFromJson(conversation as Record<string, unknown>) }
+      : {}),
+    messages: requiredListOfMaps(field(json, 'messages'), 'messages', 'ConversationTimelineSnapshot').map((item) => messageFromJson(item)),
+    hasMore: boolValue(field(json, 'hasMore')),
+  };
+}
+
+function viewTypeFromJson(value: unknown | undefined, context: string): 'timeline' | 'conversationList' {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (raw === 'timeline' || raw === 'conversationList') {
+    return raw;
+  }
+  throw new FlareSdkException('invalidParameter', `invalid view type: ${raw || '<empty>'}`, 'wire.view.decode', { field: `${context}.viewType` });
+}
+
+export function timelineViewSnapshotFromJson(value: unknown | undefined): TimelineViewSnapshot {
+  const json = (value ?? {}) as Record<string, unknown>;
+  const conversation = field(json, 'conversation');
+  const anchorKey = field(json, 'anchorKey');
+  return {
+    ...(conversation !== undefined && conversation !== null && typeof conversation === 'object'
+      ? { conversation: conversationFromJson(conversation as Record<string, unknown>) }
+      : {}),
+    messages: requiredListOfMaps(field(json, 'messages'), 'messages', 'TimelineViewSnapshot').map((item) => messageFromJson(item)),
+    hasOlder: boolValue(field(json, 'hasOlder')),
+    hasNewer: boolValue(field(json, 'hasNewer')),
+    attachedToLatest: boolValue(field(json, 'attachedToLatest')),
+    ...(typeof anchorKey === 'string' && anchorKey.trim() !== '' ? { anchorKey } : {}),
+  };
+}
+
+export function viewSnapshotFromJson(value: unknown | undefined): ViewSnapshot {
+  const json = (value ?? {}) as Record<string, unknown>;
+  const viewType = viewTypeFromJson(field(json, 'viewType'), 'ViewSnapshot');
+  if (viewType === 'timeline') {
+    return {
+      viewType: 'timeline',
+      data: timelineViewSnapshotFromJson(field(json, 'data')),
+    };
+  }
+  return {
+    viewType: 'conversationList',
+    data: homeTimelineSnapshotFromJson(field(json, 'data')),
+  };
+}
+
+export function viewOpenResponseFromJson(value: unknown | undefined): ViewOpenResponse {
+  const json = (value ?? {}) as Record<string, unknown>;
+  return {
+    viewId: requiredStringField(json, 'viewId', 'ViewOpenResponse'),
+    revision: requiredIntField(json, 'revision', 'ViewOpenResponse'),
+    snapshot: viewSnapshotFromJson(field(json, 'snapshot')),
+  };
+}
+
+export function timelineViewPageResponseFromJson(value: unknown | undefined): TimelineViewPageResponse {
+  const json = (value ?? {}) as Record<string, unknown>;
+  return {
+    viewId: requiredStringField(json, 'viewId', 'TimelineViewPageResponse'),
+    loadedCount: requiredIntField(json, 'loadedCount', 'TimelineViewPageResponse'),
+    revision: requiredIntField(json, 'revision', 'TimelineViewPageResponse'),
+  };
+}
+
+function viewDeltaOpKindFromJson(value: unknown | undefined): string {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (raw === 'insert' || raw === 'update' || raw === 'remove' || raw === 'move') {
+    return raw;
+  }
+  throw new FlareSdkException('invalidParameter', `invalid view delta op: ${raw || '<empty>'}`, 'wire.view.decode', { field: 'ViewDeltaOp.op' });
+}
+
+export function viewDeltaOpFromJson(value: unknown | undefined): ViewDeltaOp {
+  const json = (value ?? {}) as Record<string, unknown>;
+  const fromIndex = field(json, 'fromIndex');
+  const item = field(json, 'item');
+  if (item !== undefined && item !== null && (typeof item !== 'object' || Array.isArray(item))) {
+    throw new FlareSdkException('invalidParameter', 'ViewDeltaOp.item must be an object', 'wire.view.decode', { field: 'ViewDeltaOp.item', expected: 'object' });
+  }
+  return {
+    op: viewDeltaOpKindFromJson(field(json, 'op')),
+    key: requiredStringField(json, 'key', 'ViewDeltaOp'),
+    index: requiredIntField(json, 'index', 'ViewDeltaOp'),
+    ...(fromIndex !== undefined ? { fromIndex: requiredIntField(json, 'fromIndex', 'ViewDeltaOp') } : {}),
+    ...(item !== undefined && item !== null && typeof item === 'object'
+      ? { item: item as Record<string, unknown> }
+      : {}),
+  };
+}
+
+function viewDeltaRowKeys(value: unknown, fieldName: string): string[] {
+  if (!Array.isArray(value) || value.some((key) => typeof key !== 'string')) {
+    throw new FlareSdkException('invalidParameter', `ViewDelta.${fieldName} must be a list of row keys`, 'wire.view.decode', { field: `ViewDelta.${fieldName}`, expected: 'string[]' });
+  }
+  return value as string[];
+}
+
+/**
+ * Timeline deltas use the message `timelineKey` (server ID for confirmed rows;
+ * ACK migrates the local row identity): remove, upsert in place, prepend, append, then
+ * reorder when present. Conversation-list deltas keep the indexed `ops`.
+ */
+export function viewDeltaFromJson(value: unknown | undefined): ViewDelta {
+  const json = (value ?? {}) as Record<string, unknown>;
+  const viewType = viewTypeFromJson(field(json, 'viewType'), 'ViewDelta');
+  const conversation = field(json, 'conversation');
+  if (viewType === 'conversationList') {
+    const totalUnread = field(json, 'totalUnread');
+    const syncState = field(json, 'syncState');
+    return {
+      viewType,
+      ops: requiredListOfMaps(field(json, 'ops'), 'ops', 'ViewDelta').map((item) => viewDeltaOpFromJson(item)),
+      ...(totalUnread !== undefined ? { totalUnread: intValue(totalUnread) } : {}),
+      ...(syncState !== undefined ? { syncState: timelineSyncStateFromJson(syncState) } : {}),
+    };
+  }
+  const rows = (name: string) => {
+    const list = field(json, name);
+    return list === undefined || list === null
+      ? []
+      : requiredListOfMaps(list, name, 'ViewDelta').map((item) => messageFromJson(item));
+  };
+  const remove = field(json, 'remove');
+  const reorder = field(json, 'reorder');
+  return {
+    viewType,
+    prepend: rows('prepend'),
+    append: rows('append'),
+    upsert: rows('upsert'),
+    remove: remove === undefined || remove === null ? [] : viewDeltaRowKeys(remove, 'remove'),
+    ...(reorder !== undefined && reorder !== null ? { reorder: viewDeltaRowKeys(reorder, 'reorder') } : {}),
+    hasOlder: boolValue(field(json, 'hasOlder')),
+    hasNewer: boolValue(field(json, 'hasNewer')),
+    attachedToLatest: boolValue(field(json, 'attachedToLatest')),
+    ...(conversation !== undefined && conversation !== null && typeof conversation === 'object'
+      ? { conversation: conversationFromJson(conversation as Record<string, unknown>) }
+      : {}),
+  };
+}
+
+export function viewUpdateFromJson(value: unknown | undefined): ViewUpdate {
+  const json = (value ?? {}) as Record<string, unknown>;
+  const rawKind = field(json, 'kind');
+  const kind = typeof rawKind === 'string' ? rawKind.trim() : '';
+  if (kind !== 'snapshot' && kind !== 'delta') {
+    throw new FlareSdkException('invalidParameter', `invalid view update kind: ${kind || '<empty>'}`, 'view.update.decode', { field: 'kind' });
+  }
+  const update: ViewUpdate = {
+    viewId: requiredStringField(json, 'viewId', 'ViewUpdate'),
+    revision: requiredIntField(json, 'revision', 'ViewUpdate'),
+    kind,
+  };
+  if (update.kind === 'delta') {
+    return { ...update, delta: viewDeltaFromJson(field(json, 'delta')) };
+  }
+  return { ...update, snapshot: viewSnapshotFromJson(field(json, 'snapshot')) };
+}
+
+export function closeViewResponseFromJson(value: unknown | undefined): CloseViewResponse {
+  const json = (value ?? {}) as Record<string, unknown>;
+  return {
+    closed: boolValue(field(json, 'closed')),
+  };
+}
+
+// RUST-OWNED WIRE BOUNDARY: BEGIN
+/** The FFI wire contract is canonical camelCase SDK JSON. */
+export function wireEncodeRequest(value: unknown): unknown {
+  return value;
+}
+
+/** The FFI wire contract is canonical camelCase SDK JSON. */
+export function wireDecodeResponse(value: unknown): unknown {
+  return value;
+}
+// RUST-OWNED WIRE BOUNDARY: END

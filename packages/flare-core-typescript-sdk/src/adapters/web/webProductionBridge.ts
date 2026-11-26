@@ -2,13 +2,13 @@ import type { ConnectTokenRefresher, NativeBridge, NativeCallDescriptor } from "
 import {
   wireDecodeResponse,
   wireEncodeRequest,
-} from "../../adapter/codec/wireCodec";
+} from "../../generated/adapter/codec/wireCodec";
 import {
   eventTypeForWebChannel,
   nativeEventFromCode,
-} from "../../adapter/module/DefaultEventsApi";
-import { FlareSdkException } from "../../bridge/flareSdkException";
-import type { FlareWasmRuntime } from "../../bridge/wasmNativeBridge";
+} from "../../generated/adapter/module/DefaultEventsApi";
+import { FlareSdkException } from "../../generated/bridge/flareSdkException";
+import type { FlareWasmRuntime } from "../../generated/bridge/wasmNativeBridge";
 import {
   createWasmIndexedDbStorageHost,
   type WasmStorageHostCallbacks,

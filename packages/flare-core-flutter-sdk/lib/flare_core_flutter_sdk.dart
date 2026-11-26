@@ -7,8 +7,8 @@ export 'src/callback/callback.dart';
 export 'src/listener/listener.dart';
 export 'src/model/model.dart';
 export 'src/flare_core_sdk.dart';
-export 'src/adapter/default_flare_im_client.dart';
-export 'src/adapter/codec/wire_codec.dart'
+export 'src/generated/adapter/default_flare_im_client.dart';
+export 'src/generated/adapter/codec/wire_codec.dart'
     show
         conversationFromJson,
         messageFromJson,

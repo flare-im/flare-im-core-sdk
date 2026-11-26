@@ -34,7 +34,7 @@ import type {
   UserDownloadSubfolderResponse,
   UserFileDownloadResult,
 } from '../../../api/types';
-import { FlareSdkException } from '../../../bridge/flareSdkException';
+import { FlareSdkException } from '../../../generated/bridge/flareSdkException';
 import {
   browserMediaCacheStats,
   clearBrowserMediaCache,

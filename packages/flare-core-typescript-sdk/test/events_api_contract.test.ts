@@ -7,7 +7,7 @@ import {
   DefaultEventsApi,
   eventTypeForWebChannel,
   nativeEventFromCode,
-} from "../src/adapter/module/DefaultEventsApi";
+} from "../src/generated/adapter/module/DefaultEventsApi";
 import type { NativeBridge } from "../src/contract/bridge_contract";
 import {
   ConversationType,

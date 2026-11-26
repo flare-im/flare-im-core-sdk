@@ -22,7 +22,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const RULES = [
   {
     platform: "TypeScript",
-    file: "packages/flare-core-typescript-sdk/src/adapter/codec/wireCodec.ts",
+    file: "packages/flare-core-typescript-sdk/src/generated/adapter/codec/wireCodec.ts",
     cases: [
       { fn: "buildForwardMessageRequestToMap", expect: "messageToMap", forbid: "forwardSourceMessageToMap" },
       { fn: "forwardContentPayloadToMap", expect: "forwardSourceMessageToMap", forbid: null },
@@ -30,7 +30,7 @@ const RULES = [
   },
   {
     platform: "Swift",
-    file: "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/Adapter/Codec/WireCodec.swift",
+    file: "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/generated/Adapter/Codec/WireCodec.swift",
     cases: [
       { fn: "buildForwardMessageRequestToMap", expect: "messageToWireMap", forbid: "forwardSourceMessageToMap" },
       { fn: "forwardContentPayloadToMap", expect: "forwardSourceMessageToMap", forbid: null },
@@ -38,7 +38,7 @@ const RULES = [
   },
   {
     platform: "Kotlin",
-    file: "packages/flare-core-android-sdk/src/main/kotlin/com/flare/im/adapter/codec/WireCodec.kt",
+    file: "packages/flare-core-android-sdk/src/main/kotlin/com/flare/im/generated/adapter/codec/WireCodec.kt",
     cases: [
       { fn: "buildForwardMessageRequestToMap", expect: "messageToWireMap", forbid: "forwardSourceMessageToMap" },
       { fn: "forwardContentPayloadToMap", expect: "forwardSourceMessageToMap", forbid: null },
@@ -46,7 +46,7 @@ const RULES = [
   },
   {
     platform: "ArkTS",
-    file: "packages/flare-core-harmony-arkts-sdk/src/main/ets/adapter/codec/WireCodec.ets",
+    file: "packages/flare-core-harmony-arkts-sdk/src/main/ets/generated/adapter/codec/WireCodec.ets",
     cases: [
       { fn: "buildForwardMessageRequestToMap", expect: "messageToMap", forbid: "forwardSourceMessageToMap" },
       { fn: "forwardContentPayloadToMap", expect: "forwardSourceMessageToMap", forbid: null },
@@ -87,13 +87,13 @@ function functionBody(source, fnName) {
  * "Message.clientMsgId is required"，等于收不到消息。
  */
 const STRICTNESS_RULES = [
-  { platform: "TypeScript", file: "packages/flare-core-typescript-sdk/src/adapter/codec/wireCodec.ts",
+  { platform: "TypeScript", file: "packages/flare-core-typescript-sdk/src/generated/adapter/codec/wireCodec.ts",
     fn: "function requiredStringField" },
-  { platform: "Dart", file: "packages/flare-core-flutter-sdk/lib/src/adapter/codec/wire_codec.dart",
+  { platform: "Dart", file: "packages/flare-core-flutter-sdk/lib/src/generated/adapter/codec/wire_codec.dart",
     fn: "String requiredStringField(" },
-  { platform: "Swift", file: "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/Adapter/Codec/WireCodec.swift",
+  { platform: "Swift", file: "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/generated/Adapter/Codec/WireCodec.swift",
     fn: "func requiredStringField" },
-  { platform: "Kotlin", file: "packages/flare-core-android-sdk/src/main/kotlin/com/flare/im/adapter/codec/WireCodec.kt",
+  { platform: "Kotlin", file: "packages/flare-core-android-sdk/src/main/kotlin/com/flare/im/generated/adapter/codec/WireCodec.kt",
     fn: "fun requiredStringField" },
 ];
 

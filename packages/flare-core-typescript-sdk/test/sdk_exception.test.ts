@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FlareSdkException } from "../src/bridge/flareSdkException";
+import { FlareSdkException } from "../src/generated/bridge/flareSdkException";
 
 describe("FlareSdkException.fromBindingError", () => {
   it("names the messages an operation refused as a typed list", () => {

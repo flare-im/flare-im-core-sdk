@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 
 import { NativeCallMap, type ConnectTokenRefresher } from "../../contract/bridge_contract";
 import { ffiContractVersion } from "../../contract/sdk_contract";
-import { WasmNativeBridge } from "../../bridge/wasmNativeBridge";
+import { WasmNativeBridge } from "../../generated/bridge/wasmNativeBridge";
 import {
   FlareSdkException,
   NetworkUncertainError,
   OverloadedError,
   UpgradeRequiredError,
   createSdkException,
-} from "../../bridge/flareSdkException";
+} from "../../generated/bridge/flareSdkException";
 import type { ConnectionStatus } from "../../model";
 import { WebFlareImClient } from "./webFlareImClient";
 import { withWebAppInfo } from "../../lifecycle";

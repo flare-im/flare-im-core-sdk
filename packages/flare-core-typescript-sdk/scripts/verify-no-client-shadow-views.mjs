@@ -10,7 +10,7 @@ const examplesRoot = join(repoRoot, "flare-im-core-examples");
 
 const scanRoots = [
   "../flare-im-core-examples/shared/vue-reference",
-  "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/Bridge",
+  "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/generated/Bridge",
   "packages/flare-core-flutter-sdk/lib/src/bridge",
   "../flare-im-core-examples/apps/flare-core-web-app/src",
   "../flare-im-core-examples/apps/flare-core-tauri-app/src",

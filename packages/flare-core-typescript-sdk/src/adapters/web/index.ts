@@ -1,6 +1,6 @@
 export * from '../../index';
-export * from '../../adapter/index';
-export * from '../../bridge/index';
+export * from '../../generated/adapter/index';
+export * from '../../generated/bridge/index';
 export * from '../../media';
 export * from '../../lifecycle';
 export * from './media/WebMediaApi';
@@ -8,4 +8,4 @@ export * from './webFlareImClient';
 export * from './webHostBridge';
 export * from './webProductionBridge';
 export * from './idbWasmStorageHost';
-export * from './flareCoreSdk';
+export * from '../../generated/adapters/web/flareCoreSdk';

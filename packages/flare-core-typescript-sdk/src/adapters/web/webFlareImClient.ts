@@ -1,6 +1,6 @@
 import type { NativeBridge } from '../../contract/bridge_contract';
-import { DefaultFlareImClient } from '../../adapter/defaultFlareImClient';
-import type { DefaultEventsApi } from '../../adapter/module/DefaultEventsApi';
+import { DefaultFlareImClient } from '../../generated/adapter/defaultFlareImClient';
+import type { DefaultEventsApi } from '../../generated/adapter/module/DefaultEventsApi';
 import { WebMediaApi } from './media/WebMediaApi';
 
 type EventAttachableBridge = NativeBridge & {

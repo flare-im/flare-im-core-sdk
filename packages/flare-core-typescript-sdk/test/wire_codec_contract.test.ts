@@ -22,7 +22,7 @@ import {
   sendAckFromJson,
   syncConversationSummariesResponseFromJson,
   viewUpdateFromJson,
-} from "../src/adapter/codec/wireCodec";
+} from "../src/generated/adapter/codec/wireCodec";
 import { NativeCallMap } from "../src/contract/bridge_contract";
 import { MESSAGE_BUILD_CATALOG } from "../src/model/message_build_catalog";
 import { ConversationType } from "../src/model/conversation_type";

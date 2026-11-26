@@ -5,7 +5,7 @@ export {
   readResolvedRemote,
   type MediaAccessLike,
   type MediaResolvedAccessLike,
-} from '../../../adapter/media/mediaAccess';
+} from '../../../generated/adapter/media/mediaAccess';
 
 export function mediaAccessPayload(command: {
   fileId?: string;

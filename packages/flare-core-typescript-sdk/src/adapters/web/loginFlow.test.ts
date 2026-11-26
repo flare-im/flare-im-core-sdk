@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { LoginFlowMockBridge, operations } from "./testing/loginFlowMockBridge";
 import { loadWasmRuntimeForTests, wasmPkgAvailable } from "./testing/loadWasmRuntimeForTests";
 import { WebFlareImClient } from "./webFlareImClient";
-import { WasmNativeBridge } from "../../bridge/wasmNativeBridge";
+import { WasmNativeBridge } from "../../generated/bridge/wasmNativeBridge";
 import { ffiContractVersion } from "../../contract/sdk_contract";
 import { LifecycleEventName } from "../../model";
 

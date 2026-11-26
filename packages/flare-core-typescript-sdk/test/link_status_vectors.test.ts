@@ -9,8 +9,8 @@ import {
   connectionStatusFromJson,
   eventTypeForWebChannel,
   nativeEventFromCode,
-} from "../src/adapter/module/DefaultEventsApi";
-import { FlareSdkException } from "../src/bridge/flareSdkException";
+} from "../src/generated/adapter/module/DefaultEventsApi";
+import { FlareSdkException } from "../src/generated/bridge/flareSdkException";
 import type { NativeBridge } from "../src/contract/bridge_contract";
 import { ConnectionPhase, type ConnectionStatus } from "../src/model";
 

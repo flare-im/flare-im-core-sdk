@@ -9,7 +9,7 @@ import {
   displayNameFromJson,
   displayNameToMap,
   messageFromJson,
-} from "../src/adapter/codec/wireCodec";
+} from "../src/generated/adapter/codec/wireCodec";
 import { DisplayNameKind } from "../src/model/display_name_kind";
 import { NameEntity } from "../src/model/name_entity";
 

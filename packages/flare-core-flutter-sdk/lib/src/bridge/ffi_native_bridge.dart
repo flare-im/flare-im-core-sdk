@@ -5,13 +5,13 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-import '../adapter/codec/wire_codec.dart'
+import '../generated/adapter/codec/wire_codec.dart'
     show wireDecodeResponse, wireEncodeRequest;
 import '../contract/bridge_contract.dart';
 import 'contract_version_guard.dart';
-import '../bridge/ffi_types.dart';
+import './ffi_types.dart';
 import '../flare_core_sdk.dart';
-import '../bridge/native_library_loader.dart';
+import './native_library_loader.dart';
 
 typedef _NativeResultCallback = Void Function(
   Pointer<Void>,

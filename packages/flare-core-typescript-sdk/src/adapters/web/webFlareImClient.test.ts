@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { DefaultEventsApi } from "../../adapter/module/DefaultEventsApi";
+import type { DefaultEventsApi } from "../../generated/adapter/module/DefaultEventsApi";
 import type { NativeBridge } from "../../contract/bridge_contract";
 import { WebMediaApi } from "./media/WebMediaApi";
 import { WebProductionBridge } from "./webProductionBridge";

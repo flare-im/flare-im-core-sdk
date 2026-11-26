@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { DefaultCapabilitiesApi } from "../src/adapter/module/DefaultCapabilitiesApi";
+import { DefaultCapabilitiesApi } from "../src/generated/adapter/module/DefaultCapabilitiesApi";
 import type { NativeBridge } from "../src/contract/bridge_contract";
 import { NativeCallMap } from "../src/contract/bridge_contract";
 
