@@ -316,7 +316,7 @@ export class PluginUiSession {
     return value;
   }
   /**
-   * A plugin page (a `page` contribution, such as a wallet) through Core: its source query is called
+   * A plugin page (a `page` contribution, such as an account overview) through Core: its source query is called
    * with the input bound from `args` (the payload of the action that opened it, `{}` from an account
    * entry) plus validated `filters`, and the page document is resolved against the result. Paging and
    * refresh work as for `detail`. An unavailable plugin (disabled, uninstalled, not permitted, catalog

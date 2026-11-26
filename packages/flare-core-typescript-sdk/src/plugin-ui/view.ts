@@ -198,7 +198,7 @@ export interface PluginDetailPage {
 }
 
 /**
- * A plugin page (a `page` contribution, such as a wallet): a {@link PluginDetailPresentation} plus
+ * A plugin page (a `page` contribution, such as an account overview): a {@link PluginDetailPresentation} plus
  * `data`, what it was resolved against, which a page action passes back. An unavailable page is
  * `{available: false, title: "", unavailableReason}`; the host keeps its own page title.
  */
