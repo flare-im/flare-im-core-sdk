@@ -1,5 +1,6 @@
-package com.flare.im.adapter.codec
+package com.flare.im.bridge
 
+import com.flare.im.adapter.codec.*
 import com.flare.im.adapter.module.DefaultEventsApi
 import com.flare.im.contract.NativeBridge
 import com.flare.im.contract.NativeCallDescriptor
@@ -23,7 +24,6 @@ import com.flare.im.model.media.*
 import com.flare.im.model.query.*
 import com.flare.im.model.response.*
 
-/** GENERATED. Do not edit by hand. */
 internal suspend fun invokeUnit(
     bridge: NativeBridge,
     descriptor: NativeCallDescriptor,

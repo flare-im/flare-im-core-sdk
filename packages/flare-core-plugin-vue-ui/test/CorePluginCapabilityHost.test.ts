@@ -257,6 +257,30 @@ describe("CorePluginCapabilityHost", () => {
     expect(await corePluginCapabilityFile(file, [], 2)).toBeNull();
   });
 
+  it("scans only through the host's scan slot, and answers unavailable without one", async () => {
+    const bare = render();
+    bare.hub.announce({ requestId: 41, method: "scanCode", request: { pluginId: "plugin.sample" } });
+    await flushPromises();
+    expect(bare.complete).toHaveBeenCalledWith(41, { unavailable: true });
+
+    const hub = createCorePluginCapabilityRequestFeed();
+    const complete = vi.fn(async (_id: number, _result: Record<string, unknown>) => undefined);
+    const wrapper = mount(defineComponent({ setup() {
+      useFlareI18nProvider("en-US");
+      return () => h(CorePluginCapabilityHost as Component, { requests: hub.requests, complete }, {
+        scan: ({ answer }: { answer: (result: Record<string, unknown>) => void }) =>
+          h("button", { class: "host-scanner", onClick: () => answer({ text: "QR-1" }) }),
+      });
+    } }), { attachTo: document.body });
+    mounted.push(wrapper);
+    hub.announce({ requestId: 42, method: "scanCode", request: { pluginId: "plugin.sample" } });
+    await flushPromises();
+    // The sheet teleports to the body.
+    document.body.querySelector<HTMLButtonElement>(".host-scanner")!.click();
+    await flushPromises();
+    expect(complete).toHaveBeenCalledWith(42, { text: "QR-1" });
+  });
+
   it("answers what is still waiting as unavailable when it goes away", async () => {
     const { wrapper, hub, complete } = render();
     hub.announce({ requestId: 31, method: "consent", request: { pluginId: "a", capability: "documentCapture" } });

@@ -51,3 +51,11 @@ invoke an action. Return the original view for unsupported projections so new pl
 
 
 `CorePluginConsentList` waits for its port, shows loading/read retry through the kit and ignores stale reads after a port change or unmount. A failed revoke rejects the kit confirmation action so it stays open for retry/cancel; the grant is removed only after success. `texts.failed` is read-failure copy; optional `texts.revokeFailed` supplies specific revoke-failure copy (otherwise `failed` is used). The component does not reinterpret SDK authorization results.
+
+### Host-injected scanning
+
+`CorePluginCapabilityHost` has no scanner of its own. A `scanCode` request renders the host's `#scan`
+slot inside the kit sheet with `{ answer }`; the host answers `{ text }` for a decoded code or
+`{ cancelled: true }`, and closing the sheet answers cancelled. Without a `#scan` slot the request is
+answered `{ unavailable: true }`. The product layer supplies the scanner component when it composes
+the host, so this package depends on no scan or business package.

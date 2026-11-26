@@ -2,6 +2,7 @@
 package com.flare.im.adapter.module
 
 import com.flare.im.adapter.codec.*
+import com.flare.im.bridge.*
 import com.flare.im.api.presence.PresenceApi
 import com.flare.im.callback.*
 import com.flare.im.contract.NativeBridge

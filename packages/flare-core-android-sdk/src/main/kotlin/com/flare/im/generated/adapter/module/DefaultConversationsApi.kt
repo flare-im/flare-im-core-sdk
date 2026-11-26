@@ -3,6 +3,7 @@ package com.flare.im.adapter.module
 /** GENERATED. Do not edit by hand. */
 
 import com.flare.im.adapter.codec.*
+import com.flare.im.bridge.*
 import com.flare.im.api.conversations.ConversationsApi
 import com.flare.im.callback.*
 import com.flare.im.contract.NativeBridge
