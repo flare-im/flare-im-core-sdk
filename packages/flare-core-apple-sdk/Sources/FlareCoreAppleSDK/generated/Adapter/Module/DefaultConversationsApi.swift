@@ -1,7 +1,6 @@
 import Foundation
 
 /// GENERATED. Do not edit by hand.
-// Models: BootstrapHomeTimelineRequest, Conversation, ConversationListQuery, ConversationTimelineSnapshot, ConversationTotalUnreadResponse, HomeTimelineSnapshot, ListConversationsResponse, OpenConversationTimelineRequest
 public final class DefaultConversationsApi: ConversationsApiProtocol {
     private let bridge: any NativeBridgeProtocol
 
@@ -15,7 +14,7 @@ public final class DefaultConversationsApi: ConversationsApiProtocol {
     }
 
     public func listConversationsByQuery(_ request: ConversationListQuery) async throws -> ListConversationsResponse {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationListByQuery, request: unwrapRequest(AnySendable(conversationListQueryToMap(request))))
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationListByQuery, request: conversationListQueryToMap(request))
         return try listConversationsResponseFromJson(raw)
     }
 
@@ -24,16 +23,16 @@ public final class DefaultConversationsApi: ConversationsApiProtocol {
         return try listConversationsResponseFromJson(raw)
     }
 
-    public func getConversationMember(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.conversationMember, request: unwrapRequest(AnySendable(request)))
-    }
-
     public func getConversation(_ request: [String: AnySendable]) async throws -> Conversation {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationGet, request: unwrapRequest(AnySendable(request)))
         if let first = listOfMaps(plainMap(raw)["conversations"]).first {
             return try conversationFromJson(first)
         }
         return try conversationFromJson(raw)
+    }
+
+    public func getConversationMember(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.conversationMember, request: unwrapRequest(AnySendable(request)))
     }
 
     public func getOneConversation(_ request: [String: AnySendable]) async throws -> Conversation {
@@ -73,12 +72,12 @@ public final class DefaultConversationsApi: ConversationsApiProtocol {
     }
 
     public func bootstrapHomeTimeline(_ request: BootstrapHomeTimelineRequest) async throws -> HomeTimelineSnapshot {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationBootstrapHome, request: unwrapRequest(AnySendable(bootstrapHomeTimelineRequestToMap(request))))
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationBootstrapHome, request: bootstrapHomeTimelineRequestToMap(request))
         return try homeTimelineSnapshotFromJson(raw)
     }
 
     public func openConversationTimeline(_ request: OpenConversationTimelineRequest) async throws -> ConversationTimelineSnapshot {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationOpenTimeline, request: unwrapRequest(AnySendable(openConversationTimelineRequestToMap(request))))
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationOpenTimeline, request: openConversationTimelineRequestToMap(request))
         return try conversationTimelineSnapshotFromJson(raw)
     }
 
@@ -111,11 +110,7 @@ public final class DefaultConversationsApi: ConversationsApiProtocol {
     }
 
     public func updateConversationDraft(_ request: UpdateConversationDraftRequest) async throws -> Void {
-        try await invokeVoid(
-            bridge,
-            descriptor: NativeCallMap.conversationUpdateDraft,
-            request: AnySendable(updateConversationDraftRequestToMap(request).mapValues { $0.value })
-        )
+        try await invokeVoid(bridge, descriptor: NativeCallMap.conversationUpdateDraft, request: AnySendable(updateConversationDraftRequestToMap(request)))
     }
 
     public func clearLocalChatHistory(_ request: [String: AnySendable]) async throws -> Void {
@@ -125,5 +120,4 @@ public final class DefaultConversationsApi: ConversationsApiProtocol {
     public func clearChatHistoryForSelf(_ request: [String: AnySendable]) async throws -> Void {
         try await invokeVoid(bridge, descriptor: NativeCallMap.conversationClearChatHistoryForSelf, request: AnySendable(request))
     }
-
 }

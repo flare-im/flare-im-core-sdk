@@ -6,7 +6,6 @@ import flare_core_harmony_cangjie_sdk.listener.*
 import flare_core_harmony_cangjie_sdk.model.*
 
 // GENERATED. Do not edit by hand.
-
 public class DefaultMessagesApi <: MessagesApi {
     private let bridge: NativeBridge
 
@@ -34,8 +33,7 @@ public class DefaultMessagesApi <: MessagesApi {
     }
 
     public func sendMessage(request: SendMessageRequest, callback: ?MessageSendCallback): SendMessageResponse {
-        let wire = sendMessageRequestToJson(request)
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageSend, requestJson: wire)
+        let raw = bridge.invoke(descriptor: NativeCallMap.messageSend, requestJson: wireEncodeRequest(sendMessageRequestToJson(request)))
         let ack = sendMessageResponseFromJson(raw)
         match (callback) {
             case Some(cb) => cb.onSuccess(MessageSendAckEvent(ack: ack))
@@ -68,7 +66,6 @@ public class DefaultMessagesApi <: MessagesApi {
     public func deleteMessageForEveryone(requestJson: String): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.messageDeleteForEveryone, requestJson: wireEncodeRequest(requestJson))
     }
-
 
     public func markMessageReadAndBurn(requestJson: String): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.messageMarkReadAndBurn, requestJson: wireEncodeRequest(requestJson))
@@ -128,6 +125,11 @@ public class DefaultMessagesApi <: MessagesApi {
         return messageByKeyResponseFromJson(raw)
     }
 
+    public func awaitMessageConfirmation(requestJson: String): JsonValue {
+        let raw = bridge.invoke(descriptor: NativeCallMap.messageAwaitConfirmation, requestJson: wireEncodeRequest(requestJson))
+        return JsonValue(raw)
+    }
+
     public func getRawMessage(requestJson: String): JsonValue {
         let raw = bridge.invoke(descriptor: NativeCallMap.messageGetRaw, requestJson: wireEncodeRequest(requestJson))
         return JsonValue(raw)
@@ -159,5 +161,4 @@ public class DefaultMessagesApi <: MessagesApi {
     public func setTyping(requestJson: String): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.messageTyping, requestJson: wireEncodeRequest(requestJson))
     }
-
 }

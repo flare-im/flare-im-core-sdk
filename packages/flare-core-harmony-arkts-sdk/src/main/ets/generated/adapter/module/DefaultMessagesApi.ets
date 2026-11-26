@@ -2,15 +2,16 @@
 import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
 import type { MessagesApi } from '../../api/modules/messages';
 import type { MessageSendCallback } from '../../listener';
-import { MessageKey, MessageByKeyResponse, CreateTextMessageRequest, ListMessagesRequest, ListMessagesResponse, Message, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
-import { invokeBool, invokeConversation, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError } from '../codec/NativeInvoke';
-import { messageKeyToMap, messageByKeyResponseFromJson, conversationFromJson, createTextMessageRequestToMap, listConversationsResponseFromJson, listMessagesRequestToMap, listMessagesResponseFromJson, listOfMaps, messageFromJson, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, sendAckFromJson, sendMessageRequestToMap } from '../codec/WireCodec';
+import type { CreateTextMessageRequest, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
+import { invokeMap, invokeSendAck, invokeVoid, sdkErrorPayloadFromError } from '../codec/NativeInvoke';
+import { createTextMessageRequestToMap, listMessagesRequestToMap, listMessagesResponseFromJson, messageByKeyResponseFromJson, messageFromJson, messageKeyToMap, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, sendMessageRequestToMap } from '../codec/WireCodec';
 
 export class DefaultMessagesApi implements MessagesApi {
   constructor(private readonly bridge: NativeBridge) {}
 
   async createTextMessage(request: CreateTextMessageRequest): Promise<Message> {
-    return await invokeMessage(this.bridge, NativeCallMap.messageCreateText, createTextMessageRequestToMap(request));
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageCreateText, createTextMessageRequestToMap(request));
+    return messageFromJson(raw['message'] ?? raw);
   }
 
   async dispatchMessage(request: Record<string, Object>): Promise<Record<string, Object>> {
@@ -39,7 +40,8 @@ export class DefaultMessagesApi implements MessagesApi {
   }
 
   async listMessages(request: ListMessagesRequest): Promise<ListMessagesResponse> {
-    return await invokeListMessages(this.bridge, NativeCallMap.messageList, listMessagesRequestToMap(request));
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageList, listMessagesRequestToMap(request));
+    return listMessagesResponseFromJson(raw);
   }
 
   async recallMessage(request: Record<string, Object>): Promise<void> {
@@ -61,7 +63,6 @@ export class DefaultMessagesApi implements MessagesApi {
   async deleteMessageForEveryone(request: Record<string, Object>): Promise<void> {
     await invokeVoid(this.bridge, NativeCallMap.messageDeleteForEveryone, request);
   }
-
 
   async markMessageReadAndBurn(request: Record<string, Object>): Promise<void> {
     await invokeVoid(this.bridge, NativeCallMap.messageMarkReadAndBurn, request);
@@ -112,11 +113,17 @@ export class DefaultMessagesApi implements MessagesApi {
   }
 
   async getMessage(request: Record<string, Object>): Promise<Message> {
-    return await invokeMessage(this.bridge, NativeCallMap.messageGet, request);
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageGet, request);
+    return messageFromJson(raw['message'] ?? raw);
   }
 
   async getMessageByKey(request: MessageKey): Promise<MessageByKeyResponse> {
-    return messageByKeyResponseFromJson(await invokeMap(this.bridge, NativeCallMap.messageGetByKey, messageKeyToMap(request)));
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageGetByKey, messageKeyToMap(request));
+    return messageByKeyResponseFromJson(raw);
+  }
+
+  async awaitMessageConfirmation(request: Record<string, Object>): Promise<Record<string, Object>> {
+    return await invokeMap(this.bridge, NativeCallMap.messageAwaitConfirmation, request);
   }
 
   async getRawMessage(request: Record<string, Object>): Promise<Record<string, Object>> {
@@ -124,15 +131,18 @@ export class DefaultMessagesApi implements MessagesApi {
   }
 
   async searchMessages(request: MessageSearchQuery): Promise<ListMessagesResponse> {
-    return await invokeListMessages(this.bridge, NativeCallMap.messageSearch, messageSearchQueryToMap(request));
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageSearch, messageSearchQueryToMap(request));
+    return listMessagesResponseFromJson(raw);
   }
 
   async searchMessagesByQuery(request: MessageSearchQuery): Promise<ListMessagesResponse> {
-    return await invokeListMessages(this.bridge, NativeCallMap.messageSearchByQuery, messageSearchQueryToMap(request));
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageSearchByQuery, messageSearchQueryToMap(request));
+    return listMessagesResponseFromJson(raw);
   }
 
   async searchMessagesInConversation(request: MessageSearchQuery): Promise<ListMessagesResponse> {
-    return await invokeListMessages(this.bridge, NativeCallMap.messageSearchInConversation, messageSearchQueryToMap(request));
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageSearchInConversation, messageSearchQueryToMap(request));
+    return listMessagesResponseFromJson(raw);
   }
 
   async readReceiptMembers(request: MessageReadReceiptMembersRequest): Promise<Record<string, Object>> {

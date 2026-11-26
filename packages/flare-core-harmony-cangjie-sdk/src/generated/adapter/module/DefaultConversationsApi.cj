@@ -2,11 +2,9 @@ package flare_core_harmony_cangjie_sdk.adapter
 
 import flare_core_harmony_cangjie_sdk.contract.*
 import flare_core_harmony_cangjie_sdk.api.modules.*
-import flare_core_harmony_cangjie_sdk.listener.*
 import flare_core_harmony_cangjie_sdk.model.*
 
 // GENERATED. Do not edit by hand.
-
 public class DefaultConversationsApi <: ConversationsApi {
     private let bridge: NativeBridge
 
@@ -32,6 +30,11 @@ public class DefaultConversationsApi <: ConversationsApi {
     public func getConversation(requestJson: String): Conversation {
         let raw = bridge.invoke(descriptor: NativeCallMap.conversationGet, requestJson: wireEncodeRequest(requestJson))
         return conversationFromJson(raw)
+    }
+
+    public func getConversationMember(requestJson: String): JsonValue {
+        let raw = bridge.invoke(descriptor: NativeCallMap.conversationMember, requestJson: wireEncodeRequest(requestJson))
+        return JsonValue(raw)
     }
 
     public func getOneConversation(requestJson: String): Conversation {
@@ -87,12 +90,16 @@ public class DefaultConversationsApi <: ConversationsApi {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.conversationSetMuted, requestJson: wireEncodeRequest(requestJson))
     }
 
+    public func setConversationNotifyAll(requestJson: String): Unit {
+        let _ignored = bridge.invoke(descriptor: NativeCallMap.conversationSetNotifyAll, requestJson: wireEncodeRequest(requestJson))
+    }
+
     public func setConversationArchived(requestJson: String): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.conversationSetArchived, requestJson: wireEncodeRequest(requestJson))
     }
 
-    public func markConversationUnread(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.conversationMarkUnread, requestJson: wireEncodeRequest(requestJson))
+    public func markConversationUnread(requestJson: String): Unit {
+        let _ignored = bridge.invoke(descriptor: NativeCallMap.conversationMarkUnread, requestJson: wireEncodeRequest(requestJson))
     }
 
     public func deleteConversation(requestJson: String): Unit {
@@ -110,5 +117,4 @@ public class DefaultConversationsApi <: ConversationsApi {
     public func clearChatHistoryForSelf(requestJson: String): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.conversationClearChatHistoryForSelf, requestJson: wireEncodeRequest(requestJson))
     }
-
 }

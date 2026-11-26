@@ -1,7 +1,6 @@
 import Foundation
 
 /// GENERATED. Do not edit by hand.
-// Models: CreateTextMessageRequest, ListMessagesRequest, ListMessagesResponse, Message, MessageSearchQuery, SendMessageRequest, SendMessageResponse
 public final class DefaultMessagesApi: MessagesApiProtocol {
     private let bridge: any NativeBridgeProtocol
 
@@ -10,7 +9,7 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
     }
 
     public func createTextMessage(_ request: CreateTextMessageRequest) async throws -> Message {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageCreateText, request: unwrapRequest(AnySendable(createTextMessageRequestToMap(request))))
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageCreateText, request: createTextMessageRequestToMap(request))
         return try messageFromJson(raw["message"] ?? raw)
     }
 
@@ -42,7 +41,7 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
     }
 
     public func listMessages(_ request: ListMessagesRequest) async throws -> ListMessagesResponse {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageList, request: unwrapRequest(AnySendable(listMessagesRequestToMap(request))))
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageList, request: listMessagesRequestToMap(request))
         return try listMessagesResponseFromJson(raw)
     }
 
@@ -65,7 +64,6 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
     public func deleteMessageForEveryone(_ request: [String: AnySendable]) async throws -> Void {
         try await invokeVoid(bridge, descriptor: NativeCallMap.messageDeleteForEveryone, request: AnySendable(request))
     }
-
 
     public func markMessageReadAndBurn(_ request: [String: AnySendable]) async throws -> Void {
         try await invokeVoid(bridge, descriptor: NativeCallMap.messageMarkReadAndBurn, request: AnySendable(request))
@@ -125,26 +123,26 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
         return try messageByKeyResponseFromJson(raw)
     }
 
-    public func getRawMessage(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.messageGetRaw, request: unwrapRequest(AnySendable(request)))
-    }
-
     public func awaitMessageConfirmation(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
         return try await invokeMap(bridge, descriptor: NativeCallMap.messageAwaitConfirmation, request: unwrapRequest(AnySendable(request)))
     }
 
+    public func getRawMessage(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.messageGetRaw, request: unwrapRequest(AnySendable(request)))
+    }
+
     public func searchMessages(_ request: MessageSearchQuery) async throws -> ListMessagesResponse {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageSearch, request: unwrapRequest(AnySendable(messageSearchQueryToMap(request))))
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageSearch, request: messageSearchQueryToMap(request))
         return try listMessagesResponseFromJson(raw)
     }
 
     public func searchMessagesByQuery(_ request: MessageSearchQuery) async throws -> ListMessagesResponse {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageSearchByQuery, request: unwrapRequest(AnySendable(messageSearchQueryToMap(request))))
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageSearchByQuery, request: messageSearchQueryToMap(request))
         return try listMessagesResponseFromJson(raw)
     }
 
     public func searchMessagesInConversation(_ request: MessageSearchQuery) async throws -> ListMessagesResponse {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageSearchInConversation, request: unwrapRequest(AnySendable(messageSearchQueryToMap(request))))
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageSearchInConversation, request: messageSearchQueryToMap(request))
         return try listMessagesResponseFromJson(raw)
     }
 
@@ -159,5 +157,4 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
     public func setTyping(_ request: [String: AnySendable]) async throws -> Void {
         try await invokeVoid(bridge, descriptor: NativeCallMap.messageTyping, request: AnySendable(request))
     }
-
 }
