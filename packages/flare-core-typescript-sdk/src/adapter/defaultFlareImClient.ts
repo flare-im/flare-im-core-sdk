@@ -53,7 +53,8 @@ export class DefaultFlareImClient implements FlareImClient {
   readonly events: EventsApi;
   readonly diagnostics: DiagnosticsApi;
   readonly notification: NotificationApi;
-  private readonly bridge: NativeBridge;
+  /** The bridge this client calls the core through; extension packages share it. */
+  readonly bridge: NativeBridge;
   private platformLifecycle: PlatformLifecycle | null = null;
 
   constructor(bridge: NativeBridge) {

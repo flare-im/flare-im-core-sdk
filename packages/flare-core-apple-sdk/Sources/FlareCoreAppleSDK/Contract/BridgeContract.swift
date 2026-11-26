@@ -14,6 +14,21 @@ public struct NativeCallDescriptor: Sendable {
     public let returnMode: String
     public let callback: String?
     public let handlePolicy: String
+
+    /// Extension packages describe their own operations with this.
+    public init(module: String, method: String, operation: String, transport: String, cApi: String, dispatchOp: String?, requestEncoding: String, responseEncoding: String, returnMode: String, callback: String?, handlePolicy: String) {
+        self.module = module
+        self.method = method
+        self.operation = operation
+        self.transport = transport
+        self.cApi = cApi
+        self.dispatchOp = dispatchOp
+        self.requestEncoding = requestEncoding
+        self.responseEncoding = responseEncoding
+        self.returnMode = returnMode
+        self.callback = callback
+        self.handlePolicy = handlePolicy
+    }
 }
 
 /// Host-managed connect token refresh: returns the new connect token, or nil when none can be
