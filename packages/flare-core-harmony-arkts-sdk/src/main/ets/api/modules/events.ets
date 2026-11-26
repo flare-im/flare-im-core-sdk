@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { ConnectionStatus, ConversationEvent, LifecycleEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
+import { ConnectionStatus, ConversationEvent, ExtensionEvent, LifecycleEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
 import { EventCallback, EventSubscription, FlareImEventListener, MessageSendCallback } from '../../listener';
 
 /** Typed SDK event stream. */
@@ -48,6 +48,7 @@ export interface EventsApi {
   onPluginCatalogChanged(listener: EventCallback<PluginCatalogChangedEvent>): EventSubscription;
   onPluginCapabilityRequest(listener: EventCallback<PluginCapabilityRequestEvent>): EventSubscription;
   onPluginBundleEvent(listener: EventCallback<PluginBundleEvent>): EventSubscription;
+  onExtensionEvent(listener: EventCallback<ExtensionEvent>): EventSubscription;
   onNotificationPresent(listener: EventCallback<NotificationPresentation>): EventSubscription;
   onNotificationClear(listener: EventCallback<NotificationClearEvent>): EventSubscription;
   onNotificationBadge(listener: EventCallback<NotificationBadgeEvent>): EventSubscription;

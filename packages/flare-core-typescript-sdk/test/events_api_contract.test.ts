@@ -485,6 +485,25 @@ describe("DefaultEventsApi direct event callbacks", () => {
     });
   });
 
+  it("hands extension events with object payloads to the extension listeners in order", () => {
+    const events = new DefaultEventsApi(testBridge());
+    const seen: string[] = [];
+    const listened: string[] = [];
+    const subscription = events.onExtensionEvent((event) => {
+      seen.push(`${event.source}:${event.eventType}:${String(event.payload.state)}`);
+    });
+    events.addEventListener({ onExtensionEvent: (event) => listened.push(event.eventType) });
+
+    events.emitNativeEvent(5001, { source: "update", eventType: "update.state", payload: { state: "checking" } });
+    events.emitNativeEvent(5001, { source: "event", eventType: "message_delete", payload: [8, 1] });
+    events.emitNativeEvent(5001, { source: "update", eventType: "update.state", payload: { state: "downloading" } });
+    subscription.unsubscribe();
+    events.emitNativeEvent(5001, { source: "update", eventType: "update.state", payload: { state: "ready" } });
+
+    expect(seen).toEqual(["update:update.state:checking", "update:update.state:downloading"]);
+    expect(listened).toEqual(["update.state", "update.state", "update.state"]);
+  });
+
   it("hands notification present, clear and badge events to the notification listeners", () => {
     const events = new DefaultEventsApi(testBridge());
     const seen: string[] = [];

@@ -264,6 +264,17 @@ final class DefaultEventsApi implements EventsApi {
         ));
       case EventCode.viewUpdated:
         _emit(viewUpdateFromJson(eventPayload));
+      // Core also publishes binary payloads (as JSON byte arrays); those stay
+      // off onExtensionEvent.
+      case EventCode.extensionEvent
+          when eventPayload['source'] is String &&
+              eventPayload['eventType'] is String &&
+              eventPayload['payload'] is Map:
+        _emit(ExtensionEvent(
+          source: eventPayload['source'] as String,
+          eventType: eventPayload['eventType'] as String,
+          payload: _requiredEventObject(eventPayload['payload'], 'payload'),
+        ));
       default:
         _emit(<String, Object?>{
           'type': 'unknown',
@@ -478,6 +489,9 @@ final class DefaultEventsApi implements EventsApi {
   ) =>
       _addTyped(listener);
   @override
+  EventSubscription onExtensionEvent(EventCallback<ExtensionEvent> listener) =>
+      _addTyped(listener);
+  @override
   EventSubscription onNotificationPresent(
     EventCallback<NotificationPresentation> listener,
   ) =>
@@ -611,6 +625,8 @@ final class _ListenerHandler {
         listener.onPluginCapabilityRequest(event);
       case PluginBundleEvent():
         listener.onPluginBundleEvent(event);
+      case ExtensionEvent():
+        listener.onExtensionEvent(event);
       case NotificationPresentation():
         listener.onNotificationPresent(event);
       case NotificationClearEvent():

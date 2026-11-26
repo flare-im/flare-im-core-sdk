@@ -58,6 +58,7 @@ import {
   DisplayNameKind,
   EmojiContentPayload,
   EndpointUpdate,
+  ExtensionEvent,
   FileContentPayload,
   ForwardContentPayload,
   ForwardSourceMessage,
@@ -1468,6 +1469,14 @@ export function pluginBundleEventToMap(request: PluginBundleEvent): Record<strin
   sessionId: request.sessionId,
   ...(request.envelope !== undefined ? { envelope: request.envelope } : {}),
   ...(request.close !== undefined ? { close: request.close } : {}),
+  };
+}
+
+export function extensionEventToMap(request: ExtensionEvent): Record<string, unknown> {
+  return {
+  source: request.source,
+  eventType: request.eventType,
+  payload: request.payload,
   };
 }
 

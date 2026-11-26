@@ -267,6 +267,13 @@
       "description": "Something for an open web bundle page: post envelope (a bridge event) to the page as it is; close the page when close is set (withdrawn, suspended, disabled, replaced, evicted or signedOut)."
     },
     {
+      "name": "onExtensionEvent",
+      "kind": "extension",
+      "eventName": "event",
+      "payload": "ExtensionEvent",
+      "description": "An extension published an event on the core event stream (extension.event, e.g. source update, eventType update.state): every one whose payload is a JSON object, in the order the core published them. Filter by source and eventType; unsubscribe the returned subscription when done."
+    },
+    {
       "name": "onNotificationPresent",
       "kind": "notification",
       "eventName": "present",

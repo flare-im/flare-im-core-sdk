@@ -684,6 +684,45 @@ void main() {
       );
     });
 
+    test('extension events with object payloads reach onExtensionEvent in order',
+        () async {
+      final bridge = _RecordingBridge();
+      final client = FlareCoreSdk.createClientWithBridge(bridge);
+      final seen = <String>[];
+      final subscription = client.events.onExtensionEvent(
+        (event) => seen.add(
+            '${event.source}:${event.eventType}:${event.payload['state']}'),
+      );
+
+      await client.events.subscribeEvents(const {});
+      bridge.emitEvent(EventCode.extensionEvent, {
+        'source': 'update',
+        'eventType': 'update.state',
+        'payload': {'state': 'checking'},
+      });
+      bridge.emitEvent(EventCode.extensionEvent, {
+        'source': 'event',
+        'eventType': 'message_delete',
+        'payload': [8, 1],
+      });
+      bridge.emitEvent(EventCode.extensionEvent, {
+        'source': 'update',
+        'eventType': 'update.state',
+        'payload': {'state': 'downloading'},
+      });
+      subscription.unsubscribe();
+      bridge.emitEvent(EventCode.extensionEvent, {
+        'source': 'update',
+        'eventType': 'update.state',
+        'payload': {'state': 'ready'},
+      });
+
+      expect(seen, [
+        'update:update.state:checking',
+        'update:update.state:downloading',
+      ]);
+    });
+
     test('notification present, clear and badge reach their typed listeners',
         () async {
       final bridge = _RecordingBridge();

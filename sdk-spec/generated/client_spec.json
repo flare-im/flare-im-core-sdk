@@ -613,6 +613,13 @@
       "payload": "PluginBundleEvent"
     },
     {
+      "description": "An extension published an event on the core event stream (extension.event, e.g. source update, eventType update.state): every one whose payload is a JSON object, in the order the core published them. Filter by source and eventType; unsubscribe the returned subscription when done.",
+      "eventName": "event",
+      "kind": "extension",
+      "name": "onExtensionEvent",
+      "payload": "ExtensionEvent"
+    },
+    {
       "description": "Show a notification, or replace the one with the same collapseId: an in-app banner (surface inApp) while the app is in the foreground, a system notification (surface system) while it is in the background and the platform presents alerts itself. Title and body are rendered in the app's language; sound says whether to play one.",
       "eventName": "present",
       "kind": "notification",
@@ -6587,6 +6594,33 @@
             }
           ],
           "name": "PluginBundleEvent"
+        },
+        {
+          "description": "An event an extension published on the core event stream (extension.event): an extension pack, a host runtime or the engine itself. Delivered in the order the core published it; an event whose payload is not a JSON object does not reach this listener. Route by source, then eventType.",
+          "fields": [
+            {
+              "description": "The publisher's namespace, e.g. update or im.",
+              "name": "source",
+              "required": true,
+              "type": "String",
+              "wireName": "source"
+            },
+            {
+              "description": "The publisher's event type, e.g. update.state.",
+              "name": "eventType",
+              "required": true,
+              "type": "String",
+              "wireName": "eventType"
+            },
+            {
+              "description": "Publisher-defined JSON object payload.",
+              "name": "payload",
+              "required": true,
+              "type": "JsonObject",
+              "wireName": "payload"
+            }
+          ],
+          "name": "ExtensionEvent"
         }
       ]
     },

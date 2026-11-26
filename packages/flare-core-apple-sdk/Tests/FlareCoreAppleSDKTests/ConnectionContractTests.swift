@@ -27,6 +27,24 @@ final class ConnectionContractTests: XCTestCase {
         XCTAssertFalse(status.developmentMode)
     }
 
+    /// `extension.event` with an object payload reaches `onExtensionEvent` in order; binary payloads do not.
+    func testExtensionEventsWithObjectPayloadsReachTheExtensionListenerInOrder() async throws {
+        let (bridge, events) = try await subscribedEvents()
+        let seen = EventBox<[String]>()
+        seen.value = []
+        let subscription = events.onExtensionEvent { event in
+            seen.value?.append("\(event.source):\(event.eventType):\(event.payload["state"]?.value as? String ?? "?")")
+        }
+
+        bridge.emit(eventType: EventCode.extensionEvent, json: #"{"source":"update","eventType":"update.state","payload":{"state":"checking"}}"#)
+        bridge.emit(eventType: EventCode.extensionEvent, json: #"{"source":"event","eventType":"message_delete","payload":[8,1]}"#)
+        bridge.emit(eventType: EventCode.extensionEvent, json: #"{"source":"update","eventType":"update.state","payload":{"state":"downloading"}}"#)
+        subscription.unsubscribe()
+        bridge.emit(eventType: EventCode.extensionEvent, json: #"{"source":"update","eventType":"update.state","payload":{"state":"ready"}}"#)
+
+        XCTAssertEqual(seen.value, ["update:update.state:checking", "update:update.state:downloading"])
+    }
+
     func testOnlineAndActionRequiredStatusesDecode() async throws {
         let (bridge, events) = try await subscribedEvents()
         let box = EventBox<ConnectionStatus>()

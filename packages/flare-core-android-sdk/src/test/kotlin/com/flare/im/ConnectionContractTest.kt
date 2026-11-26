@@ -58,6 +58,29 @@ class ConnectionContractTest {
     }
 
     @Test
+    fun extensionEventsWithObjectPayloadsReachTheExtensionListenerInOrder() {
+        val events = DefaultEventsApi(RecordingBridge())
+        val seen = mutableListOf<String>()
+        val listened = mutableListOf<String>()
+        val subscription = events.onExtensionEvent { seen += "${it.source}:${it.eventType}:${it.payload["state"]}" }
+        events.addEventListener(object : FlareImEventListener {
+            override fun onExtensionEvent(event: com.flare.im.model.event.ExtensionEvent) {
+                listened += event.eventType
+            }
+        })
+
+        fun state(value: String) = mapOf("source" to "update", "eventType" to "update.state", "payload" to mapOf("state" to value))
+        events.emitNativeEvent(EventCode.EXTENSION, state("checking"))
+        events.emitNativeEvent(EventCode.EXTENSION, mapOf("source" to "event", "eventType" to "message_delete", "payload" to listOf(8, 1)))
+        events.emitNativeEvent(EventCode.EXTENSION, state("downloading"))
+        subscription.unsubscribe()
+        events.emitNativeEvent(EventCode.EXTENSION, state("ready"))
+
+        assertEquals(listOf("update:update.state:checking", "update:update.state:downloading"), seen)
+        assertEquals(listOf("update.state", "update.state", "update.state"), listened)
+    }
+
+    @Test
     fun onlineAndWaitingStatusesReachTheListener() {
         val events = DefaultEventsApi(RecordingBridge())
         val seen = mutableListOf<ConnectionStatus>()

@@ -827,6 +827,33 @@
           "description": "Close the page: withdrawn, suspended, disabled, replaced, evicted or signedOut."
         }
       ]
+    },
+    {
+      "name": "ExtensionEvent",
+      "description": "An event an extension published on the core event stream (extension.event): an extension pack, a host runtime or the engine itself. Delivered in the order the core published it; an event whose payload is not a JSON object does not reach this listener. Route by source, then eventType.",
+      "fields": [
+        {
+          "name": "source",
+          "wireName": "source",
+          "type": "String",
+          "required": true,
+          "description": "The publisher's namespace, e.g. update or im."
+        },
+        {
+          "name": "eventType",
+          "wireName": "eventType",
+          "type": "String",
+          "required": true,
+          "description": "The publisher's event type, e.g. update.state."
+        },
+        {
+          "name": "payload",
+          "wireName": "payload",
+          "type": "JsonObject",
+          "required": true,
+          "description": "Publisher-defined JSON object payload."
+        }
+      ]
     }
   ]
 }

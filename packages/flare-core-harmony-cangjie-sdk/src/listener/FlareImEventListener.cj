@@ -81,6 +81,8 @@ public interface FlareImEventListener {
     func onPluginCapabilityRequest(event: PluginCapabilityRequestEvent): Unit
     // Something for an open web bundle page: post envelope (a bridge event) to the page as it is; close the page when close is set (withdrawn, suspended, disabled, replaced, evicted or signedOut).
     func onPluginBundleEvent(event: PluginBundleEvent): Unit
+    // An extension published an event on the core event stream (extension.event, e.g. source update, eventType update.state): every one whose payload is a JSON object, in the order the core published them. Filter by source and eventType; unsubscribe the returned subscription when done.
+    func onExtensionEvent(event: ExtensionEvent): Unit
     // Show a notification, or replace the one with the same collapseId: an in-app banner (surface inApp) while the app is in the foreground, a system notification (surface system) while it is in the background and the platform presents alerts itself. Title and body are rendered in the app's language; sound says whether to play one.
     func onNotificationPresent(event: NotificationPresentation): Unit
     // Remove the notifications with these collapse ids (their conversations were read or deleted), or every notification of the app when all is true (the session ended).

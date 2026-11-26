@@ -11,6 +11,10 @@ public interface ConversationEventCallback {
     func handle(event: ConversationEvent): Unit
 }
 
+public interface ExtensionEventCallback {
+    func handle(event: ExtensionEvent): Unit
+}
+
 public interface LifecycleEventCallback {
     func handle(event: LifecycleEvent): Unit
 }

@@ -1748,6 +1748,16 @@ Something for an open web bundle page.
 | `envelope` | `envelope` | `String` | no | A bridge event to post to the page as it is: catalog.changed, entity.state, lifecycle.revoked. |
 | `close` | `close` | `String` | no | Close the page: withdrawn, suspended, disabled, replaced, evicted or signedOut. |
 
+### ExtensionEvent
+
+An event an extension published on the core event stream (extension.event): an extension pack, a host runtime or the engine itself. Delivered in the order the core published it; an event whose payload is not a JSON object does not reach this listener. Route by source, then eventType.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `source` | `source` | `String` | yes | The publisher's namespace, e.g. update or im. |
+| `eventType` | `eventType` | `String` | yes | The publisher's event type, e.g. update.state. |
+| `payload` | `payload` | `JsonObject` | yes | Publisher-defined JSON object payload. |
+
 ## PluginUi
 
 Data-only plugin UI evaluation, authoritative types and bounds live in flare-plugin-protocol/ui.rs.

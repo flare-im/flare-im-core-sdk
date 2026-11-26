@@ -169,6 +169,7 @@ export * from './event/plugin/plugin_realtime_event';
 export * from './event/plugin/plugin_catalog_changed_event';
 export * from './event/plugin/plugin_capability_request_event';
 export * from './event/plugin/plugin_bundle_event';
+export * from './event/extension_event';
 export * from './command/plugin_ui_evaluation_request';
 export * from './entity/plugin_capability_completion';
 export * from './entity/plugin_host_profile';

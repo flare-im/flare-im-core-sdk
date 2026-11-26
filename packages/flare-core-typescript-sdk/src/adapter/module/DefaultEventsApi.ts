@@ -11,6 +11,7 @@ import {
   ConnectionSyncStateEvent,
   ConversationEvent,
   ConversationEventName,
+  ExtensionEvent,
   LifecycleEvent,
   LifecycleEventName,
   MessageEventName,
@@ -375,6 +376,17 @@ function pluginRealtimeEvent(payload: unknown): PluginRealtimeEvent & Record<str
   };
 }
 
+// Core also publishes binary payloads (as JSON byte arrays); those stay off onExtensionEvent.
+function extensionEvent(payload: unknown): Record<string, unknown> {
+  const record = eventPayloadRecord(payload);
+  const body = record.payload;
+  if (typeof record.source !== 'string' || typeof record.eventType !== 'string' || !body || typeof body !== 'object' || Array.isArray(body)) {
+    return contractEvent('extension', 'raw', payload);
+  }
+  const event: ExtensionEvent = { source: record.source, eventType: record.eventType, payload: body as Record<string, unknown> };
+  return { ...event, type: 'extension', event: 'event' };
+}
+
 function pluginCatalogChangedEvent(payload: unknown): PluginCatalogChangedEvent & Record<string, unknown> {
   const record = eventPayloadRecord(payload);
   return { type: 'plugin', event: PluginEventName.CatalogChanged, version: requiredString(record.version, 'version') };
@@ -554,7 +566,7 @@ export function nativeEventFromCode(eventType: number, payload: unknown): unknow
     case EVENT_CODE_SYNC_STATE_CHANGED: return syncEvent(SyncEventName.StateChanged, "state_changed", payload);
     case EVENT_CODE_SYNC_RESYNC_NEEDED: return syncEvent(SyncEventName.ResyncNeeded, "resync_needed", payload);
     case EVENT_CODE_SYNC_READINESS: return undefined;
-    case EVENT_CODE_EXTENSION_EVENT: return contractEvent("extension", "event", payload);
+    case EVENT_CODE_EXTENSION_EVENT: return extensionEvent(payload);
     case EVENT_CODE_VIEW_UPDATED: return viewUpdatedEvent(payload);
     case EVENT_CODE_PLUGIN_REALTIME: return pluginRealtimeEvent(payload);
     case EVENT_CODE_PLUGIN_CATALOG_CHANGED: return pluginCatalogChangedEvent(payload);
@@ -802,6 +814,10 @@ export class DefaultEventsApi implements EventsApi {
     return this.registerWhere(listener, (event) => eventEventIs(event, 'plugin', PluginEventName.BundleEvent));
   }
 
+  onExtensionEvent(listener: EventCallback<ExtensionEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'extension', 'event'));
+  }
+
   onNotificationPresent(listener: EventCallback<NotificationPresentation>): EventSubscription {
     return this.registerWhere(listener, (event) => eventEventIs(event, 'notification', NotificationEventName.Present));
   }
@@ -970,6 +986,10 @@ export class DefaultEventsApi implements EventsApi {
         default:
           return;
       }
+    }
+    if (type === 'extension') {
+      if (eventName === 'event') listener.onExtensionEvent?.(event as ExtensionEvent);
+      return;
     }
     if (type === 'plugin') {
       switch (eventName) {
