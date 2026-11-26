@@ -1760,7 +1760,7 @@ An event an extension published on the core event stream (extension.event): an e
 
 ## PluginUi
 
-Data-only plugin UI evaluation, authoritative types and bounds live in flare-plugin-protocol/ui.rs.
+Data-only plugin UI evaluation, authoritative types and bounds live in flare-im-plugin-protocol/ui.rs.
 
 ### PluginUiEvaluationRequest
 

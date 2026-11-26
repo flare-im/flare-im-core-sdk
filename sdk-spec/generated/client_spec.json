@@ -6625,7 +6625,7 @@
       ]
     },
     {
-      "description": "Data-only plugin UI evaluation, authoritative types and bounds live in flare-plugin-protocol/ui.rs.",
+      "description": "Data-only plugin UI evaluation, authoritative types and bounds live in flare-im-plugin-protocol/ui.rs.",
       "enums": [],
       "group": "pluginUi",
       "models": [
