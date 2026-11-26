@@ -1,4 +1,4 @@
-import type { FlareJsonObject } from '../../../api/types';
+import type { FlareJsonObject } from '../../../generated/api/types';
 export {
   pickDisplayUrlFromResolved,
   pickMediaAccessUrl,

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DefaultFlareImClient } from "../generated/adapter/defaultFlareImClient";
-import type { NativeBridge, NativeCallDescriptor } from "../contract/bridge_contract";
-import { AppState } from "../model/app_state";
-import { NetworkInterfaceKind } from "../model/network_interface_kind";
+import type { NativeBridge, NativeCallDescriptor } from "../generated/contract/bridge_contract";
+import { AppState } from "../generated/model/app_state";
+import { NetworkInterfaceKind } from "../generated/model/network_interface_kind";
 import { PlatformLifecycle, type PlatformLifecycleReports } from "./platformLifecycle";
 
 /** A browser-like event source whose listeners the test fires by hand. */

@@ -19,10 +19,10 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./api": "./src/api/index.ts",
-    "./listener": "./src/listener/index.ts",
-    "./model": "./src/model/index.ts",
-    "./callback": "./src/callback/index.ts",
+    "./api": "./src/generated/api/index.ts",
+    "./listener": "./src/generated/listener/index.ts",
+    "./model": "./src/generated/model/index.ts",
+    "./callback": "./src/generated/callback/index.ts",
     "./contract": "./src/contract/index.ts",
     "./devtools/vite": {
       "types": "./src/devtools/vite/index.ts",

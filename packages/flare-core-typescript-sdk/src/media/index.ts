@@ -1,11 +1,11 @@
-import type { MediaApi } from "../api/modules/media";
-import type { MessageBuilderApi } from "../api/modules/message_builder";
-import type { MediaUploadResponse } from "../api/types";
-import type { Message } from "../model";
+import type { MediaApi } from "../generated/api/modules/media";
+import type { MessageBuilderApi } from "../generated/api/modules/message_builder";
+import type { MediaUploadResponse } from "../generated/api/types";
+import type { Message } from "../generated/model";
 import { WebMediaApi } from "../adapters/web/media/WebMediaApi";
 
-import type { MediaUploadOptions } from "../model/media_upload_options";
-export type { MediaUploadOptions } from "../model/media_upload_options";
+import type { MediaUploadOptions } from "../generated/model/media_upload_options";
+export type { MediaUploadOptions } from "../generated/model/media_upload_options";
 
 export interface MediaUploadFileLike {
   readonly name?: string;

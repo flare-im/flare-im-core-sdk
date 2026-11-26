@@ -1,7 +1,7 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallMap } from '../../../contract/BridgeContract';
-import type { CapabilitiesApi } from '../../../api/modules/capabilities';
-import type { PluginCapabilityCompletion, PluginCommandRequest, PluginHostProfile, PluginUiEvaluationRequest } from '../../../model';
+import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
+import type { CapabilitiesApi } from '../../api/modules/capabilities';
+import type { PluginCapabilityCompletion, PluginCommandRequest, PluginHostProfile, PluginUiEvaluationRequest } from '../../model';
 import { invokeMap, invokeVoid } from '../codec/NativeInvoke';
 import { pluginCapabilityCompletionToMap, pluginCommandRequestToMap, pluginHostProfileToMap, pluginUiEvaluationRequestToMap } from '../codec/WireCodec';
 

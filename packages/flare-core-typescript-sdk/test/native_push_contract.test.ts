@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { DefaultFlareImClient } from "../src/generated/adapter/defaultFlareImClient";
-import { NativeCallMap, type NativeBridge } from "../src/contract/bridge_contract";
+import { NativeCallMap, type NativeBridge } from "../src/generated/contract/bridge_contract";
 
 it("forwards OS lifecycle as canonical push operations without a second registration policy", async () => {
   const status = { state: "pending", configuredProviders: 1, registeredProviders: 0, pendingRevocations: 1, lastError: null };

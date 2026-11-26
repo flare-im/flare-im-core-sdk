@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FfiNativeBridge } from "../src/generated/bridge/ffiNativeBridge";
 import { FlareSdkException } from "../src/generated/bridge/flareSdkException";
 import { WasmNativeBridge } from "../src/generated/bridge/wasmNativeBridge";
-import { NativeCallMap } from "../src/contract/bridge_contract";
+import { NativeCallMap } from "../src/generated/contract/bridge_contract";
 import { ffiContractVersion } from "../src/contract/sdk_contract";
 
 describe("binding contract version guard", () => {

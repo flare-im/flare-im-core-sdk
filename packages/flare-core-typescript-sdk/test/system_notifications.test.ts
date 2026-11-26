@@ -18,8 +18,8 @@ import {
   type NotificationPresenter,
   type NotificationTarget,
 } from "../src/notifications";
-import type { NotificationClearEvent } from "../src/model/notification_clear_event";
-import type { NotificationPresentation } from "../src/model/notification_presentation";
+import type { NotificationClearEvent } from "../src/generated/model/notification_clear_event";
+import type { NotificationPresentation } from "../src/generated/model/notification_presentation";
 
 function presentation(overrides: Partial<NotificationPresentation> = {}): NotificationPresentation {
   return {
@@ -477,7 +477,7 @@ describe("@flare-im/sdk/notifications subpath", () => {
         .replace(/^\s*\/\/.*$/gm, "");
       for (const match of source.matchAll(/from\s+["']([^"']+)["']/g)) {
         const specifier = match[1]!;
-        expect(specifier.startsWith("./") || specifier.startsWith("../model/"), `${file}: ${specifier}`).toBe(true);
+        expect(specifier.startsWith("./") || specifier.startsWith("../generated/model/"), `${file}: ${specifier}`).toBe(true);
       }
     }
   });

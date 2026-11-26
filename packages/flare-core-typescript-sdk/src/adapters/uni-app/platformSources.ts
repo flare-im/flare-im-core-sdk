@@ -6,8 +6,8 @@ import {
   type NetworkSource,
   type PlatformLifecycleSources,
 } from "../../lifecycle/platformLifecycle";
-import { AppState } from "../../model/app_state";
-import { NetworkInterfaceKind } from "../../model/network_interface_kind";
+import { AppState } from "../../generated/model/app_state";
+import { NetworkInterfaceKind } from "../../generated/model/network_interface_kind";
 
 /**
  * uni-app sources for the platform lifecycle, registered when this adapter loads.

@@ -182,7 +182,7 @@ import {
   ViewOpenResponse,
   ViewSnapshot,
   ViewUpdate,
-} from '../../../model';
+} from '../../model';
 
 
 const CONVERSATION_TYPE_WIRE_VALUES: ConversationType[] = [ConversationType.Unspecified, ConversationType.Single, ConversationType.Group, ConversationType.Ai, ConversationType.System, ConversationType.Customer, ConversationType.Temp, ConversationType.Channel, ConversationType.Broadcast];

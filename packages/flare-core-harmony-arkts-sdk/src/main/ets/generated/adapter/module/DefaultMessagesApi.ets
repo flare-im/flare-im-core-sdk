@@ -1,8 +1,8 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallMap } from '../../../contract/BridgeContract';
-import type { MessagesApi } from '../../../api/modules/messages';
-import type { MessageSendCallback } from '../../../listener';
-import { MessageKey, MessageByKeyResponse, CreateTextMessageRequest, ListMessagesRequest, ListMessagesResponse, Message, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../../model';
+import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
+import type { MessagesApi } from '../../api/modules/messages';
+import type { MessageSendCallback } from '../../listener';
+import { MessageKey, MessageByKeyResponse, CreateTextMessageRequest, ListMessagesRequest, ListMessagesResponse, Message, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
 import { invokeBool, invokeConversation, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError } from '../codec/NativeInvoke';
 import { messageKeyToMap, messageByKeyResponseFromJson, conversationFromJson, createTextMessageRequestToMap, listConversationsResponseFromJson, listMessagesRequestToMap, listMessagesResponseFromJson, listOfMaps, messageFromJson, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, sendAckFromJson, sendMessageRequestToMap } from '../codec/WireCodec';
 

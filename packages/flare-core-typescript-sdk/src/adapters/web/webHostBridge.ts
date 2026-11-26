@@ -1,4 +1,4 @@
-import type { NativeBridge } from '../../contract/bridge_contract';
+import type { NativeBridge } from '../../generated/contract/bridge_contract';
 
 export type WebHostBridge = NativeBridge;
 

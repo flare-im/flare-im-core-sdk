@@ -3,8 +3,8 @@ import { application, appManager, ApplicationStateChangeCallback, common } from 
 import { data, sim } from '@kit.TelephonyKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { process } from '@kit.ArkTS';
-import type { FlareImClient } from '../api/client';
-import { AppState, NetworkChangeRequest, NetworkInterfaceKind } from '../model';
+import type { FlareImClient } from '../generated/api/client';
+import { AppState, NetworkChangeRequest, NetworkInterfaceKind } from '../generated/model';
 
 /**
  * The default network as the platform sees it. `fingerprintHint` is coarse on purpose: a Wi-Fi or

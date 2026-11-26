@@ -7,7 +7,7 @@ import 'package:ffi/ffi.dart';
 
 import '../generated/adapter/codec/wire_codec.dart'
     show wireDecodeResponse, wireEncodeRequest;
-import '../contract/bridge_contract.dart';
+import '../generated/contract/bridge_contract.dart';
 import 'contract_version_guard.dart';
 import './ffi_types.dart';
 import '../flare_core_sdk.dart';

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { MediaApi } from "../../../api/modules/media";
+import type { MediaApi } from "../../../generated/api/modules/media";
 import { sanitizeDownloadFileName, uniqueDownloadName, withExtensionFor, type DirectoryHandleLike } from "./browserDownload";
 import { WebMediaApi } from "./WebMediaApi";
 

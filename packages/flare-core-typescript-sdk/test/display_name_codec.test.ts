@@ -10,8 +10,8 @@ import {
   displayNameToMap,
   messageFromJson,
 } from "../src/generated/adapter/codec/wireCodec";
-import { DisplayNameKind } from "../src/model/display_name_kind";
-import { NameEntity } from "../src/model/name_entity";
+import { DisplayNameKind } from "../src/generated/model/display_name_kind";
+import { NameEntity } from "../src/generated/model/name_entity";
 
 const specDir = path.resolve(process.cwd(), "../../sdk-spec/golden");
 

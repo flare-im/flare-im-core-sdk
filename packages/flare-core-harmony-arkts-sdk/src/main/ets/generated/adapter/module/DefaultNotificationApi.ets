@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge } from '../../../contract/BridgeContract';
+import { NativeBridge } from '../../contract/BridgeContract';
 import { SdkErrorCodes } from '../../../contract/SdkContract';
 import { FlareSdkException } from '../../bridge/FlareSdkException';
-import type { NotificationApi } from '../../../api/modules/notification';
-import type { BackgroundRefreshRequest, BackgroundRefreshResult, SetBackgroundPresenterRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../../model';
+import type { NotificationApi } from '../../api/modules/notification';
+import type { BackgroundRefreshRequest, BackgroundRefreshResult, SetBackgroundPresenterRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
 
 /** HarmonyOS has no notification presenter yet: these calls are not handed to the core. */
 export class DefaultNotificationApi implements NotificationApi {

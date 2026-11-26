@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import '../api/client.dart';
-import '../model/command/network_change_request.dart';
-import '../model/command/set_app_state_request.dart';
-import '../model/entity/app_state.dart';
-import '../model/entity/network_interface_kind.dart';
+import '../generated/api/client.dart';
+import '../generated/model/command/network_change_request.dart';
+import '../generated/model/command/set_app_state_request.dart';
+import '../generated/model/entity/app_state.dart';
+import '../generated/model/entity/network_interface_kind.dart';
 
 /// One reading of the device network, as a platform source reports it.
 ///

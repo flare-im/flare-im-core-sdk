@@ -1,4 +1,4 @@
-import type { NativeBridge } from '../../contract/bridge_contract';
+import type { NativeBridge } from '../../generated/contract/bridge_contract';
 import { DefaultFlareImClient } from '../../generated/adapter/defaultFlareImClient';
 import type { DefaultEventsApi } from '../../generated/adapter/module/DefaultEventsApi';
 import { WebMediaApi } from './media/WebMediaApi';

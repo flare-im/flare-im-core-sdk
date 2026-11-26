@@ -4,8 +4,8 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import { DefaultCapabilitiesApi } from "../src/generated/adapter/module/DefaultCapabilitiesApi";
-import type { NativeBridge } from "../src/contract/bridge_contract";
-import { NativeCallMap } from "../src/contract/bridge_contract";
+import type { NativeBridge } from "../src/generated/contract/bridge_contract";
+import { NativeCallMap } from "../src/generated/contract/bridge_contract";
 
 const requestGoldenDir = path.resolve(
   process.cwd(),

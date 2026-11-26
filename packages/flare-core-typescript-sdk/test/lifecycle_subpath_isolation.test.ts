@@ -60,7 +60,7 @@ describe("@flare-im/sdk/lifecycle subpath", () => {
     const { files, packages } = importClosure(path.join(srcRoot, "lifecycle/index.ts"));
 
     // Only the lifecycle module itself and plain generated models.
-    expect(files.filter((file) => !file.startsWith("lifecycle/") && !file.startsWith("model/"))).toEqual([]);
+    expect(files.filter((file) => !file.startsWith("lifecycle/") && !file.startsWith("generated/model/"))).toEqual([]);
     expect(files).toContain("lifecycle/platformLifecycle.ts");
     expect(files).toContain("lifecycle/appInfo.ts");
     // No third-party runtime either (protobufjs, @tauri-apps/*, the wasm pkg).

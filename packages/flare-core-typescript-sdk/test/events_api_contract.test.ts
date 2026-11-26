@@ -8,7 +8,7 @@ import {
   eventTypeForWebChannel,
   nativeEventFromCode,
 } from "../src/generated/adapter/module/DefaultEventsApi";
-import type { NativeBridge } from "../src/contract/bridge_contract";
+import type { NativeBridge } from "../src/generated/contract/bridge_contract";
 import {
   ConversationType,
   ConversationEventName,
@@ -19,7 +19,7 @@ import {
   PluginEventName,
   TimelineSyncState,
   type ConnectionStatus,
-} from "../src/model";
+} from "../src/generated/model";
 
 const eventGoldenDir = path.resolve(
   process.cwd(),

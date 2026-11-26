@@ -1,4 +1,4 @@
-import type { NotificationPresentation } from "../model/notification_presentation";
+import type { NotificationPresentation } from "../generated/model/notification_presentation";
 import { FLARE_NOTIFICATION_CLICK, type FlareNotificationClickMessage } from "./serviceWorkerClicks";
 import type { NotificationPermissionState, NotificationPresenter, NotificationTarget } from "./systemNotifier";
 

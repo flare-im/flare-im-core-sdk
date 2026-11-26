@@ -1,7 +1,7 @@
-import '../../../api/api.dart';
-import '../../../contract/bridge_contract.dart';
-import '../../../listener/listener.dart';
-import '../../../model/model.dart';
+import '../../api/api.dart';
+import '../../contract/bridge_contract.dart';
+import '../../listener/listener.dart';
+import '../../model/model.dart';
 import '../codec/wire_codec.dart';
 
 typedef _UntypedHandler = void Function(Object event);

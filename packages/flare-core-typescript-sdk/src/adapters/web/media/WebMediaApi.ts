@@ -1,10 +1,10 @@
-import type { MediaApi } from '../../../api/modules/media';
+import type { MediaApi } from '../../../generated/api/modules/media';
 import type {
   MediaTransferCancellation,
   MediaTransferRequest,
   MediaUploadRecovery,
   MediaUploadRecoveryRequest,
-} from '../../../model';
+} from '../../../generated/model';
 import type {
   CacheRemoteMediaRequest,
   CancelUserFileDownloadRequest,
@@ -33,7 +33,7 @@ import type {
   UserDownloadSavedPathResponse,
   UserDownloadSubfolderResponse,
   UserFileDownloadResult,
-} from '../../../api/types';
+} from '../../../generated/api/types';
 import { FlareSdkException } from '../../../generated/bridge/flareSdkException';
 import {
   browserMediaCacheStats,

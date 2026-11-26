@@ -1,7 +1,7 @@
-import { AppState } from "../model/app_state";
-import type { NetworkChangeRequest } from "../model/network_change_request";
-import { NetworkInterfaceKind } from "../model/network_interface_kind";
-import type { SetAppStateRequest } from "../model/set_app_state_request";
+import { AppState } from "../generated/model/app_state";
+import type { NetworkChangeRequest } from "../generated/model/network_change_request";
+import { NetworkInterfaceKind } from "../generated/model/network_interface_kind";
+import type { SetAppStateRequest } from "../generated/model/set_app_state_request";
 
 /**
  * Platform lifecycle for TypeScript runtimes.

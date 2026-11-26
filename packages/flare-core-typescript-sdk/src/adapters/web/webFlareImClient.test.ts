@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { DefaultEventsApi } from "../../generated/adapter/module/DefaultEventsApi";
-import type { NativeBridge } from "../../contract/bridge_contract";
+import type { NativeBridge } from "../../generated/contract/bridge_contract";
 import { WebMediaApi } from "./media/WebMediaApi";
 import { WebProductionBridge } from "./webProductionBridge";
 import { WebFlareImClient } from "./webFlareImClient";

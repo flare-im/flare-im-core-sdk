@@ -1,6 +1,6 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallMap } from '../../../contract/BridgeContract';
-import type { PresenceApi } from '../../../api/modules/presence';
+import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
+import type { PresenceApi } from '../../api/modules/presence';
 import { invokeMap, invokeVoid } from '../codec/NativeInvoke';
 
 export class DefaultPresenceApi implements PresenceApi {

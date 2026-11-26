@@ -1,7 +1,7 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallMap } from '../../../contract/bridge_contract';
-import type { ConnectionApi } from '../../../api/modules/connection';
-import { ConnectionStatus, CoreEndpoints, EndpointUpdate, NetworkChangeRequest, ServerClockResponse, SetProtocolModeRequest } from '../../../model';
+import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
+import type { ConnectionApi } from '../../api/modules/connection';
+import { ConnectionStatus, CoreEndpoints, EndpointUpdate, NetworkChangeRequest, ServerClockResponse, SetProtocolModeRequest } from '../../model';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
 import { connectionStatusFromJson } from './DefaultEventsApi';
 import { conversationFromJson, coreEndpointsToMap, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, networkChangeRequestToMap, sendAckFromJson, sendMessageRequestToMap, setProtocolModeRequestToMap } from '../codec/wireCodec';

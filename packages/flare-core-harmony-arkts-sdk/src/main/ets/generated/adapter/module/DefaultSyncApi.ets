@@ -1,7 +1,7 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallMap } from '../../../contract/BridgeContract';
-import type { SyncApi } from '../../../api/modules/sync';
-import { SyncConversationSummariesRequest, SyncConversationSummariesResponse } from '../../../model';
+import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
+import type { SyncApi } from '../../api/modules/sync';
+import { SyncConversationSummariesRequest, SyncConversationSummariesResponse } from '../../model';
 import { invokeBool, invokeConversation, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError } from '../codec/NativeInvoke';
 import { conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, sendAckFromJson, sendMessageRequestToMap, syncConversationSummariesRequestToMap, syncConversationSummariesResponseFromJson } from '../codec/WireCodec';
 

@@ -1,4 +1,4 @@
-import type { NativeBridge, NativeCallDescriptor } from "../../../contract/bridge_contract";
+import type { NativeBridge, NativeCallDescriptor } from "../../../generated/contract/bridge_contract";
 
 export type RecordedInvoke = {
   operation: string;

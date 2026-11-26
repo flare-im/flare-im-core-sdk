@@ -1,6 +1,6 @@
 import 'dart:ffi';
 
-import 'contract/bridge_contract.dart';
+import 'generated/contract/bridge_contract.dart';
 import 'bridge/ffi_native_bridge.dart';
 import 'generated/adapter/default_flare_im_client.dart';
 import 'bridge/native_library_loader.dart';

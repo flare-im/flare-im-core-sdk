@@ -1,7 +1,7 @@
 // GENERATED. Do not edit by hand.
-import '../../../api/api.dart';
-import '../../../contract/bridge_contract.dart';
-import '../../../model/model.dart';
+import '../../api/api.dart';
+import '../../contract/bridge_contract.dart';
+import '../../model/model.dart';
 import '../codec/wire_codec.dart';
 
 final class DefaultMessageBuilderApi implements MessageBuilderApi {

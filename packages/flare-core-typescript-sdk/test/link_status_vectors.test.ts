@@ -11,8 +11,8 @@ import {
   nativeEventFromCode,
 } from "../src/generated/adapter/module/DefaultEventsApi";
 import { FlareSdkException } from "../src/generated/bridge/flareSdkException";
-import type { NativeBridge } from "../src/contract/bridge_contract";
-import { ConnectionPhase, type ConnectionStatus } from "../src/model";
+import type { NativeBridge } from "../src/generated/contract/bridge_contract";
+import { ConnectionPhase, type ConnectionStatus } from "../src/generated/model";
 
 /**
  * The engine's link status vectors (`flare-im-core-engine/tests/vectors/link_status.json`): each case's

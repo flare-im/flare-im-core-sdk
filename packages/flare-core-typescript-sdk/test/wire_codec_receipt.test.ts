@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { messageFromJson, messageReceiptViewFromJson } from "../src/generated/adapter/codec/wireCodec";
-import { MessageReceiptStatus } from "../src/model";
+import { MessageReceiptStatus } from "../src/generated/model";
 
 const wire = {
   serverId: "s1", clientMsgId: "c1", conversationId: "g1", conversationType: 2, channelId: "g1", senderId: "me",

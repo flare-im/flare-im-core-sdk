@@ -1,7 +1,7 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallMap } from '../../../contract/BridgeContract';
-import type { EventsApi } from '../../../api/modules/events';
-import type { EventCallback, EventSubscription, FlareImEventListener } from '../../../listener';
+import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
+import type { EventsApi } from '../../api/modules/events';
+import type { EventCallback, EventSubscription, FlareImEventListener } from '../../listener';
 import { FfiNativeBridge } from '../../bridge/FfiNativeBridge';
 import {
   ConnectionStatus,
@@ -22,7 +22,7 @@ import {
   TypingAggregateEvent,
   TypingEvent,
   ViewUpdate,
-} from '../../../model';
+} from '../../model';
 import { connectionStatusFromJson } from '../codec/WireCodec';
 
 /** C ABI event codes (`FLARE_EVENT_*`) this module decodes from the native event stream. */

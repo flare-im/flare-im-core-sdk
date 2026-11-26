@@ -3,7 +3,7 @@
  *
  * Shared request/response types for module APIs under `./modules/`.
  */
-import type { FlareSdkError } from '../contract';
+import type { FlareSdkError } from '../../contract';
 import type { CoreEndpoints } from '../model';
 
 export type Unit = void;

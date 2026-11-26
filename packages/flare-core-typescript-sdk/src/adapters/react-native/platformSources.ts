@@ -3,7 +3,7 @@ import {
   type AppStateSource,
   type PlatformLifecycleSources,
 } from "../../lifecycle/platformLifecycle";
-import { AppState } from "../../model/app_state";
+import { AppState } from "../../generated/model/app_state";
 
 /**
  * React Native sources for the platform lifecycle, registered when this adapter loads.

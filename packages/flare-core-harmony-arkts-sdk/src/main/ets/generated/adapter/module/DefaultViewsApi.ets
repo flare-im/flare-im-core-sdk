@@ -1,7 +1,7 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallMap } from '../../../contract/BridgeContract';
-import type { ViewsApi } from '../../../api/modules/views';
-import type { CloseViewRequest, CloseViewResponse, LoadNewerTimelineViewRequest, LoadOlderTimelineViewRequest, OpenConversationListViewRequest, OpenTimelineViewRequest, TimelineViewPageResponse, TimelineViewRequest, ViewOpenResponse } from '../../../model';
+import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
+import type { ViewsApi } from '../../api/modules/views';
+import type { CloseViewRequest, CloseViewResponse, LoadNewerTimelineViewRequest, LoadOlderTimelineViewRequest, OpenConversationListViewRequest, OpenTimelineViewRequest, TimelineViewPageResponse, TimelineViewRequest, ViewOpenResponse } from '../../model';
 import { invokeMap } from '../codec/NativeInvoke';
 import { closeViewRequestToMap, closeViewResponseFromJson, loadNewerTimelineViewRequestToMap, loadOlderTimelineViewRequestToMap, openConversationListViewRequestToMap, openTimelineViewRequestToMap, timelineViewPageResponseFromJson, timelineViewRequestToMap, viewOpenResponseFromJson } from '../codec/WireCodec';
 

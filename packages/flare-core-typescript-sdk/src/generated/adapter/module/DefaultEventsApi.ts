@@ -1,8 +1,8 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallMap } from '../../../contract/bridge_contract';
-import type { EventsApi } from '../../../api/modules/events';
-import type { SubscribeEventsRequest, Subscription, UnsubscribeRequest } from '../../../api/types';
-import type { EventCallback, EventSubscription, FlareImEventListener } from '../../../listener';
+import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
+import type { EventsApi } from '../../api/modules/events';
+import type { SubscribeEventsRequest, Subscription, UnsubscribeRequest } from '../../api/types';
+import type { EventCallback, EventSubscription, FlareImEventListener } from '../../listener';
 import {
   ConnectionEventName,
   ConnectionPhase,
@@ -40,7 +40,7 @@ import {
   TypingEvent,
   ViewUpdate,
   ProgressEvent as SdkProgressEvent,
-} from '../../../model';
+} from '../../model';
 import { withoutNullFields } from '../codec/nativeInvoke';
 import { messageFromJson, sendAckFromJson, viewUpdateFromJson, wireDecodeResponse } from '../codec/wireCodec';
 import { FlareSdkException } from '../../bridge/flareSdkException';

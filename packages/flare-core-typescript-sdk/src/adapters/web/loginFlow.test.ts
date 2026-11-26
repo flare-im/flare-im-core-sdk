@@ -7,7 +7,7 @@ import { loadWasmRuntimeForTests, wasmPkgAvailable } from "./testing/loadWasmRun
 import { WebFlareImClient } from "./webFlareImClient";
 import { WasmNativeBridge } from "../../generated/bridge/wasmNativeBridge";
 import { ffiContractVersion } from "../../contract/sdk_contract";
-import { LifecycleEventName } from "../../model";
+import { LifecycleEventName } from "../../generated/model";
 
 const requestGoldenDir = new URL(
   "../../../../../sdk-spec/golden/requests/",

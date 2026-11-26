@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallDescriptor } from '../../../contract/BridgeContract';
+import { NativeBridge, NativeCallDescriptor } from '../../contract/BridgeContract';
 import { FlareSdkException } from '../../bridge/FlareSdkException';
 import {
   Conversation,
@@ -9,7 +9,7 @@ import {
   Message,
   SdkErrorPayload,
   SendMessageResponse,
-} from '../../../model';
+} from '../../model';
 import {
   conversationFromJson,
   listConversationsResponseFromJson,

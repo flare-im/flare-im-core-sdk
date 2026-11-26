@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { MessageBuildCatalogEntry, MessageBuildOp, MessageContentType } from '../../../model';
+import { MessageBuildCatalogEntry, MessageBuildOp, MessageContentType } from '../../model';
 
 /** All supported quick-build operations for MessageBuilderApi. */
 export const MESSAGE_BUILD_CATALOG: MessageBuildCatalogEntry[] = [

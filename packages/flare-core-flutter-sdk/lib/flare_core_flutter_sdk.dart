@@ -1,11 +1,11 @@
 library flare_core_flutter_sdk;
 
-export 'src/api/api.dart';
+export 'src/generated/api/api.dart';
 export 'src/contract/contract.dart';
-export 'src/contract/bridge_contract.dart';
-export 'src/callback/callback.dart';
-export 'src/listener/listener.dart';
-export 'src/model/model.dart';
+export 'src/generated/contract/bridge_contract.dart';
+export 'src/generated/callback/callback.dart';
+export 'src/generated/listener/listener.dart';
+export 'src/generated/model/model.dart';
 export 'src/flare_core_sdk.dart';
 export 'src/generated/adapter/default_flare_im_client.dart';
 export 'src/generated/adapter/codec/wire_codec.dart'

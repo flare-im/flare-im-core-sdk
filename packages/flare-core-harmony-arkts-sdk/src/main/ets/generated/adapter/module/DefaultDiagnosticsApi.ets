@@ -1,7 +1,7 @@
 // GENERATED. Do not edit by hand.
-import { NativeBridge, NativeCallMap } from '../../../contract/BridgeContract';
-import type { DiagnosticsApi } from '../../../api/modules/diagnostics';
-import type { RuntimeHealthResponse } from '../../../model';
+import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
+import type { DiagnosticsApi } from '../../api/modules/diagnostics';
+import type { RuntimeHealthResponse } from '../../model';
 import { invokeMap } from '../codec/NativeInvoke';
 import { runtimeHealthResponseFromJson } from '../codec/WireCodec';
 

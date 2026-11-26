@@ -1,6 +1,6 @@
 import 'package:flare_core_flutter_sdk/src/generated/adapter/events/default_events_api.dart';
-import 'package:flare_core_flutter_sdk/src/model/event/event_code.dart';
-import 'package:flare_core_flutter_sdk/src/model/event/sync/sync_event.dart';
+import 'package:flare_core_flutter_sdk/src/generated/model/event/event_code.dart';
+import 'package:flare_core_flutter_sdk/src/generated/model/event/sync/sync_event.dart';
 import 'package:test/test.dart';
 
 void main() {

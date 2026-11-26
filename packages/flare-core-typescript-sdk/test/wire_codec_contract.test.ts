@@ -23,15 +23,15 @@ import {
   syncConversationSummariesResponseFromJson,
   viewUpdateFromJson,
 } from "../src/generated/adapter/codec/wireCodec";
-import { NativeCallMap } from "../src/contract/bridge_contract";
-import { MESSAGE_BUILD_CATALOG } from "../src/model/message_build_catalog";
-import { ConversationType } from "../src/model/conversation_type";
-import { MessageBuildOp } from "../src/model/message_build_op";
-import { MessageContentType } from "../src/model/message_content_type";
-import { MessageSearchKind } from "../src/model/message_search_kind";
-import type { SendMessageRequest } from "../src/model/send_message_request";
-import { TimelineSyncState } from "../src/model/timeline_sync_state";
-import type { BuildThreadReplyMessageRequest } from "../src/model/build_thread_reply_message_request";
+import { NativeCallMap } from "../src/generated/contract/bridge_contract";
+import { MESSAGE_BUILD_CATALOG } from "../src/generated/model/message_build_catalog";
+import { ConversationType } from "../src/generated/model/conversation_type";
+import { MessageBuildOp } from "../src/generated/model/message_build_op";
+import { MessageContentType } from "../src/generated/model/message_content_type";
+import { MessageSearchKind } from "../src/generated/model/message_search_kind";
+import type { SendMessageRequest } from "../src/generated/model/send_message_request";
+import { TimelineSyncState } from "../src/generated/model/timeline_sync_state";
+import type { BuildThreadReplyMessageRequest } from "../src/generated/model/build_thread_reply_message_request";
 
 const goldenDir = path.resolve(
   process.cwd(),

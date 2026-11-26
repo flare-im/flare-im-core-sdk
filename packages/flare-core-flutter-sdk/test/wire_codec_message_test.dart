@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flare_core_flutter_sdk/src/generated/adapter/codec/wire_codec.dart';
-import 'package:flare_core_flutter_sdk/src/model/common/enums/message_content_type.dart';
+import 'package:flare_core_flutter_sdk/src/generated/model/common/enums/message_content_type.dart';
 import 'package:test/test.dart';
 
 void main() {

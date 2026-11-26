@@ -3,7 +3,7 @@
  *
  * Module API: `session` — SDK lifecycle, authenticated session and process-level utilities.
  */
-import type { ConnectTokenRefresher } from '../../contract';
+import type { ConnectTokenRefresher } from '../../../contract';
 import type { ClearPushTokenRequest, HandleRemoteMessageRequest, HeartbeatEffectiveIntervalResponse, NotificationTapResult, PushLifecycleStatus, PushTokenInput, RemoteMessageOutcome, ResolveNotificationTapRequest, SetHeartbeatNatTimeoutRequest, SetPushPermissionRequest } from '../../model';
 import type { CreateClientRequest, CreateClientResponse, CurrentUserIdResponse, LoginRequest, SdkInitRequest, UpdateAccessTokenRequest } from '../types';
 

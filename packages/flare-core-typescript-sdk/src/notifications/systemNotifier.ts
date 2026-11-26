@@ -1,5 +1,5 @@
-import type { NotificationClearEvent } from "../model/notification_clear_event";
-import type { NotificationPresentation } from "../model/notification_presentation";
+import type { NotificationClearEvent } from "../generated/model/notification_clear_event";
+import type { NotificationPresentation } from "../generated/model/notification_presentation";
 import { browserNotificationPresenter } from "./browserPresenter";
 
 /**
