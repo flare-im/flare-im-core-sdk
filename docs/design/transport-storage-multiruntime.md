@@ -216,7 +216,7 @@ invoke 汇聚到唯一 core。禁止每窗口一个 core、禁止两进程开同
 ## 10. 实施状态(2026-06-26,含方向调整)
 
 ### 10.1 关于 Electron + QUIC 的最终结论(实地核实)
-- flare-core 的 QUIC = **裸 `quinn`(over UDP)**,**非 WebTransport/HTTP3**(全仓库无 webtransport)。
+- flare-im-transport 的 QUIC = **裸 `quinn`(over UDP)**,**非 WebTransport/HTTP3**(全仓库无 webtransport)。
 - **WASM build 把 quinn `#[cfg(not(target_arch="wasm32"))]` 编译掉**;WASM 端只有 `web_sys::WebSocket`;**传输无 host 注入口**(仅 `setStorageHost`/`setEventCallback`)。
 - ⇒ Electron 渲染进程(WASM)**物理拿不到 QUIC**;Chromium 的 WebTransport 也说不了裸 quinn。裸 QUIC 必须跑原生 Rust core(napi/FFI/sidecar)。
 - **决策(用户)**:app 不用 napi-rs、直接用 ts-sdk。⇒ **Electron = WebSocket**(任何构建);**QUIC + SQLite 的桌面客户端走 Tauri**(进程内 Rust core)。
