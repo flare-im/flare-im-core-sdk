@@ -207,6 +207,8 @@ export const SdkOperations = {
   notificationSetFocus: 'notification.set_focus',
   notificationGetSettings: 'notification.get_settings',
   notificationUpdateSettings: 'notification.update_settings',
+  notificationAlertPreferences: 'notification.alert_preferences',
+  notificationChangeAlertPreferences: 'notification.change_alert_preferences',
   notificationSetBackgroundPresenter: 'notification.set_background_presenter',
   notificationSetSnapshotDirectory: 'notification.set_snapshot_directory',
   notificationBackgroundRefresh: 'notification.background_refresh',

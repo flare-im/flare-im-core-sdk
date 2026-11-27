@@ -22,6 +22,16 @@ public final class DefaultNotificationApi: NotificationApiProtocol {
         return try userNotificationSettingsFromJson(raw)
     }
 
+    public func getAlertPreferences() async throws -> NotificationAlertPreferences {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.notificationAlertPreferences, request: nil)
+        return try notificationAlertPreferencesFromJson(raw)
+    }
+
+    public func changeAlertPreferences(_ request: NotificationAlertPreferences) async throws -> NotificationAlertSaveResult {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.notificationChangeAlertPreferences, request: notificationAlertPreferencesToMap(request))
+        return try notificationAlertSaveResultFromJson(raw)
+    }
+
     public func setBackgroundPresenter(_ request: SetBackgroundPresenterRequest) async throws -> Void {
         try await invokeVoid(bridge, descriptor: NativeCallMap.notificationSetBackgroundPresenter, request: AnySendable(setBackgroundPresenterRequestToMap(request)))
     }

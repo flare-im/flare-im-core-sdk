@@ -211,6 +211,8 @@ public enum SdkOperations {
     public static let notificationSetFocus = "notification.set_focus"
     public static let notificationGetSettings = "notification.get_settings"
     public static let notificationUpdateSettings = "notification.update_settings"
+    public static let notificationAlertPreferences = "notification.alert_preferences"
+    public static let notificationChangeAlertPreferences = "notification.change_alert_preferences"
     public static let notificationSetBackgroundPresenter = "notification.set_background_presenter"
     public static let notificationSetSnapshotDirectory = "notification.set_snapshot_directory"
     public static let notificationBackgroundRefresh = "notification.background_refresh"

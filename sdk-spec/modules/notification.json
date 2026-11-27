@@ -34,6 +34,26 @@
       "description": "Partially updates the user's notification settings and returns the complete settings as stored. Items left out keep their value; at least one item is required. With baseSettingsVersion above zero the update is rejected when the settings changed elsewhere in the meantime: read them again and retry. Other online devices of the user pick up the change at once."
     },
     {
+      "name": "getAlertPreferences",
+      "operation": "notification.alert_preferences",
+      "request": "Unit",
+      "response": "NotificationAlertPreferences",
+      "description": "What the settings page shows for alerts (quiet hours, preview, multi-device): the stored settings with quiet hours kept as last shown while they are off. While a save is running it answers the value being saved instead of reading.",
+      "transport": "contract-invoke-json",
+      "cApi": "flare_sdk_invoke_json",
+      "stability": "experimental"
+    },
+    {
+      "name": "changeAlertPreferences",
+      "operation": "notification.change_alert_preferences",
+      "request": "NotificationAlertPreferences",
+      "response": "NotificationAlertSaveResult",
+      "description": "The page changed an alert row: Core takes the new value at once and saves in the background, one save at a time, carrying only what changed on the version of the last answer; a change made while a save runs goes out after it. A failed save (including one rejected because another device changed the settings first) reads the stored settings again and falls back to them. Answers once this change settled; an answer marked superseded is for a change a later one replaced. Call getAlertPreferences first.",
+      "transport": "contract-invoke-json",
+      "cApi": "flare_sdk_invoke_json",
+      "stability": "experimental"
+    },
+    {
       "name": "setBackgroundPresenter",
       "operation": "notification.set_background_presenter",
       "transport": "contract-invoke-json",

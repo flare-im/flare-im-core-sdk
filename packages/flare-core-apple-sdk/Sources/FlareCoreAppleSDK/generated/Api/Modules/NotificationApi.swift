@@ -6,6 +6,8 @@ public protocol NotificationApiProtocol: AnyObject {
     func setFocus(_ request: SetNotificationFocusRequest) async throws -> Void
     func getSettings() async throws -> UserNotificationSettings
     func updateSettings(_ request: UpdateUserNotificationSettingsRequest) async throws -> UserNotificationSettings
+    func getAlertPreferences() async throws -> NotificationAlertPreferences
+    func changeAlertPreferences(_ request: NotificationAlertPreferences) async throws -> NotificationAlertSaveResult
     func setBackgroundPresenter(_ request: SetBackgroundPresenterRequest) async throws -> Void
     func setSnapshotDirectory(_ request: SetNotificationSnapshotDirectoryRequest) async throws -> Void
     func backgroundRefresh(_ request: BackgroundRefreshRequest) async throws -> BackgroundRefreshResult

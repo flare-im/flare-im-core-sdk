@@ -211,6 +211,8 @@ object SdkOperations {
     const val NOTIFICATION_SET_FOCUS: String = "notification.set_focus"
     const val NOTIFICATION_GET_SETTINGS: String = "notification.get_settings"
     const val NOTIFICATION_UPDATE_SETTINGS: String = "notification.update_settings"
+    const val NOTIFICATION_ALERT_PREFERENCES: String = "notification.alert_preferences"
+    const val NOTIFICATION_CHANGE_ALERT_PREFERENCES: String = "notification.change_alert_preferences"
     const val NOTIFICATION_SET_BACKGROUND_PRESENTER: String = "notification.set_background_presenter"
     const val NOTIFICATION_SET_SNAPSHOT_DIRECTORY: String = "notification.set_snapshot_directory"
     const val NOTIFICATION_BACKGROUND_REFRESH: String = "notification.background_refresh"

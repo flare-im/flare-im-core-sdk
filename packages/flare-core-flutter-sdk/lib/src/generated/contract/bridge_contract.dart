@@ -2810,6 +2810,32 @@ abstract final class NativeCallMap {
       handlePolicy: "client-handle",
       callback: "FlareResultCallback");
 
+  /// getAlertPreferences maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.alert_preferences`.
+  static const notificationAlertPreferences = NativeCallDescriptor(
+      module: "notification",
+      method: "getAlertPreferences",
+      operation: "notification.alert_preferences",
+      transport: "contract-invoke-json",
+      cApi: "flare_sdk_invoke_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      callback: "FlareResultCallback");
+
+  /// changeAlertPreferences maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.change_alert_preferences`.
+  static const notificationChangeAlertPreferences = NativeCallDescriptor(
+      module: "notification",
+      method: "changeAlertPreferences",
+      operation: "notification.change_alert_preferences",
+      transport: "contract-invoke-json",
+      cApi: "flare_sdk_invoke_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      callback: "FlareResultCallback");
+
   /// setBackgroundPresenter maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_background_presenter`.
   static const notificationSetBackgroundPresenter = NativeCallDescriptor(
       module: "notification",

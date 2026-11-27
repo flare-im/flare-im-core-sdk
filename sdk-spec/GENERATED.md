@@ -24,7 +24,7 @@
 | `views` | `client.views` | `openTimeline`, `loadOlderTimeline`, `loadNewerTimeline`, `jumpToLatestTimeline`, `timelineSnapshot`, `openConversationList`, `close` |
 | `events` | `client.events` | `subscribeEvents`, `subscribeEventsBatch`, `unsubscribe`, `unsubscribeAll` |
 | `diagnostics` | `client.diagnostics` | `getSdkVersion`, `getFfiContractVersion`, `getDataRoot`, `getRuntimeHealth` |
-| `notification` | `client.notification` | `setFocus`, `getSettings`, `updateSettings`, `setBackgroundPresenter`, `setSnapshotDirectory`, `backgroundRefresh` |
+| `notification` | `client.notification` | `setFocus`, `getSettings`, `updateSettings`, `getAlertPreferences`, `changeAlertPreferences`, `setBackgroundPresenter`, `setSnapshotDirectory`, `backgroundRefresh` |
 
 ## Platforms
 

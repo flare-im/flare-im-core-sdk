@@ -208,6 +208,8 @@ abstract final class SdkOperations {
   static const String notificationSetFocus = 'notification.set_focus';
   static const String notificationGetSettings = 'notification.get_settings';
   static const String notificationUpdateSettings = 'notification.update_settings';
+  static const String notificationAlertPreferences = 'notification.alert_preferences';
+  static const String notificationChangeAlertPreferences = 'notification.change_alert_preferences';
   static const String notificationSetBackgroundPresenter = 'notification.set_background_presenter';
   static const String notificationSetSnapshotDirectory = 'notification.set_snapshot_directory';
   static const String notificationBackgroundRefresh = 'notification.background_refresh';

@@ -1,6 +1,7 @@
 // GENERATED. Do not edit by hand.
 import { FlareSdkException } from '../../bridge/flareSdkException';
 import {
+  AlertQuietHours,
   AppState,
   AudioContentPayload,
   BackgroundRefreshRequest,
@@ -127,6 +128,8 @@ import {
   NormalizeRichDocFromDocJsonRequest,
   NormalizeRichDocFromHtmlRequest,
   NormalizeRichDocFromMarkdownRequest,
+  NotificationAlertPreferences,
+  NotificationAlertSaveResult,
   NotificationBadgeEvent,
   NotificationClearEvent,
   NotificationEventName,
@@ -413,6 +416,32 @@ export function userNotificationSettingsToMap(request: UserNotificationSettings)
   preview: request.preview,
   ...(request.quietHours !== undefined ? { quietHours: quietHoursToMap(request.quietHours) } : {}),
   settingsVersion: request.settingsVersion,
+  };
+}
+
+export function alertQuietHoursToMap(request: AlertQuietHours): Record<string, unknown> {
+  return {
+  allowMentions: request.allowMentions,
+  enabled: request.enabled,
+  endMinute: request.endMinute,
+  startMinute: request.startMinute,
+  weekdays: request.weekdays,
+  };
+}
+
+export function notificationAlertPreferencesToMap(request: NotificationAlertPreferences): Record<string, unknown> {
+  return {
+  multiDevice: request.multiDevice,
+  preview: request.preview,
+  quietHours: alertQuietHoursToMap(request.quietHours),
+  };
+}
+
+export function notificationAlertSaveResultToMap(request: NotificationAlertSaveResult): Record<string, unknown> {
+  return {
+  saveFailed: request.saveFailed,
+  superseded: request.superseded,
+  value: notificationAlertPreferencesToMap(request.value),
   };
 }
 

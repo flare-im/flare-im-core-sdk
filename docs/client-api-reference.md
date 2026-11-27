@@ -313,6 +313,8 @@ Notifications while the live link is up: which conversation is on screen, the us
 | `setFocus` | `SetNotificationFocusRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `getSettings` | `Unit` | `UserNotificationSettings` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `updateSettings` | `UpdateUserNotificationSettingsRequest` | `UserNotificationSettings` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `getAlertPreferences` | `Unit` | `NotificationAlertPreferences` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `changeAlertPreferences` | `NotificationAlertPreferences` | `NotificationAlertSaveResult` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `setBackgroundPresenter` | `SetBackgroundPresenterRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `setSnapshotDirectory` | `SetNotificationSnapshotDirectoryRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `backgroundRefresh` | `BackgroundRefreshRequest` | `BackgroundRefreshResult` | `contract-invoke-json` | `flare_sdk_invoke_json` |

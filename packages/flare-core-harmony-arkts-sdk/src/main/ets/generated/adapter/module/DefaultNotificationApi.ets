@@ -3,7 +3,7 @@ import { NativeBridge } from '../../contract/BridgeContract';
 import { SdkErrorCodes } from '../../contract/SdkContract';
 import { FlareSdkException } from '../../bridge/FlareSdkException';
 import type { NotificationApi } from '../../api/modules/notification';
-import type { BackgroundRefreshRequest, BackgroundRefreshResult, SetBackgroundPresenterRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
+import type { BackgroundRefreshRequest, BackgroundRefreshResult, NotificationAlertPreferences, NotificationAlertSaveResult, SetBackgroundPresenterRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
 
 /** HarmonyOS has no notification presenter yet: these calls are not handed to the core. */
 export class DefaultNotificationApi implements NotificationApi {
@@ -30,6 +30,22 @@ export class DefaultNotificationApi implements NotificationApi {
       SdkErrorCodes.capabilityUnavailable,
       'notification is not available on HarmonyOS yet',
       "notification.update_settings",
+    );
+  }
+
+  async getAlertPreferences(): Promise<NotificationAlertPreferences> {
+    throw new FlareSdkException(
+      SdkErrorCodes.capabilityUnavailable,
+      'notification is not available on HarmonyOS yet',
+      "notification.alert_preferences",
+    );
+  }
+
+  async changeAlertPreferences(request: NotificationAlertPreferences): Promise<NotificationAlertSaveResult> {
+    throw new FlareSdkException(
+      SdkErrorCodes.capabilityUnavailable,
+      'notification is not available on HarmonyOS yet',
+      "notification.change_alert_preferences",
     );
   }
 

@@ -46,6 +46,14 @@ class DefaultNotificationApi(
         return userNotificationSettingsFromJson(invokeMap(bridge, NativeCallMap.NOTIFICATION_UPDATE_SETTINGS, updateUserNotificationSettingsRequestToMap(request)))
     }
 
+    override suspend fun getAlertPreferences(): NotificationAlertPreferences {
+        return notificationAlertPreferencesFromJson(invokeMap(bridge, NativeCallMap.NOTIFICATION_ALERT_PREFERENCES))
+    }
+
+    override suspend fun changeAlertPreferences(request: NotificationAlertPreferences): NotificationAlertSaveResult {
+        return notificationAlertSaveResultFromJson(invokeMap(bridge, NativeCallMap.NOTIFICATION_CHANGE_ALERT_PREFERENCES, notificationAlertPreferencesToMap(request)))
+    }
+
     override suspend fun setBackgroundPresenter(request: SetBackgroundPresenterRequest): Unit {
         invokeUnit(bridge, NativeCallMap.NOTIFICATION_SET_BACKGROUND_PRESENTER, setBackgroundPresenterRequestToMap(request))
     }

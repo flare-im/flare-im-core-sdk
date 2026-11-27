@@ -8,6 +8,8 @@ public interface NotificationApi {
     func setFocus(request: SetNotificationFocusRequest): Unit
     func getSettings(): UserNotificationSettings
     func updateSettings(request: UpdateUserNotificationSettingsRequest): UserNotificationSettings
+    func getAlertPreferences(): NotificationAlertPreferences
+    func changeAlertPreferences(request: NotificationAlertPreferences): NotificationAlertSaveResult
     func setBackgroundPresenter(request: SetBackgroundPresenterRequest): Unit
     func setSnapshotDirectory(request: SetNotificationSnapshotDirectoryRequest): Unit
     func backgroundRefresh(request: BackgroundRefreshRequest): BackgroundRefreshResult
