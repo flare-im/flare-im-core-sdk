@@ -71,16 +71,23 @@ export function parseComposerMenu(value: unknown): ComposerMenu {
   return { tools, actions };
 }
 
+/** Which host actions (`clientAction`) the host offers for a plugin right now. */
+export type ComposerHostActions = (pluginId: string) => readonly string[];
+
+/** The menu without the entries that stand for a host action the host does not offer (an upgrade placeholder stays). */
+export function offeredComposerMenu(menu: ComposerMenu, availableActions: ComposerHostActions): ComposerMenu {
+  return { ...menu, actions: menu.actions.filter(item => item.kind !== "plugin" || !item.clientAction || !!item.upgrade
+    || availableActions(item.pluginId).includes(item.clientAction)) };
+}
+
 /**
  * A chat keeps its primary toolbar and shows file picking when there are no optional panel entries. An entry that
  * stands for a host action (`clientAction`) is listed only when `availableActions(pluginId)` names it.
  */
-export function resolveChatComposerMenu(menu: ComposerMenu, availableActions: (pluginId: string) => readonly string[]): ComposerMenu {
+export function resolveChatComposerMenu(menu: ComposerMenu, availableActions: ComposerHostActions): ComposerMenu {
   const seen = new Set<string>();
-  const actions = menu.actions.filter(item => {
+  const actions = offeredComposerMenu(menu, availableActions).actions.filter(item => {
     if (item.kind === "feature" && (item.id === "image" || item.id === "voice")) return false;
-    if (item.kind === "plugin" && item.clientAction && !item.upgrade
-      && !availableActions(item.pluginId).includes(item.clientAction)) return false;
     if (seen.has(item.id)) return false;
     seen.add(item.id);
     return true;
