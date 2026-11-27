@@ -5,6 +5,9 @@ plugins {
 
 val productFfiDir = providers.environmentVariable("FLARE_SDK_PRODUCT_DIST")
     .map { file(it).resolve("android") }
+// The C ABI library the JNI shim links (CMake FLARE_CORE_FFI_LIBRARY); unset keeps the Core one.
+val coreFfiLibrary = providers.gradleProperty("flare.coreFfiLibrary")
+    .orElse(providers.environmentVariable("FLARE_CORE_FFI_LIBRARY"))
 
 android {
     namespace = "com.flare.im"
@@ -27,6 +30,7 @@ android {
             cmake {
                 cppFlags += listOf("-std=c++17", "-fexceptions", "-frtti")
                 productFfiDir.orNull?.let { arguments += "-DFLARE_CORE_FFI_ROOT=${it.absolutePath}" }
+                coreFfiLibrary.orNull?.let { arguments += "-DFLARE_CORE_FFI_LIBRARY=$it" }
             }
         }
     }
