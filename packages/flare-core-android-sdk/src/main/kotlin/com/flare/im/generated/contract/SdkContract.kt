@@ -120,6 +120,7 @@ object SdkOperations {
     const val MESSAGE_SEARCH_BY_QUERY: String = "message.search_by_query"
     const val MESSAGE_SEARCH_IN_CONVERSATION: String = "message.search_in_conversation"
     const val MESSAGE_READ_RECEIPT_MEMBERS: String = "message.read_receipt_members"
+    const val MESSAGE_FORWARD: String = "message.forward"
     const val MESSAGE_EDIT_RICH_DOC_BY_MESSAGE_ID: String = "message.edit_rich_doc_by_message_id"
     const val MESSAGE_TYPING: String = "message.typing"
     const val SYNC_CONVERSATION_SUMMARIES: String = "sync.conversation_summaries"

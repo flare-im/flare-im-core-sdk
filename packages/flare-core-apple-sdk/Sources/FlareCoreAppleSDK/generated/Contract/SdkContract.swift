@@ -120,6 +120,7 @@ public enum SdkOperations {
     public static let messageSearchByQuery = "message.search_by_query"
     public static let messageSearchInConversation = "message.search_in_conversation"
     public static let messageReadReceiptMembers = "message.read_receipt_members"
+    public static let messageForward = "message.forward"
     public static let messageEditRichDocByMessageId = "message.edit_rich_doc_by_message_id"
     public static let messageTyping = "message.typing"
     public static let syncConversationSummaries = "sync.conversation_summaries"

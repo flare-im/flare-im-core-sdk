@@ -1577,6 +1577,20 @@ abstract final class NativeCallMap {
       dispatchOp: "read_receipt_members",
       callback: "FlareResultCallback");
 
+  /// forwardMessages maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `forward`. Operation: `message.forward`.
+  static const messageForward = NativeCallDescriptor(
+      module: "messages",
+      method: "forwardMessages",
+      operation: "message.forward",
+      transport: "message-dispatch-json",
+      cApi: "flare_message_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "forward",
+      callback: "FlareResultCallback");
+
   /// editRichDocByMessageId maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `edit_rich_doc_by_message_id`. Operation: `message.edit_rich_doc_by_message_id`.
   static const messageEditRichDocByMessageId = NativeCallDescriptor(
       module: "messages",

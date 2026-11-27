@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { ConnectionStatus, ConversationEvent, CreateTextMessageRequest, ExtensionEvent, LifecycleEvent, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageKey, MessageMutationEvent, MessageReadReceiptMembersRequest, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSearchQuery, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, SendMessageRequest, SendMessageResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
+import { ConnectionStatus, ConversationEvent, CreateTextMessageRequest, ExtensionEvent, ForwardMessagesRequest, ForwardMessagesResponse, LifecycleEvent, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageKey, MessageMutationEvent, MessageReadReceiptMembersRequest, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSearchQuery, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, SendMessageRequest, SendMessageResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
 import { EventCallback, EventSubscription, FlareImEventListener, MessageSendCallback } from '../../listener';
 
 /** Message build, send, query and mutation. */
@@ -34,6 +34,7 @@ export interface MessagesApi {
   searchMessagesByQuery(request: MessageSearchQuery): Promise<ListMessagesResponse>;
   searchMessagesInConversation(request: MessageSearchQuery): Promise<ListMessagesResponse>;
   readReceiptMembers(request: MessageReadReceiptMembersRequest): Promise<Record<string, Object>>;
+  forwardMessages(request: ForwardMessagesRequest): Promise<ForwardMessagesResponse>;
   editRichDocByMessageId(request: Record<string, Object>): Promise<void>;
   setTyping(request: Record<string, Object>): Promise<void>;
 }

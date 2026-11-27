@@ -10,13 +10,13 @@ public struct UserPresence: Codable, Sendable {
     /// wire: `status`. Status the user set (online, busy, away, offline, invisible).
     public let status: String
     /// wire: `lastSeenMs`. Last time seen (ms); 0 when never seen.
-    public let lastSeenMs: [String: String]
+    public let lastSeenMs: Int64
     /// wire: `devices`. Online devices.
     public let devices: [DevicePresence]
     /// wire: `display`. Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen.
     public let display: PresenceDisplay?
 
-    public init(userId: String = "", isOnline: Bool = false, status: String = "", lastSeenMs: [String: String], devices: [DevicePresence] = [], display: PresenceDisplay? = nil) {
+    public init(userId: String = "", isOnline: Bool = false, status: String = "", lastSeenMs: Int64 = 0, devices: [DevicePresence] = [], display: PresenceDisplay? = nil) {
         self.userId = userId
         self.isOnline = isOnline
         self.status = status

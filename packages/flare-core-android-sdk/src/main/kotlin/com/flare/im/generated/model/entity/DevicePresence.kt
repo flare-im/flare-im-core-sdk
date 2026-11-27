@@ -12,13 +12,13 @@ data class DevicePresence(
     /** wire: `osVersion`. OS version. */
     val osVersion: String = "",
     /** wire: `lastActiveTimeMs`. Last activity (ms). */
-    val lastActiveTimeMs: Map<String, Any?>,
+    val lastActiveTimeMs: Long = 0L,
     /** wire: `priority`. Device priority. */
-    val priority: Map<String, Any?>,
+    val priority: Int = 0,
     /** wire: `tokenVersion`. Token version. */
-    val tokenVersion: Map<String, Any?>,
+    val tokenVersion: Long = 0L,
     /** wire: `connectionQuality`. Link quality when measured. */
-    val connectionQuality: ConnectionQuality? = null,
+    val connectionQuality: DeviceConnectionQuality? = null,
     /** wire: `conversationId`. Conversation the device is in, when it reported one. */
     val conversationId: String = "",
     /** wire: `gatewayId`. Gateway holding the link. */

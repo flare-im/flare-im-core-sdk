@@ -4,15 +4,15 @@ package com.flare.im.model.entity
 /** Unread state of one conversation row, projected by the core. */
 data class ConversationUnreadState(
     /** wire: `unreadCount`. Unread messages. */
-    val unreadCount: Map<String, Any?>,
+    val unreadCount: Int = 0,
     /** wire: `mentionCount`. Unread mentions of the current user. */
-    val mentionCount: Map<String, Any?>,
+    val mentionCount: Int = 0,
     /** wire: `mentionMe`. Someone mentioned the current user: the mentionMe flag or a mention count above zero. */
     val mentionMe: Boolean = false,
     /** wire: `lastReadSeq`. Read position. */
-    val lastReadSeq: Map<String, Any?>,
+    val lastReadSeq: Long = 0L,
     /** wire: `maxSeq`. Latest conversation seq known locally. */
-    val maxSeq: Map<String, Any?>,
+    val maxSeq: Long = 0L,
     /** wire: `hasUnread`. unreadCount > 0. */
     val hasUnread: Boolean = false,
     /** wire: `needsAttention`. Unread messages remain and one of them mentions the current user. */

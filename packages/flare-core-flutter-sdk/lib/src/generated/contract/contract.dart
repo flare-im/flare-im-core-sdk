@@ -117,6 +117,7 @@ abstract final class SdkOperations {
   static const String messageSearchByQuery = 'message.search_by_query';
   static const String messageSearchInConversation = 'message.search_in_conversation';
   static const String messageReadReceiptMembers = 'message.read_receipt_members';
+  static const String messageForward = 'message.forward';
   static const String messageEditRichDocByMessageId = 'message.edit_rich_doc_by_message_id';
   static const String messageTyping = 'message.typing';
   static const String syncConversationSummaries = 'sync.conversation_summaries';

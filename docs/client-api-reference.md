@@ -159,6 +159,7 @@ Message build, send, query and mutation.
 | `searchMessagesByQuery` | `MessageSearchQuery` | `ListMessagesResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `searchMessagesInConversation` | `MessageSearchQuery` | `ListMessagesResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `readReceiptMembers` | `MessageReadReceiptMembersRequest` | `JsonObject` | `message-dispatch-json` | `flare_message_dispatch_json` |
+| `forwardMessages` | `ForwardMessagesRequest` | `ForwardMessagesResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `editRichDocByMessageId` | `EditRichDocByMessageIdRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `setTyping` | `SetTypingRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
 

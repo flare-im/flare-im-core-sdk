@@ -199,13 +199,13 @@
       ]
     },
     {
-      "name": "ConnectionQuality",
+      "name": "DeviceConnectionQuality",
       "description": "A device link's measured quality.",
       "fields": [
         {
           "name": "rttMs",
           "wireName": "rttMs",
-          "type": "Long",
+          "type": "Int64",
           "required": true,
           "description": "Round-trip time in milliseconds."
         },
@@ -219,7 +219,7 @@
         {
           "name": "lastMeasuredAt",
           "wireName": "lastMeasuredAt",
-          "type": "Long",
+          "type": "Int64",
           "required": true,
           "description": "When it was measured (ms)."
         },
@@ -233,7 +233,7 @@
         {
           "name": "signalStrength",
           "wireName": "signalStrength",
-          "type": "Int",
+          "type": "Int32",
           "required": true,
           "description": "Signal strength the device reported."
         }
@@ -274,28 +274,28 @@
         {
           "name": "lastActiveTimeMs",
           "wireName": "lastActiveTimeMs",
-          "type": "Long",
+          "type": "Int64",
           "required": true,
           "description": "Last activity (ms)."
         },
         {
           "name": "priority",
           "wireName": "priority",
-          "type": "Int",
+          "type": "Int32",
           "required": true,
           "description": "Device priority."
         },
         {
           "name": "tokenVersion",
           "wireName": "tokenVersion",
-          "type": "Long",
+          "type": "Int64",
           "required": true,
           "description": "Token version."
         },
         {
           "name": "connectionQuality",
           "wireName": "connectionQuality",
-          "type": "ConnectionQuality",
+          "type": "DeviceConnectionQuality",
           "required": false,
           "description": "Link quality when measured."
         },
@@ -350,7 +350,7 @@
         {
           "name": "lastSeenMs",
           "wireName": "lastSeenMs",
-          "type": "Long",
+          "type": "Int64",
           "required": true,
           "description": "Last time seen (ms); 0 when never seen."
         },

@@ -11,7 +11,7 @@ export interface UserPresence {
   /** wire: `status`. Status the user set (online, busy, away, offline, invisible). */
   status: string;
   /** wire: `lastSeenMs`. Last time seen (ms); 0 when never seen. */
-  lastSeenMs: Record<string, Object>;
+  lastSeenMs: number;
   /** wire: `devices`. Online devices. */
   devices: Array<DevicePresence>;
   /** wire: `display`. Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen. */

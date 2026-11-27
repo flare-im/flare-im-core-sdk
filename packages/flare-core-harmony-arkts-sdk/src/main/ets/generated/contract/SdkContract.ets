@@ -116,6 +116,7 @@ export const SdkOperations = {
   messageSearchByQuery: 'message.search_by_query',
   messageSearchInConversation: 'message.search_in_conversation',
   messageReadReceiptMembers: 'message.read_receipt_members',
+  messageForward: 'message.forward',
   messageEditRichDocByMessageId: 'message.edit_rich_doc_by_message_id',
   messageTyping: 'message.typing',
   syncConversationSummaries: 'sync.conversation_summaries',

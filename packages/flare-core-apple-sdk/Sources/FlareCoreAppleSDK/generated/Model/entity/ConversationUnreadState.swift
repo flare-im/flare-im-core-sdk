@@ -4,21 +4,21 @@ import Foundation
 /// Unread state of one conversation row, projected by the core.
 public struct ConversationUnreadState: Codable, Sendable {
     /// wire: `unreadCount`. Unread messages.
-    public let unreadCount: [String: String]
+    public let unreadCount: UInt32
     /// wire: `mentionCount`. Unread mentions of the current user.
-    public let mentionCount: [String: String]
+    public let mentionCount: UInt32
     /// wire: `mentionMe`. Someone mentioned the current user: the mentionMe flag or a mention count above zero.
     public let mentionMe: Bool
     /// wire: `lastReadSeq`. Read position.
-    public let lastReadSeq: [String: String]
+    public let lastReadSeq: UInt64
     /// wire: `maxSeq`. Latest conversation seq known locally.
-    public let maxSeq: [String: String]
+    public let maxSeq: UInt64
     /// wire: `hasUnread`. unreadCount > 0.
     public let hasUnread: Bool
     /// wire: `needsAttention`. Unread messages remain and one of them mentions the current user.
     public let needsAttention: Bool
 
-    public init(unreadCount: [String: String], mentionCount: [String: String], mentionMe: Bool = false, lastReadSeq: [String: String], maxSeq: [String: String], hasUnread: Bool = false, needsAttention: Bool = false) {
+    public init(unreadCount: UInt32 = 0, mentionCount: UInt32 = 0, mentionMe: Bool = false, lastReadSeq: UInt64 = 0, maxSeq: UInt64 = 0, hasUnread: Bool = false, needsAttention: Bool = false) {
         self.unreadCount = unreadCount
         self.mentionCount = mentionCount
         self.mentionMe = mentionMe

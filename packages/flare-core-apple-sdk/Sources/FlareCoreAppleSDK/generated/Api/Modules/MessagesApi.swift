@@ -33,6 +33,7 @@ public protocol MessagesApiProtocol: AnyObject {
     func searchMessagesByQuery(_ request: MessageSearchQuery) async throws -> ListMessagesResponse
     func searchMessagesInConversation(_ request: MessageSearchQuery) async throws -> ListMessagesResponse
     func readReceiptMembers(_ request: MessageReadReceiptMembersRequest) async throws -> [String: AnySendable]
+    func forwardMessages(_ request: ForwardMessagesRequest) async throws -> ForwardMessagesResponse
     func editRichDocByMessageId(_ request: [String: AnySendable]) async throws -> Void
     func setTyping(_ request: [String: AnySendable]) async throws -> Void
 }

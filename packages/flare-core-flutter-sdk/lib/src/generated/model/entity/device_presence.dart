@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import 'connection_quality.dart';
+import 'device_connection_quality.dart';
 
 /// One online device of a user.
 final class DevicePresence {
@@ -12,13 +12,13 @@ final class DevicePresence {
   /// wire: `osVersion`. OS version.
   final String osVersion;
   /// wire: `lastActiveTimeMs`. Last activity (ms).
-  final Map<String, Object?> lastActiveTimeMs;
+  final int lastActiveTimeMs;
   /// wire: `priority`. Device priority.
-  final Map<String, Object?> priority;
+  final int priority;
   /// wire: `tokenVersion`. Token version.
-  final Map<String, Object?> tokenVersion;
+  final int tokenVersion;
   /// wire: `connectionQuality`. Link quality when measured.
-  final ConnectionQuality? connectionQuality;
+  final DeviceConnectionQuality? connectionQuality;
   /// wire: `conversationId`. Conversation the device is in, when it reported one.
   final String conversationId;
   /// wire: `gatewayId`. Gateway holding the link.
@@ -31,9 +31,9 @@ final class DevicePresence {
     this.platform = '',
     this.model = '',
     this.osVersion = '',
-    required this.lastActiveTimeMs,
-    required this.priority,
-    required this.tokenVersion,
+    this.lastActiveTimeMs = 0,
+    this.priority = 0,
+    this.tokenVersion = 0,
     this.connectionQuality,
     this.conversationId = '',
     this.gatewayId = '',

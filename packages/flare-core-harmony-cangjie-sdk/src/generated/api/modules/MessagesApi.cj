@@ -35,6 +35,7 @@ public interface MessagesApi {
     func searchMessagesByQuery(request: MessageSearchQuery): ListMessagesResponse
     func searchMessagesInConversation(request: MessageSearchQuery): ListMessagesResponse
     func readReceiptMembers(request: MessageReadReceiptMembersRequest): String
+    func forwardMessages(request: ForwardMessagesRequest): ForwardMessagesResponse
     func editRichDocByMessageId(requestJson: String): Unit
     func setTyping(requestJson: String): Unit
 }

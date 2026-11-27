@@ -10,7 +10,7 @@ data class UserPresence(
     /** wire: `status`. Status the user set (online, busy, away, offline, invisible). */
     val status: String = "",
     /** wire: `lastSeenMs`. Last time seen (ms); 0 when never seen. */
-    val lastSeenMs: Map<String, Any?>,
+    val lastSeenMs: Long = 0L,
     /** wire: `devices`. Online devices. */
     val devices: List<DevicePresence> = emptyList(),
     /** wire: `display`. Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen. */

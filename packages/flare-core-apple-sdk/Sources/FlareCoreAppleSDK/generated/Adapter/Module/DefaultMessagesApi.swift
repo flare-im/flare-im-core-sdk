@@ -150,6 +150,11 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
         return try await invokeMap(bridge, descriptor: NativeCallMap.messageReadReceiptMembers, request: messageReadReceiptMembersRequestToMap(request))
     }
 
+    public func forwardMessages(_ request: ForwardMessagesRequest) async throws -> ForwardMessagesResponse {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageForward, request: forwardMessagesRequestToMap(request))
+        return try forwardMessagesResponseFromJson(raw)
+    }
+
     public func editRichDocByMessageId(_ request: [String: AnySendable]) async throws -> Void {
         try await invokeVoid(bridge, descriptor: NativeCallMap.messageEditRichDocByMessageId, request: AnySendable(request))
     }

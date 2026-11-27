@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { ConnectionQuality } from './connection_quality';
+import { DeviceConnectionQuality } from './device_connection_quality';
 
 /** One online device of a user. */
 export interface DevicePresence {
@@ -12,13 +12,13 @@ export interface DevicePresence {
   /** wire: `osVersion`. OS version. */
   osVersion: string;
   /** wire: `lastActiveTimeMs`. Last activity (ms). */
-  lastActiveTimeMs: Record<string, Object>;
+  lastActiveTimeMs: number;
   /** wire: `priority`. Device priority. */
-  priority: Record<string, Object>;
+  priority: number;
   /** wire: `tokenVersion`. Token version. */
-  tokenVersion: Record<string, Object>;
+  tokenVersion: number;
   /** wire: `connectionQuality`. Link quality when measured. */
-  connectionQuality?: ConnectionQuality;
+  connectionQuality?: DeviceConnectionQuality;
   /** wire: `conversationId`. Conversation the device is in, when it reported one. */
   conversationId: string;
   /** wire: `gatewayId`. Gateway holding the link. */

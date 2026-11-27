@@ -619,17 +619,17 @@ The core's estimate of how far the server clock is from this device's.
 | `offsetMs` | `offsetMs` | `Int64` | yes | Server clock minus device clock, in milliseconds; 0 until estimated. |
 | `estimated` | `estimated` | `Boolean` | yes | Whether the offset rests on a server frame received this session. |
 
-### ConnectionQuality
+### DeviceConnectionQuality
 
 A device link's measured quality.
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
-| `rttMs` | `rttMs` | `Long` | yes | Round-trip time in milliseconds. |
+| `rttMs` | `rttMs` | `Int64` | yes | Round-trip time in milliseconds. |
 | `packetLossRate` | `packetLossRate` | `Double` | yes | Packet loss rate, 0 to 1. |
-| `lastMeasuredAt` | `lastMeasuredAt` | `Long` | yes | When it was measured (ms). |
+| `lastMeasuredAt` | `lastMeasuredAt` | `Int64` | yes | When it was measured (ms). |
 | `networkType` | `networkType` | `String` | yes | Network type the device reported. |
-| `signalStrength` | `signalStrength` | `Int` | yes | Signal strength the device reported. |
+| `signalStrength` | `signalStrength` | `Int32` | yes | Signal strength the device reported. |
 
 ### DevicePresence
 
@@ -641,10 +641,10 @@ One online device of a user.
 | `platform` | `platform` | `String` | yes | Device platform. |
 | `model` | `model` | `String` | yes | Device model. |
 | `osVersion` | `osVersion` | `String` | yes | OS version. |
-| `lastActiveTimeMs` | `lastActiveTimeMs` | `Long` | yes | Last activity (ms). |
-| `priority` | `priority` | `Int` | yes | Device priority. |
-| `tokenVersion` | `tokenVersion` | `Long` | yes | Token version. |
-| `connectionQuality` | `connectionQuality` | `ConnectionQuality` | no | Link quality when measured. |
+| `lastActiveTimeMs` | `lastActiveTimeMs` | `Int64` | yes | Last activity (ms). |
+| `priority` | `priority` | `Int32` | yes | Device priority. |
+| `tokenVersion` | `tokenVersion` | `Int64` | yes | Token version. |
+| `connectionQuality` | `connectionQuality` | `DeviceConnectionQuality` | no | Link quality when measured. |
 | `conversationId` | `conversationId` | `String` | yes | Conversation the device is in, when it reported one. |
 | `gatewayId` | `gatewayId` | `String` | yes | Gateway holding the link. |
 | `serverId` | `serverId` | `String` | yes | Server holding the link. |
@@ -658,7 +658,7 @@ A user's presence as the core reads it.
 | `userId` | `userId` | `String` | yes | User id. |
 | `isOnline` | `isOnline` | `Boolean` | yes | Whether any device is online. |
 | `status` | `status` | `String` | yes | Status the user set (online, busy, away, offline, invisible). |
-| `lastSeenMs` | `lastSeenMs` | `Long` | yes | Last time seen (ms); 0 when never seen. |
+| `lastSeenMs` | `lastSeenMs` | `Int64` | yes | Last time seen (ms); 0 when never seen. |
 | `devices` | `devices` | `DevicePresenceList` | yes | Online devices. |
 | `display` | `display` | `PresenceDisplay` | no | Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen. |
 
@@ -735,11 +735,11 @@ Unread state of one conversation row, projected by the core.
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
-| `unreadCount` | `unreadCount` | `Int` | yes | Unread messages. |
-| `mentionCount` | `mentionCount` | `Int` | yes | Unread mentions of the current user. |
+| `unreadCount` | `unreadCount` | `UInt32` | yes | Unread messages. |
+| `mentionCount` | `mentionCount` | `UInt32` | yes | Unread mentions of the current user. |
 | `mentionMe` | `mentionMe` | `Boolean` | yes | Someone mentioned the current user: the mentionMe flag or a mention count above zero. |
-| `lastReadSeq` | `lastReadSeq` | `Long` | yes | Read position. |
-| `maxSeq` | `maxSeq` | `Long` | yes | Latest conversation seq known locally. |
+| `lastReadSeq` | `lastReadSeq` | `UInt64` | yes | Read position. |
+| `maxSeq` | `maxSeq` | `UInt64` | yes | Latest conversation seq known locally. |
 | `hasUnread` | `hasUnread` | `Boolean` | yes | unreadCount > 0. |
 | `needsAttention` | `needsAttention` | `Boolean` | yes | Unread messages remain and one of them mentions the current user. |
 
@@ -966,6 +966,8 @@ Message models mirrored from flare-im-core-engine/src/model/message.rs and messa
 
 - `MessageReceiptStatus`: Receipt state the core SDK projects for a message: pending (built locally, not yet sending), sending (no server sequence yet, media uploading included), sent (the server has it), read (single chat: the peer read it; group: the read summary says all members read it), failed (retryable). There is no delivered state. Values: `pending`, `sending`, `sent`, `read`, `failed`
 
+- `ForwardRefusalScope`: Whether Core refused some of the picked messages (the rest could go) or all of them. Values: `some`, `all`
+
 ### MessageByKeyResponse
 
 A local lookup within one conversation and sender. Missing or ambiguous messages have no value.
@@ -1072,6 +1074,37 @@ One page of the members who read, or have not yet read, one of the viewer's own 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `payload` | `payload` | `JsonObject` | yes | {conversationId, serverMsgId, state: "read" \| "unread", cursor?, limit?}; limit 1..=200 (default 50), cursor the previous page's nextCursor (absent for the first page). |
+
+### ForwardMessagesRequest
+
+message.forward request.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `targetIds` | `targetIds` | `StringList` | yes | Conversations to forward to, in order. |
+| `sourceMessageIds` | `sourceMessageIds` | `StringList` | yes | The picked messages (client or server ids), in the order they go out. |
+| `merge` | `merge` | `Boolean` | no | One merged record per target; false (default) forwards one record per message. |
+| `forwardTitle` | `forwardTitle` | `String` | no | Title of a merged record; empty lets the kit name it. |
+| `deliveredKeys` | `deliveredKeys` | `StringList` | no | deliveredKeys of the previous answer for the same pick: those records are not sent again. |
+
+### ForwardRefusal
+
+Core refused the forward; nothing was sent.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `scope` | `scope` | `ForwardRefusalScope` | yes | some or all of the picked messages. |
+| `messageIds` | `messageIds` | `StringList` | yes | The refused messages as Core names them (server id, else client id). |
+
+### ForwardMessagesResponse
+
+message.forward answer.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `failedTargetIds` | `failedTargetIds` | `StringList` | yes | Targets that did not get every record, in request order. |
+| `deliveredKeys` | `deliveredKeys` | `StringList` | yes | Every record of this pick sent so far; pass back to retry. |
+| `refusal` | `refusal` | `ForwardRefusal` | no | Set when Core refused some or all sources. |
 
 ## MessageContentElems
 

@@ -171,6 +171,10 @@ class DefaultMessagesApi(
         return invokeMap(bridge, NativeCallMap.MESSAGE_READ_RECEIPT_MEMBERS, messageReadReceiptMembersRequestToMap(request))
     }
 
+    override suspend fun forwardMessages(request: ForwardMessagesRequest): ForwardMessagesResponse {
+        return forwardMessagesResponseFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_FORWARD, forwardMessagesRequestToMap(request)))
+    }
+
     override suspend fun editRichDocByMessageId(request: Map<String, Any?>): Unit {
         invokeUnit(bridge, NativeCallMap.MESSAGE_EDIT_RICH_DOC_BY_MESSAGE_ID, request)
     }

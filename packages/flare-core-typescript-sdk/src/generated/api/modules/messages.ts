@@ -4,7 +4,7 @@
  * Module API: `messages` — Message build, send, query and mutation.
  */
 import type { MessageSendCallback } from '../../callback';
-import type { CreateTextMessageRequest, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
+import type { CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
 import type { ConfirmationRequest, DeleteMessageRequest, EditRichDocByMessageIdRequest, EditTextByMessageIdRequest, GetMessageRequest, JsonObject, MarkMessageReadAndBurnRequest, MessageDispatchRequest, MessageMutationRequest, ReactionMutationRequest, RecallMessageRequest, SetTypingRequest } from '../types';
 
 /** Message build, send, query and mutation. */
@@ -69,6 +69,8 @@ export interface MessagesApi {
   searchMessagesInConversation(request: MessageSearchQuery): Promise<ListMessagesResponse>;
   /** readReceiptMembers maps to `flare_message_dispatch_json`, dispatch op `read_receipt_members`. Operation: `message.read_receipt_members`. */
   readReceiptMembers(request: MessageReadReceiptMembersRequest): Promise<JsonObject>;
+  /** forwardMessages maps to `flare_message_dispatch_json`, dispatch op `forward`. Operation: `message.forward`. */
+  forwardMessages(request: ForwardMessagesRequest): Promise<ForwardMessagesResponse>;
   /** editRichDocByMessageId maps to `flare_message_dispatch_json`, dispatch op `edit_rich_doc_by_message_id`. Operation: `message.edit_rich_doc_by_message_id`. */
   editRichDocByMessageId(request: EditRichDocByMessageIdRequest): Promise<void>;
   /** setTyping maps to `flare_message_dispatch_json`, dispatch op `typing`. Operation: `message.typing`. */

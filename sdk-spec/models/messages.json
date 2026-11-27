@@ -65,6 +65,14 @@
         "read",
         "failed"
       ]
+    },
+    {
+      "name": "ForwardRefusalScope",
+      "description": "Whether Core refused some of the picked messages (the rest could go) or all of them.",
+      "values": [
+        "some",
+        "all"
+      ]
     }
   ],
   "models": [
@@ -745,6 +753,94 @@
           "type": "JsonObject",
           "required": true,
           "description": "{conversationId, serverMsgId, state: \"read\" | \"unread\", cursor?, limit?}; limit 1..=200 (default 50), cursor the previous page's nextCursor (absent for the first page)."
+        }
+      ]
+    },
+    {
+      "name": "ForwardMessagesRequest",
+      "description": "message.forward request.",
+      "fields": [
+        {
+          "name": "targetIds",
+          "wireName": "targetIds",
+          "type": "StringList",
+          "required": true,
+          "description": "Conversations to forward to, in order."
+        },
+        {
+          "name": "sourceMessageIds",
+          "wireName": "sourceMessageIds",
+          "type": "StringList",
+          "required": true,
+          "description": "The picked messages (client or server ids), in the order they go out."
+        },
+        {
+          "name": "merge",
+          "wireName": "merge",
+          "type": "Boolean",
+          "required": false,
+          "description": "One merged record per target; false (default) forwards one record per message."
+        },
+        {
+          "name": "forwardTitle",
+          "wireName": "forwardTitle",
+          "type": "String",
+          "required": false,
+          "description": "Title of a merged record; empty lets the kit name it."
+        },
+        {
+          "name": "deliveredKeys",
+          "wireName": "deliveredKeys",
+          "type": "StringList",
+          "required": false,
+          "description": "deliveredKeys of the previous answer for the same pick: those records are not sent again."
+        }
+      ]
+    },
+    {
+      "name": "ForwardRefusal",
+      "description": "Core refused the forward; nothing was sent.",
+      "fields": [
+        {
+          "name": "scope",
+          "wireName": "scope",
+          "type": "ForwardRefusalScope",
+          "required": true,
+          "description": "some or all of the picked messages."
+        },
+        {
+          "name": "messageIds",
+          "wireName": "messageIds",
+          "type": "StringList",
+          "required": true,
+          "description": "The refused messages as Core names them (server id, else client id)."
+        }
+      ]
+    },
+    {
+      "name": "ForwardMessagesResponse",
+      "description": "message.forward answer.",
+      "fields": [
+        {
+          "name": "failedTargetIds",
+          "wireName": "failedTargetIds",
+          "type": "StringList",
+          "required": true,
+          "description": "Targets that did not get every record, in request order."
+        },
+        {
+          "name": "deliveredKeys",
+          "wireName": "deliveredKeys",
+          "type": "StringList",
+          "required": true,
+          "description": "Every record of this pick sent so far; pass back to retry."
+        },
+        {
+          "name": "refusal",
+          "wireName": "refusal",
+          "type": "ForwardRefusal",
+          "required": false,
+          "description": "Set when Core refused some or all sources."
         }
       ]
     }

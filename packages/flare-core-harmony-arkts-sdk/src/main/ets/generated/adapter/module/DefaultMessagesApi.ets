@@ -2,9 +2,9 @@
 import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
 import type { MessagesApi } from '../../api/modules/messages';
 import type { MessageSendCallback } from '../../listener';
-import type { CreateTextMessageRequest, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
+import type { CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
 import { invokeMap, invokeSendAck, invokeVoid, sdkErrorPayloadFromError } from '../codec/NativeInvoke';
-import { createTextMessageRequestToMap, listMessagesRequestToMap, listMessagesResponseFromJson, messageByKeyResponseFromJson, messageFromJson, messageKeyToMap, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, sendMessageRequestToMap } from '../codec/WireCodec';
+import { createTextMessageRequestToMap, forwardMessagesRequestToMap, forwardMessagesResponseFromJson, listMessagesRequestToMap, listMessagesResponseFromJson, messageByKeyResponseFromJson, messageFromJson, messageKeyToMap, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, sendMessageRequestToMap } from '../codec/WireCodec';
 
 export class DefaultMessagesApi implements MessagesApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -147,6 +147,11 @@ export class DefaultMessagesApi implements MessagesApi {
 
   async readReceiptMembers(request: MessageReadReceiptMembersRequest): Promise<Record<string, Object>> {
     return await invokeMap(this.bridge, NativeCallMap.messageReadReceiptMembers, messageReadReceiptMembersRequestToMap(request));
+  }
+
+  async forwardMessages(request: ForwardMessagesRequest): Promise<ForwardMessagesResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageForward, forwardMessagesRequestToMap(request));
+    return forwardMessagesResponseFromJson(raw);
   }
 
   async editRichDocByMessageId(request: Record<string, Object>): Promise<void> {

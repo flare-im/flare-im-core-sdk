@@ -11,7 +11,7 @@ final class UserPresence {
   /// wire: `status`. Status the user set (online, busy, away, offline, invisible).
   final String status;
   /// wire: `lastSeenMs`. Last time seen (ms); 0 when never seen.
-  final Map<String, Object?> lastSeenMs;
+  final int lastSeenMs;
   /// wire: `devices`. Online devices.
   final List<DevicePresence> devices;
   /// wire: `display`. Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen.
@@ -21,7 +21,7 @@ final class UserPresence {
     this.userId = '',
     this.isOnline = false,
     this.status = '',
-    required this.lastSeenMs,
+    this.lastSeenMs = 0,
     this.devices = const [],
     this.display,
   });

@@ -154,6 +154,11 @@ public class DefaultMessagesApi <: MessagesApi {
         return bridge.invoke(descriptor: NativeCallMap.messageReadReceiptMembers, requestJson: wireEncodeRequest(messageReadReceiptMembersRequestToJson(request)))
     }
 
+    public func forwardMessages(request: ForwardMessagesRequest): ForwardMessagesResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.messageForward, requestJson: wireEncodeRequest(forwardMessagesRequestToJson(request)))
+        return forwardMessagesResponseFromJson(raw)
+    }
+
     public func editRichDocByMessageId(requestJson: String): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.messageEditRichDocByMessageId, requestJson: wireEncodeRequest(requestJson))
     }

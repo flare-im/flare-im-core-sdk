@@ -335,6 +335,17 @@
       "stability": "experimental"
     },
     {
+      "name": "forwardMessages",
+      "description": "Forwards the picked messages (sourceMessageIds, in the order they go out) to each target: one merged record per target, or one record per message. Every record is built first; when Core refuses any source (recalled or deleted, a plugin card that is not forwardable, a message this device does not have) nothing is sent and refusal says whether some or all were refused. Otherwise records go out in order and a target whose build or send fails gets none of its later records. failedTargetIds are the targets that did not get everything; pass deliveredKeys back in the next request for the same pick to retry without sending twice.",
+      "operation": "message.forward",
+      "transport": "message-dispatch-json",
+      "cApi": "flare_message_dispatch_json",
+      "dispatchOp": "forward",
+      "request": "ForwardMessagesRequest",
+      "response": "ForwardMessagesResponse",
+      "stability": "experimental"
+    },
+    {
       "name": "editRichDocByMessageId",
       "operation": "message.edit_rich_doc_by_message_id",
       "transport": "message-dispatch-json",

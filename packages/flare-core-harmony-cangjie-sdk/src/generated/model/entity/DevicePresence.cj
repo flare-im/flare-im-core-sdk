@@ -13,13 +13,13 @@ public class DevicePresence {
     // wire: `osVersion`. OS version.
     public let osVersion: String
     // wire: `lastActiveTimeMs`. Last activity (ms).
-    public let lastActiveTimeMs: String
+    public let lastActiveTimeMs: Int64
     // wire: `priority`. Device priority.
-    public let priority: String
+    public let priority: Int32
     // wire: `tokenVersion`. Token version.
-    public let tokenVersion: String
+    public let tokenVersion: Int64
     // wire: `connectionQuality`. Optional. Link quality when measured.
-    public let connectionQuality: ?ConnectionQuality
+    public let connectionQuality: ?DeviceConnectionQuality
     // wire: `conversationId`. Conversation the device is in, when it reported one.
     public let conversationId: String
     // wire: `gatewayId`. Gateway holding the link.
@@ -27,7 +27,7 @@ public class DevicePresence {
     // wire: `serverId`. Server holding the link.
     public let serverId: String
 
-    public init(deviceId!: String, platform!: String, model!: String, osVersion!: String, lastActiveTimeMs!: String, priority!: String, tokenVersion!: String, connectionQuality!: ?ConnectionQuality, conversationId!: String, gatewayId!: String, serverId!: String) {
+    public init(deviceId!: String, platform!: String, model!: String, osVersion!: String, lastActiveTimeMs!: Int64, priority!: Int32, tokenVersion!: Int64, connectionQuality!: ?DeviceConnectionQuality, conversationId!: String, gatewayId!: String, serverId!: String) {
         this.deviceId = deviceId
         this.platform = platform
         this.model = model

@@ -56,6 +56,7 @@ import {
   ConversationVersion,
   CoreEndpoints,
   CreateTextMessageRequest,
+  DeviceConnectionQuality,
   DevicePresence,
   DisplayName,
   DisplayNameKind,
@@ -64,6 +65,10 @@ import {
   ExtensionEvent,
   FileContentPayload,
   ForwardContentPayload,
+  ForwardMessagesRequest,
+  ForwardMessagesResponse,
+  ForwardRefusal,
+  ForwardRefusalScope,
   ForwardSourceMessage,
   HandleRemoteMessageRequest,
   HeartbeatEffectiveIntervalResponse,
@@ -632,10 +637,13 @@ export function serverClockResponseToMap(request: ServerClockResponse): Record<s
   };
 }
 
-export function connectionQualityToMap(request: ConnectionQuality): Record<string, unknown> {
+export function deviceConnectionQualityToMap(request: DeviceConnectionQuality): Record<string, unknown> {
   return {
+  rttMs: request.rttMs,
   packetLossRate: request.packetLossRate,
+  lastMeasuredAt: request.lastMeasuredAt,
   networkType: request.networkType,
+  signalStrength: request.signalStrength,
   };
 }
 
@@ -645,7 +653,10 @@ export function devicePresenceToMap(request: DevicePresence): Record<string, unk
   platform: request.platform,
   model: request.model,
   osVersion: request.osVersion,
-  ...(request.connectionQuality !== undefined ? { connectionQuality: request.connectionQuality } : {}),
+  lastActiveTimeMs: request.lastActiveTimeMs,
+  priority: request.priority,
+  tokenVersion: request.tokenVersion,
+  ...(request.connectionQuality !== undefined ? { connectionQuality: deviceConnectionQualityToMap(request.connectionQuality) } : {}),
   conversationId: request.conversationId,
   gatewayId: request.gatewayId,
   serverId: request.serverId,
@@ -657,6 +668,7 @@ export function userPresenceToMap(request: UserPresence): Record<string, unknown
   userId: request.userId,
   isOnline: request.isOnline,
   status: request.status,
+  lastSeenMs: request.lastSeenMs,
   devices: request.devices.map((item) => devicePresenceToMap(item)),
   ...(request.display !== undefined ? { display: request.display } : {}),
   };
@@ -699,7 +711,11 @@ export function displayNameToMap(request: DisplayName): Record<string, unknown> 
 
 export function conversationUnreadStateToMap(request: ConversationUnreadState): Record<string, unknown> {
   return {
+  unreadCount: request.unreadCount,
+  mentionCount: request.mentionCount,
   mentionMe: request.mentionMe,
+  lastReadSeq: request.lastReadSeq,
+  maxSeq: request.maxSeq,
   hasUnread: request.hasUnread,
   needsAttention: request.needsAttention,
   };
@@ -943,6 +959,31 @@ export function listMessagesResponseToMap(request: ListMessagesResponse): Record
 export function messageReadReceiptMembersRequestToMap(request: MessageReadReceiptMembersRequest): Record<string, unknown> {
   return {
   payload: request.payload,
+  };
+}
+
+export function forwardMessagesRequestToMap(request: ForwardMessagesRequest): Record<string, unknown> {
+  return {
+  targetIds: request.targetIds,
+  sourceMessageIds: request.sourceMessageIds,
+  merge: request.merge,
+  ...(request.forwardTitle !== undefined ? { forwardTitle: request.forwardTitle } : {}),
+  ...(request.deliveredKeys !== undefined ? { deliveredKeys: request.deliveredKeys } : {}),
+  };
+}
+
+export function forwardRefusalToMap(request: ForwardRefusal): Record<string, unknown> {
+  return {
+  scope: request.scope,
+  messageIds: request.messageIds,
+  };
+}
+
+export function forwardMessagesResponseToMap(request: ForwardMessagesResponse): Record<string, unknown> {
+  return {
+  failedTargetIds: request.failedTargetIds,
+  deliveredKeys: request.deliveredKeys,
+  ...(request.refusal !== undefined ? { refusal: forwardRefusalToMap(request.refusal) } : {}),
   };
 }
 

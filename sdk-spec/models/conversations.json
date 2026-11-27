@@ -521,14 +521,14 @@
         {
           "name": "unreadCount",
           "wireName": "unreadCount",
-          "type": "Int",
+          "type": "UInt32",
           "required": true,
           "description": "Unread messages."
         },
         {
           "name": "mentionCount",
           "wireName": "mentionCount",
-          "type": "Int",
+          "type": "UInt32",
           "required": true,
           "description": "Unread mentions of the current user."
         },
@@ -542,14 +542,14 @@
         {
           "name": "lastReadSeq",
           "wireName": "lastReadSeq",
-          "type": "Long",
+          "type": "UInt64",
           "required": true,
           "description": "Read position."
         },
         {
           "name": "maxSeq",
           "wireName": "maxSeq",
-          "type": "Long",
+          "type": "UInt64",
           "required": true,
           "description": "Latest conversation seq known locally."
         },

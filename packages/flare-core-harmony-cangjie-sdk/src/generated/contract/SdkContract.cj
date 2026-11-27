@@ -122,6 +122,7 @@ public class SdkOperations {
     public static let messageSearchByQuery: String = "message.search_by_query"
     public static let messageSearchInConversation: String = "message.search_in_conversation"
     public static let messageReadReceiptMembers: String = "message.read_receipt_members"
+    public static let messageForward: String = "message.forward"
     public static let messageEditRichDocByMessageId: String = "message.edit_rich_doc_by_message_id"
     public static let messageTyping: String = "message.typing"
     public static let syncConversationSummaries: String = "sync.conversation_summaries"

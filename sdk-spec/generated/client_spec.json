@@ -3201,7 +3201,7 @@
               "description": "Round-trip time in milliseconds.",
               "name": "rttMs",
               "required": true,
-              "type": "Long",
+              "type": "Int64",
               "wireName": "rttMs"
             },
             {
@@ -3215,7 +3215,7 @@
               "description": "When it was measured (ms).",
               "name": "lastMeasuredAt",
               "required": true,
-              "type": "Long",
+              "type": "Int64",
               "wireName": "lastMeasuredAt"
             },
             {
@@ -3229,11 +3229,11 @@
               "description": "Signal strength the device reported.",
               "name": "signalStrength",
               "required": true,
-              "type": "Int",
+              "type": "Int32",
               "wireName": "signalStrength"
             }
           ],
-          "name": "ConnectionQuality"
+          "name": "DeviceConnectionQuality"
         },
         {
           "description": "One online device of a user.",
@@ -3270,28 +3270,28 @@
               "description": "Last activity (ms).",
               "name": "lastActiveTimeMs",
               "required": true,
-              "type": "Long",
+              "type": "Int64",
               "wireName": "lastActiveTimeMs"
             },
             {
               "description": "Device priority.",
               "name": "priority",
               "required": true,
-              "type": "Int",
+              "type": "Int32",
               "wireName": "priority"
             },
             {
               "description": "Token version.",
               "name": "tokenVersion",
               "required": true,
-              "type": "Long",
+              "type": "Int64",
               "wireName": "tokenVersion"
             },
             {
               "description": "Link quality when measured.",
               "name": "connectionQuality",
               "required": false,
-              "type": "ConnectionQuality",
+              "type": "DeviceConnectionQuality",
               "wireName": "connectionQuality"
             },
             {
@@ -3346,7 +3346,7 @@
               "description": "Last time seen (ms); 0 when never seen.",
               "name": "lastSeenMs",
               "required": true,
-              "type": "Long",
+              "type": "Int64",
               "wireName": "lastSeenMs"
             },
             {
@@ -3568,14 +3568,14 @@
               "description": "Unread messages.",
               "name": "unreadCount",
               "required": true,
-              "type": "Int",
+              "type": "UInt32",
               "wireName": "unreadCount"
             },
             {
               "description": "Unread mentions of the current user.",
               "name": "mentionCount",
               "required": true,
-              "type": "Int",
+              "type": "UInt32",
               "wireName": "mentionCount"
             },
             {
@@ -3589,14 +3589,14 @@
               "description": "Read position.",
               "name": "lastReadSeq",
               "required": true,
-              "type": "Long",
+              "type": "UInt64",
               "wireName": "lastReadSeq"
             },
             {
               "description": "Latest conversation seq known locally.",
               "name": "maxSeq",
               "required": true,
-              "type": "Long",
+              "type": "UInt64",
               "wireName": "maxSeq"
             },
             {
@@ -4245,6 +4245,14 @@
             "read",
             "failed"
           ]
+        },
+        {
+          "description": "Whether Core refused some of the picked messages (the rest could go) or all of them.",
+          "name": "ForwardRefusalScope",
+          "values": [
+            "some",
+            "all"
+          ]
         }
       ],
       "group": "messages",
@@ -4519,6 +4527,94 @@
             }
           ],
           "name": "MessageReadReceiptMembersRequest"
+        },
+        {
+          "description": "message.forward request.",
+          "fields": [
+            {
+              "description": "Conversations to forward to, in order.",
+              "name": "targetIds",
+              "required": true,
+              "type": "StringList",
+              "wireName": "targetIds"
+            },
+            {
+              "description": "The picked messages (client or server ids), in the order they go out.",
+              "name": "sourceMessageIds",
+              "required": true,
+              "type": "StringList",
+              "wireName": "sourceMessageIds"
+            },
+            {
+              "description": "One merged record per target; false (default) forwards one record per message.",
+              "name": "merge",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "merge"
+            },
+            {
+              "description": "Title of a merged record; empty lets the kit name it.",
+              "name": "forwardTitle",
+              "required": false,
+              "type": "String",
+              "wireName": "forwardTitle"
+            },
+            {
+              "description": "deliveredKeys of the previous answer for the same pick: those records are not sent again.",
+              "name": "deliveredKeys",
+              "required": false,
+              "type": "StringList",
+              "wireName": "deliveredKeys"
+            }
+          ],
+          "name": "ForwardMessagesRequest"
+        },
+        {
+          "description": "Core refused the forward; nothing was sent.",
+          "fields": [
+            {
+              "description": "some or all of the picked messages.",
+              "name": "scope",
+              "required": true,
+              "type": "ForwardRefusalScope",
+              "wireName": "scope"
+            },
+            {
+              "description": "The refused messages as Core names them (server id, else client id).",
+              "name": "messageIds",
+              "required": true,
+              "type": "StringList",
+              "wireName": "messageIds"
+            }
+          ],
+          "name": "ForwardRefusal"
+        },
+        {
+          "description": "message.forward answer.",
+          "fields": [
+            {
+              "description": "Targets that did not get every record, in request order.",
+              "name": "failedTargetIds",
+              "required": true,
+              "type": "StringList",
+              "wireName": "failedTargetIds"
+            },
+            {
+              "description": "Every record of this pick sent so far; pass back to retry.",
+              "name": "deliveredKeys",
+              "required": true,
+              "type": "StringList",
+              "wireName": "deliveredKeys"
+            },
+            {
+              "description": "Set when Core refused some or all sources.",
+              "name": "refusal",
+              "required": false,
+              "type": "ForwardRefusal",
+              "wireName": "refusal"
+            }
+          ],
+          "name": "ForwardMessagesResponse"
         }
       ]
     },
@@ -9241,6 +9337,25 @@
           "operation": "message.read_receipt_members",
           "request": "MessageReadReceiptMembersRequest",
           "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "message-dispatch-json"
+        },
+        {
+          "cApi": "flare_message_dispatch_json",
+          "description": "Forwards the picked messages (sourceMessageIds, in the order they go out) to each target: one merged record per target, or one record per message. Every record is built first; when Core refuses any source (recalled or deleted, a plugin card that is not forwardable, a message this device does not have) nothing is sent and refusal says whether some or all were refused. Otherwise records go out in order and a target whose build or send fails gets none of its later records. failedTargetIds are the targets that did not get everything; pass deliveredKeys back in the next request for the same pick to retry without sending twice.",
+          "dispatchOp": "forward",
+          "name": "forwardMessages",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "message.forward",
+          "request": "ForwardMessagesRequest",
+          "response": "ForwardMessagesResponse",
           "stability": "experimental",
           "transport": "message-dispatch-json"
         },

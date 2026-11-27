@@ -11,13 +11,13 @@ public class UserPresence {
     // wire: `status`. Status the user set (online, busy, away, offline, invisible).
     public let status: String
     // wire: `lastSeenMs`. Last time seen (ms); 0 when never seen.
-    public let lastSeenMs: String
+    public let lastSeenMs: Int64
     // wire: `devices`. Online devices.
     public let devices: String
     // wire: `display`. Optional. Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen.
     public let display: ?PresenceDisplay
 
-    public init(userId!: String, isOnline!: Bool, status!: String, lastSeenMs!: String, devices!: String, display!: ?PresenceDisplay) {
+    public init(userId!: String, isOnline!: Bool, status!: String, lastSeenMs!: Int64, devices!: String, display!: ?PresenceDisplay) {
         this.userId = userId
         this.isOnline = isOnline
         this.status = status
