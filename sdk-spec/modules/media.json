@@ -216,8 +216,19 @@
       "stability": "stable"
     },
     {
+      "name": "savePlan",
+      "description": "What saving one message's media takes, on every platform: each picture of an album (or the one imageIndex names), else its one picture, video, voice message or file, with the stored file id (else a checked http(s) address), the name to save under and the download key. Native hosts call saveMessageMedia instead; the browser downloads each item itself.",
+      "operation": "media.save_plan",
+      "dispatchOp": "save_plan",
+      "request": "SaveMessageMediaRequest",
+      "response": "MediaSavePlanResponse",
+      "transport": "media-dispatch-json",
+      "cApi": "flare_media_dispatch_json",
+      "stability": "experimental"
+    },
+    {
       "name": "saveMessageMedia",
-      "description": "Saves the media of one message to the download location: each picture of an album (or the one imageIndex names), else its one picture, video, voice message or file. Core picks the stored file id from the message (else a checked http(s) address) and the name: IMG_/VID_/AUD_ plus yyyyMMdd_HHmmss in the device time zone, a file under the name its sender gave it without folders. Fails when the message is not on this device or carries nothing to save.",
+      "description": "Saves every item of savePlan to the download location (native hosts). Fails when the message is not on this device or carries nothing to save.",
       "operation": "media.save_message_media",
       "dispatchOp": "save_message_media",
       "request": "SaveMessageMediaRequest",

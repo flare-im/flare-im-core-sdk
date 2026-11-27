@@ -26,6 +26,7 @@ public interface MediaApi {
     func getUserDownloadDirectory(): String
     func setUserDownloadDirectory(requestJson: String): String
     func downloadToUserDirectory(requestJson: String): String
+    func savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse
     func saveMessageMedia(request: SaveMessageMediaRequest): SaveMessageMediaResponse
     func savedKey(request: MediaSavedKeyRequest): MediaSavedKeyResponse
     func uploadRecovery(request: MediaUploadRecoveryRequest): MediaUploadRecovery

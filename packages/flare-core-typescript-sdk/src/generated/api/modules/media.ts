@@ -3,7 +3,7 @@
  *
  * Module API: `media` — Media access URL and local cache operations.
  */
-import type { MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, SaveMessageMediaRequest, SaveMessageMediaResponse } from '../../model';
+import type { MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, SaveMessageMediaRequest, SaveMessageMediaResponse } from '../../model';
 import type { CacheRemoteMediaRequest, CancelUserFileDownloadRequest, DeleteMediaFileRequest, DeleteMediaFileResponse, DeleteUserDownloadRecordRequest, DownloadFileToDownloadsRequest, DownloadToUserDirectoryRequest, GetMediaUrlRequest, GetUserDownloadSavedPathRequest, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaUploadResponse, ResolveAttachmentRequest, ResolveMediaAccessRequest, SetMediaCacheMaxBytesRequest, SetMediaCacheRootRequest, SetUserDownloadDirectoryRequest, SetUserDownloadSubfolderRequest, TempDownloadUrlRequest, UploadBytesRequest, UploadFileRequest, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../types';
 
 /** Media access URL and local cache operations. */
@@ -52,6 +52,8 @@ export interface MediaApi {
   setUserDownloadDirectory(request: SetUserDownloadDirectoryRequest): Promise<UserDownloadDirectory>;
   /** downloadToUserDirectory maps to `flare_media_dispatch_json`, dispatch op `download_to_user_directory`. Operation: `media.download_to_user_directory`. */
   downloadToUserDirectory(request: DownloadToUserDirectoryRequest): Promise<UserFileDownloadResult>;
+  /** savePlan maps to `flare_media_dispatch_json`, dispatch op `save_plan`. Operation: `media.save_plan`. */
+  savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse>;
   /** saveMessageMedia maps to `flare_media_dispatch_json`, dispatch op `save_message_media`. Operation: `media.save_message_media`. */
   saveMessageMedia(request: SaveMessageMediaRequest): Promise<SaveMessageMediaResponse>;
   /** savedKey maps to `flare_media_dispatch_json`, dispatch op `saved_key`. Operation: `media.saved_key`. */

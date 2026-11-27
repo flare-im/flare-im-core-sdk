@@ -221,6 +221,7 @@ Media access URL and local cache operations.
 | `getUserDownloadDirectory` | `Unit` | `UserDownloadDirectory` | `media-dispatch-json` | `flare_media_dispatch_json` |
 | `setUserDownloadDirectory` | `SetUserDownloadDirectoryRequest` | `UserDownloadDirectory` | `media-dispatch-json` | `flare_media_dispatch_json` |
 | `downloadToUserDirectory` | `DownloadToUserDirectoryRequest` | `UserFileDownloadResult` | `media-dispatch-json` | `flare_media_dispatch_json` |
+| `savePlan` | `SaveMessageMediaRequest` | `MediaSavePlanResponse` | `media-dispatch-json` | `flare_media_dispatch_json` |
 | `saveMessageMedia` | `SaveMessageMediaRequest` | `SaveMessageMediaResponse` | `media-dispatch-json` | `flare_media_dispatch_json` |
 | `savedKey` | `MediaSavedKeyRequest` | `MediaSavedKeyResponse` | `media-dispatch-json` | `flare_media_dispatch_json` |
 | `uploadRecovery` | `MediaUploadRecoveryRequest` | `MediaUploadRecovery` | `media-dispatch-json` | `flare_media_dispatch_json` |

@@ -2038,6 +2038,20 @@ abstract final class NativeCallMap {
       dispatchOp: "download_to_user_directory",
       callback: "FlareResultCallback");
 
+  /// savePlan maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_plan`. Operation: `media.save_plan`.
+  static const mediaSavePlan = NativeCallDescriptor(
+      module: "media",
+      method: "savePlan",
+      operation: "media.save_plan",
+      transport: "media-dispatch-json",
+      cApi: "flare_media_dispatch_json",
+      requestEncoding: "typed-ffi",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "save_plan",
+      callback: "FlareResultCallback");
+
   /// saveMessageMedia maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_message_media`. Operation: `media.save_message_media`.
   static const mediaSaveMessageMedia = NativeCallDescriptor(
       module: "media",

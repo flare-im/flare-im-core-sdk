@@ -9,6 +9,16 @@
         "general",
         "avatar"
       ]
+    },
+    {
+      "name": "MediaSaveKind",
+      "description": "What one media save plan item is.",
+      "values": [
+        "image",
+        "video",
+        "audio",
+        "file"
+      ]
     }
   ],
   "models": [
@@ -111,6 +121,60 @@
           "type": "UInt32",
           "required": false,
           "description": "The picture of an album to save, by position; omitted saves every picture."
+        }
+      ]
+    },
+    {
+      "name": "MediaSavePlanItem",
+      "description": "One file a save to device takes: native hosts get it saved by media.save_message_media, the browser downloads url (or the address fileId resolves to) itself.",
+      "fields": [
+        {
+          "name": "fileId",
+          "wireName": "fileId",
+          "type": "String",
+          "required": false,
+          "description": "The stored file; when present the address is not used."
+        },
+        {
+          "name": "url",
+          "wireName": "url",
+          "type": "String",
+          "required": false,
+          "description": "A checked http(s) address, for media with no stored file."
+        },
+        {
+          "name": "fileName",
+          "wireName": "fileName",
+          "type": "String",
+          "required": true,
+          "description": "The name to save under: IMG_/VID_/AUD_ plus yyyyMMdd_HHmmss, or the sender's file name without folders."
+        },
+        {
+          "name": "downloadKey",
+          "wireName": "downloadKey",
+          "type": "String",
+          "required": true,
+          "description": "The key the save is recorded under: fileId, else url."
+        },
+        {
+          "name": "kind",
+          "wireName": "kind",
+          "type": "MediaSaveKind",
+          "required": true,
+          "description": "Picture, video, voice message or file."
+        }
+      ]
+    },
+    {
+      "name": "MediaSavePlanResponse",
+      "description": "media.save_plan answer.",
+      "fields": [
+        {
+          "name": "items",
+          "wireName": "items",
+          "type": "MediaSavePlanItemList",
+          "required": true,
+          "description": "In message order; empty when the message carries nothing to save."
         }
       ]
     },

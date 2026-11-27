@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
 import type { MediaApi } from '../../api/modules/media';
-import type { MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, SaveMessageMediaRequest, SaveMessageMediaResponse } from '../../model';
+import type { MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, SaveMessageMediaRequest, SaveMessageMediaResponse } from '../../model';
 import { invokeBool, invokeMap, invokeVoid } from '../codec/NativeInvoke';
-import { mediaSavedKeyRequestToMap, mediaSavedKeyResponseFromJson, mediaTransferCancellationFromJson, mediaTransferRequestToMap, mediaUploadRecoveryFromJson, mediaUploadRecoveryRequestToMap, saveMessageMediaRequestToMap, saveMessageMediaResponseFromJson } from '../codec/WireCodec';
+import { mediaSavePlanResponseFromJson, mediaSavedKeyRequestToMap, mediaSavedKeyResponseFromJson, mediaTransferCancellationFromJson, mediaTransferRequestToMap, mediaUploadRecoveryFromJson, mediaUploadRecoveryRequestToMap, saveMessageMediaRequestToMap, saveMessageMediaResponseFromJson } from '../codec/WireCodec';
 
 export class DefaultMediaApi implements MediaApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -90,6 +90,11 @@ export class DefaultMediaApi implements MediaApi {
 
   async downloadToUserDirectory(request: Record<string, Object>): Promise<Record<string, Object>> {
     return await invokeMap(this.bridge, NativeCallMap.mediaDownloadToUserDirectory, request);
+  }
+
+  async savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaSavePlan, saveMessageMediaRequestToMap(request));
+    return mediaSavePlanResponseFromJson(raw);
   }
 
   async saveMessageMedia(request: SaveMessageMediaRequest): Promise<SaveMessageMediaResponse> {

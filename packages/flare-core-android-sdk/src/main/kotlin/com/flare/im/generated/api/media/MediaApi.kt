@@ -69,6 +69,8 @@ interface MediaApi {
     suspend fun setUserDownloadDirectory(request: Map<String, Any?>): Map<String, Any?>
     /** downloadToUserDirectory maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `download_to_user_directory`. Operation: `media.download_to_user_directory`. */
     suspend fun downloadToUserDirectory(request: Map<String, Any?>): Map<String, Any?>
+    /** savePlan maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_plan`. Operation: `media.save_plan`. */
+    suspend fun savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse
     /** saveMessageMedia maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_message_media`. Operation: `media.save_message_media`. */
     suspend fun saveMessageMedia(request: SaveMessageMediaRequest): SaveMessageMediaResponse
     /** savedKey maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `saved_key`. Operation: `media.saved_key`. */

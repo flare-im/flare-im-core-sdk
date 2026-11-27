@@ -1916,6 +1916,8 @@ Typed optional publication intent for existing media upload request options; mir
 
 - `MediaUploadPurpose`: general remains private; avatar explicitly publishes a validated image under the dedicated anonymous-read prefix. Values: `general`, `avatar`
 
+- `MediaSaveKind`: What one media save plan item is. Values: `image`, `video`, `audio`, `file`
+
 ### MediaUploadRecoveryRequest
 
 
@@ -1968,6 +1970,26 @@ media.save_message_media request.
 |-------|-----------|------|----------|-------------|
 | `messageId` | `messageId` | `String` | yes | The message (client or server id) whose media is saved. |
 | `imageIndex` | `imageIndex` | `UInt32` | no | The picture of an album to save, by position; omitted saves every picture. |
+
+### MediaSavePlanItem
+
+One file a save to device takes: native hosts get it saved by media.save_message_media, the browser downloads url (or the address fileId resolves to) itself.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `fileId` | `fileId` | `String` | no | The stored file; when present the address is not used. |
+| `url` | `url` | `String` | no | A checked http(s) address, for media with no stored file. |
+| `fileName` | `fileName` | `String` | yes | The name to save under: IMG_/VID_/AUD_ plus yyyyMMdd_HHmmss, or the sender's file name without folders. |
+| `downloadKey` | `downloadKey` | `String` | yes | The key the save is recorded under: fileId, else url. |
+| `kind` | `kind` | `MediaSaveKind` | yes | Picture, video, voice message or file. |
+
+### MediaSavePlanResponse
+
+media.save_plan answer.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `items` | `items` | `MediaSavePlanItemList` | yes | In message order; empty when the message carries nothing to save. |
 
 ### SavedMediaFile
 

@@ -118,6 +118,10 @@ class DefaultMediaApi(
         return invokeMap(bridge, NativeCallMap.MEDIA_DOWNLOAD_TO_USER_DIRECTORY, request)
     }
 
+    override suspend fun savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse {
+        return mediaSavePlanResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_SAVE_PLAN, saveMessageMediaRequestToMap(request)))
+    }
+
     override suspend fun saveMessageMedia(request: SaveMessageMediaRequest): SaveMessageMediaResponse {
         return saveMessageMediaResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_SAVE_MESSAGE_MEDIA, saveMessageMediaRequestToMap(request)))
     }

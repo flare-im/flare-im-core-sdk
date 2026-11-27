@@ -96,6 +96,11 @@ public class DefaultMediaApi <: MediaApi {
         return bridge.invoke(descriptor: NativeCallMap.mediaDownloadToUserDirectory, requestJson: wireEncodeRequest(requestJson))
     }
 
+    public func savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaSavePlan, requestJson: wireEncodeRequest(saveMessageMediaRequestToJson(request)))
+        return mediaSavePlanResponseFromJson(raw)
+    }
+
     public func saveMessageMedia(request: SaveMessageMediaRequest): SaveMessageMediaResponse {
         let raw = bridge.invoke(descriptor: NativeCallMap.mediaSaveMessageMedia, requestJson: wireEncodeRequest(saveMessageMediaRequestToJson(request)))
         return saveMessageMediaResponseFromJson(raw)

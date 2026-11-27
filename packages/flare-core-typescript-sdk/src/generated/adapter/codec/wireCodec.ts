@@ -84,6 +84,9 @@ import {
   ListMessagesResponse,
   LoadNewerTimelineViewRequest,
   LoadOlderTimelineViewRequest,
+  MediaSaveKind,
+  MediaSavePlanItem,
+  MediaSavePlanResponse,
   MediaSavedKeyRequest,
   MediaSavedKeyResponse,
   MediaSourceInfo,
@@ -1646,6 +1649,22 @@ export function saveMessageMediaRequestToMap(request: SaveMessageMediaRequest): 
   return {
   messageId: request.messageId,
   ...(request.imageIndex !== undefined ? { imageIndex: request.imageIndex } : {}),
+  };
+}
+
+export function mediaSavePlanItemToMap(request: MediaSavePlanItem): Record<string, unknown> {
+  return {
+  ...(request.fileId !== undefined ? { fileId: request.fileId } : {}),
+  ...(request.url !== undefined ? { url: request.url } : {}),
+  fileName: request.fileName,
+  downloadKey: request.downloadKey,
+  kind: request.kind,
+  };
+}
+
+export function mediaSavePlanResponseToMap(request: MediaSavePlanResponse): Record<string, unknown> {
+  return {
+  items: request.items.map((item) => mediaSavePlanItemToMap(item)),
   };
 }
 
