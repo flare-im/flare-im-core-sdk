@@ -2,7 +2,7 @@
 
 /** A plugin realtime packet (im.realtime.deliver). Online only, at most once, never stored; the SDK drops expired packets and payloads that are not JSON objects. */
 export interface PluginRealtimeEvent {
-  /** wire: `pluginId`. Delivering plugin id, e.g. flare.call. */
+  /** wire: `pluginId`. Delivering plugin id, e.g. plugin.call. */
   pluginId: string;
   /** wire: `packetType`. Plugin packet type, e.g. call.snapshot. */
   packetType: string;

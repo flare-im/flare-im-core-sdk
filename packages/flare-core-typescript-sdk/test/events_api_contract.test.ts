@@ -474,7 +474,7 @@ describe("DefaultEventsApi direct event callbacks", () => {
       readEventGolden("plugin_catalog_changed.json"),
     );
 
-    expect(realtime).toEqual(["flare.call:call.snapshot:call-1:1730000060000"]);
+    expect(realtime).toEqual(["plugin.call:call.snapshot:call-1:1730000060000"]);
     expect(catalog).toEqual(["42"]);
     expect(listened).toEqual(["realtime:delivery-1", "catalog:42"]);
     expect(nativeEventFromCode(webEventType("im://plugin_realtime"), readEventGolden("plugin_realtime.json"))).toMatchObject({

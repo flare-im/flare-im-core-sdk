@@ -722,7 +722,7 @@
           "wireName": "pluginId",
           "type": "String",
           "required": true,
-          "description": "Delivering plugin id, e.g. flare.call."
+          "description": "Delivering plugin id, e.g. plugin.call."
         },
         {
           "name": "packetType",

@@ -3,7 +3,7 @@ package com.flare.im.model.event.plugin
 /** GENERATED. Do not edit by hand. */
 /** A plugin realtime packet (im.realtime.deliver). Online only, at most once, never stored; the SDK drops expired packets and payloads that are not JSON objects. */
 data class PluginRealtimeEvent(
-    /** wire: `pluginId`. Delivering plugin id, e.g. flare.call. */
+    /** wire: `pluginId`. Delivering plugin id, e.g. plugin.call. */
     val pluginId: String = "",
     /** wire: `packetType`. Plugin packet type, e.g. call.snapshot. */
     val packetType: String = "",

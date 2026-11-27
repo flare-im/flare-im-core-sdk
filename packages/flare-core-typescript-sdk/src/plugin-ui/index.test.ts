@@ -259,16 +259,16 @@ describe("plugin UI card protocol v2", () => {
   it("carries the host conversation through page reads and navigation outside business arguments", async () => {
     const api=port(); const reads:Record<string,unknown>[]=[]; const opened:unknown[]=[];
     api.pluginPage=async (request)=>{reads.push(request);return {available:true,title:"Group",fields:[],actions:[],conversationId:request.conversationId,data:{conversationId:"injected"}};};
-    api.invokeAction=async ()=>({kind:"host",target:{kind:"page",page:"flare.checkin.plans"},conversationId:"group-1",payload:{conversationId:"injected"}});
-    api.invokePageAction=async ()=>({kind:"host",target:{kind:"page",page:"flare.checkin.plan"},conversationId:"group-1",payload:{planId:"p1",conversationId:"injected"}});
+    api.invokeAction=async ()=>({kind:"host",target:{kind:"page",page:"plugin.checkin.plans"},conversationId:"group-1",payload:{conversationId:"injected"}});
+    api.invokePageAction=async ()=>({kind:"host",target:{kind:"page",page:"plugin.checkin.plan"},conversationId:"group-1",payload:{planId:"p1",conversationId:"injected"}});
     const session=new PluginUiSession(api,"web",undefined,undefined,(target,args)=>opened.push([target,args]));
-    await session.invokeAction({...message,pluginId:"flare.checkin"},"open",{conversationId:"group-1",userGesture:true});
-    expect(opened[0]).toEqual([{pluginId:"flare.checkin",page:"flare.checkin.plans",conversationId:"group-1"},{conversationId:"injected"}]);
-    const view=await session.page("flare.checkin","flare.checkin.plans",{conversationId:"group-1",args:{conversationId:"injected"}});
+    await session.invokeAction({...message,pluginId:"plugin.checkin"},"open",{conversationId:"group-1",userGesture:true});
+    expect(opened[0]).toEqual([{pluginId:"plugin.checkin",page:"plugin.checkin.plans",conversationId:"group-1"},{conversationId:"injected"}]);
+    const view=await session.page("plugin.checkin","plugin.checkin.plans",{conversationId:"group-1",args:{conversationId:"injected"}});
     expect(reads[0]).toMatchObject({conversationId:"group-1",arguments:{conversationId:"injected"}});
     expect(view.conversationId).toBe("group-1");
-    await session.invokePageAction("flare.checkin","flare.checkin.plans","open",{conversationId:"group-1",data:view.data,userGesture:true});
-    expect(opened[1]).toEqual([{pluginId:"flare.checkin",page:"flare.checkin.plan",conversationId:"group-1"},{planId:"p1",conversationId:"injected"}]);
+    await session.invokePageAction("plugin.checkin","plugin.checkin.plans","open",{conversationId:"group-1",data:view.data,userGesture:true});
+    expect(opened[1]).toEqual([{pluginId:"plugin.checkin",page:"plugin.checkin.plan",conversationId:"group-1"},{planId:"p1",conversationId:"injected"}]);
   });
   it("passes the page's bundle marker through and drops anything but true", async () => {
     const api = port();

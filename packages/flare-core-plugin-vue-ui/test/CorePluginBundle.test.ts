@@ -13,7 +13,7 @@ import { CorePluginMessage, CorePluginPage, PluginComposerSheet, corePluginBundl
 import { cardContent, fakePort, mountWithSession, unmountAll } from "./support";
 import CorePluginBundle from "../src/CorePluginBundle.vue";
 
-const root: CorePluginPageEntry = { pluginId: "sdk.plugin.task", page: "task.dashboard", title: "Tasks" };
+const root: CorePluginPageEntry = { pluginId: "plugin.task", page: "task.dashboard", title: "Tasks" };
 const mounted: Array<{ unmount(): void }> = [];
 afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()); unmountAll(); resetCorePluginBundleFailures(); });
 
@@ -48,7 +48,7 @@ describe("CorePluginPage with web bundles", () => {
     const conversationId = ref("c1");
     const wrapper = mount(defineComponent({ setup() {
       useFlareI18nProvider("en-US");
-      return () => h(CorePluginBundle, { host, pluginId: "sdk.plugin.task", contributionId: "task.card",
+      return () => h(CorePluginBundle, { host, pluginId: "plugin.task", contributionId: "task.card",
         presentation: "detail", conversation: { id: conversationId.value, type: "group" },
         args: { messageId: "card-1" }, class: `pass-${renderCount.value}` });
     } }));
@@ -66,7 +66,7 @@ describe("CorePluginPage with web bundles", () => {
     const port = bundlePort(async () => opened);
     const { wrapper, port: pagePort } = render({ port, events: createPluginBundleEventHub(), theme: () => ({ mode: "light" }) });
     await flushPromises();
-    expect(port.pluginBundleOpen).toHaveBeenCalledWith(expect.objectContaining({ pluginId: "sdk.plugin.task", contributionId: "task.dashboard", presentation: "page" }));
+    expect(port.pluginBundleOpen).toHaveBeenCalledWith(expect.objectContaining({ pluginId: "plugin.task", contributionId: "task.dashboard", presentation: "page" }));
     const host = wrapper.getComponent(FlarePluginBundleHost);
     expect(host.props("files")).toBe("https://plugin-sandbox.example.com/b/abc/");
     expect(pagePort.pluginPage).toHaveBeenCalledTimes(1);

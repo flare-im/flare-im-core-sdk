@@ -22,7 +22,7 @@ function port(overrides: Partial<PluginBundlePort> = {}): PluginBundlePort {
   };
 }
 
-const request = { pluginId: "sdk.plugin.task", contributionId: "task.dashboard", locale: "en-US", theme: { mode: "light" as const, tokens: {} } };
+const request = { pluginId: "plugin.task", contributionId: "task.dashboard", locale: "en-US", theme: { mode: "light" as const, tokens: {} } };
 
 describe("plugin bundle session", () => {
   it("carries envelopes as JSON text to the engine and objects to the host", async () => {

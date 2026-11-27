@@ -749,14 +749,14 @@ describe("CorePluginPage", () => {
   });
 
   it("preserves conversation route context through group pages and their actions", async () => {
-    const port=pagePort(async (request)=>page({conversationId:request.conversationId,data:{conversationId:"injected"}}),async ()=>({kind:"host",target:{kind:"page",page:"flare.checkin.plan"},conversationId:"group-1",payload:{planId:"p1",conversationId:"injected"}}));
-    const grouped={pluginId:"flare.checkin",page:"flare.checkin.plans",title:"Check-ins",conversationId:"group-1"};
+    const port=pagePort(async (request)=>page({conversationId:request.conversationId,data:{conversationId:"injected"}}),async ()=>({kind:"host",target:{kind:"page",page:"plugin.checkin.plan"},conversationId:"group-1",payload:{planId:"p1",conversationId:"injected"}}));
+    const grouped={pluginId:"plugin.checkin",page:"plugin.checkin.plans",title:"Check-ins",conversationId:"group-1"};
     const {host}=render(port,{root:grouped});await flushPromises();
     expect(calls(port)[0]).toMatchObject({conversationId:"group-1"});
     host().vm.$emit("action","open",{page:{pluginId:grouped.pluginId,page:grouped.page},data:{conversationId:"injected"}});await flushPromises();
     expect(port.invokePageAction.mock.calls[0][0]).toMatchObject({conversationId:"group-1",data:{conversationId:"injected"}});
-    expect(calls(port).at(-1)).toMatchObject({page:"flare.checkin.plan",conversationId:"group-1",arguments:{planId:"p1",conversationId:"injected"}});
-    expect(corePluginPageEntry({pluginId:"flare.task",page:"flare.task.mine.page",conversationId:"group-1"})).toMatchObject({conversationId:"group-1"});
+    expect(calls(port).at(-1)).toMatchObject({page:"plugin.checkin.plan",conversationId:"group-1",arguments:{planId:"p1",conversationId:"injected"}});
+    expect(corePluginPageEntry({pluginId:"plugin.task",page:"plugin.task.mine.page",conversationId:"group-1"})).toMatchObject({conversationId:"group-1"});
   });
 
   it("gives a card's page target as an entry: its plugin, its page, the bound payload as arguments", () => {

@@ -1713,7 +1713,7 @@ A plugin realtime packet (im.realtime.deliver). Online only, at most once, never
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
-| `pluginId` | `pluginId` | `String` | yes | Delivering plugin id, e.g. flare.call. |
+| `pluginId` | `pluginId` | `String` | yes | Delivering plugin id, e.g. plugin.call. |
 | `packetType` | `packetType` | `String` | yes | Plugin packet type, e.g. call.snapshot. |
 | `conversationId` | `conversationId` | `String` | yes | Conversation the plugin delivered to. |
 | `payload` | `payload` | `JsonObject` | yes | Plugin-defined JSON object payload. |

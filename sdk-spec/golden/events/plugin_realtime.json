@@ -1,5 +1,5 @@
 {
-  "pluginId": "flare.call",
+  "pluginId": "plugin.call",
   "packetType": "call.snapshot",
   "conversationId": "single-u2",
   "payload": {

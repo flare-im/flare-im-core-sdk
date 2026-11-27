@@ -74,9 +74,9 @@ export function resolveChatComposerMenu(menu: ComposerMenu, availableCalls: read
   const seen = new Set<string>();
   const actions = menu.actions.filter(item => {
     if (item.kind === "feature" && (item.id === "image" || item.id === "voice")) return false;
-    if (item.kind === "plugin" && item.pluginId === "flare.call" && !item.upgrade) {
-      const call = item.contributionId === "flare.call.audio" ? "audioCall"
-        : item.contributionId === "flare.call.video" ? "videoCall" : undefined;
+    if (item.kind === "plugin" && item.pluginId === "plugin.call" && !item.upgrade) {
+      const call = item.contributionId === "plugin.call.audio" ? "audioCall"
+        : item.contributionId === "plugin.call.video" ? "videoCall" : undefined;
       if (call && !availableCalls.includes(call)) return false;
     }
     if (seen.has(item.id)) return false;

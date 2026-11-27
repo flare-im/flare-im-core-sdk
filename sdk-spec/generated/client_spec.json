@@ -6484,7 +6484,7 @@
           "description": "A plugin realtime packet (im.realtime.deliver). Online only, at most once, never stored; the SDK drops expired packets and payloads that are not JSON objects.",
           "fields": [
             {
-              "description": "Delivering plugin id, e.g. flare.call.",
+              "description": "Delivering plugin id, e.g. plugin.call.",
               "name": "pluginId",
               "required": true,
               "type": "String",

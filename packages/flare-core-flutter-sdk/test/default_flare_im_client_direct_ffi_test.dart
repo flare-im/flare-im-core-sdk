@@ -648,7 +648,7 @@ void main() {
 
       await client.events.subscribeEvents(const {});
       bridge.emitEvent(EventCode.pluginRealtime, {
-        'pluginId': 'flare.call',
+        'pluginId': 'plugin.call',
         'packetType': 'call.snapshot',
         'conversationId': 'c1',
         'payload': {'callId': 'call-1', 'version': 3},
@@ -658,7 +658,7 @@ void main() {
       bridge.emitEvent(EventCode.pluginCatalogChanged, {'version': '42'});
 
       expect(realtime, hasLength(1));
-      expect(realtime.single.pluginId, 'flare.call');
+      expect(realtime.single.pluginId, 'plugin.call');
       expect(realtime.single.packetType, 'call.snapshot');
       expect(realtime.single.conversationId, 'c1');
       expect(realtime.single.payload, {'callId': 'call-1', 'version': 3});
@@ -667,7 +667,7 @@ void main() {
       expect(catalog.single.version, '42');
       expect(
         () => bridge.emitEvent(EventCode.pluginRealtime, {
-          'pluginId': 'flare.call',
+          'pluginId': 'plugin.call',
           'packetType': 'call.snapshot',
           'conversationId': 'c1',
           'payload': [1, 2],
