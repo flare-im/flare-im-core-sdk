@@ -1,0 +1,3338 @@
+{
+  "schemaVersion": 1,
+  "description": "Timeline view arrival vectors for the host state (TimelineViewState / OpenTimeline on every platform). Each case is an ordered list of steps: open (the view.timeline.open answer), event (a view.updated payload), snapshot (a view.timeline.snapshot answer) or page (a load_older / load_newer / jump_to_latest answer), and expect (the window after the steps so far: revision, row keys in order, needsSnapshot and the three state flags).",
+  "rules": [
+    "Updates that arrive before the open answer are kept and replayed, in arrival order, once the window is built from it.",
+    "An update of another view, or not newer than the applied revision, is dropped.",
+    "An update whose revision is not the applied revision plus 1 is not applied: the host reads view.timeline.snapshot.",
+    "A snapshot answer replaces the window unless it is of another view or older than the applied revision; the host reads again while a newer revision is known.",
+    "A page answer names the revision that carries the page: the call is complete once the window reaches it, by its update or by a snapshot.",
+    "The row key is the core-computed timelineKey of each message."
+  ],
+  "cases": [
+    {
+      "name": "an update that arrives before the open answer is replayed after it",
+      "steps": [
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m3",
+                  "conversationId": "c1",
+                  "conversationSeq": 3,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s3",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s3",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m2",
+                    "conversationId": "c1",
+                    "conversationSeq": 2,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s2",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s2",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 2,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "an early update the open answer already contains is dropped",
+      "steps": [
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m2",
+                  "conversationId": "c1",
+                  "conversationSeq": 2,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s2",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s2",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m2",
+                    "conversationId": "c1",
+                    "conversationSeq": 2,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s2",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s2",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 2,
+            "rows": [
+              "server:s1",
+              "server:s2"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "an early update of another view is ignored",
+      "steps": [
+        {
+          "event": {
+            "viewId": "timeline:9",
+            "revision": 2,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m9",
+                  "conversationId": "c1",
+                  "conversationSeq": 9,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s9",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s9",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 1,
+            "rows": [
+              "server:s1"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "early updates that skip a revision ask for the snapshot after the open",
+      "steps": [
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 3,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m3",
+                  "conversationId": "c1",
+                  "conversationSeq": 3,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s3",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s3",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 1,
+            "rows": [
+              "server:s1"
+            ],
+            "needsSnapshot": true,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        },
+        {
+          "snapshot": {
+            "viewId": "timeline:1",
+            "revision": 3,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m2",
+                    "conversationId": "c1",
+                    "conversationSeq": 2,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s2",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s2",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m3",
+                    "conversationId": "c1",
+                    "conversationSeq": 3,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s3",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s3",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 3,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a skipped revision keeps the window until the snapshot replaces it",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 3,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m3",
+                  "conversationId": "c1",
+                  "conversationSeq": 3,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s3",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s3",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 1,
+            "rows": [
+              "server:s1"
+            ],
+            "needsSnapshot": true,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        },
+        {
+          "snapshot": {
+            "viewId": "timeline:1",
+            "revision": 3,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m2",
+                    "conversationId": "c1",
+                    "conversationSeq": 2,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s2",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s2",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m3",
+                    "conversationId": "c1",
+                    "conversationSeq": 3,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s3",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s3",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 3,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m2",
+                  "conversationId": "c1",
+                  "conversationSeq": 2,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s2",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s2",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 3,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m3",
+                  "conversationId": "c1",
+                  "conversationSeq": 3,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s3",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s3",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 3,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 4,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m4",
+                  "conversationId": "c1",
+                  "conversationSeq": 4,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s4",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s4",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 4,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3",
+              "server:s4"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a snapshot older than the newest revision seen still needs another read",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 4,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m4",
+                  "conversationId": "c1",
+                  "conversationSeq": 4,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s4",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s4",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "snapshot": {
+            "viewId": "timeline:1",
+            "revision": 3,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m2",
+                    "conversationId": "c1",
+                    "conversationSeq": 2,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s2",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s2",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m3",
+                    "conversationId": "c1",
+                    "conversationSeq": 3,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s3",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s3",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 3,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3"
+            ],
+            "needsSnapshot": true,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        },
+        {
+          "snapshot": {
+            "viewId": "timeline:1",
+            "revision": 4,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m2",
+                    "conversationId": "c1",
+                    "conversationSeq": 2,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s2",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s2",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m3",
+                    "conversationId": "c1",
+                    "conversationSeq": 3,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s3",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s3",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m4",
+                    "conversationId": "c1",
+                    "conversationSeq": 4,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s4",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s4",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 4,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3",
+              "server:s4"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a snapshot older than the window or of another view is ignored",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m2",
+                    "conversationId": "c1",
+                    "conversationSeq": 2,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s2",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s2",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "snapshot": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "snapshot": {
+            "viewId": "timeline:9",
+            "revision": 5,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m7",
+                    "conversationId": "c1",
+                    "conversationSeq": 7,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s7",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s7",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 2,
+            "rows": [
+              "server:s1",
+              "server:s2"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a page answered before its update waits for that revision",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m3",
+                    "conversationId": "c1",
+                    "conversationSeq": 3,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s3",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s3",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": true,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "page": {
+            "viewId": "timeline:1",
+            "loadedCount": 2,
+            "revision": 2
+          }
+        },
+        {
+          "expect": {
+            "revision": 1,
+            "rows": [
+              "server:s3"
+            ],
+            "needsSnapshot": true,
+            "hasOlder": true,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m1",
+                  "conversationId": "c1",
+                  "conversationSeq": 1,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s1",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s1",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                },
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m2",
+                  "conversationId": "c1",
+                  "conversationSeq": 2,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s2",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s2",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "append": [],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 2,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a page whose update already arrived is complete",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m3",
+                    "conversationId": "c1",
+                    "conversationSeq": 3,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s3",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s3",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": true,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m1",
+                  "conversationId": "c1",
+                  "conversationSeq": 1,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s1",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s1",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                },
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m2",
+                  "conversationId": "c1",
+                  "conversationSeq": 2,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s2",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s2",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "append": [],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "page": {
+            "viewId": "timeline:1",
+            "loadedCount": 2,
+            "revision": 2
+          }
+        },
+        {
+          "expect": {
+            "revision": 2,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a page of another view does not move the window",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "page": {
+            "viewId": "timeline:9",
+            "loadedCount": 1,
+            "revision": 4
+          }
+        },
+        {
+          "expect": {
+            "revision": 1,
+            "rows": [
+              "server:s1"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "the ack moves a pending row to its server key",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m5",
+                    "conversationId": "c1",
+                    "conversationSeq": 0,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": true,
+                      "sending": true,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sending"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "client:m5",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m5",
+                  "conversationId": "c1",
+                  "conversationSeq": 5,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s5",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s5",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [
+                "client:m5"
+              ],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 2,
+            "rows": [
+              "server:s1",
+              "server:s5"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "an upsert replaces a row in place and a reorder rebuilds the order",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m3",
+                    "conversationId": "c1",
+                    "conversationSeq": 3,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s3",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s3",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m2",
+                  "conversationId": "c1",
+                  "conversationSeq": 2,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s2",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s2",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "upsert": [],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true,
+              "reorder": [
+                "server:s1",
+                "server:s2",
+                "server:s3"
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 3,
+            "kind": "delta",
+            "delta": {
+              "viewType": "timeline",
+              "prepend": [],
+              "append": [],
+              "upsert": [
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m2",
+                  "conversationId": "c1",
+                  "conversationSeq": 2,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s2",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s2",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                },
+                {
+                  "attributes": {},
+                  "channelId": "",
+                  "clientCreatedAt": 0,
+                  "clientMsgId": "m8",
+                  "conversationId": "c1",
+                  "conversationSeq": 8,
+                  "conversationType": 0,
+                  "createdAt": 0,
+                  "extensions": {},
+                  "isEdited": false,
+                  "isRead": false,
+                  "isRecalled": false,
+                  "localState": {
+                    "failed": false,
+                    "isLocal": false,
+                    "sending": false,
+                    "sortTs": 0,
+                    "uploadProgress": 0,
+                    "uploading": false
+                  },
+                  "mentionAll": false,
+                  "mentionUsers": [],
+                  "messageType": 0,
+                  "reactions": [],
+                  "receipt": {
+                    "status": "sent"
+                  },
+                  "sender": {
+                    "entity": "person",
+                    "idTail": "u2",
+                    "kind": "unnamed"
+                  },
+                  "senderAvatar": "",
+                  "senderDisplayName": "",
+                  "senderId": "u2",
+                  "senderName": "",
+                  "serverId": "s8",
+                  "source": 0,
+                  "status": 0,
+                  "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                  "timelineKey": "server:s8",
+                  "timelineSortTs": 0,
+                  "updatedAt": 0,
+                  "version": 0
+                }
+              ],
+              "remove": [],
+              "hasOlder": false,
+              "hasNewer": false,
+              "attachedToLatest": true
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 3,
+            "rows": [
+              "server:s1",
+              "server:s2",
+              "server:s3"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "going back to the latest is a whole snapshot update",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m1",
+                    "conversationId": "c1",
+                    "conversationSeq": 1,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s1",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s1",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": true,
+                "attachedToLatest": false
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 1,
+            "rows": [
+              "server:s1"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": true,
+            "attachedToLatest": false
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "kind": "snapshot",
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m7",
+                    "conversationId": "c1",
+                    "conversationSeq": 7,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s7",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s7",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  },
+                  {
+                    "attributes": {},
+                    "channelId": "",
+                    "clientCreatedAt": 0,
+                    "clientMsgId": "m8",
+                    "conversationId": "c1",
+                    "conversationSeq": 8,
+                    "conversationType": 0,
+                    "createdAt": 0,
+                    "extensions": {},
+                    "isEdited": false,
+                    "isRead": false,
+                    "isRecalled": false,
+                    "localState": {
+                      "failed": false,
+                      "isLocal": false,
+                      "sending": false,
+                      "sortTs": 0,
+                      "uploadProgress": 0,
+                      "uploading": false
+                    },
+                    "mentionAll": false,
+                    "mentionUsers": [],
+                    "messageType": 0,
+                    "reactions": [],
+                    "receipt": {
+                      "status": "sent"
+                    },
+                    "sender": {
+                      "entity": "person",
+                      "idTail": "u2",
+                      "kind": "unnamed"
+                    },
+                    "senderAvatar": "",
+                    "senderDisplayName": "",
+                    "senderId": "u2",
+                    "senderName": "",
+                    "serverId": "s8",
+                    "source": 0,
+                    "status": 0,
+                    "textPreview": "{\"k\":\"im.preview.unknown\"}",
+                    "timelineKey": "server:s8",
+                    "timelineSortTs": 0,
+                    "updatedAt": 0,
+                    "version": 0
+                  }
+                ],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "revision": 2,
+            "rows": [
+              "server:s7",
+              "server:s8"
+            ],
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true
+          }
+        }
+      ]
+    }
+  ]
+}
