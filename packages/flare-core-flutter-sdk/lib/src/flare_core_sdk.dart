@@ -2,6 +2,7 @@ import 'dart:ffi';
 
 import 'generated/contract/bridge_contract.dart';
 import 'bridge/ffi_native_bridge.dart';
+import 'generated/model/entity/message_send_failure_kind.dart';
 import 'generated/adapter/default_flare_im_client.dart';
 import 'bridge/native_library_loader.dart';
 
@@ -62,6 +63,7 @@ final class FlareSdkException implements Exception {
     this.remoteCode,
     this.machineReason,
     this.refusedMessageIds,
+    this.sendFailureKind,
   });
 
   /// The exception for a failed native call: the structured error in
@@ -89,6 +91,7 @@ final class FlareSdkException implements Exception {
     final typedRemoteCode = remoteCode is int ? remoteCode : null;
     final typedMachineReason = machineReason is String ? machineReason : null;
     final refused = _stringList(structured['refusedMessageIds']);
+    final sendKind = _sendFailureKind(structured['sendFailureKind']);
     switch (_typedKind(nativeCode, wireCode)) {
       case _TypedKind.overloaded:
         final wait = structured['retryAfterMs'];
@@ -101,6 +104,7 @@ final class FlareSdkException implements Exception {
           httpStatus: typedHttpStatus,
           remoteCode: typedRemoteCode,
           machineReason: typedMachineReason,
+          sendFailureKind: sendKind,
           retryAfterMs: wait is num && wait.isFinite && wait >= 0
               ? wait.toInt()
               : null,
@@ -115,6 +119,7 @@ final class FlareSdkException implements Exception {
           httpStatus: typedHttpStatus,
           remoteCode: typedRemoteCode,
           machineReason: typedMachineReason,
+          sendFailureKind: sendKind,
         );
       case _TypedKind.networkUncertain:
         return NetworkUncertainException(
@@ -126,6 +131,7 @@ final class FlareSdkException implements Exception {
           httpStatus: typedHttpStatus,
           remoteCode: typedRemoteCode,
           machineReason: typedMachineReason,
+          sendFailureKind: sendKind,
         );
       case null:
         return FlareSdkException(
@@ -138,6 +144,7 @@ final class FlareSdkException implements Exception {
           httpStatus: typedHttpStatus,
           remoteCode: typedRemoteCode,
           machineReason: typedMachineReason,
+          sendFailureKind: sendKind,
           refusedMessageIds: refused,
         );
     }
@@ -169,6 +176,14 @@ final class FlareSdkException implements Exception {
     return null;
   }
 
+  /// The [MessageSendFailureKind] named by [value], else null.
+  static MessageSendFailureKind? _sendFailureKind(Object? value) {
+    for (final kind in MessageSendFailureKind.values) {
+      if (kind.name == value) return kind;
+    }
+    return null;
+  }
+
   /// [value] when it is a non-empty list of strings, else null.
   static List<String>? _stringList(Object? value) =>
       value is List && value.isNotEmpty && value.every((item) => item is String)
@@ -188,6 +203,10 @@ final class FlareSdkException implements Exception {
   /// The messages the operation refused, by id (a forward whose sources cannot
   /// all be forwarded).
   final List<String>? refusedMessageIds;
+
+  /// What a failed send means for the sender (message.send and its variants
+  /// only).
+  final MessageSendFailureKind? sendFailureKind;
 
   @override
   String toString() {
@@ -212,6 +231,7 @@ final class OverloadedException extends FlareSdkException {
     super.httpStatus,
     super.remoteCode,
     super.machineReason,
+    super.sendFailureKind,
     this.retryAfterMs,
   }) : super(code: 'OVERLOADED');
 
@@ -234,6 +254,7 @@ final class UpgradeRequiredException extends FlareSdkException {
     super.httpStatus,
     super.remoteCode,
     super.machineReason,
+    super.sendFailureKind,
   }) : super(code: 'UPGRADE_REQUIRED');
 }
 
@@ -251,5 +272,6 @@ final class NetworkUncertainException extends FlareSdkException {
     super.httpStatus,
     super.remoteCode,
     super.machineReason,
+    super.sendFailureKind,
   }) : super(code: 'NETWORK_UNCERTAIN');
 }

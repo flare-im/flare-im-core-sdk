@@ -1461,6 +1461,7 @@ export function presenceChangedEventToMap(request: PresenceChangedEvent): Record
   ...(request.conversationId !== undefined ? { conversationId: request.conversationId } : {}),
   userId: request.userId,
   status: request.status,
+  ...(request.display !== undefined ? { display: request.display } : {}),
   extra: request.extra,
   };
 }

@@ -1746,6 +1746,7 @@ Presence notification payload.
 | `conversationId` | `conversationId` | `String` | no | Conversation id when presence is scoped to a conversation. |
 | `userId` | `userId` | `String` | yes | User id. |
 | `status` | `status` | `String` | yes | Presence status. |
+| `display` | `display` | `PresenceDisplay` | no | Presence to show for the status, projected by the core with the presence.get rule: offline for offline or invisible, busy or away for that status, otherwise online. |
 | `extra` | `extra` | `StringMap` | yes | Opaque presence details. |
 
 ### ProgressEvent

@@ -1,4 +1,5 @@
 /** GENERATED. Do not edit by hand. */
+import type { PresenceDisplay } from './presence_display';
 
 /** Presence notification payload. */
 export interface PresenceChangedEvent {
@@ -8,6 +9,8 @@ export interface PresenceChangedEvent {
   userId: string;
   /** wire: `status`. Presence status. */
   status: string;
+  /** wire: `display`. Presence to show for the status, projected by the core with the presence.get rule: offline for offline or invisible, busy or away for that status, otherwise online. */
+  display?: PresenceDisplay;
   /** wire: `extra`. Opaque presence details. */
   extra: Record<string, string>;
 }

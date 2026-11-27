@@ -590,6 +590,13 @@
           "description": "Presence status."
         },
         {
+          "name": "display",
+          "wireName": "display",
+          "type": "PresenceDisplay",
+          "required": false,
+          "description": "Presence to show for the status, projected by the core with the presence.get rule: offline for offline or invisible, busy or away for that status, otherwise online."
+        },
+        {
           "name": "extra",
           "wireName": "extra",
           "type": "StringMap",
