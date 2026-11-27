@@ -76,7 +76,6 @@ export type FlareJsonObject = Record<string, unknown>;
 
 export interface SdkResult<T> { value?: T; error?: FlareSdkError; }
 export type BatchGetUserPresenceRequest = FlareJsonObject;
-export type BatchGetUserPresenceResponse = FlareJsonObject;
 export type CacheRemoteMediaRequest = FlareJsonObject;
 export type CancelUserFileDownloadRequest = FlareJsonObject;
 export type ClearLocalChatHistoryRequest = FlareJsonObject;
@@ -145,4 +144,3 @@ export type UserDownloadDirectory = FlareJsonObject;
 export type UserDownloadSavedPathResponse = FlareJsonObject;
 export type UserDownloadSubfolderResponse = FlareJsonObject;
 export type UserFileDownloadResult = FlareJsonObject;
-export type UserPresence = FlareJsonObject;

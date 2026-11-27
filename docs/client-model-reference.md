@@ -571,6 +571,8 @@ Connection status, network-change notifications and the server clock.
 
 - `ConnectionQuality`: Line quality while online. Neither value shows a banner; poor shows on the diagnostics page. Values: `good`, `poor`
 
+- `PresenceDisplay`: Presence shown next to a user's avatar or in a chat header, projected by the core. Values: `online`, `busy`, `away`, `offline`
+
 ### SetProtocolModeRequest
 
 Select the IM connection transport.
@@ -616,6 +618,57 @@ The core's estimate of how far the server clock is from this device's.
 |-------|-----------|------|----------|-------------|
 | `offsetMs` | `offsetMs` | `Int64` | yes | Server clock minus device clock, in milliseconds; 0 until estimated. |
 | `estimated` | `estimated` | `Boolean` | yes | Whether the offset rests on a server frame received this session. |
+
+### ConnectionQuality
+
+A device link's measured quality.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `rttMs` | `rttMs` | `Long` | yes | Round-trip time in milliseconds. |
+| `packetLossRate` | `packetLossRate` | `Double` | yes | Packet loss rate, 0 to 1. |
+| `lastMeasuredAt` | `lastMeasuredAt` | `Long` | yes | When it was measured (ms). |
+| `networkType` | `networkType` | `String` | yes | Network type the device reported. |
+| `signalStrength` | `signalStrength` | `Int` | yes | Signal strength the device reported. |
+
+### DevicePresence
+
+One online device of a user.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `deviceId` | `deviceId` | `String` | yes | Device id. |
+| `platform` | `platform` | `String` | yes | Device platform. |
+| `model` | `model` | `String` | yes | Device model. |
+| `osVersion` | `osVersion` | `String` | yes | OS version. |
+| `lastActiveTimeMs` | `lastActiveTimeMs` | `Long` | yes | Last activity (ms). |
+| `priority` | `priority` | `Int` | yes | Device priority. |
+| `tokenVersion` | `tokenVersion` | `Long` | yes | Token version. |
+| `connectionQuality` | `connectionQuality` | `ConnectionQuality` | no | Link quality when measured. |
+| `conversationId` | `conversationId` | `String` | yes | Conversation the device is in, when it reported one. |
+| `gatewayId` | `gatewayId` | `String` | yes | Gateway holding the link. |
+| `serverId` | `serverId` | `String` | yes | Server holding the link. |
+
+### UserPresence
+
+A user's presence as the core reads it.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `userId` | `userId` | `String` | yes | User id. |
+| `isOnline` | `isOnline` | `Boolean` | yes | Whether any device is online. |
+| `status` | `status` | `String` | yes | Status the user set (online, busy, away, offline, invisible). |
+| `lastSeenMs` | `lastSeenMs` | `Long` | yes | Last time seen (ms); 0 when never seen. |
+| `devices` | `devices` | `DevicePresenceList` | yes | Online devices. |
+| `display` | `display` | `PresenceDisplay` | no | Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen. |
+
+### BatchGetUserPresenceResponse
+
+Presence of the requested users, one entry per distinct requested id, in request order.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `presences` | `presences` | `UserPresenceList` | yes | One entry per requested user. |
 
 ## Lifecycle
 

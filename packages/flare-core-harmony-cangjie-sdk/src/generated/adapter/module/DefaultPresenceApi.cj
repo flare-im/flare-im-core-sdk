@@ -12,12 +12,14 @@ public class DefaultPresenceApi <: PresenceApi {
         this.bridge = bridge
     }
 
-    public func getUserPresence(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.presenceGet, requestJson: wireEncodeRequest(requestJson))
+    public func getUserPresence(requestJson: String): UserPresence {
+        let raw = bridge.invoke(descriptor: NativeCallMap.presenceGet, requestJson: wireEncodeRequest(requestJson))
+        return userPresenceFromJson(raw)
     }
 
-    public func batchGetUserPresence(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.presenceBatchGet, requestJson: wireEncodeRequest(requestJson))
+    public func batchGetUserPresence(requestJson: String): BatchGetUserPresenceResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.presenceBatchGet, requestJson: wireEncodeRequest(requestJson))
+        return batchGetUserPresenceResponseFromJson(raw)
     }
 
     public func subscribeUserPresence(requestJson: String): Unit {

@@ -3029,6 +3029,16 @@
             "good",
             "poor"
           ]
+        },
+        {
+          "description": "Presence shown next to a user's avatar or in a chat header, projected by the core.",
+          "name": "PresenceDisplay",
+          "values": [
+            "online",
+            "busy",
+            "away",
+            "offline"
+          ]
         }
       ],
       "group": "connection",
@@ -3182,6 +3192,191 @@
             }
           ],
           "name": "ServerClockResponse"
+        },
+        {
+          "description": "A device link's measured quality.",
+          "fields": [
+            {
+              "description": "Round-trip time in milliseconds.",
+              "name": "rttMs",
+              "required": true,
+              "type": "Long",
+              "wireName": "rttMs"
+            },
+            {
+              "description": "Packet loss rate, 0 to 1.",
+              "name": "packetLossRate",
+              "required": true,
+              "type": "Double",
+              "wireName": "packetLossRate"
+            },
+            {
+              "description": "When it was measured (ms).",
+              "name": "lastMeasuredAt",
+              "required": true,
+              "type": "Long",
+              "wireName": "lastMeasuredAt"
+            },
+            {
+              "description": "Network type the device reported.",
+              "name": "networkType",
+              "required": true,
+              "type": "String",
+              "wireName": "networkType"
+            },
+            {
+              "description": "Signal strength the device reported.",
+              "name": "signalStrength",
+              "required": true,
+              "type": "Int",
+              "wireName": "signalStrength"
+            }
+          ],
+          "name": "ConnectionQuality"
+        },
+        {
+          "description": "One online device of a user.",
+          "fields": [
+            {
+              "description": "Device id.",
+              "name": "deviceId",
+              "required": true,
+              "type": "String",
+              "wireName": "deviceId"
+            },
+            {
+              "description": "Device platform.",
+              "name": "platform",
+              "required": true,
+              "type": "String",
+              "wireName": "platform"
+            },
+            {
+              "description": "Device model.",
+              "name": "model",
+              "required": true,
+              "type": "String",
+              "wireName": "model"
+            },
+            {
+              "description": "OS version.",
+              "name": "osVersion",
+              "required": true,
+              "type": "String",
+              "wireName": "osVersion"
+            },
+            {
+              "description": "Last activity (ms).",
+              "name": "lastActiveTimeMs",
+              "required": true,
+              "type": "Long",
+              "wireName": "lastActiveTimeMs"
+            },
+            {
+              "description": "Device priority.",
+              "name": "priority",
+              "required": true,
+              "type": "Int",
+              "wireName": "priority"
+            },
+            {
+              "description": "Token version.",
+              "name": "tokenVersion",
+              "required": true,
+              "type": "Long",
+              "wireName": "tokenVersion"
+            },
+            {
+              "description": "Link quality when measured.",
+              "name": "connectionQuality",
+              "required": false,
+              "type": "ConnectionQuality",
+              "wireName": "connectionQuality"
+            },
+            {
+              "description": "Conversation the device is in, when it reported one.",
+              "name": "conversationId",
+              "required": true,
+              "type": "String",
+              "wireName": "conversationId"
+            },
+            {
+              "description": "Gateway holding the link.",
+              "name": "gatewayId",
+              "required": true,
+              "type": "String",
+              "wireName": "gatewayId"
+            },
+            {
+              "description": "Server holding the link.",
+              "name": "serverId",
+              "required": true,
+              "type": "String",
+              "wireName": "serverId"
+            }
+          ],
+          "name": "DevicePresence"
+        },
+        {
+          "description": "A user's presence as the core reads it.",
+          "fields": [
+            {
+              "description": "User id.",
+              "name": "userId",
+              "required": true,
+              "type": "String",
+              "wireName": "userId"
+            },
+            {
+              "description": "Whether any device is online.",
+              "name": "isOnline",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "isOnline"
+            },
+            {
+              "description": "Status the user set (online, busy, away, offline, invisible).",
+              "name": "status",
+              "required": true,
+              "type": "String",
+              "wireName": "status"
+            },
+            {
+              "description": "Last time seen (ms); 0 when never seen.",
+              "name": "lastSeenMs",
+              "required": true,
+              "type": "Long",
+              "wireName": "lastSeenMs"
+            },
+            {
+              "description": "Online devices.",
+              "name": "devices",
+              "required": true,
+              "type": "DevicePresenceList",
+              "wireName": "devices"
+            },
+            {
+              "description": "Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen.",
+              "name": "display",
+              "required": false,
+              "type": "PresenceDisplay",
+              "wireName": "display"
+            }
+          ],
+          "name": "UserPresence"
+        },
+        {
+          "description": "Presence of the requested users, one entry per distinct requested id, in request order.",
+          "fields": [
+            {
+              "description": "One entry per requested user.",
+              "name": "presences",
+              "required": true,
+              "type": "UserPresenceList",
+              "wireName": "presences"
+            }
+          ],
+          "name": "BatchGetUserPresenceResponse"
         }
       ]
     },

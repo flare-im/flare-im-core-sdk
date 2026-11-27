@@ -28,9 +28,9 @@ import com.flare.im.model.response.*
 /** Presence and input state. */
 interface PresenceApi {
     /** getUserPresence maps to `flare_sdk_get_user_presence` via `ffi-symbol`. Operation: `presence.get`. */
-    suspend fun getUserPresence(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun getUserPresence(request: Map<String, Any?>): UserPresence
     /** batchGetUserPresence maps to `flare_sdk_batch_get_user_presence` via `ffi-symbol`. Operation: `presence.batch_get`. */
-    suspend fun batchGetUserPresence(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun batchGetUserPresence(request: Map<String, Any?>): BatchGetUserPresenceResponse
     /** subscribeUserPresence maps to `flare_sdk_subscribe_user_presence` via `ffi-symbol`. Operation: `presence.subscribe`. */
     suspend fun subscribeUserPresence(request: Map<String, Any?>): Unit
 }

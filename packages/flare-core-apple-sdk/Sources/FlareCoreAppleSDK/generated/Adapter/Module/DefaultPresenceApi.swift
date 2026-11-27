@@ -8,12 +8,14 @@ public final class DefaultPresenceApi: PresenceApiProtocol {
         self.bridge = bridge
     }
 
-    public func getUserPresence(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.presenceGet, request: unwrapRequest(AnySendable(request)))
+    public func getUserPresence(_ request: [String: AnySendable]) async throws -> UserPresence {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.presenceGet, request: unwrapRequest(AnySendable(request)))
+        return try userPresenceFromJson(raw)
     }
 
-    public func batchGetUserPresence(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.presenceBatchGet, request: unwrapRequest(AnySendable(request)))
+    public func batchGetUserPresence(_ request: [String: AnySendable]) async throws -> BatchGetUserPresenceResponse {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.presenceBatchGet, request: unwrapRequest(AnySendable(request)))
+        return try batchGetUserPresenceResponseFromJson(raw)
     }
 
     public func subscribeUserPresence(_ request: [String: AnySendable]) async throws -> Void {

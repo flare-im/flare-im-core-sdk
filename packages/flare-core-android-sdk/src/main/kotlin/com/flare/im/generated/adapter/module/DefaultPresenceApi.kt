@@ -34,12 +34,12 @@ class DefaultPresenceApi(
     private val bridge: NativeBridge,
 ) : PresenceApi {
 
-    override suspend fun getUserPresence(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.PRESENCE_GET, request)
+    override suspend fun getUserPresence(request: Map<String, Any?>): UserPresence {
+        return userPresenceFromJson(invokeMap(bridge, NativeCallMap.PRESENCE_GET, request))
     }
 
-    override suspend fun batchGetUserPresence(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.PRESENCE_BATCH_GET, request)
+    override suspend fun batchGetUserPresence(request: Map<String, Any?>): BatchGetUserPresenceResponse {
+        return batchGetUserPresenceResponseFromJson(invokeMap(bridge, NativeCallMap.PRESENCE_BATCH_GET, request))
     }
 
     override suspend fun subscribeUserPresence(request: Map<String, Any?>): Unit {

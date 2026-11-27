@@ -3,7 +3,8 @@
  *
  * Module API: `presence` — Presence and input state.
  */
-import type { BatchGetUserPresenceRequest, BatchGetUserPresenceResponse, GetUserPresenceRequest, SubscribeUserPresenceRequest, UserPresence } from '../types';
+import type { BatchGetUserPresenceResponse, UserPresence } from '../../model';
+import type { BatchGetUserPresenceRequest, GetUserPresenceRequest, SubscribeUserPresenceRequest } from '../types';
 
 /** Presence and input state. */
 export interface PresenceApi {

@@ -1,0 +1,19 @@
+// GENERATED. Do not edit by hand.
+import { DevicePresence } from './device_presence';
+import { PresenceDisplay } from './presence_display';
+
+/** A user's presence as the core reads it. */
+export interface UserPresence {
+  /** wire: `userId`. User id. */
+  userId: string;
+  /** wire: `isOnline`. Whether any device is online. */
+  isOnline: boolean;
+  /** wire: `status`. Status the user set (online, busy, away, offline, invisible). */
+  status: string;
+  /** wire: `lastSeenMs`. Last time seen (ms); 0 when never seen. */
+  lastSeenMs: Record<string, Object>;
+  /** wire: `devices`. Online devices. */
+  devices: Array<DevicePresence>;
+  /** wire: `display`. Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen. */
+  display?: PresenceDisplay;
+}

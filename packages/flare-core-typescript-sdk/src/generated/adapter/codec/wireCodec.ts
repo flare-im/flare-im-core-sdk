@@ -5,6 +5,7 @@ import {
   AudioContentPayload,
   BackgroundRefreshRequest,
   BackgroundRefreshResult,
+  BatchGetUserPresenceResponse,
   BootstrapHomeTimelineRequest,
   BuildAnnouncementMessageRequest,
   BuildAudioMessageRequest,
@@ -55,6 +56,7 @@ import {
   ConversationVersion,
   CoreEndpoints,
   CreateTextMessageRequest,
+  DevicePresence,
   DisplayName,
   DisplayNameKind,
   EmojiContentPayload,
@@ -134,6 +136,7 @@ import {
   PluginRealtimeEvent,
   PluginUiEvaluationRequest,
   PresenceChangedEvent,
+  PresenceDisplay,
   ProgressEvent,
   ProgressEventName,
   PushLifecycleStatus,
@@ -178,6 +181,7 @@ import {
   UpdateConversationDraftRequest,
   UpdateUserNotificationSettingsRequest,
   UserNotificationSettings,
+  UserPresence,
   VideoContentPayload,
   ViewDelta,
   ViewDeltaOp,
@@ -625,6 +629,42 @@ export function serverClockResponseToMap(request: ServerClockResponse): Record<s
   return {
   offsetMs: request.offsetMs,
   estimated: request.estimated,
+  };
+}
+
+export function connectionQualityToMap(request: ConnectionQuality): Record<string, unknown> {
+  return {
+  packetLossRate: request.packetLossRate,
+  networkType: request.networkType,
+  };
+}
+
+export function devicePresenceToMap(request: DevicePresence): Record<string, unknown> {
+  return {
+  deviceId: request.deviceId,
+  platform: request.platform,
+  model: request.model,
+  osVersion: request.osVersion,
+  ...(request.connectionQuality !== undefined ? { connectionQuality: request.connectionQuality } : {}),
+  conversationId: request.conversationId,
+  gatewayId: request.gatewayId,
+  serverId: request.serverId,
+  };
+}
+
+export function userPresenceToMap(request: UserPresence): Record<string, unknown> {
+  return {
+  userId: request.userId,
+  isOnline: request.isOnline,
+  status: request.status,
+  devices: request.devices.map((item) => devicePresenceToMap(item)),
+  ...(request.display !== undefined ? { display: request.display } : {}),
+  };
+}
+
+export function batchGetUserPresenceResponseToMap(request: BatchGetUserPresenceResponse): Record<string, unknown> {
+  return {
+  presences: request.presences.map((item) => userPresenceToMap(item)),
   };
 }
 
