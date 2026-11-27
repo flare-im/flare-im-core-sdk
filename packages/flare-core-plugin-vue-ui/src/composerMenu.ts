@@ -20,6 +20,8 @@ export interface ComposerPluginItem {
   label: string;
   icon?: string;
   order: number;
+  /** The host action the entry stands for (`audioCall`): listed only when the host offers it for the plugin, and run by the host. */
+  clientAction?: string;
   /**
    * An upgrade placeholder (D-18): this build cannot draw the item. It stays in the panel with the "needs update" badge
    * and opens the upgrade notice instead of its form. `minBuild` is the plugin's floor, when it names one.
@@ -63,22 +65,22 @@ export function parseComposerMenu(value: unknown): ComposerMenu {
     } else if (item.kind === "plugin" && text(item.pluginId) && text(item.contributionId) && text(item.label)) {
       const upgrade = parseUpgrade(item.upgrade);
       actions.push({ id: item.id, kind: "plugin", pluginId: item.pluginId, contributionId: item.contributionId, label: item.label, order,
-        ...(icon ? { icon } : {}), ...(upgrade ? { upgrade } : {}) });
+        ...(icon ? { icon } : {}), ...(text(item.clientAction) ? { clientAction: item.clientAction } : {}), ...(upgrade ? { upgrade } : {}) });
     }
   }
   return { tools, actions };
 }
 
-/** A chat keeps its primary toolbar and shows file picking when there are no optional panel entries. */
-export function resolveChatComposerMenu(menu: ComposerMenu, availableCalls: readonly string[]): ComposerMenu {
+/**
+ * A chat keeps its primary toolbar and shows file picking when there are no optional panel entries. An entry that
+ * stands for a host action (`clientAction`) is listed only when `availableActions(pluginId)` names it.
+ */
+export function resolveChatComposerMenu(menu: ComposerMenu, availableActions: (pluginId: string) => readonly string[]): ComposerMenu {
   const seen = new Set<string>();
   const actions = menu.actions.filter(item => {
     if (item.kind === "feature" && (item.id === "image" || item.id === "voice")) return false;
-    if (item.kind === "plugin" && item.pluginId === "plugin.call" && !item.upgrade) {
-      const call = item.contributionId === "plugin.call.audio" ? "audioCall"
-        : item.contributionId === "plugin.call.video" ? "videoCall" : undefined;
-      if (call && !availableCalls.includes(call)) return false;
-    }
+    if (item.kind === "plugin" && item.clientAction && !item.upgrade
+      && !availableActions(item.pluginId).includes(item.clientAction)) return false;
     if (seen.has(item.id)) return false;
     seen.add(item.id);
     return true;
@@ -112,6 +114,8 @@ export interface ComposerActionRoutes {
   features: Readonly<Record<string, () => void>>;
   /** Plugins with a native page, by `pluginId/contributionId`. */
   plugins: Readonly<Record<string, (item: ComposerPluginItem) => void>>;
+  /** An entry that stands for a host action (`clientAction`): the host runs that action. Without it the entry routes like any other. */
+  clientAction?: (action: string, item: ComposerPluginItem) => void;
   /** Every other plugin: the generic entry. */
   fallback: (item: ComposerPluginItem) => void;
   /** An upgrade placeholder: the upgrade notice (`PluginUpgradeSheet`), never the form. Without it nothing happens. */
@@ -131,6 +135,10 @@ export function routeComposerAction(menu: ComposerMenu, id: string, routes: Comp
   if (item.upgrade) {
     if (!routes.upgrade) return false;
     routes.upgrade(item);
+    return true;
+  }
+  if (item.clientAction && routes.clientAction) {
+    routes.clientAction(item.clientAction, item);
     return true;
   }
   (routes.plugins[`${item.pluginId}/${item.contributionId}`] ?? routes.fallback)(item);
