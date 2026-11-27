@@ -4,6 +4,7 @@ import Foundation
 public enum EventCode {
     public static let connectionSyncStateChanged: Int = 1005
     public static let connectionStatus: Int = 1010
+    public static let connectionServerClock: Int = 1011
     public static let messageReceived: Int = 2001
     public static let messageReceivedBatch: Int = 2002
     public static let messageSendAck: Int = 2003

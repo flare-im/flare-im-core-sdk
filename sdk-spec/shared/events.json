@@ -4,7 +4,8 @@
     {
       "names": [
         "status",
-        "sync_state_changed"
+        "sync_state_changed",
+        "server_clock"
       ],
       "type": "connection"
     },

@@ -11,7 +11,7 @@ export type SdkOperation = 'sdk.create' | 'sdk.init' | 'sdk.uninit' | 'sdk.login
 /** Stable machine-readable SDK error codes. */
 export type SdkErrorCode = 'capabilityUnavailable' | 'ffiPanic' | 'internal' | 'invalidHandle' | 'invalidParameter' | 'jsonParse' | 'networkUnavailable' | 'networkUncertain' | 'notConnected' | 'notInitialized' | 'nullPointer' | 'operationCancelled' | 'overloaded' | 'permissionDenied' | 'storageUnavailable' | 'timeout' | 'tokenExpired' | 'unauthorized' | 'upgradeRequired';
 /** Event names emitted by the typed event stream. */
-export type SdkEventName = 'badge' | 'bundle_event' | 'burn_scheduled' | 'burned' | 'cache_changed' | 'capability_request' | 'catalog_changed' | 'changed' | 'clear' | 'created' | 'custom' | 'deleted' | 'disposed' | 'download_progress' | 'edited' | 'event' | 'failed' | 'finished' | 'hard_deleted' | 'init_failed' | 'initialized' | 'initializing' | 'logged_out' | 'login_failed' | 'login_succeeded' | 'marked' | 'pinned' | 'plugin_state_changed' | 'presence_changed' | 'present' | 'progress' | 'reaction_changed' | 'read_receipt' | 'read_summaries_changed' | 'readiness' | 'realtime' | 'recalled' | 'received' | 'received_batch' | 'resync_needed' | 'retention_expired' | 'retention_purged' | 'retention_scheduled' | 'send_ack' | 'send_failed' | 'started' | 'state_changed' | 'status' | 'sync_state_changed' | 'synced' | 'task_completed' | 'typing' | 'typing_aggregate' | 'unmarked' | 'unpinned' | 'unread_count_changed' | 'updated' | 'upload_progress';
+export type SdkEventName = 'badge' | 'bundle_event' | 'burn_scheduled' | 'burned' | 'cache_changed' | 'capability_request' | 'catalog_changed' | 'changed' | 'clear' | 'created' | 'custom' | 'deleted' | 'disposed' | 'download_progress' | 'edited' | 'event' | 'failed' | 'finished' | 'hard_deleted' | 'init_failed' | 'initialized' | 'initializing' | 'logged_out' | 'login_failed' | 'login_succeeded' | 'marked' | 'pinned' | 'plugin_state_changed' | 'presence_changed' | 'present' | 'progress' | 'reaction_changed' | 'read_receipt' | 'read_summaries_changed' | 'readiness' | 'realtime' | 'recalled' | 'received' | 'received_batch' | 'resync_needed' | 'retention_expired' | 'retention_purged' | 'retention_scheduled' | 'send_ack' | 'send_failed' | 'server_clock' | 'started' | 'state_changed' | 'status' | 'sync_state_changed' | 'synced' | 'task_completed' | 'typing' | 'typing_aggregate' | 'unmarked' | 'unpinned' | 'unread_count_changed' | 'updated' | 'upload_progress';
 
 /** Shared error envelope preserved across platform adapters. */
 export interface FlareSdkError {
@@ -235,6 +235,7 @@ export const SdkOperations = {
 export const SdkEvents = {
   connectionStatus: 'status',
   connectionSyncStateChanged: 'sync_state_changed',
+  connectionServerClock: 'server_clock',
   conversationSynced: 'synced',
   conversationCreated: 'created',
   conversationUpdated: 'updated',

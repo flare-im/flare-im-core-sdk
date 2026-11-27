@@ -1,3 +1,3 @@
 // GENERATED. Do not edit by hand.
-/// Connection event name: the one status event, and the coarse sync state hint.
-enum ConnectionEventName { status, syncStateChanged }
+/// Connection event name: the one status event, the coarse sync state hint, and the server clock estimate (a ServerClockResponse, sent when first estimated or changed by a second or more).
+enum ConnectionEventName { status, syncStateChanged, serverClock }

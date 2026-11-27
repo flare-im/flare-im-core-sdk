@@ -188,7 +188,8 @@
     {
       "names": [
         "status",
-        "sync_state_changed"
+        "sync_state_changed",
+        "server_clock"
       ],
       "type": "connection"
     },
@@ -6064,11 +6065,12 @@
           ]
         },
         {
-          "description": "Connection event name: the one status event, and the coarse sync state hint.",
+          "description": "Connection event name: the one status event, the coarse sync state hint, and the server clock estimate (a ServerClockResponse, sent when first estimated or changed by a second or more).",
           "name": "ConnectionEventName",
           "values": [
             "status",
-            "sync_state_changed"
+            "sync_state_changed",
+            "server_clock"
           ]
         },
         {

@@ -4,6 +4,7 @@ package com.flare.im.model.event
 object EventCode {
     const val CONNECTION_SYNC_STATE_CHANGED: Int = 1005
     const val CONNECTION_STATUS: Int = 1010
+    const val CONNECTION_SERVER_CLOCK: Int = 1011
     const val MESSAGE_RECEIVED: Int = 2001
     const val MESSAGE_RECEIVED_BATCH: Int = 2002
     const val MESSAGE_SEND_ACK: Int = 2003

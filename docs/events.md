@@ -60,7 +60,7 @@ Method return values remain the primary success/failure contract for commands su
 
 | Domain | Names |
 |--------|-------|
-| `connection` | `status`, `sync_state_changed` |
+| `connection` | `status`, `sync_state_changed`, `server_clock` |
 | `conversation` | `synced`, `created`, `updated`, `unread_count_changed`, `deleted` |
 | `extension` | `event` |
 | `lifecycle` | `initializing`, `initialized`, `init_failed`, `login_succeeded`, `login_failed`, `logged_out`, `disposed` |

@@ -34,6 +34,7 @@ import {
   ReactionChangedEvent,
   ReadReceiptEvent,
   SdkErrorPayload,
+  ServerClockResponse,
   SyncEvent,
   SyncEventName,
   TypingAggregateEvent,
@@ -47,6 +48,7 @@ import { FlareSdkException } from '../../bridge/flareSdkException';
 
 const EVENT_CODE_CONNECTION_SYNC_STATE_CHANGED = 1005;
 const EVENT_CODE_CONNECTION_STATUS = 1010;
+const EVENT_CODE_CONNECTION_SERVER_CLOCK = 1011;
 const EVENT_CODE_MESSAGE_RECEIVED = 2001;
 const EVENT_CODE_MESSAGE_RECEIVED_BATCH = 2002;
 const EVENT_CODE_MESSAGE_SEND_ACK = 2003;
@@ -96,6 +98,7 @@ const EVENT_CODE_PLUGIN_BUNDLE_EVENT = 7004;
 const WEB_EVENT_TYPE_BY_CHANNEL: Record<string, number> = {
   "im://sync_state_changed": EVENT_CODE_CONNECTION_SYNC_STATE_CHANGED,
   "connection://status": EVENT_CODE_CONNECTION_STATUS,
+  "connection://server_clock": EVENT_CODE_CONNECTION_SERVER_CLOCK,
   "im://message": EVENT_CODE_MESSAGE_RECEIVED,
   "im://message_batch": EVENT_CODE_MESSAGE_RECEIVED_BATCH,
   "im://send_ack": EVENT_CODE_MESSAGE_SEND_ACK,
@@ -281,6 +284,11 @@ function connectionStatusEvent(payload: unknown): ConnectionStatus & Record<stri
 function connectionSyncStateEvent(payload: unknown): ConnectionSyncStateEvent & Record<string, unknown> {
   const record = eventPayloadRecord(payload);
   return { type: 'connection', event: ConnectionEventName.SyncStateChanged, state: requiredString(record.state, 'state') };
+}
+
+function connectionServerClockEvent(payload: unknown): ServerClockResponse & Record<string, unknown> {
+  const record = eventPayloadRecord(payload);
+  return { type: 'connection', event: ConnectionEventName.ServerClock, offsetMs: requiredNumber(record.offsetMs, 'offsetMs'), estimated: requiredBoolean(record.estimated, 'estimated') };
 }
 
 /** The event's own payload without the `type` / `event` routing keys the decoder adds. */
@@ -527,6 +535,7 @@ export function nativeEventFromCode(eventType: number, payload: unknown): unknow
   switch (eventType) {
     case EVENT_CODE_CONNECTION_SYNC_STATE_CHANGED: return connectionSyncStateEvent(payload);
     case EVENT_CODE_CONNECTION_STATUS: return connectionStatusEvent(payload);
+    case EVENT_CODE_CONNECTION_SERVER_CLOCK: return connectionServerClockEvent(payload);
     case EVENT_CODE_MESSAGE_RECEIVED: return messageReceivedEvent(payload);
     case EVENT_CODE_MESSAGE_RECEIVED_BATCH: return messageReceivedBatchEvent(payload);
     case EVENT_CODE_MESSAGE_SEND_ACK: return messageSendAckEvent(payload);

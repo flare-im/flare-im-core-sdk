@@ -1574,7 +1574,7 @@ Typed SDK event and notification models for cross-platform subscriptions.
 
 - `LifecycleEventName`: Client SDK lifecycle notification name. Values: `initializing`, `initialized`, `init_failed`, `login_succeeded`, `login_failed`, `logged_out`, `disposed`
 
-- `ConnectionEventName`: Connection event name: the one status event, and the coarse sync state hint. Values: `status`, `sync_state_changed`
+- `ConnectionEventName`: Connection event name: the one status event, the coarse sync state hint, and the server clock estimate (a ServerClockResponse, sent when first estimated or changed by a second or more). Values: `status`, `sync_state_changed`, `server_clock`
 
 - `MessageEventName`: Message event notification name. Values: `received`, `received_batch`, `send_ack`, `send_failed`, `recalled`, `typing`, `typing_aggregate`, `edited`, `reaction_changed`, `deleted`, `read_receipt`, `burn_scheduled`, `burned`, `hard_deleted`, `pinned`, `unpinned`, `marked`, `unmarked`, `retention_scheduled`, `retention_expired`, `retention_purged`, `presence_changed`, `custom`, `plugin_state_changed`, `read_summaries_changed`
 

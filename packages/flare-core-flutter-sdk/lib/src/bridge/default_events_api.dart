@@ -70,6 +70,8 @@ final class DefaultEventsApi implements EventsApi {
         _emit(connectionStatusFromJson(eventPayload));
       case EventCode.connectionSyncStateChanged:
         _emit(connectionSyncStateEventFromJson(eventPayload));
+      case EventCode.connectionServerClock:
+        _emit(serverClockResponseFromJson(eventPayload));
 
 
       case EventCode.messageSendAck:
