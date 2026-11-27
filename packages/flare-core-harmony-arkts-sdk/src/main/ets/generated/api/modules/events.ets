@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { ConnectionStatus, ConversationEvent, ExtensionEvent, LifecycleEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
+import { ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, ExtensionEvent, LifecycleEvent, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
 import { EventCallback, EventSubscription, FlareImEventListener, MessageSendCallback } from '../../listener';
 
 /** Typed SDK event stream. */
@@ -18,6 +18,8 @@ export interface EventsApi {
   onLoggedOut(listener: EventCallback<LifecycleEvent>): EventSubscription;
   onDisposed(listener: EventCallback<LifecycleEvent>): EventSubscription;
   onConnectionStatusChanged(listener: EventCallback<ConnectionStatus>): EventSubscription;
+  onConnectionSyncStateChanged(listener: EventCallback<ConnectionSyncStateEvent>): EventSubscription;
+  onServerClockChanged(listener: EventCallback<ServerClockResponse>): EventSubscription;
   onMessageReceived(listener: EventCallback<MessageReceivedEvent>): EventSubscription;
   onMessageReceivedBatch(listener: EventCallback<MessageReceivedBatchEvent>): EventSubscription;
   onMessageSendAck(listener: EventCallback<MessageSendAckEvent>): EventSubscription;
@@ -29,12 +31,20 @@ export interface EventsApi {
   onMessageReactionChanged(listener: EventCallback<ReactionChangedEvent>): EventSubscription;
   onInputStatusChanged(listener: EventCallback<TypingEvent>): EventSubscription;
   onTypingAggregateChanged(listener: EventCallback<TypingAggregateEvent>): EventSubscription;
-  onMessageBurned(listener: EventCallback<MessageMutationEvent>): EventSubscription;
+  onMessageRetentionScheduled(listener: EventCallback<MessageMutationEvent>): EventSubscription;
+  onMessageRetentionExpired(listener: EventCallback<MessageMutationEvent>): EventSubscription;
+  onMessageRetentionPurged(listener: EventCallback<MessageMutationEvent>): EventSubscription;
   onMessagePinned(listener: EventCallback<MessageMutationEvent>): EventSubscription;
   onMessageUnpinned(listener: EventCallback<MessageMutationEvent>): EventSubscription;
+  onMessageMarked(listener: EventCallback<MessageMutationEvent>): EventSubscription;
+  onMessageUnmarked(listener: EventCallback<MessageMutationEvent>): EventSubscription;
   onMessagePluginStateChanged(listener: EventCallback<MessageMutationEvent>): EventSubscription;
+  onMessageReadSummariesChanged(listener: EventCallback<ReadSummariesChangedEvent>): EventSubscription;
+  onPresenceChanged(listener: EventCallback<PresenceChangedEvent>): EventSubscription;
+  onMessageCustomEvent(listener: EventCallback<MessageCustomEvent>): EventSubscription;
   onViewUpdated(listener: EventCallback<ViewUpdate>): EventSubscription;
   onNewConversation(listener: EventCallback<ConversationEvent>): EventSubscription;
+  onConversationsSynced(listener: EventCallback<ConversationEvent>): EventSubscription;
   onConversationChanged(listener: EventCallback<ConversationEvent>): EventSubscription;
   onTotalUnreadMessageCountChanged(listener: EventCallback<ConversationEvent>): EventSubscription;
   onConversationDeleted(listener: EventCallback<ConversationEvent>): EventSubscription;
@@ -42,6 +52,10 @@ export interface EventsApi {
   onSyncServerFinish(listener: EventCallback<SyncEvent>): EventSubscription;
   onSyncServerFailed(listener: EventCallback<SyncEvent>): EventSubscription;
   onSyncProgress(listener: EventCallback<ProgressEvent>): EventSubscription;
+  onSyncTaskCompleted(listener: EventCallback<SyncEvent>): EventSubscription;
+  onSyncStateChanged(listener: EventCallback<SyncEvent>): EventSubscription;
+  onSyncResyncNeeded(listener: EventCallback<SyncEvent>): EventSubscription;
+  onSyncReadiness(listener: EventCallback<SyncEvent>): EventSubscription;
   onUploadProgress(listener: EventCallback<ProgressEvent>): EventSubscription;
   onDownloadProgress(listener: EventCallback<ProgressEvent>): EventSubscription;
   onPluginRealtime(listener: EventCallback<PluginRealtimeEvent>): EventSubscription;
@@ -49,6 +63,7 @@ export interface EventsApi {
   onPluginCapabilityRequest(listener: EventCallback<PluginCapabilityRequestEvent>): EventSubscription;
   onPluginBundleEvent(listener: EventCallback<PluginBundleEvent>): EventSubscription;
   onExtensionEvent(listener: EventCallback<ExtensionEvent>): EventSubscription;
+  onNotificationReceived(listener: EventCallback<NotificationReceivedEvent>): EventSubscription;
   onNotificationPresent(listener: EventCallback<NotificationPresentation>): EventSubscription;
   onNotificationClear(listener: EventCallback<NotificationClearEvent>): EventSubscription;
   onNotificationBadge(listener: EventCallback<NotificationBadgeEvent>): EventSubscription;

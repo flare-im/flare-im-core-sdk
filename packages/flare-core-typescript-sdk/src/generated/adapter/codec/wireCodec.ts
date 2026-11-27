@@ -103,6 +103,7 @@ import {
   MessageByKeyResponse,
   MessageContent,
   MessageContentType,
+  MessageCustomEvent,
   MessageEventName,
   MessageKey,
   MessageLocalState,
@@ -135,6 +136,7 @@ import {
   NotificationEventName,
   NotificationPresentation,
   NotificationPreview,
+  NotificationReceivedEvent,
   NotificationTapResult,
   OpenConversationListViewRequest,
   OpenConversationTimelineRequest,
@@ -158,6 +160,7 @@ import {
   ReactionChangedEvent,
   ReactionEntry,
   ReadReceiptEvent,
+  ReadSummariesChangedEvent,
   RemoteMessageOutcome,
   ResolveNotificationTapRequest,
   RichDocV2Normalized,
@@ -1466,6 +1469,12 @@ export function messageReceivedBatchEventToMap(request: MessageReceivedBatchEven
   };
 }
 
+export function notificationReceivedEventToMap(request: NotificationReceivedEvent): Record<string, unknown> {
+  return {
+  message: messageToMap(request.message),
+  };
+}
+
 export function messageSendAckEventToMap(request: MessageSendAckEvent): Record<string, unknown> {
   return {
   ack: sendMessageResponseToMap(request.ack),
@@ -1488,6 +1497,7 @@ export function messageMutationEventToMap(request: MessageMutationEvent): Record
   ...(request.serverMsgId !== undefined ? { serverMsgId: request.serverMsgId } : {}),
   ...(request.userId !== undefined ? { userId: request.userId } : {}),
   ...(request.reason !== undefined ? { reason: request.reason } : {}),
+  ...(request.version !== undefined ? { version: request.version } : {}),
   };
 }
 
@@ -1544,6 +1554,24 @@ export function presenceChangedEventToMap(request: PresenceChangedEvent): Record
   };
 }
 
+export function messageCustomEventToMap(request: MessageCustomEvent): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  namespace: request.namespace,
+  name: request.name,
+  ...(request.version !== undefined ? { version: request.version } : {}),
+  payload: request.payload,
+  attributes: request.attributes,
+  };
+}
+
+export function readSummariesChangedEventToMap(request: ReadSummariesChangedEvent): Record<string, unknown> {
+  return {
+  conversationId: request.conversationId,
+  messageIds: request.messageIds,
+  };
+}
+
 export function progressEventToMap(request: ProgressEvent): Record<string, unknown> {
   return {
   name: request.name,
@@ -1568,6 +1596,7 @@ export function syncEventToMap(request: SyncEvent): Record<string, unknown> {
   ...(request.stage !== undefined ? { stage: request.stage } : {}),
   ...(request.progress !== undefined ? { progress: request.progress } : {}),
   ...(request.error !== undefined ? { error: sdkErrorPayloadToMap(request.error) } : {}),
+  ...(request.droppedEvents !== undefined ? { droppedEvents: request.droppedEvents } : {}),
   };
 }
 

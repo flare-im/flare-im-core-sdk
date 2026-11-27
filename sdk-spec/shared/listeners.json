@@ -57,6 +57,20 @@
       "description": "The connection status changed (connection://status). Replace the held status whole and hand it to the Kit ConnectionNotice unchanged."
     },
     {
+      "name": "onConnectionSyncStateChanged",
+      "kind": "connection",
+      "eventName": "sync_state_changed",
+      "payload": "ConnectionSyncStateEvent",
+      "description": "The coarse sync state hint of the connection changed (connection.sync_state_changed)."
+    },
+    {
+      "name": "onServerClockChanged",
+      "kind": "connection",
+      "eventName": "server_clock",
+      "payload": "ServerClockResponse",
+      "description": "The core estimated the server clock for the first time, or the estimate moved by a second or more (connection.server_clock). Use it instead of polling connection.get_server_clock."
+    },
+    {
       "name": "onMessageReceived",
       "kind": "message",
       "eventName": "received",
@@ -134,11 +148,25 @@
       "description": "Aggregated typing status changed for a large conversation."
     },
     {
-      "name": "onMessageBurned",
+      "name": "onMessageRetentionScheduled",
       "kind": "message",
-      "eventName": "burned",
+      "eventName": "retention_scheduled",
       "payload": "MessageMutationEvent",
-      "description": "A burn-after-read message was burned."
+      "description": "A retention (burn-after-read) countdown started for a message."
+    },
+    {
+      "name": "onMessageRetentionExpired",
+      "kind": "message",
+      "eventName": "retention_expired",
+      "payload": "MessageMutationEvent",
+      "description": "A retention countdown ran out: hide the message."
+    },
+    {
+      "name": "onMessageRetentionPurged",
+      "kind": "message",
+      "eventName": "retention_purged",
+      "payload": "MessageMutationEvent",
+      "description": "A retained message was purged from the device."
     },
     {
       "name": "onMessagePinned",
@@ -155,11 +183,46 @@
       "description": "A message was unpinned."
     },
     {
+      "name": "onMessageMarked",
+      "kind": "message",
+      "eventName": "marked",
+      "payload": "MessageMutationEvent",
+      "description": "A user marked a message."
+    },
+    {
+      "name": "onMessageUnmarked",
+      "kind": "message",
+      "eventName": "unmarked",
+      "payload": "MessageMutationEvent",
+      "description": "A user removed a mark from a message."
+    },
+    {
       "name": "onMessagePluginStateChanged",
       "kind": "message",
       "eventName": "plugin_state_changed",
       "payload": "MessageMutationEvent",
       "description": "Plugin card state on a local message changed: the shared layer Core publishes for the card's entity (events, sync, the caller's own result) or the viewer's local layer. Re-present that message with its messageId; version is the local layer's when that changed, the shared layer's otherwise."
+    },
+    {
+      "name": "onMessageReadSummariesChanged",
+      "kind": "message",
+      "eventName": "read_summaries_changed",
+      "payload": "ReadSummariesChangedEvent",
+      "description": "Read summaries of your own messages in a group changed; reread those messages if you read the message list yourself."
+    },
+    {
+      "name": "onPresenceChanged",
+      "kind": "message",
+      "eventName": "presence_changed",
+      "payload": "PresenceChangedEvent",
+      "description": "A presence hint arrived (message.presence_changed); display is the core projection to show."
+    },
+    {
+      "name": "onMessageCustomEvent",
+      "kind": "message",
+      "eventName": "custom",
+      "payload": "MessageCustomEvent",
+      "description": "A custom domain event arrived in a conversation (message.custom)."
     },
     {
       "name": "onViewUpdated",
@@ -174,6 +237,13 @@
       "eventName": "created",
       "payload": "ConversationEvent",
       "description": "A new conversation was created or discovered."
+    },
+    {
+      "name": "onConversationsSynced",
+      "kind": "conversation",
+      "eventName": "synced",
+      "payload": "ConversationEvent",
+      "description": "The conversation list finished a sync; conversationIds lists the conversations it brought."
     },
     {
       "name": "onConversationChanged",
@@ -225,6 +295,34 @@
       "description": "Server sync progress changed."
     },
     {
+      "name": "onSyncTaskCompleted",
+      "kind": "sync",
+      "eventName": "task_completed",
+      "payload": "SyncEvent",
+      "description": "One task of a sync run completed."
+    },
+    {
+      "name": "onSyncStateChanged",
+      "kind": "sync",
+      "eventName": "state_changed",
+      "payload": "SyncEvent",
+      "description": "The state of a sync run changed."
+    },
+    {
+      "name": "onSyncResyncNeeded",
+      "kind": "sync",
+      "eventName": "resync_needed",
+      "payload": "SyncEvent",
+      "description": "Events were dropped (droppedEvents) and the scope must be read again from the source."
+    },
+    {
+      "name": "onSyncReadiness",
+      "kind": "sync",
+      "eventName": "readiness",
+      "payload": "SyncEvent",
+      "description": "A sync run reached a readiness stage (LocalReady, ForegroundFresh, Converged or Degraded)."
+    },
+    {
       "name": "onUploadProgress",
       "kind": "media",
       "eventName": "upload_progress",
@@ -272,6 +370,13 @@
       "eventName": "event",
       "payload": "ExtensionEvent",
       "description": "An extension published an event on the core event stream (extension.event, e.g. source update, eventType update.state): every one whose payload is a JSON object, in the order the core published them. Filter by source and eventType; unsubscribe the returned subscription when done."
+    },
+    {
+      "name": "onNotificationReceived",
+      "kind": "notification",
+      "eventName": "received",
+      "payload": "NotificationReceivedEvent",
+      "description": "A message arrived that belongs on the notification surface rather than in the chat timeline."
     },
     {
       "name": "onNotificationPresent",

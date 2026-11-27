@@ -26,4 +26,6 @@ export interface SyncEvent {
   progress?: number;
   /** wire: `error`. Failure details for failed sync events. */
   error?: SdkErrorPayload;
+  /** wire: `droppedEvents`. Events dropped before this resync_needed. */
+  droppedEvents?: number;
 }

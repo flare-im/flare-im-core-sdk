@@ -12,4 +12,12 @@ abstract class SyncEventListener {
   void onSyncServerFailed(SyncEvent event) {}
   /// Server sync progress changed.
   void onSyncProgress(ProgressEvent event) {}
+  /// One task of a sync run completed.
+  void onSyncTaskCompleted(SyncEvent event) {}
+  /// The state of a sync run changed.
+  void onSyncStateChanged(SyncEvent event) {}
+  /// Events were dropped (droppedEvents) and the scope must be read again from the source.
+  void onSyncResyncNeeded(SyncEvent event) {}
+  /// A sync run reached a readiness stage (LocalReady, ForegroundFresh, Converged or Degraded).
+  void onSyncReadiness(SyncEvent event) {}
 }

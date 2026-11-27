@@ -27,6 +27,8 @@ import com.flare.im.model.response.*
 interface ConversationEventListener {
     /** A new conversation was created or discovered. */
     fun onNewConversation(event: ConversationEvent) {}
+    /** The conversation list finished a sync; conversationIds lists the conversations it brought. */
+    fun onConversationsSynced(event: ConversationEvent) {}
     /** Important conversation fields changed. */
     fun onConversationChanged(event: ConversationEvent) {}
     /** The total unread message count changed. */

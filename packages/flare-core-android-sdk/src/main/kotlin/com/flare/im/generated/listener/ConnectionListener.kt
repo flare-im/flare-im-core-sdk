@@ -27,4 +27,8 @@ import com.flare.im.model.response.*
 interface ConnectionEventListener {
     /** The connection status changed (connection://status). Replace the held status whole and hand it to the Kit ConnectionNotice unchanged. */
     fun onConnectionStatusChanged(event: ConnectionStatus) {}
+    /** The coarse sync state hint of the connection changed (connection.sync_state_changed). */
+    fun onConnectionSyncStateChanged(event: ConnectionSyncStateEvent) {}
+    /** The core estimated the server clock for the first time, or the estimate moved by a second or more (connection.server_clock). Use it instead of polling connection.get_server_clock. */
+    fun onServerClockChanged(event: ServerClockResponse) {}
 }

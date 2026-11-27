@@ -26,6 +26,8 @@ final class SyncEvent {
   final int? progress;
   /// wire: `error`. Failure details for failed sync events.
   final SdkErrorPayload? error;
+  /// wire: `droppedEvents`. Events dropped before this resync_needed.
+  final int? droppedEvents;
 
   const SyncEvent({
     required this.name,
@@ -39,5 +41,6 @@ final class SyncEvent {
     this.stage,
     this.progress,
     this.error,
+    this.droppedEvents,
   });
 }

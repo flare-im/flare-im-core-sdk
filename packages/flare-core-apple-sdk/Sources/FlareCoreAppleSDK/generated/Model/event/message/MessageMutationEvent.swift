@@ -15,13 +15,16 @@ public struct MessageMutationEvent: Codable, Sendable {
     public let userId: String?
     /// wire: `reason`. Mutation reason when available.
     public let reason: String?
+    /// wire: `version`. Plugin state version written to the message (plugin_state_changed only).
+    public let version: UInt64?
 
-    public init(name: MessageEventName, conversationId: String = "", messageId: String? = nil, serverMsgId: String? = nil, userId: String? = nil, reason: String? = nil) {
+    public init(name: MessageEventName, conversationId: String = "", messageId: String? = nil, serverMsgId: String? = nil, userId: String? = nil, reason: String? = nil, version: UInt64? = nil) {
         self.name = name
         self.conversationId = conversationId
         self.messageId = messageId
         self.serverMsgId = serverMsgId
         self.userId = userId
         self.reason = reason
+        self.version = version
     }
 }

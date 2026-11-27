@@ -7,6 +7,8 @@ import flare_core_harmony_cangjie_sdk.model.*
 public interface ConversationEventListener {
     // A new conversation was created or discovered.
     func onNewConversation(event: ConversationEvent): Unit
+    // The conversation list finished a sync; conversationIds lists the conversations it brought.
+    func onConversationsSynced(event: ConversationEvent): Unit
     // Important conversation fields changed.
     func onConversationChanged(event: ConversationEvent): Unit
     // The total unread message count changed.

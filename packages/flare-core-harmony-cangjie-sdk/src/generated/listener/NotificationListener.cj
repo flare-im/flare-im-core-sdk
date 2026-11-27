@@ -5,6 +5,8 @@ import flare_core_harmony_cangjie_sdk.model.*
 // GENERATED. Do not edit by hand.
 // Notification listener callbacks.
 public interface NotificationEventListener {
+    // A message arrived that belongs on the notification surface rather than in the chat timeline.
+    func onNotificationReceived(event: NotificationReceivedEvent): Unit
     // Show a notification, or replace the one with the same collapseId: an in-app banner (surface inApp) while the app is in the foreground, a system notification (surface system) while it is in the background and the platform presents alerts itself. Title and body are rendered in the app's language; sound says whether to play one.
     func onNotificationPresent(event: NotificationPresentation): Unit
     // Remove the notifications with these collapse ids (their conversations were read or deleted), or every notification of the app when all is true (the session ended).

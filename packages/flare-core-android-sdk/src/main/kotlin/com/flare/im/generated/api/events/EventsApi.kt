@@ -45,6 +45,8 @@ interface EventsApi {
     fun onLoggedOut(listener: EventCallback<LifecycleEvent>): EventSubscription
     fun onDisposed(listener: EventCallback<LifecycleEvent>): EventSubscription
     fun onConnectionStatusChanged(listener: EventCallback<ConnectionStatus>): EventSubscription
+    fun onConnectionSyncStateChanged(listener: EventCallback<ConnectionSyncStateEvent>): EventSubscription
+    fun onServerClockChanged(listener: EventCallback<ServerClockResponse>): EventSubscription
     fun onMessageReceived(listener: EventCallback<MessageReceivedEvent>): EventSubscription
     fun onMessageReceivedBatch(listener: EventCallback<MessageReceivedBatchEvent>): EventSubscription
     fun onMessageSendAck(listener: EventCallback<MessageSendAckEvent>): EventSubscription
@@ -56,12 +58,20 @@ interface EventsApi {
     fun onMessageReactionChanged(listener: EventCallback<ReactionChangedEvent>): EventSubscription
     fun onInputStatusChanged(listener: EventCallback<TypingEvent>): EventSubscription
     fun onTypingAggregateChanged(listener: EventCallback<TypingAggregateEvent>): EventSubscription
-    fun onMessageBurned(listener: EventCallback<MessageMutationEvent>): EventSubscription
+    fun onMessageRetentionScheduled(listener: EventCallback<MessageMutationEvent>): EventSubscription
+    fun onMessageRetentionExpired(listener: EventCallback<MessageMutationEvent>): EventSubscription
+    fun onMessageRetentionPurged(listener: EventCallback<MessageMutationEvent>): EventSubscription
     fun onMessagePinned(listener: EventCallback<MessageMutationEvent>): EventSubscription
     fun onMessageUnpinned(listener: EventCallback<MessageMutationEvent>): EventSubscription
+    fun onMessageMarked(listener: EventCallback<MessageMutationEvent>): EventSubscription
+    fun onMessageUnmarked(listener: EventCallback<MessageMutationEvent>): EventSubscription
     fun onMessagePluginStateChanged(listener: EventCallback<MessageMutationEvent>): EventSubscription
+    fun onMessageReadSummariesChanged(listener: EventCallback<ReadSummariesChangedEvent>): EventSubscription
+    fun onPresenceChanged(listener: EventCallback<PresenceChangedEvent>): EventSubscription
+    fun onMessageCustomEvent(listener: EventCallback<MessageCustomEvent>): EventSubscription
     fun onViewUpdated(listener: EventCallback<ViewUpdate>): EventSubscription
     fun onNewConversation(listener: EventCallback<ConversationEvent>): EventSubscription
+    fun onConversationsSynced(listener: EventCallback<ConversationEvent>): EventSubscription
     fun onConversationChanged(listener: EventCallback<ConversationEvent>): EventSubscription
     fun onTotalUnreadMessageCountChanged(listener: EventCallback<ConversationEvent>): EventSubscription
     fun onConversationDeleted(listener: EventCallback<ConversationEvent>): EventSubscription
@@ -69,6 +79,10 @@ interface EventsApi {
     fun onSyncServerFinish(listener: EventCallback<SyncEvent>): EventSubscription
     fun onSyncServerFailed(listener: EventCallback<SyncEvent>): EventSubscription
     fun onSyncProgress(listener: EventCallback<ProgressEvent>): EventSubscription
+    fun onSyncTaskCompleted(listener: EventCallback<SyncEvent>): EventSubscription
+    fun onSyncStateChanged(listener: EventCallback<SyncEvent>): EventSubscription
+    fun onSyncResyncNeeded(listener: EventCallback<SyncEvent>): EventSubscription
+    fun onSyncReadiness(listener: EventCallback<SyncEvent>): EventSubscription
     fun onUploadProgress(listener: EventCallback<ProgressEvent>): EventSubscription
     fun onDownloadProgress(listener: EventCallback<ProgressEvent>): EventSubscription
     fun onPluginRealtime(listener: EventCallback<PluginRealtimeEvent>): EventSubscription
@@ -76,6 +90,7 @@ interface EventsApi {
     fun onPluginCapabilityRequest(listener: EventCallback<PluginCapabilityRequestEvent>): EventSubscription
     fun onPluginBundleEvent(listener: EventCallback<PluginBundleEvent>): EventSubscription
     fun onExtensionEvent(listener: EventCallback<ExtensionEvent>): EventSubscription
+    fun onNotificationReceived(listener: EventCallback<NotificationReceivedEvent>): EventSubscription
     fun onNotificationPresent(listener: EventCallback<NotificationPresentation>): EventSubscription
     fun onNotificationClear(listener: EventCallback<NotificationClearEvent>): EventSubscription
     fun onNotificationBadge(listener: EventCallback<NotificationBadgeEvent>): EventSubscription

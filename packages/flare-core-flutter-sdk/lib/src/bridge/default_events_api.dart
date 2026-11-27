@@ -217,7 +217,47 @@ final class DefaultEventsApi implements EventsApi {
       case EventCode.syncTaskCompleted:
       case EventCode.syncStateChanged:
       case EventCode.syncResyncNeeded:
+      case EventCode.syncReadiness:
         _emit(syncEventFromCode(eventType, eventPayload));
+      case EventCode.messagePresenceChanged:
+        final display = _optionalEventString(eventPayload['display'], 'display');
+        _emit(PresenceChangedEvent(
+          conversationId: _optionalEventString(
+              eventPayload['conversationId'], 'conversationId'),
+          userId: _requiredEventString(eventPayload['userId'], 'userId'),
+          status: _requiredEventString(eventPayload['status'], 'status'),
+          display: display == null
+              ? null
+              : PresenceDisplay.values.firstWhere(
+                  (value) => value.name == display,
+                  orElse: () => _invalidEventField(
+                      'display', 'online, busy, away or offline'),
+                ),
+          extra: _optionalEventStringMap(eventPayload['extra'], 'extra'),
+        ));
+      case EventCode.messageCustom:
+        final body = eventPayload['payload'];
+        if (body is! String) _invalidEventField('payload', 'base64 string');
+        _emit(MessageCustomEvent(
+          conversationId: _requiredEventString(
+              eventPayload['conversationId'], 'conversationId'),
+          namespace:
+              _requiredEventString(eventPayload['namespace'], 'namespace'),
+          name: _requiredEventString(eventPayload['name'], 'name'),
+          version: _optionalEventString(eventPayload['version'], 'version'),
+          payload: body,
+          attributes: _optionalEventStringMap(
+              eventPayload['attributes'], 'attributes'),
+        ));
+      case EventCode.messageReadSummariesChanged:
+        _emit(ReadSummariesChangedEvent(
+          conversationId: _requiredEventString(
+              eventPayload['conversationId'], 'conversationId'),
+          messageIds: _requiredEventStringList(
+              eventPayload['messageIds'], 'messageIds'),
+        ));
+      case EventCode.notificationReceived:
+        _emit(NotificationReceivedEvent(message: messageFromJson(eventPayload)));
       case EventCode.pluginRealtime:
         _emit(PluginRealtimeEvent(
           pluginId: _requiredEventString(eventPayload['pluginId'], 'pluginId'),
@@ -301,139 +341,118 @@ final class DefaultEventsApi implements EventsApi {
 
   @override
   EventSubscription onInitializing(EventCallback<LifecycleEvent> listener) =>
-      _addWhere(
-          listener, (event) => event.name == LifecycleEventName.initializing);
+      _addWhere(listener, (event) => event.name == LifecycleEventName.initializing);
   @override
   EventSubscription onInitialized(EventCallback<LifecycleEvent> listener) =>
-      _addWhere(
-          listener, (event) => event.name == LifecycleEventName.initialized);
+      _addWhere(listener, (event) => event.name == LifecycleEventName.initialized);
   @override
   EventSubscription onInitFailed(EventCallback<LifecycleEvent> listener) =>
-      _addWhere(
-          listener, (event) => event.name == LifecycleEventName.initFailed);
+      _addWhere(listener, (event) => event.name == LifecycleEventName.initFailed);
   @override
   EventSubscription onLoginSucceeded(EventCallback<LifecycleEvent> listener) =>
-      _addWhere(
-          listener, (event) => event.name == LifecycleEventName.loginSucceeded);
+      _addWhere(listener, (event) => event.name == LifecycleEventName.loginSucceeded);
   @override
   EventSubscription onLoginFailed(EventCallback<LifecycleEvent> listener) =>
-      _addWhere(
-          listener, (event) => event.name == LifecycleEventName.loginFailed);
+      _addWhere(listener, (event) => event.name == LifecycleEventName.loginFailed);
   @override
   EventSubscription onLoggedOut(EventCallback<LifecycleEvent> listener) =>
-      _addWhere(
-          listener, (event) => event.name == LifecycleEventName.loggedOut);
+      _addWhere(listener, (event) => event.name == LifecycleEventName.loggedOut);
   @override
   EventSubscription onDisposed(EventCallback<LifecycleEvent> listener) =>
       _addWhere(listener, (event) => event.name == LifecycleEventName.disposed);
   @override
-  EventSubscription onConnectionStatusChanged(
-    EventCallback<ConnectionStatus> listener,
-  ) =>
+  EventSubscription onConnectionStatusChanged(EventCallback<ConnectionStatus> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onMessageReceived(
-    EventCallback<MessageReceivedEvent> listener,
-  ) =>
+  EventSubscription onConnectionSyncStateChanged(EventCallback<ConnectionSyncStateEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onMessageReceivedBatch(
-    EventCallback<MessageReceivedBatchEvent> listener,
-  ) =>
+  EventSubscription onServerClockChanged(EventCallback<ServerClockResponse> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onMessageSendAck(
-    EventCallback<MessageSendAckEvent> listener,
-  ) =>
+  EventSubscription onMessageReceived(EventCallback<MessageReceivedEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onMessageSendFailed(
-    EventCallback<MessageSendFailedEvent> listener,
-  ) =>
+  EventSubscription onMessageReceivedBatch(EventCallback<MessageReceivedBatchEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onMessageRecalled(
-    EventCallback<MessageMutationEvent> listener,
-  ) =>
+  EventSubscription onMessageSendAck(EventCallback<MessageSendAckEvent> listener) =>
+      _addTyped(listener);
+  @override
+  EventSubscription onMessageSendFailed(EventCallback<MessageSendFailedEvent> listener) =>
+      _addTyped(listener);
+  @override
+  EventSubscription onMessageRecalled(EventCallback<MessageMutationEvent> listener) =>
       _addWhere(listener, (event) => event.name == MessageEventName.recalled);
   @override
-  EventSubscription onMessageEdited(
-    EventCallback<MessageMutationEvent> listener,
-  ) =>
+  EventSubscription onMessageEdited(EventCallback<MessageMutationEvent> listener) =>
       _addWhere(listener, (event) => event.name == MessageEventName.edited);
   @override
-  EventSubscription onMessageDeleted(
-    EventCallback<MessageMutationEvent> listener,
-  ) =>
+  EventSubscription onMessageDeleted(EventCallback<MessageMutationEvent> listener) =>
       _addWhere(listener, (event) => event.name == MessageEventName.deleted);
   @override
-  EventSubscription onMessageReadReceipt(
-    EventCallback<ReadReceiptEvent> listener,
-  ) =>
+  EventSubscription onMessageReadReceipt(EventCallback<ReadReceiptEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onMessageReactionChanged(
-    EventCallback<ReactionChangedEvent> listener,
-  ) =>
+  EventSubscription onMessageReactionChanged(EventCallback<ReactionChangedEvent> listener) =>
       _addTyped(listener);
   @override
   EventSubscription onInputStatusChanged(EventCallback<TypingEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onTypingAggregateChanged(
-    EventCallback<TypingAggregateEvent> listener,
-  ) =>
+  EventSubscription onTypingAggregateChanged(EventCallback<TypingAggregateEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onMessageBurned(
-    EventCallback<MessageMutationEvent> listener,
-  ) =>
-      _addWhere(listener, (event) => event.name == MessageEventName.burned);
+  EventSubscription onMessageRetentionScheduled(EventCallback<MessageMutationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == MessageEventName.retentionScheduled);
   @override
-  EventSubscription onMessagePinned(
-    EventCallback<MessageMutationEvent> listener,
-  ) =>
+  EventSubscription onMessageRetentionExpired(EventCallback<MessageMutationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == MessageEventName.retentionExpired);
+  @override
+  EventSubscription onMessageRetentionPurged(EventCallback<MessageMutationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == MessageEventName.retentionPurged);
+  @override
+  EventSubscription onMessagePinned(EventCallback<MessageMutationEvent> listener) =>
       _addWhere(listener, (event) => event.name == MessageEventName.pinned);
   @override
-  EventSubscription onMessageUnpinned(
-    EventCallback<MessageMutationEvent> listener,
-  ) =>
+  EventSubscription onMessageUnpinned(EventCallback<MessageMutationEvent> listener) =>
       _addWhere(listener, (event) => event.name == MessageEventName.unpinned);
   @override
-  EventSubscription onMessagePluginStateChanged(
-    EventCallback<MessageMutationEvent> listener,
-  ) =>
-      _addWhere(
-        listener,
-        (event) => event.name == MessageEventName.pluginStateChanged,
-      );
+  EventSubscription onMessageMarked(EventCallback<MessageMutationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == MessageEventName.marked);
+  @override
+  EventSubscription onMessageUnmarked(EventCallback<MessageMutationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == MessageEventName.unmarked);
+  @override
+  EventSubscription onMessagePluginStateChanged(EventCallback<MessageMutationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == MessageEventName.pluginStateChanged);
+  @override
+  EventSubscription onMessageReadSummariesChanged(EventCallback<ReadSummariesChangedEvent> listener) =>
+      _addTyped(listener);
+  @override
+  EventSubscription onPresenceChanged(EventCallback<PresenceChangedEvent> listener) =>
+      _addTyped(listener);
+  @override
+  EventSubscription onMessageCustomEvent(EventCallback<MessageCustomEvent> listener) =>
+      _addTyped(listener);
   @override
   EventSubscription onViewUpdated(EventCallback<ViewUpdate> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onNewConversation(
-    EventCallback<ConversationEvent> listener,
-  ) =>
-      _addWhere(
-          listener, (event) => event.name == ConversationEventName.created);
+  EventSubscription onNewConversation(EventCallback<ConversationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == ConversationEventName.created);
   @override
-  EventSubscription onConversationChanged(
-    EventCallback<ConversationEvent> listener,
-  ) =>
-      _addWhere(
-          listener, (event) => event.name == ConversationEventName.updated);
+  EventSubscription onConversationsSynced(EventCallback<ConversationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == ConversationEventName.synced);
   @override
-  EventSubscription onTotalUnreadMessageCountChanged(
-    EventCallback<ConversationEvent> listener,
-  ) =>
-      _addWhere(listener,
-          (event) => event.name == ConversationEventName.unreadCountChanged);
+  EventSubscription onConversationChanged(EventCallback<ConversationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == ConversationEventName.updated);
   @override
-  EventSubscription onConversationDeleted(
-    EventCallback<ConversationEvent> listener,
-  ) =>
-      _addWhere(
-          listener, (event) => event.name == ConversationEventName.deleted);
+  EventSubscription onTotalUnreadMessageCountChanged(EventCallback<ConversationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == ConversationEventName.unreadCountChanged);
+  @override
+  EventSubscription onConversationDeleted(EventCallback<ConversationEvent> listener) =>
+      _addWhere(listener, (event) => event.name == ConversationEventName.deleted);
   @override
   EventSubscription onSyncServerStart(EventCallback<SyncEvent> listener) =>
       _addWhere(listener, (event) => event.name == SyncEventName.started);
@@ -446,67 +465,53 @@ final class DefaultEventsApi implements EventsApi {
   @override
   EventSubscription onSyncProgress(EventCallback<ProgressEvent> listener) =>
       _add((Object event) {
-        if (event is ProgressEvent &&
-            event.name == ProgressEventName.syncProgress) {
-          listener(event);
-          return;
-        }
-        if (event is SyncEvent && event.name == SyncEventName.progress) {
-          listener(
-            ProgressEvent(
-              name: ProgressEventName.syncProgress,
-              operation: event.task ?? event.phase ?? 'sync',
-              current: event.progress ?? 0,
-              total: 100,
-            ),
-          );
-        }
+        final progress = _syncProgressOf(event);
+        if (progress != null) listener(progress);
       });
   @override
+  EventSubscription onSyncTaskCompleted(EventCallback<SyncEvent> listener) =>
+      _addWhere(listener, (event) => event.name == SyncEventName.taskCompleted);
+  @override
+  EventSubscription onSyncStateChanged(EventCallback<SyncEvent> listener) =>
+      _addWhere(listener, (event) => event.name == SyncEventName.stateChanged);
+  @override
+  EventSubscription onSyncResyncNeeded(EventCallback<SyncEvent> listener) =>
+      _addWhere(listener, (event) => event.name == SyncEventName.resyncNeeded);
+  @override
+  EventSubscription onSyncReadiness(EventCallback<SyncEvent> listener) =>
+      _addWhere(listener, (event) => event.name == SyncEventName.readiness);
+  @override
   EventSubscription onUploadProgress(EventCallback<ProgressEvent> listener) =>
-      _addWhere(
-          listener, (event) => event.name == ProgressEventName.uploadProgress);
+      _addWhere(listener, (event) => event.name == ProgressEventName.uploadProgress);
   @override
   EventSubscription onDownloadProgress(EventCallback<ProgressEvent> listener) =>
-      _addWhere(listener,
-          (event) => event.name == ProgressEventName.downloadProgress);
+      _addWhere(listener, (event) => event.name == ProgressEventName.downloadProgress);
   @override
-  EventSubscription onPluginRealtime(
-    EventCallback<PluginRealtimeEvent> listener,
-  ) =>
+  EventSubscription onPluginRealtime(EventCallback<PluginRealtimeEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onPluginCatalogChanged(
-    EventCallback<PluginCatalogChangedEvent> listener,
-  ) =>
+  EventSubscription onPluginCatalogChanged(EventCallback<PluginCatalogChangedEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onPluginCapabilityRequest(
-    EventCallback<PluginCapabilityRequestEvent> listener,
-  ) =>
+  EventSubscription onPluginCapabilityRequest(EventCallback<PluginCapabilityRequestEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onPluginBundleEvent(
-    EventCallback<PluginBundleEvent> listener,
-  ) =>
+  EventSubscription onPluginBundleEvent(EventCallback<PluginBundleEvent> listener) =>
       _addTyped(listener);
   @override
   EventSubscription onExtensionEvent(EventCallback<ExtensionEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onNotificationPresent(
-    EventCallback<NotificationPresentation> listener,
-  ) =>
+  EventSubscription onNotificationReceived(EventCallback<NotificationReceivedEvent> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onNotificationClear(
-    EventCallback<NotificationClearEvent> listener,
-  ) =>
+  EventSubscription onNotificationPresent(EventCallback<NotificationPresentation> listener) =>
       _addTyped(listener);
   @override
-  EventSubscription onNotificationBadge(
-    EventCallback<NotificationBadgeEvent> listener,
-  ) =>
+  EventSubscription onNotificationClear(EventCallback<NotificationClearEvent> listener) =>
+      _addTyped(listener);
+  @override
+  EventSubscription onNotificationBadge(EventCallback<NotificationBadgeEvent> listener) =>
       _addTyped(listener);
 
   EventSubscription _addTyped<T>(EventCallback<T> callback) {
@@ -566,149 +571,85 @@ final class _ListenerHandler {
 
   final FlareImEventListener listener;
 
+  // The object listener gets each event through the same match as its `on*`
+  // registration.
   void dispatch(Object event) {
-    switch (event) {
-      case LifecycleEvent():
-        _dispatchLifecycle(event);
-      case ConnectionStatus():
-        listener.onConnectionStatusChanged(event);
-      case MessageReceivedEvent():
-        listener.onMessageReceived(event);
-      case MessageReceivedBatchEvent():
-        listener.onMessageReceivedBatch(event);
-      case MessageSendAckEvent():
-        listener.onMessageSendAck(event);
-      case MessageSendFailedEvent():
-        listener.onMessageSendFailed(event);
-      case MessageMutationEvent():
-        _dispatchMessageMutation(event);
-      case ReadReceiptEvent():
-        listener.onMessageReadReceipt(event);
-      case ReactionChangedEvent():
-        listener.onMessageReactionChanged(event);
-      case TypingEvent():
-        listener.onInputStatusChanged(event);
-      case TypingAggregateEvent():
-        listener.onTypingAggregateChanged(event);
-      case ConversationEvent():
-        _dispatchConversation(event);
-      case ViewUpdate():
-        listener.onViewUpdated(event);
-      case SyncEvent():
-        switch (event.name) {
-          case SyncEventName.started:
-            listener.onSyncServerStart(event);
-          case SyncEventName.finished:
-            listener.onSyncServerFinish(event);
-          case SyncEventName.failed:
-            listener.onSyncServerFailed(event);
-          case SyncEventName.progress:
-            listener.onSyncProgress(
-              ProgressEvent(
-                name: ProgressEventName.syncProgress,
-                operation: event.task ?? event.phase ?? 'sync',
-                current: event.progress ?? 0,
-                total: 100,
-              ),
-            );
-          case SyncEventName.stateChanged:
-          case SyncEventName.taskCompleted:
-          case SyncEventName.resyncNeeded:
-          case SyncEventName.readiness:
-            break;
-        }
-      case ProgressEvent():
-        listener.onSyncProgress(event);
-      case PluginRealtimeEvent():
-        listener.onPluginRealtime(event);
-      case PluginCatalogChangedEvent():
-        listener.onPluginCatalogChanged(event);
-      case PluginCapabilityRequestEvent():
-        listener.onPluginCapabilityRequest(event);
-      case PluginBundleEvent():
-        listener.onPluginBundleEvent(event);
-      case ExtensionEvent():
-        listener.onExtensionEvent(event);
-      case NotificationPresentation():
-        listener.onNotificationPresent(event);
-      case NotificationClearEvent():
-        listener.onNotificationClear(event);
-      case NotificationBadgeEvent():
-        listener.onNotificationBadge(event);
-    }
+    if (event is LifecycleEvent && event.name == LifecycleEventName.initializing) return listener.onInitializing(event);
+    if (event is LifecycleEvent && event.name == LifecycleEventName.initialized) return listener.onInitialized(event);
+    if (event is LifecycleEvent && event.name == LifecycleEventName.initFailed) return listener.onInitFailed(event);
+    if (event is LifecycleEvent && event.name == LifecycleEventName.loginSucceeded) return listener.onLoginSucceeded(event);
+    if (event is LifecycleEvent && event.name == LifecycleEventName.loginFailed) return listener.onLoginFailed(event);
+    if (event is LifecycleEvent && event.name == LifecycleEventName.loggedOut) return listener.onLoggedOut(event);
+    if (event is LifecycleEvent && event.name == LifecycleEventName.disposed) return listener.onDisposed(event);
+    if (event is ConnectionStatus) return listener.onConnectionStatusChanged(event);
+    if (event is ConnectionSyncStateEvent) return listener.onConnectionSyncStateChanged(event);
+    if (event is ServerClockResponse) return listener.onServerClockChanged(event);
+    if (event is MessageReceivedEvent) return listener.onMessageReceived(event);
+    if (event is MessageReceivedBatchEvent) return listener.onMessageReceivedBatch(event);
+    if (event is MessageSendAckEvent) return listener.onMessageSendAck(event);
+    if (event is MessageSendFailedEvent) return listener.onMessageSendFailed(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.recalled) return listener.onMessageRecalled(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.edited) return listener.onMessageEdited(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.deleted) return listener.onMessageDeleted(event);
+    if (event is ReadReceiptEvent) return listener.onMessageReadReceipt(event);
+    if (event is ReactionChangedEvent) return listener.onMessageReactionChanged(event);
+    if (event is TypingEvent) return listener.onInputStatusChanged(event);
+    if (event is TypingAggregateEvent) return listener.onTypingAggregateChanged(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.retentionScheduled) return listener.onMessageRetentionScheduled(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.retentionExpired) return listener.onMessageRetentionExpired(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.retentionPurged) return listener.onMessageRetentionPurged(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.pinned) return listener.onMessagePinned(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.unpinned) return listener.onMessageUnpinned(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.marked) return listener.onMessageMarked(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.unmarked) return listener.onMessageUnmarked(event);
+    if (event is MessageMutationEvent && event.name == MessageEventName.pluginStateChanged) return listener.onMessagePluginStateChanged(event);
+    if (event is ReadSummariesChangedEvent) return listener.onMessageReadSummariesChanged(event);
+    if (event is PresenceChangedEvent) return listener.onPresenceChanged(event);
+    if (event is MessageCustomEvent) return listener.onMessageCustomEvent(event);
+    if (event is ViewUpdate) return listener.onViewUpdated(event);
+    if (event is ConversationEvent && event.name == ConversationEventName.created) return listener.onNewConversation(event);
+    if (event is ConversationEvent && event.name == ConversationEventName.synced) return listener.onConversationsSynced(event);
+    if (event is ConversationEvent && event.name == ConversationEventName.updated) return listener.onConversationChanged(event);
+    if (event is ConversationEvent && event.name == ConversationEventName.unreadCountChanged) return listener.onTotalUnreadMessageCountChanged(event);
+    if (event is ConversationEvent && event.name == ConversationEventName.deleted) return listener.onConversationDeleted(event);
+    if (event is SyncEvent && event.name == SyncEventName.started) return listener.onSyncServerStart(event);
+    if (event is SyncEvent && event.name == SyncEventName.finished) return listener.onSyncServerFinish(event);
+    if (event is SyncEvent && event.name == SyncEventName.failed) return listener.onSyncServerFailed(event);
+    final progress = _syncProgressOf(event);
+    if (progress != null) return listener.onSyncProgress(progress);
+    if (event is SyncEvent && event.name == SyncEventName.taskCompleted) return listener.onSyncTaskCompleted(event);
+    if (event is SyncEvent && event.name == SyncEventName.stateChanged) return listener.onSyncStateChanged(event);
+    if (event is SyncEvent && event.name == SyncEventName.resyncNeeded) return listener.onSyncResyncNeeded(event);
+    if (event is SyncEvent && event.name == SyncEventName.readiness) return listener.onSyncReadiness(event);
+    if (event is ProgressEvent && event.name == ProgressEventName.uploadProgress) return listener.onUploadProgress(event);
+    if (event is ProgressEvent && event.name == ProgressEventName.downloadProgress) return listener.onDownloadProgress(event);
+    if (event is PluginRealtimeEvent) return listener.onPluginRealtime(event);
+    if (event is PluginCatalogChangedEvent) return listener.onPluginCatalogChanged(event);
+    if (event is PluginCapabilityRequestEvent) return listener.onPluginCapabilityRequest(event);
+    if (event is PluginBundleEvent) return listener.onPluginBundleEvent(event);
+    if (event is ExtensionEvent) return listener.onExtensionEvent(event);
+    if (event is NotificationReceivedEvent) return listener.onNotificationReceived(event);
+    if (event is NotificationPresentation) return listener.onNotificationPresent(event);
+    if (event is NotificationClearEvent) return listener.onNotificationClear(event);
+    if (event is NotificationBadgeEvent) return listener.onNotificationBadge(event);
   }
+}
 
-  void _dispatchLifecycle(LifecycleEvent event) {
-    switch (event.name) {
-      case LifecycleEventName.initializing:
-        listener.onInitializing(event);
-      case LifecycleEventName.initialized:
-        listener.onInitialized(event);
-      case LifecycleEventName.initFailed:
-        listener.onInitFailed(event);
-      case LifecycleEventName.loginSucceeded:
-        listener.onLoginSucceeded(event);
-      case LifecycleEventName.loginFailed:
-        listener.onLoginFailed(event);
-      case LifecycleEventName.loggedOut:
-        listener.onLoggedOut(event);
-      case LifecycleEventName.disposed:
-        listener.onDisposed(event);
-    }
+/// Sync progress arrives as a SyncEvent from the native stream and as a
+/// ProgressEvent from local emitters; both reach onSyncProgress.
+ProgressEvent? _syncProgressOf(Object event) {
+  if (event is ProgressEvent && event.name == ProgressEventName.syncProgress) {
+    return event;
   }
-
-  void _dispatchConversation(ConversationEvent event) {
-    switch (event.name) {
-      case ConversationEventName.created:
-        listener.onNewConversation(event);
-      case ConversationEventName.updated:
-        listener.onConversationChanged(event);
-      case ConversationEventName.unreadCountChanged:
-        listener.onTotalUnreadMessageCountChanged(event);
-      case ConversationEventName.deleted:
-        listener.onConversationDeleted(event);
-      case ConversationEventName.synced:
-        listener.onConversationChanged(event);
-    }
+  if (event is SyncEvent && event.name == SyncEventName.progress) {
+    return ProgressEvent(
+      name: ProgressEventName.syncProgress,
+      operation: event.task ?? event.phase ?? 'sync',
+      current: event.progress ?? 0,
+      total: 100,
+    );
   }
-
-  void _dispatchMessageMutation(MessageMutationEvent event) {
-    switch (event.name) {
-      case MessageEventName.recalled:
-        listener.onMessageRecalled(event);
-      case MessageEventName.edited:
-        listener.onMessageEdited(event);
-      case MessageEventName.deleted:
-        listener.onMessageDeleted(event);
-      case MessageEventName.burned:
-      case MessageEventName.retentionExpired:
-      case MessageEventName.retentionPurged:
-        listener.onMessageBurned(event);
-      case MessageEventName.pinned:
-        listener.onMessagePinned(event);
-      case MessageEventName.unpinned:
-        listener.onMessageUnpinned(event);
-      case MessageEventName.pluginStateChanged:
-        listener.onMessagePluginStateChanged(event);
-      case MessageEventName.received:
-      case MessageEventName.receivedBatch:
-      case MessageEventName.sendAck:
-      case MessageEventName.sendFailed:
-      case MessageEventName.typing:
-      case MessageEventName.typingAggregate:
-      case MessageEventName.reactionChanged:
-      case MessageEventName.readReceipt:
-      case MessageEventName.burnScheduled:
-      case MessageEventName.hardDeleted:
-      case MessageEventName.marked:
-      case MessageEventName.unmarked:
-      case MessageEventName.retentionScheduled:
-      case MessageEventName.presenceChanged:
-      case MessageEventName.custom:
-      case MessageEventName.readSummariesChanged:
-        break;
-    }
-  }
+  return null;
 }
 
 Map<dynamic, dynamic> _messagePayloadFromReceivedEvent(
@@ -730,6 +671,7 @@ MessageMutationEvent messageMutationFromPayload(
     serverMsgId: _optionalEventString(json['serverMsgId'], 'serverMsgId'),
     userId: _optionalEventString(json['userId'], 'userId'),
     reason: _optionalEventString(json['reason'], 'reason'),
+    version: _optionalEventInt(json['version'], 'version'),
   );
 }
 
@@ -764,13 +706,20 @@ SyncEvent syncEventFromCode(int eventType, Map<dynamic, dynamic> json) {
     EventCode.syncProgress => SyncEventName.progress,
     EventCode.syncTaskCompleted => SyncEventName.taskCompleted,
     EventCode.syncResyncNeeded => SyncEventName.resyncNeeded,
+    EventCode.syncReadiness => SyncEventName.readiness,
     _ => throw FormatException('invalid sync event type: $eventType'),
   };
   return SyncEvent(
     name: name,
+    runId: _optionalEventString(json['runId'], 'runId'),
     trigger: _optionalEventString(json['trigger'], 'trigger'),
+    scope: _optionalEventString(json['scope'], 'scope'),
+    visibility: _optionalEventString(json['visibility'], 'visibility'),
+    reason: _optionalEventString(json['reason'], 'reason'),
     phase: _optionalEventString(json['phase'], 'phase'),
     task: _optionalEventString(json['task'], 'task'),
+    stage: _optionalEventString(json['stage'], 'stage'),
+    droppedEvents: _optionalEventInt(json['droppedEvents'], 'droppedEvents'),
     progress: _optionalProgressPercent(json['progress']),
     error: name == SyncEventName.failed
         ? sdkErrorPayloadFromJson(json['error'])
@@ -894,4 +843,14 @@ List<String> _requiredEventStringList(Object? value, String field) {
     index += 1;
   }
   return out;
+}
+
+Map<String, String> _optionalEventStringMap(Object? value, String field) {
+  if (value == null) return const <String, String>{};
+  return _requiredEventMap(value, field).map(
+    (key, item) => MapEntry(
+      key.toString(),
+      item is String ? item : _invalidEventField('$field.$key', 'string'),
+    ),
+  );
 }

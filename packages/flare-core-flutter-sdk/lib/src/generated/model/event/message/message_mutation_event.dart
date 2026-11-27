@@ -15,6 +15,8 @@ final class MessageMutationEvent {
   final String? userId;
   /// wire: `reason`. Mutation reason when available.
   final String? reason;
+  /// wire: `version`. Plugin state version written to the message (plugin_state_changed only).
+  final int? version;
 
   const MessageMutationEvent({
     required this.name,
@@ -23,5 +25,6 @@ final class MessageMutationEvent {
     this.serverMsgId,
     this.userId,
     this.reason,
+    this.version,
   });
 }

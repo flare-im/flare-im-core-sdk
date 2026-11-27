@@ -21,6 +21,10 @@ public interface FlareImEventListener {
     func onDisposed(event: LifecycleEvent): Unit
     // The connection status changed (connection://status). Replace the held status whole and hand it to the Kit ConnectionNotice unchanged.
     func onConnectionStatusChanged(event: ConnectionStatus): Unit
+    // The coarse sync state hint of the connection changed (connection.sync_state_changed).
+    func onConnectionSyncStateChanged(event: ConnectionSyncStateEvent): Unit
+    // The core estimated the server clock for the first time, or the estimate moved by a second or more (connection.server_clock). Use it instead of polling connection.get_server_clock.
+    func onServerClockChanged(event: ServerClockResponse): Unit
     // A single message was received.
     func onMessageReceived(event: MessageReceivedEvent): Unit
     // A batch of messages was received.
@@ -43,18 +47,34 @@ public interface FlareImEventListener {
     func onInputStatusChanged(event: TypingEvent): Unit
     // Aggregated typing status changed for a large conversation.
     func onTypingAggregateChanged(event: TypingAggregateEvent): Unit
-    // A burn-after-read message was burned.
-    func onMessageBurned(event: MessageMutationEvent): Unit
+    // A retention (burn-after-read) countdown started for a message.
+    func onMessageRetentionScheduled(event: MessageMutationEvent): Unit
+    // A retention countdown ran out: hide the message.
+    func onMessageRetentionExpired(event: MessageMutationEvent): Unit
+    // A retained message was purged from the device.
+    func onMessageRetentionPurged(event: MessageMutationEvent): Unit
     // A message was pinned.
     func onMessagePinned(event: MessageMutationEvent): Unit
     // A message was unpinned.
     func onMessageUnpinned(event: MessageMutationEvent): Unit
+    // A user marked a message.
+    func onMessageMarked(event: MessageMutationEvent): Unit
+    // A user removed a mark from a message.
+    func onMessageUnmarked(event: MessageMutationEvent): Unit
     // Plugin card state on a local message changed: the shared layer Core publishes for the card's entity (events, sync, the caller's own result) or the viewer's local layer. Re-present that message with its messageId; version is the local layer's when that changed, the shared layer's otherwise.
     func onMessagePluginStateChanged(event: MessageMutationEvent): Unit
+    // Read summaries of your own messages in a group changed; reread those messages if you read the message list yourself.
+    func onMessageReadSummariesChanged(event: ReadSummariesChangedEvent): Unit
+    // A presence hint arrived (message.presence_changed); display is the core projection to show.
+    func onPresenceChanged(event: PresenceChangedEvent): Unit
+    // A custom domain event arrived in a conversation (message.custom).
+    func onMessageCustomEvent(event: MessageCustomEvent): Unit
     // A core observable view changed: the next revision, as a delta or a snapshot.
     func onViewUpdated(event: ViewUpdate): Unit
     // A new conversation was created or discovered.
     func onNewConversation(event: ConversationEvent): Unit
+    // The conversation list finished a sync; conversationIds lists the conversations it brought.
+    func onConversationsSynced(event: ConversationEvent): Unit
     // Important conversation fields changed.
     func onConversationChanged(event: ConversationEvent): Unit
     // The total unread message count changed.
@@ -69,6 +89,14 @@ public interface FlareImEventListener {
     func onSyncServerFailed(event: SyncEvent): Unit
     // Server sync progress changed.
     func onSyncProgress(event: ProgressEvent): Unit
+    // One task of a sync run completed.
+    func onSyncTaskCompleted(event: SyncEvent): Unit
+    // The state of a sync run changed.
+    func onSyncStateChanged(event: SyncEvent): Unit
+    // Events were dropped (droppedEvents) and the scope must be read again from the source.
+    func onSyncResyncNeeded(event: SyncEvent): Unit
+    // A sync run reached a readiness stage (LocalReady, ForegroundFresh, Converged or Degraded).
+    func onSyncReadiness(event: SyncEvent): Unit
     // Media upload progress changed.
     func onUploadProgress(event: ProgressEvent): Unit
     // Media download progress changed.
@@ -83,6 +111,8 @@ public interface FlareImEventListener {
     func onPluginBundleEvent(event: PluginBundleEvent): Unit
     // An extension published an event on the core event stream (extension.event, e.g. source update, eventType update.state): every one whose payload is a JSON object, in the order the core published them. Filter by source and eventType; unsubscribe the returned subscription when done.
     func onExtensionEvent(event: ExtensionEvent): Unit
+    // A message arrived that belongs on the notification surface rather than in the chat timeline.
+    func onNotificationReceived(event: NotificationReceivedEvent): Unit
     // Show a notification, or replace the one with the same collapseId: an in-app banner (surface inApp) while the app is in the foreground, a system notification (surface system) while it is in the background and the platform presents alerts itself. Title and body are rendered in the app's language; sound says whether to play one.
     func onNotificationPresent(event: NotificationPresentation): Unit
     // Remove the notifications with these collapse ids (their conversations were read or deleted), or every notification of the app when all is true (the session ended).

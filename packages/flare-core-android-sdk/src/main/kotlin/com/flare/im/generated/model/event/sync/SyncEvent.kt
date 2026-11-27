@@ -27,4 +27,6 @@ data class SyncEvent(
     val progress: Int? = null,
     /** wire: `error`. Failure details for failed sync events. */
     val error: SdkErrorPayload? = null,
+    /** wire: `droppedEvents`. Events dropped before this resync_needed. */
+    val droppedEvents: Long? = null,
 )

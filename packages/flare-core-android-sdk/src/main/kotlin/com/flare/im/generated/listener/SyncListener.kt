@@ -33,4 +33,12 @@ interface SyncEventListener {
     fun onSyncServerFailed(event: SyncEvent) {}
     /** Server sync progress changed. */
     fun onSyncProgress(event: ProgressEvent) {}
+    /** One task of a sync run completed. */
+    fun onSyncTaskCompleted(event: SyncEvent) {}
+    /** The state of a sync run changed. */
+    fun onSyncStateChanged(event: SyncEvent) {}
+    /** Events were dropped (droppedEvents) and the scope must be read again from the source. */
+    fun onSyncResyncNeeded(event: SyncEvent) {}
+    /** A sync run reached a readiness stage (LocalReady, ForegroundFresh, Converged or Degraded). */
+    fun onSyncReadiness(event: SyncEvent) {}
 }

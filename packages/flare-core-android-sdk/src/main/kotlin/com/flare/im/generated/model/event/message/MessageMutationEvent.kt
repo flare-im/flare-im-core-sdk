@@ -15,4 +15,6 @@ data class MessageMutationEvent(
     val userId: String? = null,
     /** wire: `reason`. Mutation reason when available. */
     val reason: String? = null,
+    /** wire: `version`. Plugin state version written to the message (plugin_state_changed only). */
+    val version: Long? = null,
 )

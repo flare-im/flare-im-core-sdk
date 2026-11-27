@@ -16,13 +16,16 @@ public class MessageMutationEvent {
     public let userId: ?String
     // wire: `reason`. Optional. Mutation reason when available.
     public let reason: ?String
+    // wire: `version`. Optional. Plugin state version written to the message (plugin_state_changed only).
+    public let version: ?UInt64
 
-    public init(name!: MessageEventName, conversationId!: String, messageId!: ?String, serverMsgId!: ?String, userId!: ?String, reason!: ?String) {
+    public init(name!: MessageEventName, conversationId!: String, messageId!: ?String, serverMsgId!: ?String, userId!: ?String, reason!: ?String, version!: ?UInt64) {
         this.name = name
         this.conversationId = conversationId
         this.messageId = messageId
         this.serverMsgId = serverMsgId
         this.userId = userId
         this.reason = reason
+        this.version = version
     }
 }

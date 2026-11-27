@@ -322,6 +322,19 @@
       ]
     },
     {
+      "name": "NotificationReceivedEvent",
+      "description": "A message for the notification surface (notification.received).",
+      "fields": [
+        {
+          "name": "message",
+          "wireName": "message",
+          "type": "Message",
+          "required": true,
+          "description": "The message to notify about."
+        }
+      ]
+    },
+    {
       "name": "MessageSendAckEvent",
       "description": "Message send acknowledgement notification.",
       "fields": [
@@ -406,6 +419,13 @@
           "type": "String",
           "required": false,
           "description": "Mutation reason when available."
+        },
+        {
+          "name": "version",
+          "wireName": "version",
+          "type": "UInt64",
+          "required": false,
+          "description": "Plugin state version written to the message (plugin_state_changed only)."
         }
       ]
     },
@@ -607,6 +627,74 @@
       ]
     },
     {
+      "name": "MessageCustomEvent",
+      "description": "A custom domain event in a conversation (message.custom).",
+      "fields": [
+        {
+          "name": "conversationId",
+          "wireName": "conversationId",
+          "type": "String",
+          "required": true,
+          "description": "Conversation the event belongs to."
+        },
+        {
+          "name": "namespace",
+          "wireName": "namespace",
+          "type": "String",
+          "required": true,
+          "description": "Business namespace of the event."
+        },
+        {
+          "name": "name",
+          "wireName": "name",
+          "type": "String",
+          "required": true,
+          "description": "Event name inside the namespace."
+        },
+        {
+          "name": "version",
+          "wireName": "version",
+          "type": "String",
+          "required": false,
+          "description": "Event version tag; absent when the sender gave none."
+        },
+        {
+          "name": "payload",
+          "wireName": "payload",
+          "type": "String",
+          "required": true,
+          "description": "Event payload bytes, base64 (standard alphabet, padded)."
+        },
+        {
+          "name": "attributes",
+          "wireName": "attributes",
+          "type": "StringMap",
+          "required": true,
+          "description": "String attributes the sender attached."
+        }
+      ]
+    },
+    {
+      "name": "ReadSummariesChangedEvent",
+      "description": "Read summaries of your own messages in a group changed (message.read_summaries_changed).",
+      "fields": [
+        {
+          "name": "conversationId",
+          "wireName": "conversationId",
+          "type": "String",
+          "required": true,
+          "description": "Conversation of the messages."
+        },
+        {
+          "name": "messageIds",
+          "wireName": "messageIds",
+          "type": "StringList",
+          "required": true,
+          "description": "Server ids of the messages whose summary changed."
+        }
+      ]
+    },
+    {
       "name": "ProgressEvent",
       "description": "Generic sync, upload or download progress notification.",
       "fields": [
@@ -734,6 +822,13 @@
           "type": "SdkErrorPayload",
           "required": false,
           "description": "Failure details for failed sync events."
+        },
+        {
+          "name": "droppedEvents",
+          "wireName": "droppedEvents",
+          "type": "UInt64",
+          "required": false,
+          "description": "Events dropped before this resync_needed."
         }
       ]
     },

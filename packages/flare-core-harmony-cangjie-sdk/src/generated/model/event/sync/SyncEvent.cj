@@ -28,8 +28,10 @@ public class SyncEvent {
     public let progress: ?UInt32
     // wire: `error`. Optional. Failure details for failed sync events.
     public let error: ?SdkErrorPayload
+    // wire: `droppedEvents`. Optional. Events dropped before this resync_needed.
+    public let droppedEvents: ?UInt64
 
-    public init(name!: SyncEventName, runId!: ?String, trigger!: ?String, scope!: ?String, visibility!: ?String, reason!: ?String, phase!: ?String, task!: ?String, stage!: ?String, progress!: ?UInt32, error!: ?SdkErrorPayload) {
+    public init(name!: SyncEventName, runId!: ?String, trigger!: ?String, scope!: ?String, visibility!: ?String, reason!: ?String, phase!: ?String, task!: ?String, stage!: ?String, progress!: ?UInt32, error!: ?SdkErrorPayload, droppedEvents!: ?UInt64) {
         this.name = name
         this.runId = runId
         this.trigger = trigger
@@ -41,5 +43,6 @@ public class SyncEvent {
         this.stage = stage
         this.progress = progress
         this.error = error
+        this.droppedEvents = droppedEvents
     }
 }

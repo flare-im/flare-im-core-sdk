@@ -7,6 +7,10 @@ public interface ConnectionStatusCallback {
     func handle(event: ConnectionStatus): Unit
 }
 
+public interface ConnectionSyncStateEventCallback {
+    func handle(event: ConnectionSyncStateEvent): Unit
+}
+
 public interface ConversationEventCallback {
     func handle(event: ConversationEvent): Unit
 }
@@ -17,6 +21,10 @@ public interface ExtensionEventCallback {
 
 public interface LifecycleEventCallback {
     func handle(event: LifecycleEvent): Unit
+}
+
+public interface MessageCustomEventCallback {
+    func handle(event: MessageCustomEvent): Unit
 }
 
 public interface MessageMutationEventCallback {
@@ -51,6 +59,10 @@ public interface NotificationPresentationCallback {
     func handle(event: NotificationPresentation): Unit
 }
 
+public interface NotificationReceivedEventCallback {
+    func handle(event: NotificationReceivedEvent): Unit
+}
+
 public interface PluginBundleEventCallback {
     func handle(event: PluginBundleEvent): Unit
 }
@@ -67,6 +79,10 @@ public interface PluginRealtimeEventCallback {
     func handle(event: PluginRealtimeEvent): Unit
 }
 
+public interface PresenceChangedEventCallback {
+    func handle(event: PresenceChangedEvent): Unit
+}
+
 public interface ProgressEventCallback {
     func handle(event: ProgressEvent): Unit
 }
@@ -77,6 +93,14 @@ public interface ReactionChangedEventCallback {
 
 public interface ReadReceiptEventCallback {
     func handle(event: ReadReceiptEvent): Unit
+}
+
+public interface ReadSummariesChangedEventCallback {
+    func handle(event: ReadSummariesChangedEvent): Unit
+}
+
+public interface ServerClockResponseCallback {
+    func handle(event: ServerClockResponse): Unit
 }
 
 public interface SyncEventCallback {

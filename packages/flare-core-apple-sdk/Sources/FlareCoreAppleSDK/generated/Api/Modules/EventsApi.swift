@@ -17,6 +17,8 @@ public protocol EventsApiProtocol: AnyObject {
     func onLoggedOut(_ listener: @escaping EventCallback<LifecycleEvent>) -> any EventSubscription
     func onDisposed(_ listener: @escaping EventCallback<LifecycleEvent>) -> any EventSubscription
     func onConnectionStatusChanged(_ listener: @escaping EventCallback<ConnectionStatus>) -> any EventSubscription
+    func onConnectionSyncStateChanged(_ listener: @escaping EventCallback<ConnectionSyncStateEvent>) -> any EventSubscription
+    func onServerClockChanged(_ listener: @escaping EventCallback<ServerClockResponse>) -> any EventSubscription
     func onMessageReceived(_ listener: @escaping EventCallback<MessageReceivedEvent>) -> any EventSubscription
     func onMessageReceivedBatch(_ listener: @escaping EventCallback<MessageReceivedBatchEvent>) -> any EventSubscription
     func onMessageSendAck(_ listener: @escaping EventCallback<MessageSendAckEvent>) -> any EventSubscription
@@ -28,12 +30,20 @@ public protocol EventsApiProtocol: AnyObject {
     func onMessageReactionChanged(_ listener: @escaping EventCallback<ReactionChangedEvent>) -> any EventSubscription
     func onInputStatusChanged(_ listener: @escaping EventCallback<TypingEvent>) -> any EventSubscription
     func onTypingAggregateChanged(_ listener: @escaping EventCallback<TypingAggregateEvent>) -> any EventSubscription
-    func onMessageBurned(_ listener: @escaping EventCallback<MessageMutationEvent>) -> any EventSubscription
+    func onMessageRetentionScheduled(_ listener: @escaping EventCallback<MessageMutationEvent>) -> any EventSubscription
+    func onMessageRetentionExpired(_ listener: @escaping EventCallback<MessageMutationEvent>) -> any EventSubscription
+    func onMessageRetentionPurged(_ listener: @escaping EventCallback<MessageMutationEvent>) -> any EventSubscription
     func onMessagePinned(_ listener: @escaping EventCallback<MessageMutationEvent>) -> any EventSubscription
     func onMessageUnpinned(_ listener: @escaping EventCallback<MessageMutationEvent>) -> any EventSubscription
+    func onMessageMarked(_ listener: @escaping EventCallback<MessageMutationEvent>) -> any EventSubscription
+    func onMessageUnmarked(_ listener: @escaping EventCallback<MessageMutationEvent>) -> any EventSubscription
     func onMessagePluginStateChanged(_ listener: @escaping EventCallback<MessageMutationEvent>) -> any EventSubscription
+    func onMessageReadSummariesChanged(_ listener: @escaping EventCallback<ReadSummariesChangedEvent>) -> any EventSubscription
+    func onPresenceChanged(_ listener: @escaping EventCallback<PresenceChangedEvent>) -> any EventSubscription
+    func onMessageCustomEvent(_ listener: @escaping EventCallback<MessageCustomEvent>) -> any EventSubscription
     func onViewUpdated(_ listener: @escaping EventCallback<ViewUpdate>) -> any EventSubscription
     func onNewConversation(_ listener: @escaping EventCallback<ConversationEvent>) -> any EventSubscription
+    func onConversationsSynced(_ listener: @escaping EventCallback<ConversationEvent>) -> any EventSubscription
     func onConversationChanged(_ listener: @escaping EventCallback<ConversationEvent>) -> any EventSubscription
     func onTotalUnreadMessageCountChanged(_ listener: @escaping EventCallback<ConversationEvent>) -> any EventSubscription
     func onConversationDeleted(_ listener: @escaping EventCallback<ConversationEvent>) -> any EventSubscription
@@ -41,6 +51,10 @@ public protocol EventsApiProtocol: AnyObject {
     func onSyncServerFinish(_ listener: @escaping EventCallback<SyncEvent>) -> any EventSubscription
     func onSyncServerFailed(_ listener: @escaping EventCallback<SyncEvent>) -> any EventSubscription
     func onSyncProgress(_ listener: @escaping EventCallback<ProgressEvent>) -> any EventSubscription
+    func onSyncTaskCompleted(_ listener: @escaping EventCallback<SyncEvent>) -> any EventSubscription
+    func onSyncStateChanged(_ listener: @escaping EventCallback<SyncEvent>) -> any EventSubscription
+    func onSyncResyncNeeded(_ listener: @escaping EventCallback<SyncEvent>) -> any EventSubscription
+    func onSyncReadiness(_ listener: @escaping EventCallback<SyncEvent>) -> any EventSubscription
     func onUploadProgress(_ listener: @escaping EventCallback<ProgressEvent>) -> any EventSubscription
     func onDownloadProgress(_ listener: @escaping EventCallback<ProgressEvent>) -> any EventSubscription
     func onPluginRealtime(_ listener: @escaping EventCallback<PluginRealtimeEvent>) -> any EventSubscription
@@ -48,6 +62,7 @@ public protocol EventsApiProtocol: AnyObject {
     func onPluginCapabilityRequest(_ listener: @escaping EventCallback<PluginCapabilityRequestEvent>) -> any EventSubscription
     func onPluginBundleEvent(_ listener: @escaping EventCallback<PluginBundleEvent>) -> any EventSubscription
     func onExtensionEvent(_ listener: @escaping EventCallback<ExtensionEvent>) -> any EventSubscription
+    func onNotificationReceived(_ listener: @escaping EventCallback<NotificationReceivedEvent>) -> any EventSubscription
     func onNotificationPresent(_ listener: @escaping EventCallback<NotificationPresentation>) -> any EventSubscription
     func onNotificationClear(_ listener: @escaping EventCallback<NotificationClearEvent>) -> any EventSubscription
     func onNotificationBadge(_ listener: @escaping EventCallback<NotificationBadgeEvent>) -> any EventSubscription

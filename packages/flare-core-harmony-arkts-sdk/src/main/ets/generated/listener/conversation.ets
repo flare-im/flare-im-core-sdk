@@ -5,6 +5,8 @@ import { ConversationEvent } from '../model';
 export interface ConversationEventListener {
   /** A new conversation was created or discovered. */
   onNewConversation?(event: ConversationEvent): void;
+  /** The conversation list finished a sync; conversationIds lists the conversations it brought. */
+  onConversationsSynced?(event: ConversationEvent): void;
   /** Important conversation fields changed. */
   onConversationChanged?(event: ConversationEvent): void;
   /** The total unread message count changed. */

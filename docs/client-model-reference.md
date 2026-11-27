@@ -1718,6 +1718,14 @@ Batch message received notification.
 |-------|-----------|------|----------|-------------|
 | `messages` | `messages` | `MessageList` | yes | Received messages. |
 
+### NotificationReceivedEvent
+
+A message for the notification surface (notification.received).
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `message` | `message` | `Message` | yes | The message to notify about. |
+
 ### MessageSendAckEvent
 
 Message send acknowledgement notification.
@@ -1748,6 +1756,7 @@ Message mutation notification for recall, edit, delete, pin, mark, burn and plug
 | `serverMsgId` | `serverMsgId` | `String` | no | Server message id. |
 | `userId` | `userId` | `String` | no | User associated with the mutation. |
 | `reason` | `reason` | `String` | no | Mutation reason when available. |
+| `version` | `version` | `UInt64` | no | Plugin state version written to the message (plugin_state_changed only). |
 
 ### TypingEvent
 
@@ -1814,6 +1823,28 @@ Presence notification payload.
 | `display` | `display` | `PresenceDisplay` | no | Presence to show for the status, projected by the core with the presence.get rule: offline for offline or invisible, busy or away for that status, otherwise online. |
 | `extra` | `extra` | `StringMap` | yes | Opaque presence details. |
 
+### MessageCustomEvent
+
+A custom domain event in a conversation (message.custom).
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `conversationId` | `conversationId` | `String` | yes | Conversation the event belongs to. |
+| `namespace` | `namespace` | `String` | yes | Business namespace of the event. |
+| `name` | `name` | `String` | yes | Event name inside the namespace. |
+| `version` | `version` | `String` | no | Event version tag; absent when the sender gave none. |
+| `payload` | `payload` | `String` | yes | Event payload bytes, base64 (standard alphabet, padded). |
+| `attributes` | `attributes` | `StringMap` | yes | String attributes the sender attached. |
+
+### ReadSummariesChangedEvent
+
+Read summaries of your own messages in a group changed (message.read_summaries_changed).
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `conversationId` | `conversationId` | `String` | yes | Conversation of the messages. |
+| `messageIds` | `messageIds` | `StringList` | yes | Server ids of the messages whose summary changed. |
+
 ### ProgressEvent
 
 Generic sync, upload or download progress notification.
@@ -1844,6 +1875,7 @@ Sync orchestration notification payload.
 | `stage` | `stage` | `String` | no | Readiness stage for sync.readiness events. |
 | `progress` | `progress` | `UInt32` | no | Progress percentage from 0 to 100. |
 | `error` | `error` | `SdkErrorPayload` | no | Failure details for failed sync events. |
+| `droppedEvents` | `droppedEvents` | `UInt64` | no | Events dropped before this resync_needed. |
 
 ### PluginRealtimeEvent
 

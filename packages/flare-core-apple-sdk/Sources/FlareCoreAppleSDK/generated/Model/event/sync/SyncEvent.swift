@@ -25,8 +25,10 @@ public struct SyncEvent: Codable, Sendable {
     public let progress: UInt32?
     /// wire: `error`. Failure details for failed sync events.
     public let error: SdkErrorPayload?
+    /// wire: `droppedEvents`. Events dropped before this resync_needed.
+    public let droppedEvents: UInt64?
 
-    public init(name: SyncEventName, runId: String? = nil, trigger: String? = nil, scope: String? = nil, visibility: String? = nil, reason: String? = nil, phase: String? = nil, task: String? = nil, stage: String? = nil, progress: UInt32? = nil, error: SdkErrorPayload? = nil) {
+    public init(name: SyncEventName, runId: String? = nil, trigger: String? = nil, scope: String? = nil, visibility: String? = nil, reason: String? = nil, phase: String? = nil, task: String? = nil, stage: String? = nil, progress: UInt32? = nil, error: SdkErrorPayload? = nil, droppedEvents: UInt64? = nil) {
         self.name = name
         self.runId = runId
         self.trigger = trigger
@@ -38,5 +40,6 @@ public struct SyncEvent: Codable, Sendable {
         self.stage = stage
         self.progress = progress
         self.error = error
+        self.droppedEvents = droppedEvents
     }
 }

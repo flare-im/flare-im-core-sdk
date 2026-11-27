@@ -14,6 +14,7 @@ import {
   ExtensionEvent,
   LifecycleEvent,
   LifecycleEventName,
+  MessageCustomEvent,
   MessageEventName,
   MessageMutationEvent,
   MessageReceivedBatchEvent,
@@ -24,15 +25,18 @@ import {
   NotificationClearEvent,
   NotificationEventName,
   NotificationPresentation,
+  NotificationReceivedEvent,
   PluginBundleEvent,
   PluginCapabilityRequestEvent,
   PluginCatalogChangedEvent,
   PluginEventName,
   PluginRealtimeEvent,
   PresenceChangedEvent,
+  PresenceDisplay,
   ProgressEventName,
   ReactionChangedEvent,
   ReadReceiptEvent,
+  ReadSummariesChangedEvent,
   SdkErrorPayload,
   ServerClockResponse,
   SyncEvent,
@@ -365,7 +369,19 @@ function reactionChangedEvent(payload: unknown): ReactionChangedEvent & Record<s
 
 function presenceChangedEvent(payload: unknown): PresenceChangedEvent & Record<string, unknown> {
   const record = eventPayloadRecord(payload);
-  return { ...record, type: 'presence', event: 'changed', conversationId: optionalString(record.conversationId, 'conversationId'), userId: requiredString(record.userId, 'userId'), status: requiredString(record.status, 'status'), extra: stringRecord(record.extra, 'extra') };
+  const display = record.display === undefined || record.display === null ? undefined : enumValue(PresenceDisplay, record.display, 'display');
+  return { ...record, type: 'message', event: 'presence_changed', conversationId: optionalString(record.conversationId, 'conversationId'), userId: requiredString(record.userId, 'userId'), status: requiredString(record.status, 'status'), ...(display ? { display } : {}), extra: stringRecord(record.extra, 'extra') };
+}
+
+function messageCustomEvent(payload: unknown): MessageCustomEvent & Record<string, unknown> {
+  const record = eventPayloadRecord(payload);
+  if (typeof record.payload !== 'string') invalidEventField('payload', 'base64 string');
+  return { type: 'message', event: 'custom', conversationId: requiredString(record.conversationId, 'conversationId'), namespace: requiredString(record.namespace, 'namespace'), name: requiredString(record.name, 'name'), version: optionalString(record.version, 'version'), payload: record.payload, attributes: stringRecord(record.attributes, 'attributes') };
+}
+
+function readSummariesChangedEvent(payload: unknown): ReadSummariesChangedEvent & Record<string, unknown> {
+  const record = eventPayloadRecord(payload);
+  return { type: 'message', event: 'read_summaries_changed', conversationId: requiredString(record.conversationId, 'conversationId'), messageIds: requiredStringList(record.messageIds, 'messageIds') };
 }
 
 function pluginRealtimeEvent(payload: unknown): PluginRealtimeEvent & Record<string, unknown> {
@@ -469,7 +485,7 @@ function viewUpdatedEvent(payload: unknown): ViewUpdate & Record<string, unknown
   return { ...viewUpdateFromJson(wireDecodeResponse(payload)), type: 'view', event: 'updated' };
 }
 
-function notificationReceivedEvent(payload: unknown): Record<string, unknown> {
+function notificationReceivedEvent(payload: unknown): NotificationReceivedEvent & Record<string, unknown> {
   const record = eventPayloadRecord(payload);
   return { type: 'notification', event: 'received', message: messageFromJson(record) };
 }
@@ -554,10 +570,10 @@ export function nativeEventFromCode(eventType: number, payload: unknown): unknow
     case EVENT_CODE_MESSAGE_MARKED: return messageMutationEvent(MessageEventName.Marked, "marked", payload);
     case EVENT_CODE_MESSAGE_UNMARKED: return messageMutationEvent(MessageEventName.Unmarked, "unmarked", payload);
     case EVENT_CODE_MESSAGE_PRESENCE_CHANGED: return presenceChangedEvent(payload);
-    case EVENT_CODE_MESSAGE_CUSTOM: return contractEvent("message", "custom", payload);
+    case EVENT_CODE_MESSAGE_CUSTOM: return messageCustomEvent(payload);
     case EVENT_CODE_MESSAGE_TYPING_AGGREGATE: return typingAggregateEvent(payload);
     case EVENT_CODE_MESSAGE_PLUGIN_STATE_CHANGED: return messageMutationEvent(MessageEventName.PluginStateChanged, "plugin_state_changed", payload);
-    case EVENT_CODE_MESSAGE_READ_SUMMARIES_CHANGED: return undefined;
+    case EVENT_CODE_MESSAGE_READ_SUMMARIES_CHANGED: return readSummariesChangedEvent(payload);
     case EVENT_CODE_CONVERSATION_SYNCED: return conversationEvent(ConversationEventName.Synced, "synced", payload);
     case EVENT_CODE_CONVERSATION_CREATED: return conversationEvent(ConversationEventName.Created, "created", payload);
     case EVENT_CODE_CONVERSATION_UPDATED: return conversationEvent(ConversationEventName.Updated, "updated", payload);
@@ -574,7 +590,7 @@ export function nativeEventFromCode(eventType: number, payload: unknown): unknow
     case EVENT_CODE_SYNC_TASK_COMPLETED: return syncEvent(SyncEventName.TaskCompleted, "task_completed", payload);
     case EVENT_CODE_SYNC_STATE_CHANGED: return syncEvent(SyncEventName.StateChanged, "state_changed", payload);
     case EVENT_CODE_SYNC_RESYNC_NEEDED: return syncEvent(SyncEventName.ResyncNeeded, "resync_needed", payload);
-    case EVENT_CODE_SYNC_READINESS: return undefined;
+    case EVENT_CODE_SYNC_READINESS: return syncEvent(SyncEventName.Readiness, "readiness", payload);
     case EVENT_CODE_EXTENSION_EVENT: return extensionEvent(payload);
     case EVENT_CODE_VIEW_UPDATED: return viewUpdatedEvent(payload);
     case EVENT_CODE_PLUGIN_REALTIME: return pluginRealtimeEvent(payload);
@@ -703,6 +719,14 @@ export class DefaultEventsApi implements EventsApi {
     return this.registerWhere(listener, (event) => eventEventIs(event, 'connection', ConnectionEventName.Status), eventPayloadOf);
   }
 
+  onConnectionSyncStateChanged(listener: EventCallback<ConnectionSyncStateEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'connection', ConnectionEventName.SyncStateChanged), eventPayloadOf);
+  }
+
+  onServerClockChanged(listener: EventCallback<ServerClockResponse>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'connection', ConnectionEventName.ServerClock), eventPayloadOf);
+  }
+
   onMessageReceived(listener: EventCallback<MessageReceivedEvent>): EventSubscription {
     return this.registerWhere(listener, (event) => eventEventIs(event, 'message', MessageEventName.Received));
   }
@@ -747,8 +771,16 @@ export class DefaultEventsApi implements EventsApi {
     return this.registerWhere(listener, (event) => eventEventIs(event, 'message', MessageEventName.TypingAggregate));
   }
 
-  onMessageBurned(listener: EventCallback<MessageMutationEvent>): EventSubscription {
-    return this.registerWhere(listener, (event) => eventNameIs(event, 'message', MessageEventName.Burned));
+  onMessageRetentionScheduled(listener: EventCallback<MessageMutationEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'message', 'retention_scheduled'));
+  }
+
+  onMessageRetentionExpired(listener: EventCallback<MessageMutationEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'message', 'retention_expired'));
+  }
+
+  onMessageRetentionPurged(listener: EventCallback<MessageMutationEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'message', 'retention_purged'));
   }
 
   onMessagePinned(listener: EventCallback<MessageMutationEvent>): EventSubscription {
@@ -759,8 +791,28 @@ export class DefaultEventsApi implements EventsApi {
     return this.registerWhere(listener, (event) => eventNameIs(event, 'message', MessageEventName.Unpinned));
   }
 
+  onMessageMarked(listener: EventCallback<MessageMutationEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'message', 'marked'));
+  }
+
+  onMessageUnmarked(listener: EventCallback<MessageMutationEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'message', 'unmarked'));
+  }
+
   onMessagePluginStateChanged(listener: EventCallback<MessageMutationEvent>): EventSubscription {
     return this.registerWhere(listener, (event) => eventNameIs(event, 'message', MessageEventName.PluginStateChanged));
+  }
+
+  onMessageReadSummariesChanged(listener: EventCallback<ReadSummariesChangedEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'message', 'read_summaries_changed'));
+  }
+
+  onPresenceChanged(listener: EventCallback<PresenceChangedEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'message', 'presence_changed'));
+  }
+
+  onMessageCustomEvent(listener: EventCallback<MessageCustomEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'message', 'custom'));
   }
 
   onViewUpdated(listener: EventCallback<ViewUpdate>): EventSubscription {
@@ -771,8 +823,12 @@ export class DefaultEventsApi implements EventsApi {
     return this.registerWhere(listener, (event) => eventNameIs(event, 'conversation', ConversationEventName.Created));
   }
 
+  onConversationsSynced(listener: EventCallback<ConversationEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'conversation', 'synced'));
+  }
+
   onConversationChanged(listener: EventCallback<ConversationEvent>): EventSubscription {
-    return this.registerWhere(listener, (event) => eventTypeIs(event, 'conversation'));
+    return this.registerWhere(listener, (event) => eventNameIs(event, 'conversation', ConversationEventName.Updated));
   }
 
   onTotalUnreadMessageCountChanged(listener: EventCallback<ConversationEvent>): EventSubscription {
@@ -797,6 +853,22 @@ export class DefaultEventsApi implements EventsApi {
 
   onSyncProgress(listener: EventCallback<SdkProgressEvent>): EventSubscription {
     return this.registerWhere(listener, (event) => eventNameIs(event, 'sync', ProgressEventName.SyncProgress));
+  }
+
+  onSyncTaskCompleted(listener: EventCallback<SyncEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'sync', 'task_completed'));
+  }
+
+  onSyncStateChanged(listener: EventCallback<SyncEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'sync', 'state_changed'));
+  }
+
+  onSyncResyncNeeded(listener: EventCallback<SyncEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'sync', 'resync_needed'));
+  }
+
+  onSyncReadiness(listener: EventCallback<SyncEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'sync', 'readiness'));
   }
 
   onUploadProgress(listener: EventCallback<SdkProgressEvent>): EventSubscription {
@@ -825,6 +897,10 @@ export class DefaultEventsApi implements EventsApi {
 
   onExtensionEvent(listener: EventCallback<ExtensionEvent>): EventSubscription {
     return this.registerWhere(listener, (event) => eventEventIs(event, 'extension', 'event'));
+  }
+
+  onNotificationReceived(listener: EventCallback<NotificationReceivedEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'notification', 'received'));
   }
 
   onNotificationPresent(listener: EventCallback<NotificationPresentation>): EventSubscription {
@@ -880,171 +956,232 @@ export class DefaultEventsApi implements EventsApi {
   }
 
   private dispatchToListener(listener: FlareImEventListener, event: unknown): void {
-    const record = event && typeof event === 'object'
-      ? event as { type?: unknown; event?: unknown; name?: unknown; state?: unknown }
-      : {};
-    const type = String(record.type ?? '');
-    const eventName = String(record.event ?? '');
-    const name = String(record.name ?? '');
-    if (type === 'message') {
-      switch (eventName) {
-        case MessageEventName.Received:
-          listener.onMessageReceived?.(event as MessageReceivedEvent);
-          return;
-        case MessageEventName.ReceivedBatch:
-          listener.onMessageReceivedBatch?.(event as MessageReceivedBatchEvent);
-          return;
-        case MessageEventName.SendAck:
-          listener.onMessageSendAck?.(event as MessageSendAckEvent);
-          return;
-        case MessageEventName.SendFailed:
-          listener.onMessageSendFailed?.(event as MessageSendFailedEvent);
-          return;
-        case MessageEventName.Recalled:
-          listener.onMessageRecalled?.(event as MessageMutationEvent);
-          return;
-        case MessageEventName.Edited:
-          listener.onMessageEdited?.(event as MessageMutationEvent);
-          return;
-        case MessageEventName.Deleted:
-          listener.onMessageDeleted?.(event as MessageMutationEvent);
-          return;
-        case MessageEventName.ReadReceipt:
-          listener.onMessageReadReceipt?.(event as ReadReceiptEvent);
-          return;
-        case MessageEventName.ReactionChanged:
-          listener.onMessageReactionChanged?.(event as ReactionChangedEvent);
-          return;
-        case MessageEventName.Typing:
-          listener.onInputStatusChanged?.(event as TypingEvent);
-          return;
-        case MessageEventName.Burned:
-        case MessageEventName.RetentionExpired:
-        case MessageEventName.RetentionPurged:
-          listener.onMessageBurned?.(event as MessageMutationEvent);
-          return;
-        case MessageEventName.Pinned:
-          listener.onMessagePinned?.(event as MessageMutationEvent);
-          return;
-        case MessageEventName.Unpinned:
-          listener.onMessageUnpinned?.(event as MessageMutationEvent);
-          return;
-        case MessageEventName.PluginStateChanged:
-          listener.onMessagePluginStateChanged?.(event as MessageMutationEvent);
-          return;
-        default:
-          return;
-      }
-    }
-    if (type === 'conversation') {
-      switch (name) {
-        case ConversationEventName.Created:
-          listener.onNewConversation?.(event as ConversationEvent);
-          return;
-        case ConversationEventName.Deleted:
-          listener.onConversationDeleted?.(event as ConversationEvent);
-          return;
-        case ConversationEventName.UnreadCountChanged:
-          listener.onTotalUnreadMessageCountChanged?.(event as ConversationEvent);
-          return;
-        default:
-          listener.onConversationChanged?.(event as ConversationEvent);
-          return;
-      }
-    }
-    if (type === 'sync') {
-      if (name === ProgressEventName.SyncProgress) {
-        listener.onSyncProgress?.(event as SdkProgressEvent);
-        return;
-      }
-      switch (name) {
-        case SyncEventName.Started:
-          listener.onSyncServerStart?.(event as SyncEvent);
-          return;
-        case SyncEventName.Finished:
-          listener.onSyncServerFinish?.(event as SyncEvent);
-          return;
-        case SyncEventName.Failed:
-          listener.onSyncServerFailed?.(event as SyncEvent);
-          return;
-        default:
-          return;
-      }
-    }
-    if (type === 'connection') {
-      if (eventName === ConnectionEventName.Status) {
-        listener.onConnectionStatusChanged?.(eventPayloadOf<ConnectionStatus>(event));
-      }
+    if (lifecycleNameIs(event, LifecycleEventName.Initializing)) {
+      listener.onInitializing?.(event as LifecycleEvent);
       return;
     }
-    if (type === 'view') {
+    if (lifecycleNameIs(event, LifecycleEventName.Initialized)) {
+      listener.onInitialized?.(event as LifecycleEvent);
+      return;
+    }
+    if (lifecycleNameIs(event, LifecycleEventName.InitFailed)) {
+      listener.onInitFailed?.(event as LifecycleEvent);
+      return;
+    }
+    if (lifecycleNameIs(event, LifecycleEventName.LoginSucceeded)) {
+      listener.onLoginSucceeded?.(event as LifecycleEvent);
+      return;
+    }
+    if (lifecycleNameIs(event, LifecycleEventName.LoginFailed)) {
+      listener.onLoginFailed?.(event as LifecycleEvent);
+      return;
+    }
+    if (lifecycleNameIs(event, LifecycleEventName.LoggedOut)) {
+      listener.onLoggedOut?.(event as LifecycleEvent);
+      return;
+    }
+    if (lifecycleNameIs(event, LifecycleEventName.Disposed)) {
+      listener.onDisposed?.(event as LifecycleEvent);
+      return;
+    }
+    if (eventEventIs(event, 'connection', ConnectionEventName.Status)) {
+      listener.onConnectionStatusChanged?.(eventPayloadOf<ConnectionStatus>(event));
+      return;
+    }
+    if (eventEventIs(event, 'connection', ConnectionEventName.SyncStateChanged)) {
+      listener.onConnectionSyncStateChanged?.(eventPayloadOf<ConnectionSyncStateEvent>(event));
+      return;
+    }
+    if (eventEventIs(event, 'connection', ConnectionEventName.ServerClock)) {
+      listener.onServerClockChanged?.(eventPayloadOf<ServerClockResponse>(event));
+      return;
+    }
+    if (eventEventIs(event, 'message', MessageEventName.Received)) {
+      listener.onMessageReceived?.(event as MessageReceivedEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', MessageEventName.ReceivedBatch)) {
+      listener.onMessageReceivedBatch?.(event as MessageReceivedBatchEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', MessageEventName.SendAck)) {
+      listener.onMessageSendAck?.(event as MessageSendAckEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', MessageEventName.SendFailed)) {
+      listener.onMessageSendFailed?.(event as MessageSendFailedEvent);
+      return;
+    }
+    if (eventNameIs(event, 'message', MessageEventName.Recalled)) {
+      listener.onMessageRecalled?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventNameIs(event, 'message', MessageEventName.Edited)) {
+      listener.onMessageEdited?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventNameIs(event, 'message', MessageEventName.Deleted)) {
+      listener.onMessageDeleted?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', MessageEventName.ReadReceipt)) {
+      listener.onMessageReadReceipt?.(event as ReadReceiptEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', MessageEventName.ReactionChanged)) {
+      listener.onMessageReactionChanged?.(event as ReactionChangedEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', MessageEventName.Typing)) {
+      listener.onInputStatusChanged?.(event as TypingEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', MessageEventName.TypingAggregate)) {
+      listener.onTypingAggregateChanged?.(event as TypingAggregateEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', 'retention_scheduled')) {
+      listener.onMessageRetentionScheduled?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', 'retention_expired')) {
+      listener.onMessageRetentionExpired?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', 'retention_purged')) {
+      listener.onMessageRetentionPurged?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventNameIs(event, 'message', MessageEventName.Pinned)) {
+      listener.onMessagePinned?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventNameIs(event, 'message', MessageEventName.Unpinned)) {
+      listener.onMessageUnpinned?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', 'marked')) {
+      listener.onMessageMarked?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', 'unmarked')) {
+      listener.onMessageUnmarked?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventNameIs(event, 'message', MessageEventName.PluginStateChanged)) {
+      listener.onMessagePluginStateChanged?.(event as MessageMutationEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', 'read_summaries_changed')) {
+      listener.onMessageReadSummariesChanged?.(event as ReadSummariesChangedEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', 'presence_changed')) {
+      listener.onPresenceChanged?.(event as PresenceChangedEvent);
+      return;
+    }
+    if (eventEventIs(event, 'message', 'custom')) {
+      listener.onMessageCustomEvent?.(event as MessageCustomEvent);
+      return;
+    }
+    if (eventTypeIs(event, 'view')) {
       listener.onViewUpdated?.(event as ViewUpdate);
       return;
     }
-    if (type === 'notification') {
-      switch (eventName) {
-        case NotificationEventName.Present:
-          listener.onNotificationPresent?.(event as NotificationPresentation);
-          return;
-        case NotificationEventName.Clear:
-          listener.onNotificationClear?.(event as NotificationClearEvent);
-          return;
-        case NotificationEventName.Badge:
-          listener.onNotificationBadge?.(event as NotificationBadgeEvent);
-          return;
-        default:
-          return;
-      }
-    }
-    if (type === 'extension') {
-      if (eventName === 'event') listener.onExtensionEvent?.(event as ExtensionEvent);
+    if (eventNameIs(event, 'conversation', ConversationEventName.Created)) {
+      listener.onNewConversation?.(event as ConversationEvent);
       return;
     }
-    if (type === 'plugin') {
-      switch (eventName) {
-        case PluginEventName.Realtime:
-          listener.onPluginRealtime?.(event as PluginRealtimeEvent);
-          return;
-        case PluginEventName.CatalogChanged:
-          listener.onPluginCatalogChanged?.(event as PluginCatalogChangedEvent);
-          return;
-        case PluginEventName.CapabilityRequest:
-          listener.onPluginCapabilityRequest?.(event as PluginCapabilityRequestEvent);
-          return;
-        case PluginEventName.BundleEvent:
-          listener.onPluginBundleEvent?.(event as PluginBundleEvent);
-          return;
-        default:
-          return;
-      }
+    if (eventEventIs(event, 'conversation', 'synced')) {
+      listener.onConversationsSynced?.(event as ConversationEvent);
+      return;
     }
-    if ((event as LifecycleEvent).name !== undefined) {
-      const lifecycle = event as LifecycleEvent;
-      switch (lifecycle.name) {
-        case LifecycleEventName.Initializing:
-          listener.onInitializing?.(lifecycle);
-          break;
-        case LifecycleEventName.Initialized:
-          listener.onInitialized?.(lifecycle);
-          break;
-        case LifecycleEventName.InitFailed:
-          listener.onInitFailed?.(lifecycle);
-          break;
-        case LifecycleEventName.LoginSucceeded:
-          listener.onLoginSucceeded?.(lifecycle);
-          break;
-        case LifecycleEventName.LoginFailed:
-          listener.onLoginFailed?.(lifecycle);
-          break;
-        case LifecycleEventName.LoggedOut:
-          listener.onLoggedOut?.(lifecycle);
-          break;
-        case LifecycleEventName.Disposed:
-          listener.onDisposed?.(lifecycle);
-          break;
-        default:
-          break;
-      }
+    if (eventNameIs(event, 'conversation', ConversationEventName.Updated)) {
+      listener.onConversationChanged?.(event as ConversationEvent);
+      return;
+    }
+    if (eventNameIs(event, 'conversation', ConversationEventName.UnreadCountChanged)) {
+      listener.onTotalUnreadMessageCountChanged?.(event as ConversationEvent);
+      return;
+    }
+    if (eventNameIs(event, 'conversation', ConversationEventName.Deleted)) {
+      listener.onConversationDeleted?.(event as ConversationEvent);
+      return;
+    }
+    if (eventNameIs(event, 'sync', SyncEventName.Started)) {
+      listener.onSyncServerStart?.(event as SyncEvent);
+      return;
+    }
+    if (eventNameIs(event, 'sync', SyncEventName.Finished)) {
+      listener.onSyncServerFinish?.(event as SyncEvent);
+      return;
+    }
+    if (eventNameIs(event, 'sync', SyncEventName.Failed)) {
+      listener.onSyncServerFailed?.(event as SyncEvent);
+      return;
+    }
+    if (eventNameIs(event, 'sync', ProgressEventName.SyncProgress)) {
+      listener.onSyncProgress?.(event as SdkProgressEvent);
+      return;
+    }
+    if (eventEventIs(event, 'sync', 'task_completed')) {
+      listener.onSyncTaskCompleted?.(event as SyncEvent);
+      return;
+    }
+    if (eventEventIs(event, 'sync', 'state_changed')) {
+      listener.onSyncStateChanged?.(event as SyncEvent);
+      return;
+    }
+    if (eventEventIs(event, 'sync', 'resync_needed')) {
+      listener.onSyncResyncNeeded?.(event as SyncEvent);
+      return;
+    }
+    if (eventEventIs(event, 'sync', 'readiness')) {
+      listener.onSyncReadiness?.(event as SyncEvent);
+      return;
+    }
+    if (eventNameIs(event, 'progress', ProgressEventName.UploadProgress)) {
+      listener.onUploadProgress?.(event as SdkProgressEvent);
+      return;
+    }
+    if (eventNameIs(event, 'progress', ProgressEventName.DownloadProgress)) {
+      listener.onDownloadProgress?.(event as SdkProgressEvent);
+      return;
+    }
+    if (eventEventIs(event, 'plugin', PluginEventName.Realtime)) {
+      listener.onPluginRealtime?.(event as PluginRealtimeEvent);
+      return;
+    }
+    if (eventEventIs(event, 'plugin', PluginEventName.CatalogChanged)) {
+      listener.onPluginCatalogChanged?.(event as PluginCatalogChangedEvent);
+      return;
+    }
+    if (eventEventIs(event, 'plugin', PluginEventName.CapabilityRequest)) {
+      listener.onPluginCapabilityRequest?.(event as PluginCapabilityRequestEvent);
+      return;
+    }
+    if (eventEventIs(event, 'plugin', PluginEventName.BundleEvent)) {
+      listener.onPluginBundleEvent?.(event as PluginBundleEvent);
+      return;
+    }
+    if (eventEventIs(event, 'extension', 'event')) {
+      listener.onExtensionEvent?.(event as ExtensionEvent);
+      return;
+    }
+    if (eventEventIs(event, 'notification', 'received')) {
+      listener.onNotificationReceived?.(event as NotificationReceivedEvent);
+      return;
+    }
+    if (eventEventIs(event, 'notification', NotificationEventName.Present)) {
+      listener.onNotificationPresent?.(event as NotificationPresentation);
+      return;
+    }
+    if (eventEventIs(event, 'notification', NotificationEventName.Clear)) {
+      listener.onNotificationClear?.(event as NotificationClearEvent);
+      return;
+    }
+    if (eventEventIs(event, 'notification', NotificationEventName.Badge)) {
+      listener.onNotificationBadge?.(event as NotificationBadgeEvent);
       return;
     }
   }
