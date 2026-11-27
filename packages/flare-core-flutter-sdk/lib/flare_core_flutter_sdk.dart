@@ -20,4 +20,5 @@ export 'src/generated/adapter/codec/wire_codec.dart'
         setNotificationFocusRequestToMap,
         updateUserNotificationSettingsRequestToMap,
         setBackgroundPresenterRequestToMap;
+export 'src/generated/adapter/view/open_timeline.dart';
 export 'src/lifecycle/platform_lifecycle.dart';
