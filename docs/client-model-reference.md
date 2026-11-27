@@ -1959,3 +1959,49 @@ Optional upload options. Omitted chunkSize defaults to 256 KiB; omitted purpose 
 | `transferId` | `transferId` | `String` | no |  |
 | `chunkSize` | `chunkSize` | `UInt32` | no | Optional positive part size, in bytes; absent preserves the existing default. |
 | `purpose` | `purpose` | `MediaUploadPurpose` | no | Explicit avatar publication intent. General uploads stay private. Avatar returns stable unsigned url/cdnUrl after real image validation. |
+
+### SaveMessageMediaRequest
+
+media.save_message_media request.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `messageId` | `messageId` | `String` | yes | The message (client or server id) whose media is saved. |
+| `imageIndex` | `imageIndex` | `UInt32` | no | The picture of an album to save, by position; omitted saves every picture. |
+
+### SavedMediaFile
+
+Where one saved file landed.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `path` | `path` | `String` | yes | The saved file (absolute path). |
+| `directory` | `directory` | `String` | yes | The folder it is in. |
+| `fileName` | `fileName` | `String` | yes | The name it was saved under (a number is added when the name was taken). |
+| `sizeBytes` | `sizeBytes` | `UInt64` | yes | Size of the saved file. |
+| `fromCache` | `fromCache` | `Boolean` | yes | Copied from the local media cache instead of downloaded. |
+| `downloadKey` | `downloadKey` | `String` | yes | The key Core recorded the save under (media.user_download_get_saved_path). |
+
+### SaveMessageMediaResponse
+
+media.save_message_media answer.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `saved` | `saved` | `SavedMediaFileList` | yes | One entry per saved file, in message order. |
+
+### MediaSavedKeyRequest
+
+media.saved_key request.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `messageId` | `messageId` | `String` | yes | The message (client or server id). |
+
+### MediaSavedKeyResponse
+
+media.saved_key answer.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `downloadKey` | `downloadKey` | `String` | no | The key the message's saved copy is found by; absent for an album, a voice message or a message without media. |

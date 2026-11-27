@@ -93,6 +93,113 @@
           "description": "Explicit avatar publication intent. General uploads stay private. Avatar returns stable unsigned url/cdnUrl after real image validation."
         }
       ]
+    },
+    {
+      "name": "SaveMessageMediaRequest",
+      "description": "media.save_message_media request.",
+      "fields": [
+        {
+          "name": "messageId",
+          "wireName": "messageId",
+          "type": "String",
+          "required": true,
+          "description": "The message (client or server id) whose media is saved."
+        },
+        {
+          "name": "imageIndex",
+          "wireName": "imageIndex",
+          "type": "UInt32",
+          "required": false,
+          "description": "The picture of an album to save, by position; omitted saves every picture."
+        }
+      ]
+    },
+    {
+      "name": "SavedMediaFile",
+      "description": "Where one saved file landed.",
+      "fields": [
+        {
+          "name": "path",
+          "wireName": "path",
+          "type": "String",
+          "required": true,
+          "description": "The saved file (absolute path)."
+        },
+        {
+          "name": "directory",
+          "wireName": "directory",
+          "type": "String",
+          "required": true,
+          "description": "The folder it is in."
+        },
+        {
+          "name": "fileName",
+          "wireName": "fileName",
+          "type": "String",
+          "required": true,
+          "description": "The name it was saved under (a number is added when the name was taken)."
+        },
+        {
+          "name": "sizeBytes",
+          "wireName": "sizeBytes",
+          "type": "UInt64",
+          "required": true,
+          "description": "Size of the saved file."
+        },
+        {
+          "name": "fromCache",
+          "wireName": "fromCache",
+          "type": "Boolean",
+          "required": true,
+          "description": "Copied from the local media cache instead of downloaded."
+        },
+        {
+          "name": "downloadKey",
+          "wireName": "downloadKey",
+          "type": "String",
+          "required": true,
+          "description": "The key Core recorded the save under (media.user_download_get_saved_path)."
+        }
+      ]
+    },
+    {
+      "name": "SaveMessageMediaResponse",
+      "description": "media.save_message_media answer.",
+      "fields": [
+        {
+          "name": "saved",
+          "wireName": "saved",
+          "type": "SavedMediaFileList",
+          "required": true,
+          "description": "One entry per saved file, in message order."
+        }
+      ]
+    },
+    {
+      "name": "MediaSavedKeyRequest",
+      "description": "media.saved_key request.",
+      "fields": [
+        {
+          "name": "messageId",
+          "wireName": "messageId",
+          "type": "String",
+          "required": true,
+          "description": "The message (client or server id)."
+        }
+      ]
+    },
+    {
+      "name": "MediaSavedKeyResponse",
+      "description": "media.saved_key answer.",
+      "fields": [
+        {
+          "name": "downloadKey",
+          "wireName": "downloadKey",
+          "type": "String",
+          "required": false,
+          "description": "The key the message's saved copy is found by; absent for an album, a voice message or a message without media."
+        }
+      ]
     }
   ]
 }

@@ -1,11 +1,11 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { MediaApi } from '../../api/modules/media';
-import { MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest } from '../../model';
+import { MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, SaveMessageMediaRequest, SaveMessageMediaResponse } from '../../model';
 import { FlareSdkException } from '../../bridge/flareSdkException';
 import { pickDisplayUrlFromResolved } from '../media/mediaAccess';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, mediaTransferRequestToMap, mediaUploadRecoveryRequestToMap, messageFromJson, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
+import { conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, mediaSavedKeyRequestToMap, mediaTransferRequestToMap, mediaUploadRecoveryRequestToMap, messageFromJson, saveMessageMediaRequestToMap, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
 
 export class DefaultMediaApi implements MediaApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -92,6 +92,14 @@ export class DefaultMediaApi implements MediaApi {
 
   async downloadToUserDirectory(request: Record<string, unknown>): Promise<Record<string, unknown>> {
     return await invokeMap(this.bridge, NativeCallMap.mediaDownloadToUserDirectory, request);
+  }
+
+  async saveMessageMedia(request: SaveMessageMediaRequest): Promise<SaveMessageMediaResponse> {
+    return await invokeMap(this.bridge, NativeCallMap.mediaSaveMessageMedia, saveMessageMediaRequestToMap(request)) as unknown as SaveMessageMediaResponse;
+  }
+
+  async savedKey(request: MediaSavedKeyRequest): Promise<MediaSavedKeyResponse> {
+    return await invokeMap(this.bridge, NativeCallMap.mediaSavedKey, mediaSavedKeyRequestToMap(request)) as unknown as MediaSavedKeyResponse;
   }
 
   async uploadRecovery(request: MediaUploadRecoveryRequest): Promise<MediaUploadRecovery> {

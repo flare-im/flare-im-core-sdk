@@ -7196,6 +7196,113 @@
             }
           ],
           "name": "MediaUploadOptions"
+        },
+        {
+          "description": "media.save_message_media request.",
+          "fields": [
+            {
+              "description": "The message (client or server id) whose media is saved.",
+              "name": "messageId",
+              "required": true,
+              "type": "String",
+              "wireName": "messageId"
+            },
+            {
+              "description": "The picture of an album to save, by position; omitted saves every picture.",
+              "name": "imageIndex",
+              "required": false,
+              "type": "UInt32",
+              "wireName": "imageIndex"
+            }
+          ],
+          "name": "SaveMessageMediaRequest"
+        },
+        {
+          "description": "Where one saved file landed.",
+          "fields": [
+            {
+              "description": "The saved file (absolute path).",
+              "name": "path",
+              "required": true,
+              "type": "String",
+              "wireName": "path"
+            },
+            {
+              "description": "The folder it is in.",
+              "name": "directory",
+              "required": true,
+              "type": "String",
+              "wireName": "directory"
+            },
+            {
+              "description": "The name it was saved under (a number is added when the name was taken).",
+              "name": "fileName",
+              "required": true,
+              "type": "String",
+              "wireName": "fileName"
+            },
+            {
+              "description": "Size of the saved file.",
+              "name": "sizeBytes",
+              "required": true,
+              "type": "UInt64",
+              "wireName": "sizeBytes"
+            },
+            {
+              "description": "Copied from the local media cache instead of downloaded.",
+              "name": "fromCache",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "fromCache"
+            },
+            {
+              "description": "The key Core recorded the save under (media.user_download_get_saved_path).",
+              "name": "downloadKey",
+              "required": true,
+              "type": "String",
+              "wireName": "downloadKey"
+            }
+          ],
+          "name": "SavedMediaFile"
+        },
+        {
+          "description": "media.save_message_media answer.",
+          "fields": [
+            {
+              "description": "One entry per saved file, in message order.",
+              "name": "saved",
+              "required": true,
+              "type": "SavedMediaFileList",
+              "wireName": "saved"
+            }
+          ],
+          "name": "SaveMessageMediaResponse"
+        },
+        {
+          "description": "media.saved_key request.",
+          "fields": [
+            {
+              "description": "The message (client or server id).",
+              "name": "messageId",
+              "required": true,
+              "type": "String",
+              "wireName": "messageId"
+            }
+          ],
+          "name": "MediaSavedKeyRequest"
+        },
+        {
+          "description": "media.saved_key answer.",
+          "fields": [
+            {
+              "description": "The key the message's saved copy is found by; absent for an album, a voice message or a message without media.",
+              "name": "downloadKey",
+              "required": false,
+              "type": "String",
+              "wireName": "downloadKey"
+            }
+          ],
+          "name": "MediaSavedKeyResponse"
         }
       ]
     }
@@ -9975,6 +10082,44 @@
           "request": "DownloadToUserDirectoryRequest",
           "response": "UserFileDownloadResult",
           "stability": "stable",
+          "transport": "media-dispatch-json"
+        },
+        {
+          "cApi": "flare_media_dispatch_json",
+          "description": "Saves the media of one message to the download location: each picture of an album (or the one imageIndex names), else its one picture, video, voice message or file. Core picks the stored file id from the message (else a checked http(s) address) and the name: IMG_/VID_/AUD_ plus yyyyMMdd_HHmmss in the device time zone, a file under the name its sender gave it without folders. Fails when the message is not on this device or carries nothing to save.",
+          "dispatchOp": "save_message_media",
+          "name": "saveMessageMedia",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "typed-ffi",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "media.save_message_media",
+          "request": "SaveMessageMediaRequest",
+          "response": "SaveMessageMediaResponse",
+          "stability": "experimental",
+          "transport": "media-dispatch-json"
+        },
+        {
+          "cApi": "flare_media_dispatch_json",
+          "description": "The download key the timeline checks a message's saved copy by (getUserDownloadSavedPath): the stored file id, else the web address. Only a single picture, a video or a file has one.",
+          "dispatchOp": "saved_key",
+          "name": "savedKey",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "typed-ffi",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "media.saved_key",
+          "request": "MediaSavedKeyRequest",
+          "response": "MediaSavedKeyResponse",
+          "stability": "experimental",
           "transport": "media-dispatch-json"
         },
         {

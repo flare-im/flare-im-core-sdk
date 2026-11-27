@@ -191,3 +191,8 @@ export * from './entity/media_upload_recovery';
 export * from './command/media_transfer_request';
 export * from './entity/media_transfer_cancellation';
 export * from './entity/media_upload_options';
+export * from './command/save_message_media_request';
+export * from './entity/saved_media_file';
+export * from './response/save_message_media_response';
+export * from './command/media_saved_key_request';
+export * from './response/media_saved_key_response';

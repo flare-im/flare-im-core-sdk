@@ -154,6 +154,8 @@ object SdkOperations {
     const val MEDIA_USER_DOWNLOAD_GET_DIRECTORY: String = "media.user_download_get_directory"
     const val MEDIA_USER_DOWNLOAD_SET_DIRECTORY: String = "media.user_download_set_directory"
     const val MEDIA_DOWNLOAD_TO_USER_DIRECTORY: String = "media.download_to_user_directory"
+    const val MEDIA_SAVE_MESSAGE_MEDIA: String = "media.save_message_media"
+    const val MEDIA_SAVED_KEY: String = "media.saved_key"
     const val MEDIA_UPLOAD_RECOVERY: String = "media.upload_recovery"
     const val MEDIA_CANCEL_UPLOAD: String = "media.cancel_upload"
     const val MEDIA_CANCEL_TRANSFER: String = "media.cancel_transfer"

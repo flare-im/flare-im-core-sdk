@@ -151,6 +151,8 @@ abstract final class SdkOperations {
   static const String mediaUserDownloadGetDirectory = 'media.user_download_get_directory';
   static const String mediaUserDownloadSetDirectory = 'media.user_download_set_directory';
   static const String mediaDownloadToUserDirectory = 'media.download_to_user_directory';
+  static const String mediaSaveMessageMedia = 'media.save_message_media';
+  static const String mediaSavedKey = 'media.saved_key';
   static const String mediaUploadRecovery = 'media.upload_recovery';
   static const String mediaCancelUpload = 'media.cancel_upload';
   static const String mediaCancelTransfer = 'media.cancel_transfer';

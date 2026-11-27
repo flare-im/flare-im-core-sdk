@@ -24,6 +24,8 @@ public protocol MediaApiProtocol: AnyObject {
     func getUserDownloadDirectory() async throws -> [String: AnySendable]
     func setUserDownloadDirectory(_ request: [String: AnySendable]) async throws -> [String: AnySendable]
     func downloadToUserDirectory(_ request: [String: AnySendable]) async throws -> [String: AnySendable]
+    func saveMessageMedia(_ request: SaveMessageMediaRequest) async throws -> SaveMessageMediaResponse
+    func savedKey(_ request: MediaSavedKeyRequest) async throws -> MediaSavedKeyResponse
     func uploadRecovery(_ request: MediaUploadRecoveryRequest) async throws -> MediaUploadRecovery
     func cancelUpload(_ request: MediaTransferRequest) async throws -> MediaTransferCancellation
     func cancelTransfer(_ request: MediaTransferRequest) async throws -> MediaTransferCancellation

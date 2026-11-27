@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
 import type { MediaApi } from '../../api/modules/media';
-import type { MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest } from '../../model';
+import type { MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, SaveMessageMediaRequest, SaveMessageMediaResponse } from '../../model';
 import { invokeBool, invokeMap, invokeVoid } from '../codec/NativeInvoke';
-import { mediaTransferCancellationFromJson, mediaTransferRequestToMap, mediaUploadRecoveryFromJson, mediaUploadRecoveryRequestToMap } from '../codec/WireCodec';
+import { mediaSavedKeyRequestToMap, mediaSavedKeyResponseFromJson, mediaTransferCancellationFromJson, mediaTransferRequestToMap, mediaUploadRecoveryFromJson, mediaUploadRecoveryRequestToMap, saveMessageMediaRequestToMap, saveMessageMediaResponseFromJson } from '../codec/WireCodec';
 
 export class DefaultMediaApi implements MediaApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -90,6 +90,16 @@ export class DefaultMediaApi implements MediaApi {
 
   async downloadToUserDirectory(request: Record<string, Object>): Promise<Record<string, Object>> {
     return await invokeMap(this.bridge, NativeCallMap.mediaDownloadToUserDirectory, request);
+  }
+
+  async saveMessageMedia(request: SaveMessageMediaRequest): Promise<SaveMessageMediaResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaSaveMessageMedia, saveMessageMediaRequestToMap(request));
+    return saveMessageMediaResponseFromJson(raw);
+  }
+
+  async savedKey(request: MediaSavedKeyRequest): Promise<MediaSavedKeyResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaSavedKey, mediaSavedKeyRequestToMap(request));
+    return mediaSavedKeyResponseFromJson(raw);
   }
 
   async uploadRecovery(request: MediaUploadRecoveryRequest): Promise<MediaUploadRecovery> {

@@ -84,6 +84,8 @@ import {
   ListMessagesResponse,
   LoadNewerTimelineViewRequest,
   LoadOlderTimelineViewRequest,
+  MediaSavedKeyRequest,
+  MediaSavedKeyResponse,
   MediaSourceInfo,
   MediaTransferCancellation,
   MediaTransferRequest,
@@ -154,6 +156,9 @@ import {
   ResolveNotificationTapRequest,
   RichDocV2Normalized,
   RuntimeHealthResponse,
+  SaveMessageMediaRequest,
+  SaveMessageMediaResponse,
+  SavedMediaFile,
   SdkErrorPayload,
   SdkEventEnvelope,
   SdkEventKind,
@@ -1634,6 +1639,42 @@ export function mediaUploadOptionsToMap(request: MediaUploadOptions): Record<str
   ...(request.transferId !== undefined ? { transferId: request.transferId } : {}),
   ...(request.chunkSize !== undefined ? { chunkSize: request.chunkSize } : {}),
   ...(request.purpose !== undefined ? { purpose: request.purpose } : {}),
+  };
+}
+
+export function saveMessageMediaRequestToMap(request: SaveMessageMediaRequest): Record<string, unknown> {
+  return {
+  messageId: request.messageId,
+  ...(request.imageIndex !== undefined ? { imageIndex: request.imageIndex } : {}),
+  };
+}
+
+export function savedMediaFileToMap(request: SavedMediaFile): Record<string, unknown> {
+  return {
+  path: request.path,
+  directory: request.directory,
+  fileName: request.fileName,
+  sizeBytes: request.sizeBytes,
+  fromCache: request.fromCache,
+  downloadKey: request.downloadKey,
+  };
+}
+
+export function saveMessageMediaResponseToMap(request: SaveMessageMediaResponse): Record<string, unknown> {
+  return {
+  saved: request.saved.map((item) => savedMediaFileToMap(item)),
+  };
+}
+
+export function mediaSavedKeyRequestToMap(request: MediaSavedKeyRequest): Record<string, unknown> {
+  return {
+  messageId: request.messageId,
+  };
+}
+
+export function mediaSavedKeyResponseToMap(request: MediaSavedKeyResponse): Record<string, unknown> {
+  return {
+  ...(request.downloadKey !== undefined ? { downloadKey: request.downloadKey } : {}),
   };
 }
 

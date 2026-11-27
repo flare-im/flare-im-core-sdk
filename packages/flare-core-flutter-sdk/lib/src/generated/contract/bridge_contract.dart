@@ -2038,6 +2038,34 @@ abstract final class NativeCallMap {
       dispatchOp: "download_to_user_directory",
       callback: "FlareResultCallback");
 
+  /// saveMessageMedia maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_message_media`. Operation: `media.save_message_media`.
+  static const mediaSaveMessageMedia = NativeCallDescriptor(
+      module: "media",
+      method: "saveMessageMedia",
+      operation: "media.save_message_media",
+      transport: "media-dispatch-json",
+      cApi: "flare_media_dispatch_json",
+      requestEncoding: "typed-ffi",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "save_message_media",
+      callback: "FlareResultCallback");
+
+  /// savedKey maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `saved_key`. Operation: `media.saved_key`.
+  static const mediaSavedKey = NativeCallDescriptor(
+      module: "media",
+      method: "savedKey",
+      operation: "media.saved_key",
+      transport: "media-dispatch-json",
+      cApi: "flare_media_dispatch_json",
+      requestEncoding: "typed-ffi",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "saved_key",
+      callback: "FlareResultCallback");
+
   /// uploadRecovery maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `upload_recovery`. Operation: `media.upload_recovery`.
   static const mediaUploadRecovery = NativeCallDescriptor(
       module: "media",

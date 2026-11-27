@@ -216,6 +216,28 @@
       "stability": "stable"
     },
     {
+      "name": "saveMessageMedia",
+      "description": "Saves the media of one message to the download location: each picture of an album (or the one imageIndex names), else its one picture, video, voice message or file. Core picks the stored file id from the message (else a checked http(s) address) and the name: IMG_/VID_/AUD_ plus yyyyMMdd_HHmmss in the device time zone, a file under the name its sender gave it without folders. Fails when the message is not on this device or carries nothing to save.",
+      "operation": "media.save_message_media",
+      "dispatchOp": "save_message_media",
+      "request": "SaveMessageMediaRequest",
+      "response": "SaveMessageMediaResponse",
+      "transport": "media-dispatch-json",
+      "cApi": "flare_media_dispatch_json",
+      "stability": "experimental"
+    },
+    {
+      "name": "savedKey",
+      "description": "The download key the timeline checks a message's saved copy by (getUserDownloadSavedPath): the stored file id, else the web address. Only a single picture, a video or a file has one.",
+      "operation": "media.saved_key",
+      "dispatchOp": "saved_key",
+      "request": "MediaSavedKeyRequest",
+      "response": "MediaSavedKeyResponse",
+      "transport": "media-dispatch-json",
+      "cApi": "flare_media_dispatch_json",
+      "stability": "experimental"
+    },
+    {
       "name": "uploadRecovery",
       "operation": "media.upload_recovery",
       "transport": "media-dispatch-json",

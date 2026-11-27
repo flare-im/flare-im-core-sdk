@@ -154,6 +154,8 @@ public enum SdkOperations {
     public static let mediaUserDownloadGetDirectory = "media.user_download_get_directory"
     public static let mediaUserDownloadSetDirectory = "media.user_download_set_directory"
     public static let mediaDownloadToUserDirectory = "media.download_to_user_directory"
+    public static let mediaSaveMessageMedia = "media.save_message_media"
+    public static let mediaSavedKey = "media.saved_key"
     public static let mediaUploadRecovery = "media.upload_recovery"
     public static let mediaCancelUpload = "media.cancel_upload"
     public static let mediaCancelTransfer = "media.cancel_transfer"

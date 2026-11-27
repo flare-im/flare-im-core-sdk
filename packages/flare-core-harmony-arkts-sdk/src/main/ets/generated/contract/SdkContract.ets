@@ -150,6 +150,8 @@ export const SdkOperations = {
   mediaUserDownloadGetDirectory: 'media.user_download_get_directory',
   mediaUserDownloadSetDirectory: 'media.user_download_set_directory',
   mediaDownloadToUserDirectory: 'media.download_to_user_directory',
+  mediaSaveMessageMedia: 'media.save_message_media',
+  mediaSavedKey: 'media.saved_key',
   mediaUploadRecovery: 'media.upload_recovery',
   mediaCancelUpload: 'media.cancel_upload',
   mediaCancelTransfer: 'media.cancel_transfer',

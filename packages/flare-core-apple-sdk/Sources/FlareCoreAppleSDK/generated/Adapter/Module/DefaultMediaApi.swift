@@ -92,6 +92,16 @@ public final class DefaultMediaApi: MediaApiProtocol {
         return try await invokeMap(bridge, descriptor: NativeCallMap.mediaDownloadToUserDirectory, request: unwrapRequest(AnySendable(request)))
     }
 
+    public func saveMessageMedia(_ request: SaveMessageMediaRequest) async throws -> SaveMessageMediaResponse {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.mediaSaveMessageMedia, request: saveMessageMediaRequestToMap(request))
+        return try saveMessageMediaResponseFromJson(raw)
+    }
+
+    public func savedKey(_ request: MediaSavedKeyRequest) async throws -> MediaSavedKeyResponse {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.mediaSavedKey, request: mediaSavedKeyRequestToMap(request))
+        return try mediaSavedKeyResponseFromJson(raw)
+    }
+
     public func uploadRecovery(_ request: MediaUploadRecoveryRequest) async throws -> MediaUploadRecovery {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.mediaUploadRecovery, request: mediaUploadRecoveryRequestToMap(request))
         return try mediaUploadRecoveryFromJson(raw)
