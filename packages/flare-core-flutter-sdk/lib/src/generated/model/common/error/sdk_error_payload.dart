@@ -1,4 +1,5 @@
 // GENERATED. Do not edit by hand.
+import '../../entity/message_send_failure_kind.dart';
 
 /// Stable error payload used by lifecycle and async notification failures.
 final class SdkErrorPayload {
@@ -14,6 +15,8 @@ final class SdkErrorPayload {
   final bool? retryable;
   /// wire: `details`. Opaque diagnostic details.
   final Map<String, String> details;
+  /// wire: `kind`. Send failures only (message.send_failed): notConnected (nothing reached the server, safe to send again once connected), unknown (the server may have it; confirm through sync first), rejected (refused by the server or a local check). The kit picks the words.
+  final MessageSendFailureKind? kind;
 
   const SdkErrorPayload({
     this.code = '',
@@ -22,5 +25,6 @@ final class SdkErrorPayload {
     this.operation,
     this.retryable,
     this.details = const {},
+    this.kind,
   });
 }

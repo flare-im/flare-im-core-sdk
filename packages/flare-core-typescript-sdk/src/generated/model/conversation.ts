@@ -1,6 +1,7 @@
 /** GENERATED. Do not edit by hand. */
 import type { ConversationParticipant } from './conversation_participant';
 import type { ConversationType } from './conversation_type';
+import type { ConversationUnreadState } from './conversation_unread_state';
 import type { DisplayName } from './display_name';
 import type { MessagePreview } from './message_preview';
 
@@ -80,6 +81,8 @@ export interface Conversation {
   title: DisplayName;
   /** wire: `unreadCount`.  */
   unreadCount: number;
+  /** wire: `unreadState`. 列表行的未读状态（[`super::ConversationUnreadState`]）。读取时由核心投影；存下的值不作数。 */
+  unreadState: ConversationUnreadState;
   /** wire: `updatedAt`.  */
   updatedAt: number;
   /** wire: `updatedAtTs`. 更新时间戳（毫秒，用于排序/筛选） */

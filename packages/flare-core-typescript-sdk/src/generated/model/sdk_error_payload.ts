@@ -1,4 +1,5 @@
 /** GENERATED. Do not edit by hand. */
+import type { MessageSendFailureKind } from './message_send_failure_kind';
 
 /** Stable error payload used by lifecycle and async notification failures. */
 export interface SdkErrorPayload {
@@ -14,4 +15,6 @@ export interface SdkErrorPayload {
   retryable?: boolean;
   /** wire: `details`. Opaque diagnostic details. */
   details: Record<string, string>;
+  /** wire: `kind`. Send failures only (message.send_failed): notConnected (nothing reached the server, safe to send again once connected), unknown (the server may have it; confirm through sync first), rejected (refused by the server or a local check). The kit picks the words. */
+  kind?: MessageSendFailureKind;
 }

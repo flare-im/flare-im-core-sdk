@@ -1,6 +1,7 @@
 // GENERATED. Do not edit by hand.
 import 'conversation_participant.dart';
 import '../common/enums/conversation_type.dart';
+import 'conversation_unread_state.dart';
 import 'display_name.dart';
 import 'message_preview.dart';
 
@@ -80,6 +81,8 @@ final class Conversation {
   final DisplayName title;
   /// wire: `unreadCount`. 
   final int unreadCount;
+  /// wire: `unreadState`. 列表行的未读状态（[`super::ConversationUnreadState`]）。读取时由核心投影；存下的值不作数。
+  final ConversationUnreadState unreadState;
   /// wire: `updatedAt`. 
   final int updatedAt;
   /// wire: `updatedAtTs`. 更新时间戳（毫秒，用于排序/筛选）
@@ -127,6 +130,7 @@ final class Conversation {
     this.role,
     required this.title,
     this.unreadCount = 0,
+    required this.unreadState,
     this.updatedAt = 0,
     this.updatedAtTs,
     this.version = 0,

@@ -110,6 +110,7 @@ SDK 层会话类型：内部统一使用，从 proto ConversationSummary 获取�
 | `role` | `role` | `String` | no |  |
 | `title` | `title` | `DisplayName` | yes | 列表与聊天头显示的会话标题：备注、单聊对端人名、业务名、无名群的成员名拼接， 都没有时为结构化的「无名」。读取时由核心投影，不落库；SDK 交出的会话都带它。 |
 | `unreadCount` | `unreadCount` | `UInt32` | yes |  |
+| `unreadState` | `unreadState` | `ConversationUnreadState` | yes | 列表行的未读状态（[`super::ConversationUnreadState`]）。读取时由核心投影；存下的值不作数。 |
 | `updatedAt` | `updatedAt` | `UInt64` | yes |  |
 | `updatedAtTs` | `updatedAtTs` | `UInt64` | no | 更新时间戳（毫秒，用于排序/筛选） |
 | `version` | `version` | `UInt64` | yes |  |
@@ -674,6 +675,20 @@ Final name of a person or conversation projected by core-sdk (title-and-name-pro
 | `total` | `total` | `UInt32` | no | Member count including the current user; present when kind is members. |
 | `entity` | `entity` | `NameEntity` | no | What is unnamed; present when kind is unnamed. |
 | `idTail` | `idTail` | `String` | no | Last four characters of the id, empty without an id; present when kind is unnamed. |
+
+### ConversationUnreadState
+
+Unread state of one conversation row, projected by the core.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `unreadCount` | `unreadCount` | `Int` | yes | Unread messages. |
+| `mentionCount` | `mentionCount` | `Int` | yes | Unread mentions of the current user. |
+| `mentionMe` | `mentionMe` | `Boolean` | yes | Someone mentioned the current user: the mentionMe flag or a mention count above zero. |
+| `lastReadSeq` | `lastReadSeq` | `Long` | yes | Read position. |
+| `maxSeq` | `maxSeq` | `Long` | yes | Latest conversation seq known locally. |
+| `hasUnread` | `hasUnread` | `Boolean` | yes | unreadCount > 0. |
+| `needsAttention` | `needsAttention` | `Boolean` | yes | Unread messages remain and one of them mentions the current user. |
 
 ### UpdateConversationDraftRequest
 
@@ -1520,6 +1535,8 @@ Typed SDK event and notification models for cross-platform subscriptions.
 
 - `PluginEventName`: Plugin event notification name. Values: `realtime`, `catalog_changed`, `capability_request`, `bundle_event`
 
+- `MessageSendFailureKind`: What a failed send means for the sender, classified by the core from the error code. Values: `notConnected`, `rejected`, `unknown`
+
 ### SdkErrorPayload
 
 Stable error payload used by lifecycle and async notification failures.
@@ -1532,6 +1549,7 @@ Stable error payload used by lifecycle and async notification failures.
 | `operation` | `operation` | `String` | no | Operation that failed. |
 | `retryable` | `retryable` | `Boolean` | no | Whether retrying may succeed. |
 | `details` | `details` | `StringMap` | yes | Opaque diagnostic details. |
+| `kind` | `kind` | `MessageSendFailureKind` | no | Send failures only (message.send_failed): notConnected (nothing reached the server, safe to send again once connected), unknown (the server may have it; confirm through sync first), rejected (refused by the server or a local check). The kit picks the words. |
 
 ### SdkEventEnvelope
 

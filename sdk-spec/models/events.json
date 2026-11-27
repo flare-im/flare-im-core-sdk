@@ -125,6 +125,15 @@
         "capability_request",
         "bundle_event"
       ]
+    },
+    {
+      "name": "MessageSendFailureKind",
+      "description": "What a failed send means for the sender, classified by the core from the error code.",
+      "values": [
+        "notConnected",
+        "rejected",
+        "unknown"
+      ]
     }
   ],
   "models": [
@@ -173,6 +182,13 @@
           "type": "StringMap",
           "required": true,
           "description": "Opaque diagnostic details."
+        },
+        {
+          "name": "kind",
+          "wireName": "kind",
+          "type": "MessageSendFailureKind",
+          "required": false,
+          "description": "Send failures only (message.send_failed): notConnected (nothing reached the server, safe to send again once connected), unknown (the server may have it; confirm through sync first), rejected (refused by the server or a local check). The kit picks the words."
         }
       ]
     },

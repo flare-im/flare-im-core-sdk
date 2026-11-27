@@ -77,6 +77,8 @@ public struct Conversation: Codable, Sendable {
     public let title: DisplayName
     /// wire: `unreadCount`. 
     public let unreadCount: UInt32
+    /// wire: `unreadState`. 列表行的未读状态（[`super::ConversationUnreadState`]）。读取时由核心投影；存下的值不作数。
+    public let unreadState: ConversationUnreadState
     /// wire: `updatedAt`. 
     public let updatedAt: UInt64
     /// wire: `updatedAtTs`. 更新时间戳（毫秒，用于排序/筛选）
@@ -86,7 +88,7 @@ public struct Conversation: Codable, Sendable {
     /// wire: `visibleAfterSeq`. 当前用户的历史可见边界；seq <= visible_after_seq 的消息不可见，不参与冷启动回灌。
     public let visibleAfterSeq: UInt64
 
-    public init(avatarUrl: String = "", badge: String? = nil, businessType: String = "", channelId: String = "", conversationId: String = "", conversationType: ConversationType, createdAt: UInt64 = 0, description: String? = nil, displayName: String = "", draft: String? = nil, ext: [String: String] = [:], isArchived: Bool = false, isMentionOnly: Bool? = nil, isMuted: Bool = false, isPinned: Bool = false, lastMessage: MessagePreview? = nil, lastMessageAt: UInt64? = nil, lastMessageId: String? = nil, lastMessagePreview: String? = nil, lastReadSeq: UInt64 = 0, lastSender: DisplayName? = nil, lastSenderAvatarUrl: String = "", lastSenderId: String? = nil, lastSenderNickname: String = "", maxSeq: UInt64 = 0, memberPreview: [ConversationParticipant] = [], membersCount: UInt32 = 0, mentionCount: UInt32 = 0, mentionMe: Bool = false, notifyAll: Bool = false, participantVersion: UInt64 = 0, participants: [ConversationParticipant] = [], peerReadSeq: UInt64 = 0, remark: String? = nil, role: String? = nil, title: DisplayName, unreadCount: UInt32 = 0, updatedAt: UInt64 = 0, updatedAtTs: UInt64? = nil, version: UInt64 = 0, visibleAfterSeq: UInt64 = 0) {
+    public init(avatarUrl: String = "", badge: String? = nil, businessType: String = "", channelId: String = "", conversationId: String = "", conversationType: ConversationType, createdAt: UInt64 = 0, description: String? = nil, displayName: String = "", draft: String? = nil, ext: [String: String] = [:], isArchived: Bool = false, isMentionOnly: Bool? = nil, isMuted: Bool = false, isPinned: Bool = false, lastMessage: MessagePreview? = nil, lastMessageAt: UInt64? = nil, lastMessageId: String? = nil, lastMessagePreview: String? = nil, lastReadSeq: UInt64 = 0, lastSender: DisplayName? = nil, lastSenderAvatarUrl: String = "", lastSenderId: String? = nil, lastSenderNickname: String = "", maxSeq: UInt64 = 0, memberPreview: [ConversationParticipant] = [], membersCount: UInt32 = 0, mentionCount: UInt32 = 0, mentionMe: Bool = false, notifyAll: Bool = false, participantVersion: UInt64 = 0, participants: [ConversationParticipant] = [], peerReadSeq: UInt64 = 0, remark: String? = nil, role: String? = nil, title: DisplayName, unreadCount: UInt32 = 0, unreadState: ConversationUnreadState, updatedAt: UInt64 = 0, updatedAtTs: UInt64? = nil, version: UInt64 = 0, visibleAfterSeq: UInt64 = 0) {
         self.avatarUrl = avatarUrl
         self.badge = badge
         self.businessType = businessType
@@ -124,6 +126,7 @@ public struct Conversation: Codable, Sendable {
         self.role = role
         self.title = title
         self.unreadCount = unreadCount
+        self.unreadState = unreadState
         self.updatedAt = updatedAt
         self.updatedAtTs = updatedAtTs
         self.version = version

@@ -51,6 +51,7 @@ import {
   ConversationTimelineSnapshot,
   ConversationTotalUnreadResponse,
   ConversationType,
+  ConversationUnreadState,
   ConversationVersion,
   CoreEndpoints,
   CreateTextMessageRequest,
@@ -104,6 +105,7 @@ import {
   MessageSearchQuery,
   MessageSendAckEvent,
   MessageSendFailedEvent,
+  MessageSendFailureKind,
   MessageSendStage,
   MultiDeviceAlertPolicy,
   NameEntity,
@@ -281,6 +283,7 @@ export function conversationToMap(request: Conversation): Record<string, unknown
   ...(request.role !== undefined ? { role: request.role } : {}),
   title: displayNameToMap(request.title),
   unreadCount: request.unreadCount,
+  unreadState: conversationUnreadStateToMap(request.unreadState),
   updatedAt: request.updatedAt,
   ...(request.updatedAtTs !== undefined ? { updatedAtTs: request.updatedAtTs } : {}),
   version: request.version,
@@ -651,6 +654,14 @@ export function displayNameToMap(request: DisplayName): Record<string, unknown> 
   ...(request.total !== undefined ? { total: request.total } : {}),
   ...(request.entity !== undefined ? { entity: request.entity } : {}),
   ...(request.idTail !== undefined ? { idTail: request.idTail } : {}),
+  };
+}
+
+export function conversationUnreadStateToMap(request: ConversationUnreadState): Record<string, unknown> {
+  return {
+  mentionMe: request.mentionMe,
+  hasUnread: request.hasUnread,
+  needsAttention: request.needsAttention,
   };
 }
 
@@ -1294,6 +1305,7 @@ export function sdkErrorPayloadToMap(request: SdkErrorPayload): Record<string, u
   ...(request.operation !== undefined ? { operation: request.operation } : {}),
   retryable: request.retryable,
   details: request.details,
+  ...(request.kind !== undefined ? { kind: request.kind } : {}),
   };
 }
 

@@ -515,6 +515,61 @@
       ]
     },
     {
+      "name": "ConversationUnreadState",
+      "description": "Unread state of one conversation row, projected by the core.",
+      "fields": [
+        {
+          "name": "unreadCount",
+          "wireName": "unreadCount",
+          "type": "Int",
+          "required": true,
+          "description": "Unread messages."
+        },
+        {
+          "name": "mentionCount",
+          "wireName": "mentionCount",
+          "type": "Int",
+          "required": true,
+          "description": "Unread mentions of the current user."
+        },
+        {
+          "name": "mentionMe",
+          "wireName": "mentionMe",
+          "type": "Boolean",
+          "required": true,
+          "description": "Someone mentioned the current user: the mentionMe flag or a mention count above zero."
+        },
+        {
+          "name": "lastReadSeq",
+          "wireName": "lastReadSeq",
+          "type": "Long",
+          "required": true,
+          "description": "Read position."
+        },
+        {
+          "name": "maxSeq",
+          "wireName": "maxSeq",
+          "type": "Long",
+          "required": true,
+          "description": "Latest conversation seq known locally."
+        },
+        {
+          "name": "hasUnread",
+          "wireName": "hasUnread",
+          "type": "Boolean",
+          "required": true,
+          "description": "unreadCount > 0."
+        },
+        {
+          "name": "needsAttention",
+          "wireName": "needsAttention",
+          "type": "Boolean",
+          "required": true,
+          "description": "Unread messages remain and one of them mentions the current user."
+        }
+      ]
+    },
+    {
       "name": "ConversationListQuery",
       "description": "Client-side conversation list filters passed to core-sdk.",
       "fields": [

@@ -79,6 +79,8 @@ data class Conversation(
     val title: DisplayName,
     /** wire: `unreadCount`.  */
     val unreadCount: Int = 0,
+    /** wire: `unreadState`. 列表行的未读状态（[`super::ConversationUnreadState`]）。读取时由核心投影；存下的值不作数。 */
+    val unreadState: ConversationUnreadState,
     /** wire: `updatedAt`.  */
     val updatedAt: Long = 0L,
     /** wire: `updatedAtTs`. 更新时间戳（毫秒，用于排序/筛选） */

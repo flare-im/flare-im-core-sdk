@@ -1393,6 +1393,13 @@
               "wireName": "unreadCount"
             },
             {
+              "description": "列表行的未读状态（[`super::ConversationUnreadState`]）。读取时由核心投影；存下的值不作数。",
+              "name": "unreadState",
+              "required": true,
+              "type": "ConversationUnreadState",
+              "wireName": "unreadState"
+            },
+            {
               "description": "",
               "name": "updatedAt",
               "required": true,
@@ -3357,6 +3364,61 @@
             }
           ],
           "name": "DisplayName"
+        },
+        {
+          "description": "Unread state of one conversation row, projected by the core.",
+          "fields": [
+            {
+              "description": "Unread messages.",
+              "name": "unreadCount",
+              "required": true,
+              "type": "Int",
+              "wireName": "unreadCount"
+            },
+            {
+              "description": "Unread mentions of the current user.",
+              "name": "mentionCount",
+              "required": true,
+              "type": "Int",
+              "wireName": "mentionCount"
+            },
+            {
+              "description": "Someone mentioned the current user: the mentionMe flag or a mention count above zero.",
+              "name": "mentionMe",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "mentionMe"
+            },
+            {
+              "description": "Read position.",
+              "name": "lastReadSeq",
+              "required": true,
+              "type": "Long",
+              "wireName": "lastReadSeq"
+            },
+            {
+              "description": "Latest conversation seq known locally.",
+              "name": "maxSeq",
+              "required": true,
+              "type": "Long",
+              "wireName": "maxSeq"
+            },
+            {
+              "description": "unreadCount > 0.",
+              "name": "hasUnread",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "hasUnread"
+            },
+            {
+              "description": "Unread messages remain and one of them mentions the current user.",
+              "name": "needsAttention",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "needsAttention"
+            }
+          ],
+          "name": "ConversationUnreadState"
         },
         {
           "description": "Typed request for updating the current user's synced conversation draft.",
@@ -5898,6 +5960,15 @@
             "capability_request",
             "bundle_event"
           ]
+        },
+        {
+          "description": "What a failed send means for the sender, classified by the core from the error code.",
+          "name": "MessageSendFailureKind",
+          "values": [
+            "notConnected",
+            "rejected",
+            "unknown"
+          ]
         }
       ],
       "group": "events",
@@ -5946,6 +6017,13 @@
               "required": true,
               "type": "StringMap",
               "wireName": "details"
+            },
+            {
+              "description": "Send failures only (message.send_failed): notConnected (nothing reached the server, safe to send again once connected), unknown (the server may have it; confirm through sync first), rejected (refused by the server or a local check). The kit picks the words.",
+              "name": "kind",
+              "required": false,
+              "type": "MessageSendFailureKind",
+              "wireName": "kind"
             }
           ],
           "name": "SdkErrorPayload"

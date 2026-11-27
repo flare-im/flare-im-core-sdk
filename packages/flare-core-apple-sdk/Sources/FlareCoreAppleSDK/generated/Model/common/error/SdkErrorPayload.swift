@@ -15,13 +15,16 @@ public struct SdkErrorPayload: Codable, Sendable {
     public let retryable: Bool?
     /// wire: `details`. Opaque diagnostic details.
     public let details: [String: String]
+    /// wire: `kind`. Send failures only (message.send_failed): notConnected (nothing reached the server, safe to send again once connected), unknown (the server may have it; confirm through sync first), rejected (refused by the server or a local check). The kit picks the words.
+    public let kind: MessageSendFailureKind?
 
-    public init(code: String = "", machineReason: String? = nil, message: String = "", operation: String? = nil, retryable: Bool? = nil, details: [String: String] = [:]) {
+    public init(code: String = "", machineReason: String? = nil, message: String = "", operation: String? = nil, retryable: Bool? = nil, details: [String: String] = [:], kind: MessageSendFailureKind? = nil) {
         self.code = code
         self.machineReason = machineReason
         self.message = message
         self.operation = operation
         self.retryable = retryable
         self.details = details
+        self.kind = kind
     }
 }
