@@ -1,9 +1,14 @@
 import type { MediaApi } from '../../../generated/api/modules/media';
 import type {
+  MediaSavePlanResponse,
+  MediaSavedKeyRequest,
+  MediaSavedKeyResponse,
   MediaTransferCancellation,
   MediaTransferRequest,
   MediaUploadRecovery,
   MediaUploadRecoveryRequest,
+  SaveMessageMediaRequest,
+  SaveMessageMediaResponse,
 } from '../../../generated/model';
 import type {
   CacheRemoteMediaRequest,
@@ -130,6 +135,23 @@ export class WebMediaApi implements MediaApi {
 
   async deleteFile(request: DeleteMediaFileRequest): Promise<DeleteMediaFileResponse> {
     return this.inner.deleteFile(request);
+  }
+
+  async savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse> {
+    return this.inner.savePlan(request);
+  }
+
+  /** Native only: the browser saves through savePlan and downloadToUserDirectory. */
+  async saveMessageMedia(_request: SaveMessageMediaRequest): Promise<SaveMessageMediaResponse> {
+    throw new FlareSdkException(
+      'capabilityUnavailable',
+      'media.save_message_media is not available on web; use savePlan and downloadToUserDirectory',
+      'media.save_message_media',
+    );
+  }
+
+  async savedKey(request: MediaSavedKeyRequest): Promise<MediaSavedKeyResponse> {
+    return this.inner.savedKey(request);
   }
 
   async uploadRecovery(request: MediaUploadRecoveryRequest): Promise<MediaUploadRecovery> {
