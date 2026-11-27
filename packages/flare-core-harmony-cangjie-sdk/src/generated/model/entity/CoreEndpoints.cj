@@ -10,13 +10,16 @@ public class CoreEndpoints {
     public let mediaBaseUrl: ?String
     // wire: `quicUrl`. Optional. Optional native QUIC gateway; WebSocket remains available.
     public let quicUrl: ?String
+    // wire: `serviceBaseUrls`. HTTP base per service namespace (route id). The namespace names a route only; its credential policy comes from the route registered for it.
+    public let serviceBaseUrls: String
     // wire: `websocketUrl`. Fully qualified WebSocket gateway URL.
     public let websocketUrl: String
 
-    public init(baseUrl!: String, mediaBaseUrl!: ?String, quicUrl!: ?String, websocketUrl!: String) {
+    public init(baseUrl!: String, mediaBaseUrl!: ?String, quicUrl!: ?String, serviceBaseUrls!: String, websocketUrl!: String) {
         this.baseUrl = baseUrl
         this.mediaBaseUrl = mediaBaseUrl
         this.quicUrl = quicUrl
+        this.serviceBaseUrls = serviceBaseUrls
         this.websocketUrl = websocketUrl
     }
 }

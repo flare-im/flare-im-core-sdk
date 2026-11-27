@@ -8,6 +8,8 @@ export interface CoreEndpoints {
   mediaBaseUrl?: string;
   /** wire: `quicUrl`. Optional native QUIC gateway; WebSocket remains available. */
   quicUrl?: string;
+  /** wire: `serviceBaseUrls`. HTTP base per service namespace (route id). The namespace names a route only; its credential policy comes from the route registered for it. */
+  serviceBaseUrls: Record<string, string>;
   /** wire: `websocketUrl`. Fully qualified WebSocket gateway URL. */
   websocketUrl: string;
 }

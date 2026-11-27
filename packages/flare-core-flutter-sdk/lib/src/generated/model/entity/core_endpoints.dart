@@ -8,6 +8,8 @@ final class CoreEndpoints {
   final String? mediaBaseUrl;
   /// wire: `quicUrl`. Optional native QUIC gateway; WebSocket remains available.
   final String? quicUrl;
+  /// wire: `serviceBaseUrls`. HTTP base per service namespace (route id). The namespace names a route only; its credential policy comes from the route registered for it.
+  final Map<String, String> serviceBaseUrls;
   /// wire: `websocketUrl`. Fully qualified WebSocket gateway URL.
   final String websocketUrl;
 
@@ -15,6 +17,7 @@ final class CoreEndpoints {
     this.baseUrl = '',
     this.mediaBaseUrl,
     this.quicUrl,
+    this.serviceBaseUrls = const {},
     this.websocketUrl = '',
   });
 }

@@ -928,6 +928,13 @@
               "wireName": "quicUrl"
             },
             {
+              "description": "HTTP base per service namespace (route id). The namespace names a route only; its credential policy comes from the route registered for it.",
+              "name": "serviceBaseUrls",
+              "required": true,
+              "type": "StringMap",
+              "wireName": "serviceBaseUrls"
+            },
+            {
               "description": "Fully qualified WebSocket gateway URL.",
               "name": "websocketUrl",
               "required": true,

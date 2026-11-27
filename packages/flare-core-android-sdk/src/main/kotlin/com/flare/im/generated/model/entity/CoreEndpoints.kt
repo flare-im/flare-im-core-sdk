@@ -9,6 +9,8 @@ data class CoreEndpoints(
     val mediaBaseUrl: String? = null,
     /** wire: `quicUrl`. Optional native QUIC gateway; WebSocket remains available. */
     val quicUrl: String? = null,
+    /** wire: `serviceBaseUrls`. HTTP base per service namespace (route id). The namespace names a route only; its credential policy comes from the route registered for it. */
+    val serviceBaseUrls: Map<String, String> = emptyMap(),
     /** wire: `websocketUrl`. Fully qualified WebSocket gateway URL. */
     val websocketUrl: String = "",
 )

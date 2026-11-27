@@ -207,6 +207,7 @@ export function coreEndpointsToMap(request: CoreEndpoints): Record<string, unkno
   baseUrl: request.baseUrl,
   ...(request.mediaBaseUrl !== undefined ? { mediaBaseUrl: request.mediaBaseUrl } : {}),
   ...(request.quicUrl !== undefined ? { quicUrl: request.quicUrl } : {}),
+  serviceBaseUrls: request.serviceBaseUrls,
   websocketUrl: request.websocketUrl,
   };
 }

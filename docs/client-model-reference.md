@@ -18,6 +18,7 @@ CoreEndpoints
 | `baseUrl` | `baseUrl` | `String` | yes | Core API base URL, including any deployment path prefix. |
 | `mediaBaseUrl` | `mediaBaseUrl` | `String` | no | Optional media API base. Defaults to the Core API base. |
 | `quicUrl` | `quicUrl` | `String` | no | Optional native QUIC gateway; WebSocket remains available. |
+| `serviceBaseUrls` | `serviceBaseUrls` | `StringMap` | yes | HTTP base per service namespace (route id). The namespace names a route only; its credential policy comes from the route registered for it. |
 | `websocketUrl` | `websocketUrl` | `String` | yes | Fully qualified WebSocket gateway URL. |
 
 ### EndpointUpdate
