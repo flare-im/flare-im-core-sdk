@@ -64,6 +64,7 @@ final class FlareSdkException implements Exception {
     this.machineReason,
     this.refusedMessageIds,
     this.sendFailureKind,
+    this.unavailableExtension,
   });
 
   /// The exception for a failed native call: the structured error in
@@ -92,6 +93,7 @@ final class FlareSdkException implements Exception {
     final typedMachineReason = machineReason is String ? machineReason : null;
     final refused = _stringList(structured['refusedMessageIds']);
     final sendKind = _sendFailureKind(structured['sendFailureKind']);
+    final extension = structured['unavailableExtension'];
     switch (_typedKind(nativeCode, wireCode)) {
       case _TypedKind.overloaded:
         final wait = structured['retryAfterMs'];
@@ -146,6 +148,8 @@ final class FlareSdkException implements Exception {
           machineReason: typedMachineReason,
           sendFailureKind: sendKind,
           refusedMessageIds: refused,
+          unavailableExtension:
+              extension is String && extension.isNotEmpty ? extension : null,
         );
     }
   }
@@ -207,6 +211,10 @@ final class FlareSdkException implements Exception {
   /// What a failed send means for the sender (message.send and its variants
   /// only).
   final MessageSendFailureKind? sendFailureKind;
+
+  /// With `OPERATION_NOT_SUPPORTED`: the extension namespace no pack in this
+  /// build answers. Hide the feature, do not retry.
+  final String? unavailableExtension;
 
   @override
   String toString() {
