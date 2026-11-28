@@ -36,4 +36,5 @@ public protocol MessagesApiProtocol: AnyObject {
     func forwardMessages(_ request: ForwardMessagesRequest) async throws -> ForwardMessagesResponse
     func editRichDocByMessageId(_ request: [String: AnySendable]) async throws -> Void
     func setTyping(_ request: [String: AnySendable]) async throws -> Void
+    func actionAvailability(_ request: MessageActionAvailabilityRequest) async throws -> MessageActionAvailability
 }

@@ -93,4 +93,6 @@ interface MessagesApi {
     suspend fun editRichDocByMessageId(request: Map<String, Any?>): Unit
     /** setTyping maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `typing`. Operation: `message.typing`. */
     suspend fun setTyping(request: Map<String, Any?>): Unit
+    /** actionAvailability maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `action_availability`. Operation: `message.action_availability`. */
+    suspend fun actionAvailability(request: MessageActionAvailabilityRequest): MessageActionAvailability
 }

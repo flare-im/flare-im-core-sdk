@@ -120,6 +120,7 @@ abstract final class SdkOperations {
   static const String messageForward = 'message.forward';
   static const String messageEditRichDocByMessageId = 'message.edit_rich_doc_by_message_id';
   static const String messageTyping = 'message.typing';
+  static const String messageActionAvailability = 'message.action_availability';
   static const String syncConversationSummaries = 'sync.conversation_summaries';
   static const String syncConversationSummariesWithVersions = 'sync.conversation_summaries_with_versions';
   static const String syncBootstrapStartupHome = 'sync.bootstrap_startup_home';
@@ -182,6 +183,15 @@ abstract final class SdkOperations {
   static const String capabilityPluginBundleHostEvent = 'capability.plugin_bundle_host_event';
   static const String capabilityPluginBundleClose = 'capability.plugin_bundle_close';
   static const String capabilityPluginBundlePrefetch = 'capability.plugin_bundle_prefetch';
+  static const String capabilityPluginFileSessionOpen = 'capability.plugin_file_session_open';
+  static const String capabilityPluginFileAction = 'capability.plugin_file_action';
+  static const String capabilityPluginFilePicked = 'capability.plugin_file_picked';
+  static const String capabilityPluginFileSend = 'capability.plugin_file_send';
+  static const String capabilityPluginFileSessionClose = 'capability.plugin_file_session_close';
+  static const String capabilityPluginBundleOpenRequest = 'capability.plugin_bundle_open_request';
+  static const String capabilityPluginBundleFellBack = 'capability.plugin_bundle_fell_back';
+  static const String capabilityPluginBundlePrefetchWhenIdle = 'capability.plugin_bundle_prefetch_when_idle';
+  static const String capabilityPluginCapabilityRequests = 'capability.plugin_capability_requests';
   static const String pluginCapabilityComplete = 'plugin.capability_complete';
   static const String capabilityPluginAccountEntries = 'capability.plugin_account_entries';
   static const String capabilityPluginScanHandlers = 'capability.plugin_scan_handlers';

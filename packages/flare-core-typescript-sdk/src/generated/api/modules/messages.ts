@@ -4,7 +4,7 @@
  * Module API: `messages` — Message build, send, query and mutation.
  */
 import type { MessageSendCallback } from '../../callback';
-import type { CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
+import type { CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
 import type { ConfirmationRequest, DeleteMessageRequest, EditRichDocByMessageIdRequest, EditTextByMessageIdRequest, GetMessageRequest, JsonObject, MarkMessageReadAndBurnRequest, MessageDispatchRequest, MessageMutationRequest, ReactionMutationRequest, RecallMessageRequest, SetTypingRequest } from '../types';
 
 /** Message build, send, query and mutation. */
@@ -75,4 +75,6 @@ export interface MessagesApi {
   editRichDocByMessageId(request: EditRichDocByMessageIdRequest): Promise<void>;
   /** setTyping maps to `flare_message_dispatch_json`, dispatch op `typing`. Operation: `message.typing`. */
   setTyping(request: SetTypingRequest): Promise<void>;
+  /** actionAvailability maps to `flare_message_dispatch_json`, dispatch op `action_availability`. Operation: `message.action_availability`. */
+  actionAvailability(request: MessageActionAvailabilityRequest): Promise<MessageActionAvailability>;
 }

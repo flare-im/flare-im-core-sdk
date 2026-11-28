@@ -73,6 +73,24 @@ interface CapabilitiesApi {
     suspend fun pluginBundleClose(request: PluginUiEvaluationRequest): Map<String, Any?>
     /** pluginBundlePrefetch maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_prefetch`. Operation: `capability.plugin_bundle_prefetch`. */
     suspend fun pluginBundlePrefetch(request: PluginUiEvaluationRequest): Map<String, Any?>
+    /** pluginFileSessionOpen maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_session_open`. Operation: `capability.plugin_file_session_open`. */
+    suspend fun pluginFileSessionOpen(request: PluginUiEvaluationRequest): Map<String, Any?>
+    /** pluginFileAction maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_action`. Operation: `capability.plugin_file_action`. */
+    suspend fun pluginFileAction(request: PluginUiEvaluationRequest): Map<String, Any?>
+    /** pluginFilePicked maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_picked`. Operation: `capability.plugin_file_picked`. */
+    suspend fun pluginFilePicked(request: PluginUiEvaluationRequest): Map<String, Any?>
+    /** pluginFileSend maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_send`. Operation: `capability.plugin_file_send`. */
+    suspend fun pluginFileSend(request: PluginUiEvaluationRequest): Map<String, Any?>
+    /** pluginFileSessionClose maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_session_close`. Operation: `capability.plugin_file_session_close`. */
+    suspend fun pluginFileSessionClose(request: PluginUiEvaluationRequest): Map<String, Any?>
+    /** pluginBundleOpenRequest maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_open_request`. Operation: `capability.plugin_bundle_open_request`. */
+    suspend fun pluginBundleOpenRequest(request: PluginUiEvaluationRequest): Map<String, Any?>
+    /** pluginBundleFellBack maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_fell_back`. Operation: `capability.plugin_bundle_fell_back`. */
+    suspend fun pluginBundleFellBack(request: PluginUiEvaluationRequest): Map<String, Any?>
+    /** pluginBundlePrefetchWhenIdle maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_prefetch_when_idle`. Operation: `capability.plugin_bundle_prefetch_when_idle`. */
+    suspend fun pluginBundlePrefetchWhenIdle(request: PluginUiEvaluationRequest): Map<String, Any?>
+    /** pluginCapabilityRequests maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_capability_requests`. Operation: `capability.plugin_capability_requests`. */
+    suspend fun pluginCapabilityRequests(request: PluginUiEvaluationRequest): Map<String, Any?>
     /** completePluginCapabilityRequest maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `plugin.capability_complete`. */
     suspend fun completePluginCapabilityRequest(request: PluginCapabilityCompletion): Unit
     /** pluginAccountEntries maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_account_entries`. Operation: `capability.plugin_account_entries`. */

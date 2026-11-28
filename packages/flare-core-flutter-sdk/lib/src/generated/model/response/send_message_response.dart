@@ -1,5 +1,6 @@
 // GENERATED. Do not edit by hand.
 import '../entity/message_send_stage.dart';
+import '../entity/send_error_detail.dart';
 
 /// Send acknowledgement returned by core-sdk.
 final class SendMessageResponse {
@@ -23,6 +24,8 @@ final class SendMessageResponse {
   final int errorCode;
   /// wire: `errorMessage`. Core ACK error message when success is false.
   final String errorMessage;
+  /// wire: `errorDetail`. The server's structured rejection when success is false; absent otherwise.
+  final SendErrorDetail? errorDetail;
 
   const SendMessageResponse({
     this.ackId = '',
@@ -35,5 +38,6 @@ final class SendMessageResponse {
     this.stage,
     this.errorCode = 0,
     this.errorMessage = '',
+    this.errorDetail,
   });
 }

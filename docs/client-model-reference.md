@@ -1054,6 +1054,8 @@ Create a text message draft for a conversation.
 |-------|-----------|------|----------|-------------|
 | `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
 | `text` | `text` | `String` | yes | Text body. |
+| `mentionUsers` | `mentionUsers` | `StringList` | no | User ids mentioned in the text body; Core resolves @userId spans into typed mentions. |
+| `mentionAll` | `mentionAll` | `Boolean` | no | Whether the message mentions every member of the conversation. |
 
 ### SendMessageRequest
 
@@ -1063,6 +1065,17 @@ Send a fully built message.
 |-------|-----------|------|----------|-------------|
 | `message` | `message` | `Message` | yes | Message to send. |
 | `expectedUserId` | `expectedUserId` | `String` | no | Optional active-user precondition; cannot override the authenticated sender. |
+
+### SendErrorDetail
+
+Structured rejection the server attached to a failed send ACK.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `code` | `code` | `Int32` | yes | Server error code. |
+| `reason` | `reason` | `String` | yes | Machine-readable reason, e.g. a PreSend rejection code. |
+| `message` | `message` | `String` | yes | Human-readable message. |
+| `track` | `track` | `String` | yes | Trace id for support; may be empty. |
 
 ### SendMessageResponse
 
@@ -1080,6 +1093,7 @@ Send acknowledgement returned by core-sdk.
 | `stage` | `stage` | `MessageSendStage` | no | Queued locally, accepted by the server, persisted by the server, or failed. Older engines omit this field. |
 | `errorCode` | `errorCode` | `Int32` | yes | Core ACK error code when success is false. |
 | `errorMessage` | `errorMessage` | `String` | yes | Core ACK error message when success is false. |
+| `errorDetail` | `errorDetail` | `SendErrorDetail` | no | The server's structured rejection when success is false; absent otherwise. |
 
 ### ListMessagesRequest
 
@@ -1137,6 +1151,38 @@ message.forward answer.
 | `failedTargetIds` | `failedTargetIds` | `StringList` | yes | Targets that did not get every record, in request order. |
 | `deliveredKeys` | `deliveredKeys` | `StringList` | yes | Every record of this pick sent so far; pass back to retry. |
 | `refusal` | `refusal` | `ForwardRefusal` | no | Set when Core refused some or all sources. |
+
+### MessageActionAvailabilityRequest
+
+message.action_availability request: the message plus the UI state Core cannot see.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `messageId` | `messageId` | `String` | yes | Client or server message id. |
+| `multiSelectMode` | `multiSelectMode` | `Boolean` | yes | The timeline is in multi-select mode. |
+| `isPending` | `isPending` | `Boolean` | yes | The message is still waiting to be sent. |
+| `isFailed` | `isFailed` | `Boolean` | yes | The send failed. |
+| `isPinned` | `isPinned` | `Boolean` | yes | The message is pinned in its conversation. |
+| `isConnected` | `isConnected` | `Boolean` | yes | The client is connected right now. |
+
+### MessageActionAvailability
+
+The actions a message offers right now; all false for an unknown message.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `canReply` | `canReply` | `Boolean` | yes | Whether reply is offered. |
+| `canForward` | `canForward` | `Boolean` | yes | Whether forward is offered. |
+| `canCopy` | `canCopy` | `Boolean` | yes | Whether copy is offered. |
+| `canEdit` | `canEdit` | `Boolean` | yes | Whether edit is offered. |
+| `canDelete` | `canDelete` | `Boolean` | yes | Whether delete is offered. |
+| `canRecall` | `canRecall` | `Boolean` | yes | Whether recall is offered. |
+| `canPin` | `canPin` | `Boolean` | yes | Whether pin is offered. |
+| `canUnpin` | `canUnpin` | `Boolean` | yes | Whether unpin is offered. |
+| `canReact` | `canReact` | `Boolean` | yes | Whether react is offered. |
+| `canMultiSelect` | `canMultiSelect` | `Boolean` | yes | Whether multiSelect is offered. |
+| `canSave` | `canSave` | `Boolean` | yes | Whether save is offered. |
+| `canResend` | `canResend` | `Boolean` | yes | Whether resend is offered. |
 
 ## MessageContentElems
 

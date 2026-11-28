@@ -50,6 +50,24 @@ abstract interface class CapabilitiesApi {
   Future<Map<String, Object?>> pluginBundleClose(PluginUiEvaluationRequest request);
   /// pluginBundlePrefetch maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_prefetch`. Operation: `capability.plugin_bundle_prefetch`.
   Future<Map<String, Object?>> pluginBundlePrefetch(PluginUiEvaluationRequest request);
+  /// pluginFileSessionOpen maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_session_open`. Operation: `capability.plugin_file_session_open`.
+  Future<Map<String, Object?>> pluginFileSessionOpen(PluginUiEvaluationRequest request);
+  /// pluginFileAction maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_action`. Operation: `capability.plugin_file_action`.
+  Future<Map<String, Object?>> pluginFileAction(PluginUiEvaluationRequest request);
+  /// pluginFilePicked maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_picked`. Operation: `capability.plugin_file_picked`.
+  Future<Map<String, Object?>> pluginFilePicked(PluginUiEvaluationRequest request);
+  /// pluginFileSend maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_send`. Operation: `capability.plugin_file_send`.
+  Future<Map<String, Object?>> pluginFileSend(PluginUiEvaluationRequest request);
+  /// pluginFileSessionClose maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_session_close`. Operation: `capability.plugin_file_session_close`.
+  Future<Map<String, Object?>> pluginFileSessionClose(PluginUiEvaluationRequest request);
+  /// pluginBundleOpenRequest maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_open_request`. Operation: `capability.plugin_bundle_open_request`.
+  Future<Map<String, Object?>> pluginBundleOpenRequest(PluginUiEvaluationRequest request);
+  /// pluginBundleFellBack maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_fell_back`. Operation: `capability.plugin_bundle_fell_back`.
+  Future<Map<String, Object?>> pluginBundleFellBack(PluginUiEvaluationRequest request);
+  /// pluginBundlePrefetchWhenIdle maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_prefetch_when_idle`. Operation: `capability.plugin_bundle_prefetch_when_idle`.
+  Future<Map<String, Object?>> pluginBundlePrefetchWhenIdle(PluginUiEvaluationRequest request);
+  /// pluginCapabilityRequests maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_capability_requests`. Operation: `capability.plugin_capability_requests`.
+  Future<Map<String, Object?>> pluginCapabilityRequests(PluginUiEvaluationRequest request);
   /// completePluginCapabilityRequest maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `plugin.capability_complete`.
   Future<void> completePluginCapabilityRequest(PluginCapabilityCompletion request);
   /// pluginAccountEntries maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_account_entries`. Operation: `capability.plugin_account_entries`.

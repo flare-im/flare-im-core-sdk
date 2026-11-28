@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, CreateTextMessageRequest, ExtensionEvent, ForwardMessagesRequest, ForwardMessagesResponse, LifecycleEvent, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageCustomEvent, MessageKey, MessageMutationEvent, MessageReadReceiptMembersRequest, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSearchQuery, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, SendMessageRequest, SendMessageResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
+import { ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, CreateTextMessageRequest, ExtensionEvent, ForwardMessagesRequest, ForwardMessagesResponse, LifecycleEvent, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageByKeyResponse, MessageCustomEvent, MessageKey, MessageMutationEvent, MessageReadReceiptMembersRequest, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSearchQuery, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, SendMessageRequest, SendMessageResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
 import { EventCallback, EventSubscription, FlareImEventListener, MessageSendCallback } from '../../listener';
 
 /** Message build, send, query and mutation. */
@@ -37,4 +37,5 @@ export interface MessagesApi {
   forwardMessages(request: ForwardMessagesRequest): Promise<ForwardMessagesResponse>;
   editRichDocByMessageId(request: Record<string, Object>): Promise<void>;
   setTyping(request: Record<string, Object>): Promise<void>;
+  actionAvailability(request: MessageActionAvailabilityRequest): Promise<MessageActionAvailability>;
 }

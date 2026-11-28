@@ -3,9 +3,9 @@ import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { MessagesApi } from '../../api/modules/messages';
 import type { MessageSendCallback } from '../../callback';
 import type { DeleteMessageRequest, EditRichDocByMessageIdRequest, EditTextByMessageIdRequest, GetMessageRequest, MarkMessageReadAndBurnRequest, MessageDispatchRequest, MessageMutationRequest, ReactionMutationRequest, RecallMessageRequest, SetTypingRequest } from '../../api/types';
-import { CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
+import { CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { conversationFromJson, createTextMessageRequestToMap, forwardMessagesRequestToMap, listConversationsResponseFromJson, listMessagesRequestToMap, listMessagesResponseFromJson, listOfMaps, messageFromJson, messageKeyToMap, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
+import { conversationFromJson, createTextMessageRequestToMap, forwardMessagesRequestToMap, listConversationsResponseFromJson, listMessagesRequestToMap, listMessagesResponseFromJson, listOfMaps, messageActionAvailabilityRequestToMap, messageFromJson, messageKeyToMap, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
 
 export class DefaultMessagesApi implements MessagesApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -177,5 +177,9 @@ export class DefaultMessagesApi implements MessagesApi {
 
   async setTyping(request: SetTypingRequest): Promise<void> {
     await invokeVoid(this.bridge, NativeCallMap.messageTyping, request);
+  }
+
+  async actionAvailability(request: MessageActionAvailabilityRequest): Promise<MessageActionAvailability> {
+    return await invokeMap(this.bridge, NativeCallMap.messageActionAvailability, messageActionAvailabilityRequestToMap(request)) as unknown as MessageActionAvailability;
   }
 }

@@ -126,6 +126,42 @@ class DefaultCapabilitiesApi(
         return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_BUNDLE_PREFETCH, pluginUiEvaluationRequestToMap(request))
     }
 
+    override suspend fun pluginFileSessionOpen(request: PluginUiEvaluationRequest): Map<String, Any?> {
+        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_FILE_SESSION_OPEN, pluginUiEvaluationRequestToMap(request))
+    }
+
+    override suspend fun pluginFileAction(request: PluginUiEvaluationRequest): Map<String, Any?> {
+        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_FILE_ACTION, pluginUiEvaluationRequestToMap(request))
+    }
+
+    override suspend fun pluginFilePicked(request: PluginUiEvaluationRequest): Map<String, Any?> {
+        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_FILE_PICKED, pluginUiEvaluationRequestToMap(request))
+    }
+
+    override suspend fun pluginFileSend(request: PluginUiEvaluationRequest): Map<String, Any?> {
+        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_FILE_SEND, pluginUiEvaluationRequestToMap(request))
+    }
+
+    override suspend fun pluginFileSessionClose(request: PluginUiEvaluationRequest): Map<String, Any?> {
+        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_FILE_SESSION_CLOSE, pluginUiEvaluationRequestToMap(request))
+    }
+
+    override suspend fun pluginBundleOpenRequest(request: PluginUiEvaluationRequest): Map<String, Any?> {
+        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_BUNDLE_OPEN_REQUEST, pluginUiEvaluationRequestToMap(request))
+    }
+
+    override suspend fun pluginBundleFellBack(request: PluginUiEvaluationRequest): Map<String, Any?> {
+        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_BUNDLE_FELL_BACK, pluginUiEvaluationRequestToMap(request))
+    }
+
+    override suspend fun pluginBundlePrefetchWhenIdle(request: PluginUiEvaluationRequest): Map<String, Any?> {
+        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_BUNDLE_PREFETCH_WHEN_IDLE, pluginUiEvaluationRequestToMap(request))
+    }
+
+    override suspend fun pluginCapabilityRequests(request: PluginUiEvaluationRequest): Map<String, Any?> {
+        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_CAPABILITY_REQUESTS, pluginUiEvaluationRequestToMap(request))
+    }
+
     override suspend fun completePluginCapabilityRequest(request: PluginCapabilityCompletion): Unit {
         invokeUnit(bridge, NativeCallMap.PLUGIN_CAPABILITY_COMPLETE, pluginCapabilityCompletionToMap(request))
     }

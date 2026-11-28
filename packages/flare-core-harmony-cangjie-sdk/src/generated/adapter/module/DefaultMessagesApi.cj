@@ -166,4 +166,9 @@ public class DefaultMessagesApi <: MessagesApi {
     public func setTyping(requestJson: String): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.messageTyping, requestJson: wireEncodeRequest(requestJson))
     }
+
+    public func actionAvailability(request: MessageActionAvailabilityRequest): MessageActionAvailability {
+        let raw = bridge.invoke(descriptor: NativeCallMap.messageActionAvailability, requestJson: wireEncodeRequest(messageActionAvailabilityRequestToJson(request)))
+        return messageActionAvailabilityFromJson(raw)
+    }
 }

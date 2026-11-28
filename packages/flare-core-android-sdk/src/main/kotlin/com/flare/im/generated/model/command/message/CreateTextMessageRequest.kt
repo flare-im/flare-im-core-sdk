@@ -7,4 +7,8 @@ data class CreateTextMessageRequest(
     val conversationId: String = "",
     /** wire: `text`. Text body. */
     val text: String = "",
+    /** wire: `mentionUsers`. User ids mentioned in the text body; Core resolves @userId spans into typed mentions. */
+    val mentionUsers: List<String>? = null,
+    /** wire: `mentionAll`. Whether the message mentions every member of the conversation. */
+    val mentionAll: Boolean? = null,
 )

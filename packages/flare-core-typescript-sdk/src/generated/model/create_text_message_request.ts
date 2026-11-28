@@ -6,4 +6,8 @@ export interface CreateTextMessageRequest {
   conversationId: string;
   /** wire: `text`. Text body. */
   text: string;
+  /** wire: `mentionUsers`. User ids mentioned in the text body; Core resolves @userId spans into typed mentions. */
+  mentionUsers?: string[];
+  /** wire: `mentionAll`. Whether the message mentions every member of the conversation. */
+  mentionAll?: boolean;
 }

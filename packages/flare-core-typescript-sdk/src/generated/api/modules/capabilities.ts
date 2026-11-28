@@ -54,6 +54,24 @@ export interface CapabilitiesApi {
   pluginBundleClose(request: PluginUiEvaluationRequest): Promise<JsonObject>;
   /** pluginBundlePrefetch maps to `flare_capability_dispatch_json`, dispatch op `plugin_bundle_prefetch`. Operation: `capability.plugin_bundle_prefetch`. */
   pluginBundlePrefetch(request: PluginUiEvaluationRequest): Promise<JsonObject>;
+  /** pluginFileSessionOpen maps to `flare_capability_dispatch_json`, dispatch op `plugin_file_session_open`. Operation: `capability.plugin_file_session_open`. */
+  pluginFileSessionOpen(request: PluginUiEvaluationRequest): Promise<JsonObject>;
+  /** pluginFileAction maps to `flare_capability_dispatch_json`, dispatch op `plugin_file_action`. Operation: `capability.plugin_file_action`. */
+  pluginFileAction(request: PluginUiEvaluationRequest): Promise<JsonObject>;
+  /** pluginFilePicked maps to `flare_capability_dispatch_json`, dispatch op `plugin_file_picked`. Operation: `capability.plugin_file_picked`. */
+  pluginFilePicked(request: PluginUiEvaluationRequest): Promise<JsonObject>;
+  /** pluginFileSend maps to `flare_capability_dispatch_json`, dispatch op `plugin_file_send`. Operation: `capability.plugin_file_send`. */
+  pluginFileSend(request: PluginUiEvaluationRequest): Promise<JsonObject>;
+  /** pluginFileSessionClose maps to `flare_capability_dispatch_json`, dispatch op `plugin_file_session_close`. Operation: `capability.plugin_file_session_close`. */
+  pluginFileSessionClose(request: PluginUiEvaluationRequest): Promise<JsonObject>;
+  /** pluginBundleOpenRequest maps to `flare_capability_dispatch_json`, dispatch op `plugin_bundle_open_request`. Operation: `capability.plugin_bundle_open_request`. */
+  pluginBundleOpenRequest(request: PluginUiEvaluationRequest): Promise<JsonObject>;
+  /** pluginBundleFellBack maps to `flare_capability_dispatch_json`, dispatch op `plugin_bundle_fell_back`. Operation: `capability.plugin_bundle_fell_back`. */
+  pluginBundleFellBack(request: PluginUiEvaluationRequest): Promise<JsonObject>;
+  /** pluginBundlePrefetchWhenIdle maps to `flare_capability_dispatch_json`, dispatch op `plugin_bundle_prefetch_when_idle`. Operation: `capability.plugin_bundle_prefetch_when_idle`. */
+  pluginBundlePrefetchWhenIdle(request: PluginUiEvaluationRequest): Promise<JsonObject>;
+  /** pluginCapabilityRequests maps to `flare_capability_dispatch_json`, dispatch op `plugin_capability_requests`. Operation: `capability.plugin_capability_requests`. */
+  pluginCapabilityRequests(request: PluginUiEvaluationRequest): Promise<JsonObject>;
   /** completePluginCapabilityRequest maps to `flare_sdk_invoke_json`. Operation: `plugin.capability_complete`. */
   completePluginCapabilityRequest(request: PluginCapabilityCompletion): Promise<void>;
   /** pluginAccountEntries maps to `flare_capability_dispatch_json`, dispatch op `plugin_account_entries`. Operation: `capability.plugin_account_entries`. */

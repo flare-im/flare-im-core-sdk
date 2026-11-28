@@ -542,6 +542,22 @@
           "type": "String",
           "required": true,
           "description": "Text body."
+        },
+        {
+          "name": "mentionUsers",
+          "wireName": "mentionUsers",
+          "type": "StringList",
+          "required": false,
+          "description": "User ids mentioned in the text body; Core resolves @userId spans into typed mentions.",
+          "default": []
+        },
+        {
+          "name": "mentionAll",
+          "wireName": "mentionAll",
+          "type": "Boolean",
+          "required": false,
+          "description": "Whether the message mentions every member of the conversation.",
+          "default": false
         }
       ]
     },
@@ -562,6 +578,40 @@
           "type": "String",
           "required": false,
           "description": "Optional active-user precondition; cannot override the authenticated sender."
+        }
+      ]
+    },
+    {
+      "name": "SendErrorDetail",
+      "description": "Structured rejection the server attached to a failed send ACK.",
+      "fields": [
+        {
+          "name": "code",
+          "wireName": "code",
+          "type": "Int32",
+          "required": true,
+          "description": "Server error code."
+        },
+        {
+          "name": "reason",
+          "wireName": "reason",
+          "type": "String",
+          "required": true,
+          "description": "Machine-readable reason, e.g. a PreSend rejection code."
+        },
+        {
+          "name": "message",
+          "wireName": "message",
+          "type": "String",
+          "required": true,
+          "description": "Human-readable message."
+        },
+        {
+          "name": "track",
+          "wireName": "track",
+          "type": "String",
+          "required": true,
+          "description": "Trace id for support; may be empty."
         }
       ]
     },
@@ -638,6 +688,13 @@
           "type": "String",
           "required": true,
           "description": "Core ACK error message when success is false."
+        },
+        {
+          "name": "errorDetail",
+          "wireName": "errorDetail",
+          "type": "SendErrorDetail",
+          "required": false,
+          "description": "The server's structured rejection when success is false; absent otherwise."
         }
       ]
     },
@@ -841,6 +898,144 @@
           "type": "ForwardRefusal",
           "required": false,
           "description": "Set when Core refused some or all sources."
+        }
+      ]
+    },
+    {
+      "name": "MessageActionAvailabilityRequest",
+      "description": "message.action_availability request: the message plus the UI state Core cannot see.",
+      "fields": [
+        {
+          "name": "messageId",
+          "wireName": "messageId",
+          "type": "String",
+          "required": true,
+          "description": "Client or server message id."
+        },
+        {
+          "name": "multiSelectMode",
+          "wireName": "multiSelectMode",
+          "type": "Boolean",
+          "required": true,
+          "description": "The timeline is in multi-select mode."
+        },
+        {
+          "name": "isPending",
+          "wireName": "isPending",
+          "type": "Boolean",
+          "required": true,
+          "description": "The message is still waiting to be sent."
+        },
+        {
+          "name": "isFailed",
+          "wireName": "isFailed",
+          "type": "Boolean",
+          "required": true,
+          "description": "The send failed."
+        },
+        {
+          "name": "isPinned",
+          "wireName": "isPinned",
+          "type": "Boolean",
+          "required": true,
+          "description": "The message is pinned in its conversation."
+        },
+        {
+          "name": "isConnected",
+          "wireName": "isConnected",
+          "type": "Boolean",
+          "required": true,
+          "description": "The client is connected right now."
+        }
+      ]
+    },
+    {
+      "name": "MessageActionAvailability",
+      "description": "The actions a message offers right now; all false for an unknown message.",
+      "fields": [
+        {
+          "name": "canReply",
+          "wireName": "canReply",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether reply is offered."
+        },
+        {
+          "name": "canForward",
+          "wireName": "canForward",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether forward is offered."
+        },
+        {
+          "name": "canCopy",
+          "wireName": "canCopy",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether copy is offered."
+        },
+        {
+          "name": "canEdit",
+          "wireName": "canEdit",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether edit is offered."
+        },
+        {
+          "name": "canDelete",
+          "wireName": "canDelete",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether delete is offered."
+        },
+        {
+          "name": "canRecall",
+          "wireName": "canRecall",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether recall is offered."
+        },
+        {
+          "name": "canPin",
+          "wireName": "canPin",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether pin is offered."
+        },
+        {
+          "name": "canUnpin",
+          "wireName": "canUnpin",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether unpin is offered."
+        },
+        {
+          "name": "canReact",
+          "wireName": "canReact",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether react is offered."
+        },
+        {
+          "name": "canMultiSelect",
+          "wireName": "canMultiSelect",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether multiSelect is offered."
+        },
+        {
+          "name": "canSave",
+          "wireName": "canSave",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether save is offered."
+        },
+        {
+          "name": "canResend",
+          "wireName": "canResend",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether resend is offered."
         }
       ]
     }

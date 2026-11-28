@@ -23,8 +23,10 @@ public struct SendMessageResponse: Codable, Sendable {
     public let errorCode: Int32
     /// wire: `errorMessage`. Core ACK error message when success is false.
     public let errorMessage: String
+    /// wire: `errorDetail`. The server's structured rejection when success is false; absent otherwise.
+    public let errorDetail: SendErrorDetail?
 
-    public init(ackId: String = "", serverId: String = "", clientMsgId: String = "", conversationId: String = "", seq: UInt64 = 0, timestamp: UInt64 = 0, success: Bool = false, stage: MessageSendStage? = nil, errorCode: Int32 = 0, errorMessage: String = "") {
+    public init(ackId: String = "", serverId: String = "", clientMsgId: String = "", conversationId: String = "", seq: UInt64 = 0, timestamp: UInt64 = 0, success: Bool = false, stage: MessageSendStage? = nil, errorCode: Int32 = 0, errorMessage: String = "", errorDetail: SendErrorDetail? = nil) {
         self.ackId = ackId
         self.serverId = serverId
         self.clientMsgId = clientMsgId
@@ -35,5 +37,6 @@ public struct SendMessageResponse: Codable, Sendable {
         self.stage = stage
         self.errorCode = errorCode
         self.errorMessage = errorMessage
+        self.errorDetail = errorDetail
     }
 }

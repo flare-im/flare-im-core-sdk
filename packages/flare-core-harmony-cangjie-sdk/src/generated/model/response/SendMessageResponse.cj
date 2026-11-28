@@ -1,6 +1,7 @@
 package flare_core_harmony_cangjie_sdk.model.response
 
 import flare_core_harmony_cangjie_sdk.model.entity.MessageSendStage
+import flare_core_harmony_cangjie_sdk.model.entity.SendErrorDetail
 
 // GENERATED. Do not edit by hand.
 // Collection/map payloads are represented as raw JSON strings at the bridge boundary.
@@ -26,8 +27,10 @@ public class SendMessageResponse {
     public let errorCode: Int32
     // wire: `errorMessage`. Core ACK error message when success is false.
     public let errorMessage: String
+    // wire: `errorDetail`. Optional. The server's structured rejection when success is false; absent otherwise.
+    public let errorDetail: ?SendErrorDetail
 
-    public init(ackId!: String, serverId!: String, clientMsgId!: String, conversationId!: String, seq!: UInt64, timestamp!: UInt64, success!: Bool, stage!: ?MessageSendStage, errorCode!: Int32, errorMessage!: String) {
+    public init(ackId!: String, serverId!: String, clientMsgId!: String, conversationId!: String, seq!: UInt64, timestamp!: UInt64, success!: Bool, stage!: ?MessageSendStage, errorCode!: Int32, errorMessage!: String, errorDetail!: ?SendErrorDetail) {
         this.ackId = ackId
         this.serverId = serverId
         this.clientMsgId = clientMsgId
@@ -38,5 +41,6 @@ public class SendMessageResponse {
         this.stage = stage
         this.errorCode = errorCode
         this.errorMessage = errorMessage
+        this.errorDetail = errorDetail
     }
 }

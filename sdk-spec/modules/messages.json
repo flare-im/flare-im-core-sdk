@@ -364,6 +364,17 @@
       "request": "SetTypingRequest",
       "response": "Unit",
       "stability": "stable"
+    },
+    {
+      "name": "actionAvailability",
+      "operation": "message.action_availability",
+      "transport": "message-dispatch-json",
+      "cApi": "flare_message_dispatch_json",
+      "dispatchOp": "action_availability",
+      "request": "MessageActionAvailabilityRequest",
+      "response": "MessageActionAvailability",
+      "description": "The actions a message offers right now (reply, forward, edit, recall …), decided by Core so every platform agrees.",
+      "stability": "stable"
     }
   ]
 }

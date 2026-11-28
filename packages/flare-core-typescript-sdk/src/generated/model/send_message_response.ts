@@ -1,5 +1,6 @@
 /** GENERATED. Do not edit by hand. */
 import type { MessageSendStage } from './message_send_stage';
+import type { SendErrorDetail } from './send_error_detail';
 
 /** Send acknowledgement returned by core-sdk. */
 export interface SendMessageResponse {
@@ -23,4 +24,6 @@ export interface SendMessageResponse {
   errorCode: number;
   /** wire: `errorMessage`. Core ACK error message when success is false. */
   errorMessage: string;
+  /** wire: `errorDetail`. The server's structured rejection when success is false; absent otherwise. */
+  errorDetail?: SendErrorDetail;
 }

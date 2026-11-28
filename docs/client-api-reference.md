@@ -162,6 +162,7 @@ Message build, send, query and mutation.
 | `forwardMessages` | `ForwardMessagesRequest` | `ForwardMessagesResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `editRichDocByMessageId` | `EditRichDocByMessageIdRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `setTyping` | `SetTypingRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
+| `actionAvailability` | `MessageActionAvailabilityRequest` | `MessageActionAvailability` | `message-dispatch-json` | `flare_message_dispatch_json` |
 
 ## client.sync
 
@@ -259,6 +260,15 @@ Capability discovery and optional plugin dispatch through capability dispatch op
 | `pluginBundleHostEvent` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `pluginBundleClose` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `pluginBundlePrefetch` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
+| `pluginFileSessionOpen` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
+| `pluginFileAction` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
+| `pluginFilePicked` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
+| `pluginFileSend` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
+| `pluginFileSessionClose` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
+| `pluginBundleOpenRequest` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
+| `pluginBundleFellBack` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
+| `pluginBundlePrefetchWhenIdle` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
+| `pluginCapabilityRequests` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `completePluginCapabilityRequest` | `PluginCapabilityCompletion` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `pluginAccountEntries` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `pluginScanHandlers` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |

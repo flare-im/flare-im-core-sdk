@@ -98,6 +98,8 @@ import {
   MediaUploadRecovery,
   MediaUploadRecoveryRequest,
   Message,
+  MessageActionAvailability,
+  MessageActionAvailabilityRequest,
   MessageBuildCatalogEntry,
   MessageBuildOp,
   MessageByKeyResponse,
@@ -171,6 +173,7 @@ import {
   SdkErrorPayload,
   SdkEventEnvelope,
   SdkEventKind,
+  SendErrorDetail,
   SendMessageRequest,
   SendMessageResponse,
   ServerClockResponse,
@@ -964,6 +967,17 @@ export function createTextMessageRequestToMap(request: CreateTextMessageRequest)
   return {
   conversationId: request.conversationId,
   text: request.text,
+  mentionUsers: (request.mentionUsers ?? []),
+  mentionAll: request.mentionAll ?? false,
+  };
+}
+
+export function sendErrorDetailToMap(request: SendErrorDetail): Record<string, unknown> {
+  return {
+  code: request.code,
+  reason: request.reason,
+  message: request.message,
+  track: request.track,
   };
 }
 
@@ -979,6 +993,7 @@ export function sendMessageResponseToMap(request: SendMessageResponse): Record<s
   ...(request.stage !== undefined ? { stage: request.stage } : {}),
   errorCode: request.errorCode,
   errorMessage: request.errorMessage,
+  ...(request.errorDetail !== undefined ? { errorDetail: sendErrorDetailToMap(request.errorDetail) } : {}),
   };
 }
 
@@ -1024,6 +1039,34 @@ export function forwardMessagesResponseToMap(request: ForwardMessagesResponse): 
   failedTargetIds: request.failedTargetIds,
   deliveredKeys: request.deliveredKeys,
   ...(request.refusal !== undefined ? { refusal: forwardRefusalToMap(request.refusal) } : {}),
+  };
+}
+
+export function messageActionAvailabilityRequestToMap(request: MessageActionAvailabilityRequest): Record<string, unknown> {
+  return {
+  messageId: request.messageId,
+  multiSelectMode: request.multiSelectMode,
+  isPending: request.isPending,
+  isFailed: request.isFailed,
+  isPinned: request.isPinned,
+  isConnected: request.isConnected,
+  };
+}
+
+export function messageActionAvailabilityToMap(request: MessageActionAvailability): Record<string, unknown> {
+  return {
+  canReply: request.canReply,
+  canForward: request.canForward,
+  canCopy: request.canCopy,
+  canEdit: request.canEdit,
+  canDelete: request.canDelete,
+  canRecall: request.canRecall,
+  canPin: request.canPin,
+  canUnpin: request.canUnpin,
+  canReact: request.canReact,
+  canMultiSelect: request.canMultiSelect,
+  canSave: request.canSave,
+  canResend: request.canResend,
   };
 }
 
@@ -2152,6 +2195,20 @@ export function sendAckFromJson(value: unknown | undefined): SendMessageResponse
     stage: Object.values(MessageSendStage).find(stage => stage === json.stage),
     errorCode: intValue(field(json, 'errorCode')),
     errorMessage: stringValue(field(json, 'errorMessage')),
+    errorDetail: json.errorDetail == null ? undefined : sendErrorDetailFromJson(json.errorDetail),
+  };
+}
+
+export function sendErrorDetailFromJson(value: unknown): SendErrorDetail {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new FlareSdkException('invalidParameter', 'SendMessageResponse.errorDetail must be an object', 'wire.decode', { field: 'SendMessageResponse.errorDetail', expected: 'object' });
+  }
+  const json = value as Record<string, unknown>;
+  return {
+    code: intValue(field(json, 'code')),
+    reason: requiredStringField(json, 'reason', 'SendErrorDetail'),
+    message: requiredStringField(json, 'message', 'SendErrorDetail'),
+    track: requiredStringField(json, 'track', 'SendErrorDetail'),
   };
 }
 

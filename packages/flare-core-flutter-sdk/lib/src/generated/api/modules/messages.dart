@@ -71,4 +71,6 @@ abstract interface class MessagesApi {
   Future<void> editRichDocByMessageId(Map<String, Object?> request);
   /// setTyping maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `typing`. Operation: `message.typing`.
   Future<void> setTyping(Map<String, Object?> request);
+  /// actionAvailability maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `action_availability`. Operation: `message.action_availability`.
+  Future<MessageActionAvailability> actionAvailability(MessageActionAvailabilityRequest request);
 }

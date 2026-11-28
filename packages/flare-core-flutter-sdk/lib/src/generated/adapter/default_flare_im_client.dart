@@ -780,7 +780,12 @@ final class _DefaultMessagesApi implements MessagesApi {
   Future<Message> createTextMessage(CreateTextMessageRequest request) async {
     final raw = await _bridge.invoke<Map<String, Object?>>(
       NativeCallMap.messageCreateText,
-      {'conversationId': request.conversationId, 'text': request.text},
+      {
+        'conversationId': request.conversationId,
+        'text': request.text,
+        if (request.mentionUsers != null) 'mentionUsers': request.mentionUsers,
+        if (request.mentionAll != null) 'mentionAll': request.mentionAll,
+      },
     );
     return messageFromJson(raw);
   }
@@ -989,6 +994,17 @@ final class _DefaultMessagesApi implements MessagesApi {
       forwardMessagesRequestToMap(request),
     );
     return forwardMessagesResponseFromJson(raw);
+  }
+
+  @override
+  Future<MessageActionAvailability> actionAvailability(
+    MessageActionAvailabilityRequest request,
+  ) async {
+    final raw = await _dispatchMap(
+      NativeCallMap.messageActionAvailability,
+      messageActionAvailabilityRequestToMap(request),
+    );
+    return messageActionAvailabilityFromJson(raw);
   }
 
   @override
@@ -1574,6 +1590,96 @@ final class _DefaultCapabilitiesApi implements CapabilitiesApi {
   ) {
     return _bridge.invoke<Map<String, Object?>>(
       NativeCallMap.capabilityPluginBundlePrefetch,
+      pluginUiEvaluationRequestToMap(request),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> pluginFileSessionOpen(
+    PluginUiEvaluationRequest request,
+  ) {
+    return _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.capabilityPluginFileSessionOpen,
+      pluginUiEvaluationRequestToMap(request),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> pluginFileAction(
+    PluginUiEvaluationRequest request,
+  ) {
+    return _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.capabilityPluginFileAction,
+      pluginUiEvaluationRequestToMap(request),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> pluginFilePicked(
+    PluginUiEvaluationRequest request,
+  ) {
+    return _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.capabilityPluginFilePicked,
+      pluginUiEvaluationRequestToMap(request),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> pluginFileSend(
+    PluginUiEvaluationRequest request,
+  ) {
+    return _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.capabilityPluginFileSend,
+      pluginUiEvaluationRequestToMap(request),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> pluginFileSessionClose(
+    PluginUiEvaluationRequest request,
+  ) {
+    return _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.capabilityPluginFileSessionClose,
+      pluginUiEvaluationRequestToMap(request),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> pluginBundleOpenRequest(
+    PluginUiEvaluationRequest request,
+  ) {
+    return _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.capabilityPluginBundleOpenRequest,
+      pluginUiEvaluationRequestToMap(request),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> pluginBundleFellBack(
+    PluginUiEvaluationRequest request,
+  ) {
+    return _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.capabilityPluginBundleFellBack,
+      pluginUiEvaluationRequestToMap(request),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> pluginBundlePrefetchWhenIdle(
+    PluginUiEvaluationRequest request,
+  ) {
+    return _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.capabilityPluginBundlePrefetchWhenIdle,
+      pluginUiEvaluationRequestToMap(request),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> pluginCapabilityRequests(
+    PluginUiEvaluationRequest request,
+  ) {
+    return _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.capabilityPluginCapabilityRequests,
       pluginUiEvaluationRequestToMap(request),
     );
   }

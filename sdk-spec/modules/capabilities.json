@@ -250,6 +250,105 @@
       "stability": "experimental"
     },
     {
+      "name": "pluginFileSessionOpen",
+      "description": "Open the upload session of a displayed plugin page: {page: {pluginId, page}, platform, locale?, arguments?, conversationId?, data?} (data is the page read's data; only its _session stamp is kept). Answers {sessionId}. Close it with pluginFileSessionClose when the page goes; the signed-in session's end closes every one.",
+      "operation": "capability.plugin_file_session_open",
+      "transport": "capability-dispatch-json",
+      "cApi": "flare_capability_dispatch_json",
+      "dispatchOp": "plugin_file_session_open",
+      "request": "PluginUiEvaluationRequest",
+      "response": "JsonObject",
+      "stability": "experimental"
+    },
+    {
+      "name": "pluginFileAction",
+      "description": "Map one kit PluginFileAction of a page file input: {sessionId, action: {action: choose|retry|cancel|replace|remove|preview|invalidate, inputId, scope, generation, formValues?, file?: {accept, maxBytes}}, data?}. Answers {state?, pick?}: draw state (the kit's PluginFileState: scope, generation, phase empty|selected|uploading|uploaded|failed, value? {fileId}, fileName?, error?, preview); with pick {accept, maxBytes} open the system picker and hand its outcome to pluginFilePicked. A state in uploading goes to pluginFileSend next. A stale generation leaves the state as it was.",
+      "operation": "capability.plugin_file_action",
+      "transport": "capability-dispatch-json",
+      "cApi": "flare_capability_dispatch_json",
+      "dispatchOp": "plugin_file_action",
+      "request": "PluginUiEvaluationRequest",
+      "response": "JsonObject",
+      "stability": "experimental"
+    },
+    {
+      "name": "pluginFilePicked",
+      "description": "The system picker of an input closed: {sessionId, inputId, file?: {fileName, contentType, bytes}, error?}. No file and no error is a cancelled picker, which brings back what the input held. Answers {state}; a file that breaks the input's policy fails with error INVALID_PARAMETER, an accepted one is uploading: call pluginFileSend.",
+      "operation": "capability.plugin_file_picked",
+      "transport": "capability-dispatch-json",
+      "cApi": "flare_capability_dispatch_json",
+      "dispatchOp": "plugin_file_picked",
+      "request": "PluginUiEvaluationRequest",
+      "response": "JsonObject",
+      "stability": "experimental"
+    },
+    {
+      "name": "pluginFileSend",
+      "description": "Upload an uploading input once through capability.plugin_file_upload: {sessionId, inputId}. Answers {state} once the upload settled: uploaded with value {fileId}, or failed with error (the SDK error code). An input not waiting for an upload answers its state as it is.",
+      "operation": "capability.plugin_file_send",
+      "transport": "capability-dispatch-json",
+      "cApi": "flare_capability_dispatch_json",
+      "dispatchOp": "plugin_file_send",
+      "request": "PluginUiEvaluationRequest",
+      "response": "JsonObject",
+      "stability": "experimental"
+    },
+    {
+      "name": "pluginFileSessionClose",
+      "description": "End a page's upload session and drop its picked bytes: {sessionId}. Answers {closed}.",
+      "operation": "capability.plugin_file_session_close",
+      "transport": "capability-dispatch-json",
+      "cApi": "flare_capability_dispatch_json",
+      "dispatchOp": "plugin_file_session_close",
+      "request": "PluginUiEvaluationRequest",
+      "response": "JsonObject",
+      "stability": "experimental"
+    },
+    {
+      "name": "pluginBundleOpenRequest",
+      "description": "Where a contribution opens on this device: {presentation: page|detail|composerForm, pluginId, contributionId, route?, arguments?, conversationId?, conversationType?, locale, messageId?, payload?}. Answers {request} to open as a web bundle (add theme, then pluginBundleOpen), or {} to draw the declarative variant (no bundle runtime in the host profile, or the catalog serves no bundle for it). A detail carries its card payload (up to 8 KiB) with the card's messageId, a composer form its conversationId.",
+      "operation": "capability.plugin_bundle_open_request",
+      "transport": "capability-dispatch-json",
+      "cApi": "flare_capability_dispatch_json",
+      "dispatchOp": "plugin_bundle_open_request",
+      "request": "PluginUiEvaluationRequest",
+      "response": "JsonObject",
+      "stability": "experimental"
+    },
+    {
+      "name": "pluginBundleFellBack",
+      "description": "The kit bundle host fell back to the declarative variant: {pluginId, contributionId, reason}. Answers {declarative}: true for not_offered and unsupported, which open declaratively from now on until the catalog may have changed (pluginCatalogInvalidate, sign-out).",
+      "operation": "capability.plugin_bundle_fell_back",
+      "transport": "capability-dispatch-json",
+      "cApi": "flare_capability_dispatch_json",
+      "dispatchOp": "plugin_bundle_fell_back",
+      "request": "PluginUiEvaluationRequest",
+      "response": "JsonObject",
+      "stability": "experimental"
+    },
+    {
+      "name": "pluginBundlePrefetchWhenIdle",
+      "description": "Fetch the entry bundles ahead once the app stayed idle for 10 s on an unmetered network: {unmetered}. Call it on sign-in, after a catalog invalidation and whenever the network changes; a later call supersedes one still idling and unmetered false only cancels. Answers {fetched, superseded?}.",
+      "operation": "capability.plugin_bundle_prefetch_when_idle",
+      "transport": "capability-dispatch-json",
+      "cApi": "flare_capability_dispatch_json",
+      "dispatchOp": "plugin_bundle_prefetch_when_idle",
+      "request": "PluginUiEvaluationRequest",
+      "response": "JsonObject",
+      "stability": "experimental"
+    },
+    {
+      "name": "pluginCapabilityRequests",
+      "description": "The plugin.capability_request events still waiting for this host, oldest first: {locale?}. Answers {requests: [{requestId, method, request, pluginName}]}; pluginName is the plugin's Me entry or first page title in locale, else its id. Show the first; completePluginCapabilityRequest takes each request once, and an answered, timed-out or ended request leaves the list. Notices (paymentSettled) are not listed.",
+      "operation": "capability.plugin_capability_requests",
+      "transport": "capability-dispatch-json",
+      "cApi": "flare_capability_dispatch_json",
+      "dispatchOp": "plugin_capability_requests",
+      "request": "PluginUiEvaluationRequest",
+      "response": "JsonObject",
+      "stability": "experimental"
+    },
+    {
       "name": "completePluginCapabilityRequest",
       "operation": "plugin.capability_complete",
       "transport": "contract-invoke-json",

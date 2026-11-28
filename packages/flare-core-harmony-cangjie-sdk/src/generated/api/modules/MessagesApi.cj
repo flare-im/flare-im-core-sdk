@@ -38,4 +38,5 @@ public interface MessagesApi {
     func forwardMessages(request: ForwardMessagesRequest): ForwardMessagesResponse
     func editRichDocByMessageId(requestJson: String): Unit
     func setTyping(requestJson: String): Unit
+    func actionAvailability(request: MessageActionAvailabilityRequest): MessageActionAvailability
 }

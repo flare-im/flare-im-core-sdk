@@ -100,6 +100,42 @@ public final class DefaultCapabilitiesApi: CapabilitiesApiProtocol {
         return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginBundlePrefetch, request: pluginUiEvaluationRequestToMap(request))
     }
 
+    public func pluginFileSessionOpen(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginFileSessionOpen, request: pluginUiEvaluationRequestToMap(request))
+    }
+
+    public func pluginFileAction(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginFileAction, request: pluginUiEvaluationRequestToMap(request))
+    }
+
+    public func pluginFilePicked(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginFilePicked, request: pluginUiEvaluationRequestToMap(request))
+    }
+
+    public func pluginFileSend(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginFileSend, request: pluginUiEvaluationRequestToMap(request))
+    }
+
+    public func pluginFileSessionClose(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginFileSessionClose, request: pluginUiEvaluationRequestToMap(request))
+    }
+
+    public func pluginBundleOpenRequest(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginBundleOpenRequest, request: pluginUiEvaluationRequestToMap(request))
+    }
+
+    public func pluginBundleFellBack(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginBundleFellBack, request: pluginUiEvaluationRequestToMap(request))
+    }
+
+    public func pluginBundlePrefetchWhenIdle(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginBundlePrefetchWhenIdle, request: pluginUiEvaluationRequestToMap(request))
+    }
+
+    public func pluginCapabilityRequests(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
+        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginCapabilityRequests, request: pluginUiEvaluationRequestToMap(request))
+    }
+
     public func completePluginCapabilityRequest(_ request: PluginCapabilityCompletion) async throws -> Void {
         try await invokeVoid(bridge, descriptor: NativeCallMap.pluginCapabilityComplete, request: AnySendable(pluginCapabilityCompletionToMap(request)))
     }

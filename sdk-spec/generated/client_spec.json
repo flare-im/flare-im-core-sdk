@@ -404,6 +404,20 @@
       "payload": "ConnectionStatus"
     },
     {
+      "description": "The coarse sync state hint of the connection changed (connection.sync_state_changed).",
+      "eventName": "sync_state_changed",
+      "kind": "connection",
+      "name": "onConnectionSyncStateChanged",
+      "payload": "ConnectionSyncStateEvent"
+    },
+    {
+      "description": "The core estimated the server clock for the first time, or the estimate moved by a second or more (connection.server_clock). Use it instead of polling connection.get_server_clock.",
+      "eventName": "server_clock",
+      "kind": "connection",
+      "name": "onServerClockChanged",
+      "payload": "ServerClockResponse"
+    },
+    {
       "description": "A single message was received.",
       "eventName": "received",
       "kind": "message",
@@ -481,10 +495,24 @@
       "payload": "TypingAggregateEvent"
     },
     {
-      "description": "A burn-after-read message was burned.",
-      "eventName": "burned",
+      "description": "A retention (burn-after-read) countdown started for a message.",
+      "eventName": "retention_scheduled",
       "kind": "message",
-      "name": "onMessageBurned",
+      "name": "onMessageRetentionScheduled",
+      "payload": "MessageMutationEvent"
+    },
+    {
+      "description": "A retention countdown ran out: hide the message.",
+      "eventName": "retention_expired",
+      "kind": "message",
+      "name": "onMessageRetentionExpired",
+      "payload": "MessageMutationEvent"
+    },
+    {
+      "description": "A retained message was purged from the device.",
+      "eventName": "retention_purged",
+      "kind": "message",
+      "name": "onMessageRetentionPurged",
       "payload": "MessageMutationEvent"
     },
     {
@@ -502,11 +530,46 @@
       "payload": "MessageMutationEvent"
     },
     {
+      "description": "A user marked a message.",
+      "eventName": "marked",
+      "kind": "message",
+      "name": "onMessageMarked",
+      "payload": "MessageMutationEvent"
+    },
+    {
+      "description": "A user removed a mark from a message.",
+      "eventName": "unmarked",
+      "kind": "message",
+      "name": "onMessageUnmarked",
+      "payload": "MessageMutationEvent"
+    },
+    {
       "description": "Plugin card state on a local message changed: the shared layer Core publishes for the card's entity (events, sync, the caller's own result) or the viewer's local layer. Re-present that message with its messageId; version is the local layer's when that changed, the shared layer's otherwise.",
       "eventName": "plugin_state_changed",
       "kind": "message",
       "name": "onMessagePluginStateChanged",
       "payload": "MessageMutationEvent"
+    },
+    {
+      "description": "Read summaries of your own messages in a group changed; reread those messages if you read the message list yourself.",
+      "eventName": "read_summaries_changed",
+      "kind": "message",
+      "name": "onMessageReadSummariesChanged",
+      "payload": "ReadSummariesChangedEvent"
+    },
+    {
+      "description": "A presence hint arrived (message.presence_changed); display is the core projection to show.",
+      "eventName": "presence_changed",
+      "kind": "message",
+      "name": "onPresenceChanged",
+      "payload": "PresenceChangedEvent"
+    },
+    {
+      "description": "A custom domain event arrived in a conversation (message.custom).",
+      "eventName": "custom",
+      "kind": "message",
+      "name": "onMessageCustomEvent",
+      "payload": "MessageCustomEvent"
     },
     {
       "description": "A core observable view changed: the next revision, as a delta or a snapshot.",
@@ -520,6 +583,13 @@
       "eventName": "created",
       "kind": "conversation",
       "name": "onNewConversation",
+      "payload": "ConversationEvent"
+    },
+    {
+      "description": "The conversation list finished a sync; conversationIds lists the conversations it brought.",
+      "eventName": "synced",
+      "kind": "conversation",
+      "name": "onConversationsSynced",
       "payload": "ConversationEvent"
     },
     {
@@ -572,6 +642,34 @@
       "payload": "ProgressEvent"
     },
     {
+      "description": "One task of a sync run completed.",
+      "eventName": "task_completed",
+      "kind": "sync",
+      "name": "onSyncTaskCompleted",
+      "payload": "SyncEvent"
+    },
+    {
+      "description": "The state of a sync run changed.",
+      "eventName": "state_changed",
+      "kind": "sync",
+      "name": "onSyncStateChanged",
+      "payload": "SyncEvent"
+    },
+    {
+      "description": "Events were dropped (droppedEvents) and the scope must be read again from the source.",
+      "eventName": "resync_needed",
+      "kind": "sync",
+      "name": "onSyncResyncNeeded",
+      "payload": "SyncEvent"
+    },
+    {
+      "description": "A sync run reached a readiness stage (LocalReady, ForegroundFresh, Converged or Degraded).",
+      "eventName": "readiness",
+      "kind": "sync",
+      "name": "onSyncReadiness",
+      "payload": "SyncEvent"
+    },
+    {
       "description": "Media upload progress changed.",
       "eventName": "upload_progress",
       "kind": "media",
@@ -619,6 +717,13 @@
       "kind": "extension",
       "name": "onExtensionEvent",
       "payload": "ExtensionEvent"
+    },
+    {
+      "description": "A message arrived that belongs on the notification surface rather than in the chat timeline.",
+      "eventName": "received",
+      "kind": "notification",
+      "name": "onNotificationReceived",
+      "payload": "NotificationReceivedEvent"
     },
     {
       "description": "Show a notification, or replace the one with the same collapseId: an in-app banner (surface inApp) while the app is in the foreground, a system notification (surface system) while it is in the background and the platform presents alerts itself. Title and body are rendered in the app's language; sound says whether to play one.",
@@ -4485,6 +4590,22 @@
               "required": true,
               "type": "String",
               "wireName": "text"
+            },
+            {
+              "default": [],
+              "description": "User ids mentioned in the text body; Core resolves @userId spans into typed mentions.",
+              "name": "mentionUsers",
+              "required": false,
+              "type": "StringList",
+              "wireName": "mentionUsers"
+            },
+            {
+              "default": false,
+              "description": "Whether the message mentions every member of the conversation.",
+              "name": "mentionAll",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "mentionAll"
             }
           ],
           "name": "CreateTextMessageRequest"
@@ -4508,6 +4629,40 @@
             }
           ],
           "name": "SendMessageRequest"
+        },
+        {
+          "description": "Structured rejection the server attached to a failed send ACK.",
+          "fields": [
+            {
+              "description": "Server error code.",
+              "name": "code",
+              "required": true,
+              "type": "Int32",
+              "wireName": "code"
+            },
+            {
+              "description": "Machine-readable reason, e.g. a PreSend rejection code.",
+              "name": "reason",
+              "required": true,
+              "type": "String",
+              "wireName": "reason"
+            },
+            {
+              "description": "Human-readable message.",
+              "name": "message",
+              "required": true,
+              "type": "String",
+              "wireName": "message"
+            },
+            {
+              "description": "Trace id for support; may be empty.",
+              "name": "track",
+              "required": true,
+              "type": "String",
+              "wireName": "track"
+            }
+          ],
+          "name": "SendErrorDetail"
         },
         {
           "description": "Send acknowledgement returned by core-sdk.",
@@ -4581,6 +4736,13 @@
               "required": true,
               "type": "String",
               "wireName": "errorMessage"
+            },
+            {
+              "description": "The server's structured rejection when success is false; absent otherwise.",
+              "name": "errorDetail",
+              "required": false,
+              "type": "SendErrorDetail",
+              "wireName": "errorDetail"
             }
           ],
           "name": "SendMessageResponse"
@@ -4725,6 +4887,144 @@
             }
           ],
           "name": "ForwardMessagesResponse"
+        },
+        {
+          "description": "message.action_availability request: the message plus the UI state Core cannot see.",
+          "fields": [
+            {
+              "description": "Client or server message id.",
+              "name": "messageId",
+              "required": true,
+              "type": "String",
+              "wireName": "messageId"
+            },
+            {
+              "description": "The timeline is in multi-select mode.",
+              "name": "multiSelectMode",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "multiSelectMode"
+            },
+            {
+              "description": "The message is still waiting to be sent.",
+              "name": "isPending",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "isPending"
+            },
+            {
+              "description": "The send failed.",
+              "name": "isFailed",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "isFailed"
+            },
+            {
+              "description": "The message is pinned in its conversation.",
+              "name": "isPinned",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "isPinned"
+            },
+            {
+              "description": "The client is connected right now.",
+              "name": "isConnected",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "isConnected"
+            }
+          ],
+          "name": "MessageActionAvailabilityRequest"
+        },
+        {
+          "description": "The actions a message offers right now; all false for an unknown message.",
+          "fields": [
+            {
+              "description": "Whether reply is offered.",
+              "name": "canReply",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canReply"
+            },
+            {
+              "description": "Whether forward is offered.",
+              "name": "canForward",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canForward"
+            },
+            {
+              "description": "Whether copy is offered.",
+              "name": "canCopy",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canCopy"
+            },
+            {
+              "description": "Whether edit is offered.",
+              "name": "canEdit",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canEdit"
+            },
+            {
+              "description": "Whether delete is offered.",
+              "name": "canDelete",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canDelete"
+            },
+            {
+              "description": "Whether recall is offered.",
+              "name": "canRecall",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canRecall"
+            },
+            {
+              "description": "Whether pin is offered.",
+              "name": "canPin",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canPin"
+            },
+            {
+              "description": "Whether unpin is offered.",
+              "name": "canUnpin",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canUnpin"
+            },
+            {
+              "description": "Whether react is offered.",
+              "name": "canReact",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canReact"
+            },
+            {
+              "description": "Whether multiSelect is offered.",
+              "name": "canMultiSelect",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canMultiSelect"
+            },
+            {
+              "description": "Whether save is offered.",
+              "name": "canSave",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canSave"
+            },
+            {
+              "description": "Whether resend is offered.",
+              "name": "canResend",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "canResend"
+            }
+          ],
+          "name": "MessageActionAvailability"
         }
       ]
     },
@@ -6560,6 +6860,19 @@
           "name": "MessageReceivedBatchEvent"
         },
         {
+          "description": "A message for the notification surface (notification.received).",
+          "fields": [
+            {
+              "description": "The message to notify about.",
+              "name": "message",
+              "required": true,
+              "type": "Message",
+              "wireName": "message"
+            }
+          ],
+          "name": "NotificationReceivedEvent"
+        },
+        {
           "description": "Message send acknowledgement notification.",
           "fields": [
             {
@@ -6643,6 +6956,13 @@
               "required": false,
               "type": "String",
               "wireName": "reason"
+            },
+            {
+              "description": "Plugin state version written to the message (plugin_state_changed only).",
+              "name": "version",
+              "required": false,
+              "type": "UInt64",
+              "wireName": "version"
             }
           ],
           "name": "MessageMutationEvent"
@@ -6845,6 +7165,74 @@
           "name": "PresenceChangedEvent"
         },
         {
+          "description": "A custom domain event in a conversation (message.custom).",
+          "fields": [
+            {
+              "description": "Conversation the event belongs to.",
+              "name": "conversationId",
+              "required": true,
+              "type": "String",
+              "wireName": "conversationId"
+            },
+            {
+              "description": "Business namespace of the event.",
+              "name": "namespace",
+              "required": true,
+              "type": "String",
+              "wireName": "namespace"
+            },
+            {
+              "description": "Event name inside the namespace.",
+              "name": "name",
+              "required": true,
+              "type": "String",
+              "wireName": "name"
+            },
+            {
+              "description": "Event version tag; absent when the sender gave none.",
+              "name": "version",
+              "required": false,
+              "type": "String",
+              "wireName": "version"
+            },
+            {
+              "description": "Event payload bytes, base64 (standard alphabet, padded).",
+              "name": "payload",
+              "required": true,
+              "type": "String",
+              "wireName": "payload"
+            },
+            {
+              "description": "String attributes the sender attached.",
+              "name": "attributes",
+              "required": true,
+              "type": "StringMap",
+              "wireName": "attributes"
+            }
+          ],
+          "name": "MessageCustomEvent"
+        },
+        {
+          "description": "Read summaries of your own messages in a group changed (message.read_summaries_changed).",
+          "fields": [
+            {
+              "description": "Conversation of the messages.",
+              "name": "conversationId",
+              "required": true,
+              "type": "String",
+              "wireName": "conversationId"
+            },
+            {
+              "description": "Server ids of the messages whose summary changed.",
+              "name": "messageIds",
+              "required": true,
+              "type": "StringList",
+              "wireName": "messageIds"
+            }
+          ],
+          "name": "ReadSummariesChangedEvent"
+        },
+        {
           "description": "Generic sync, upload or download progress notification.",
           "fields": [
             {
@@ -6971,6 +7359,13 @@
               "required": false,
               "type": "SdkErrorPayload",
               "wireName": "error"
+            },
+            {
+              "description": "Events dropped before this resync_needed.",
+              "name": "droppedEvents",
+              "required": false,
+              "type": "UInt64",
+              "wireName": "droppedEvents"
             }
           ],
           "name": "SyncEvent"
@@ -9675,6 +10070,25 @@
           "response": "Unit",
           "stability": "stable",
           "transport": "message-dispatch-json"
+        },
+        {
+          "cApi": "flare_message_dispatch_json",
+          "description": "The actions a message offers right now (reply, forward, edit, recall …), decided by Core so every platform agrees.",
+          "dispatchOp": "action_availability",
+          "name": "actionAvailability",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "message.action_availability",
+          "request": "MessageActionAvailabilityRequest",
+          "response": "MessageActionAvailability",
+          "stability": "stable",
+          "transport": "message-dispatch-json"
         }
       ]
     },
@@ -10836,6 +11250,177 @@
             "returnMode": "callback"
           },
           "operation": "capability.plugin_bundle_prefetch",
+          "request": "PluginUiEvaluationRequest",
+          "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "capability-dispatch-json"
+        },
+        {
+          "cApi": "flare_capability_dispatch_json",
+          "description": "Open the upload session of a displayed plugin page: {page: {pluginId, page}, platform, locale?, arguments?, conversationId?, data?} (data is the page read's data; only its _session stamp is kept). Answers {sessionId}. Close it with pluginFileSessionClose when the page goes; the signed-in session's end closes every one.",
+          "dispatchOp": "plugin_file_session_open",
+          "name": "pluginFileSessionOpen",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "capability.plugin_file_session_open",
+          "request": "PluginUiEvaluationRequest",
+          "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "capability-dispatch-json"
+        },
+        {
+          "cApi": "flare_capability_dispatch_json",
+          "description": "Map one kit PluginFileAction of a page file input: {sessionId, action: {action: choose|retry|cancel|replace|remove|preview|invalidate, inputId, scope, generation, formValues?, file?: {accept, maxBytes}}, data?}. Answers {state?, pick?}: draw state (the kit's PluginFileState: scope, generation, phase empty|selected|uploading|uploaded|failed, value? {fileId}, fileName?, error?, preview); with pick {accept, maxBytes} open the system picker and hand its outcome to pluginFilePicked. A state in uploading goes to pluginFileSend next. A stale generation leaves the state as it was.",
+          "dispatchOp": "plugin_file_action",
+          "name": "pluginFileAction",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "capability.plugin_file_action",
+          "request": "PluginUiEvaluationRequest",
+          "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "capability-dispatch-json"
+        },
+        {
+          "cApi": "flare_capability_dispatch_json",
+          "description": "The system picker of an input closed: {sessionId, inputId, file?: {fileName, contentType, bytes}, error?}. No file and no error is a cancelled picker, which brings back what the input held. Answers {state}; a file that breaks the input's policy fails with error INVALID_PARAMETER, an accepted one is uploading: call pluginFileSend.",
+          "dispatchOp": "plugin_file_picked",
+          "name": "pluginFilePicked",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "capability.plugin_file_picked",
+          "request": "PluginUiEvaluationRequest",
+          "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "capability-dispatch-json"
+        },
+        {
+          "cApi": "flare_capability_dispatch_json",
+          "description": "Upload an uploading input once through capability.plugin_file_upload: {sessionId, inputId}. Answers {state} once the upload settled: uploaded with value {fileId}, or failed with error (the SDK error code). An input not waiting for an upload answers its state as it is.",
+          "dispatchOp": "plugin_file_send",
+          "name": "pluginFileSend",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "capability.plugin_file_send",
+          "request": "PluginUiEvaluationRequest",
+          "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "capability-dispatch-json"
+        },
+        {
+          "cApi": "flare_capability_dispatch_json",
+          "description": "End a page's upload session and drop its picked bytes: {sessionId}. Answers {closed}.",
+          "dispatchOp": "plugin_file_session_close",
+          "name": "pluginFileSessionClose",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "capability.plugin_file_session_close",
+          "request": "PluginUiEvaluationRequest",
+          "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "capability-dispatch-json"
+        },
+        {
+          "cApi": "flare_capability_dispatch_json",
+          "description": "Where a contribution opens on this device: {presentation: page|detail|composerForm, pluginId, contributionId, route?, arguments?, conversationId?, conversationType?, locale, messageId?, payload?}. Answers {request} to open as a web bundle (add theme, then pluginBundleOpen), or {} to draw the declarative variant (no bundle runtime in the host profile, or the catalog serves no bundle for it). A detail carries its card payload (up to 8 KiB) with the card's messageId, a composer form its conversationId.",
+          "dispatchOp": "plugin_bundle_open_request",
+          "name": "pluginBundleOpenRequest",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "capability.plugin_bundle_open_request",
+          "request": "PluginUiEvaluationRequest",
+          "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "capability-dispatch-json"
+        },
+        {
+          "cApi": "flare_capability_dispatch_json",
+          "description": "The kit bundle host fell back to the declarative variant: {pluginId, contributionId, reason}. Answers {declarative}: true for not_offered and unsupported, which open declaratively from now on until the catalog may have changed (pluginCatalogInvalidate, sign-out).",
+          "dispatchOp": "plugin_bundle_fell_back",
+          "name": "pluginBundleFellBack",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "capability.plugin_bundle_fell_back",
+          "request": "PluginUiEvaluationRequest",
+          "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "capability-dispatch-json"
+        },
+        {
+          "cApi": "flare_capability_dispatch_json",
+          "description": "Fetch the entry bundles ahead once the app stayed idle for 10 s on an unmetered network: {unmetered}. Call it on sign-in, after a catalog invalidation and whenever the network changes; a later call supersedes one still idling and unmetered false only cancels. Answers {fetched, superseded?}.",
+          "dispatchOp": "plugin_bundle_prefetch_when_idle",
+          "name": "pluginBundlePrefetchWhenIdle",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "capability.plugin_bundle_prefetch_when_idle",
+          "request": "PluginUiEvaluationRequest",
+          "response": "JsonObject",
+          "stability": "experimental",
+          "transport": "capability-dispatch-json"
+        },
+        {
+          "cApi": "flare_capability_dispatch_json",
+          "description": "The plugin.capability_request events still waiting for this host, oldest first: {locale?}. Answers {requests: [{requestId, method, request, pluginName}]}; pluginName is the plugin's Me entry or first page title in locale, else its id. Show the first; completePluginCapabilityRequest takes each request once, and an answered, timed-out or ended request leaves the list. Notices (paymentSettled) are not listed.",
+          "dispatchOp": "plugin_capability_requests",
+          "name": "pluginCapabilityRequests",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "capability.plugin_capability_requests",
           "request": "PluginUiEvaluationRequest",
           "response": "JsonObject",
           "stability": "experimental",

@@ -28,6 +28,15 @@ public interface CapabilitiesApi {
     func pluginBundleHostEvent(request: PluginUiEvaluationRequest): String
     func pluginBundleClose(request: PluginUiEvaluationRequest): String
     func pluginBundlePrefetch(request: PluginUiEvaluationRequest): String
+    func pluginFileSessionOpen(request: PluginUiEvaluationRequest): String
+    func pluginFileAction(request: PluginUiEvaluationRequest): String
+    func pluginFilePicked(request: PluginUiEvaluationRequest): String
+    func pluginFileSend(request: PluginUiEvaluationRequest): String
+    func pluginFileSessionClose(request: PluginUiEvaluationRequest): String
+    func pluginBundleOpenRequest(request: PluginUiEvaluationRequest): String
+    func pluginBundleFellBack(request: PluginUiEvaluationRequest): String
+    func pluginBundlePrefetchWhenIdle(request: PluginUiEvaluationRequest): String
+    func pluginCapabilityRequests(request: PluginUiEvaluationRequest): String
     func completePluginCapabilityRequest(request: PluginCapabilityCompletion): Unit
     func pluginAccountEntries(request: PluginUiEvaluationRequest): String
     func pluginScanHandlers(request: PluginUiEvaluationRequest): String

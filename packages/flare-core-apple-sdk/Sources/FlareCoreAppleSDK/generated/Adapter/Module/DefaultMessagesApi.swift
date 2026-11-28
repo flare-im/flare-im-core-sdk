@@ -162,4 +162,9 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
     public func setTyping(_ request: [String: AnySendable]) async throws -> Void {
         try await invokeVoid(bridge, descriptor: NativeCallMap.messageTyping, request: AnySendable(request))
     }
+
+    public func actionAvailability(_ request: MessageActionAvailabilityRequest) async throws -> MessageActionAvailability {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageActionAvailability, request: messageActionAvailabilityRequestToMap(request))
+        return try messageActionAvailabilityFromJson(raw)
+    }
 }

@@ -100,6 +100,42 @@ export class DefaultCapabilitiesApi implements CapabilitiesApi {
     return await invokeMap(this.bridge, NativeCallMap.capabilityPluginBundlePrefetch, pluginUiEvaluationRequestToMap(request));
   }
 
+  async pluginFileSessionOpen(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
+    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginFileSessionOpen, pluginUiEvaluationRequestToMap(request));
+  }
+
+  async pluginFileAction(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
+    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginFileAction, pluginUiEvaluationRequestToMap(request));
+  }
+
+  async pluginFilePicked(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
+    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginFilePicked, pluginUiEvaluationRequestToMap(request));
+  }
+
+  async pluginFileSend(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
+    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginFileSend, pluginUiEvaluationRequestToMap(request));
+  }
+
+  async pluginFileSessionClose(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
+    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginFileSessionClose, pluginUiEvaluationRequestToMap(request));
+  }
+
+  async pluginBundleOpenRequest(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
+    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginBundleOpenRequest, pluginUiEvaluationRequestToMap(request));
+  }
+
+  async pluginBundleFellBack(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
+    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginBundleFellBack, pluginUiEvaluationRequestToMap(request));
+  }
+
+  async pluginBundlePrefetchWhenIdle(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
+    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginBundlePrefetchWhenIdle, pluginUiEvaluationRequestToMap(request));
+  }
+
+  async pluginCapabilityRequests(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
+    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginCapabilityRequests, pluginUiEvaluationRequestToMap(request));
+  }
+
   async completePluginCapabilityRequest(request: PluginCapabilityCompletion): Promise<void> {
     await invokeVoid(this.bridge, NativeCallMap.pluginCapabilityComplete, pluginCapabilityCompletionToMap(request));
   }

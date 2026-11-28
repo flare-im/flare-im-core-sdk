@@ -1619,6 +1619,20 @@ abstract final class NativeCallMap {
       dispatchOp: "typing",
       callback: "FlareResultCallback");
 
+  /// actionAvailability maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `action_availability`. Operation: `message.action_availability`.
+  static const messageActionAvailability = NativeCallDescriptor(
+      module: "messages",
+      method: "actionAvailability",
+      operation: "message.action_availability",
+      transport: "message-dispatch-json",
+      cApi: "flare_message_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "action_availability",
+      callback: "FlareResultCallback");
+
   /// syncConversationSummaries maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `sync.conversation_summaries`.
   static const syncConversationSummaries = NativeCallDescriptor(
       module: "sync",
@@ -2468,6 +2482,132 @@ abstract final class NativeCallMap {
       returnMode: "callback",
       handlePolicy: "client-handle",
       dispatchOp: "plugin_bundle_prefetch",
+      callback: "FlareResultCallback");
+
+  /// pluginFileSessionOpen maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_session_open`. Operation: `capability.plugin_file_session_open`.
+  static const capabilityPluginFileSessionOpen = NativeCallDescriptor(
+      module: "capabilities",
+      method: "pluginFileSessionOpen",
+      operation: "capability.plugin_file_session_open",
+      transport: "capability-dispatch-json",
+      cApi: "flare_capability_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "plugin_file_session_open",
+      callback: "FlareResultCallback");
+
+  /// pluginFileAction maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_action`. Operation: `capability.plugin_file_action`.
+  static const capabilityPluginFileAction = NativeCallDescriptor(
+      module: "capabilities",
+      method: "pluginFileAction",
+      operation: "capability.plugin_file_action",
+      transport: "capability-dispatch-json",
+      cApi: "flare_capability_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "plugin_file_action",
+      callback: "FlareResultCallback");
+
+  /// pluginFilePicked maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_picked`. Operation: `capability.plugin_file_picked`.
+  static const capabilityPluginFilePicked = NativeCallDescriptor(
+      module: "capabilities",
+      method: "pluginFilePicked",
+      operation: "capability.plugin_file_picked",
+      transport: "capability-dispatch-json",
+      cApi: "flare_capability_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "plugin_file_picked",
+      callback: "FlareResultCallback");
+
+  /// pluginFileSend maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_send`. Operation: `capability.plugin_file_send`.
+  static const capabilityPluginFileSend = NativeCallDescriptor(
+      module: "capabilities",
+      method: "pluginFileSend",
+      operation: "capability.plugin_file_send",
+      transport: "capability-dispatch-json",
+      cApi: "flare_capability_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "plugin_file_send",
+      callback: "FlareResultCallback");
+
+  /// pluginFileSessionClose maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_file_session_close`. Operation: `capability.plugin_file_session_close`.
+  static const capabilityPluginFileSessionClose = NativeCallDescriptor(
+      module: "capabilities",
+      method: "pluginFileSessionClose",
+      operation: "capability.plugin_file_session_close",
+      transport: "capability-dispatch-json",
+      cApi: "flare_capability_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "plugin_file_session_close",
+      callback: "FlareResultCallback");
+
+  /// pluginBundleOpenRequest maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_open_request`. Operation: `capability.plugin_bundle_open_request`.
+  static const capabilityPluginBundleOpenRequest = NativeCallDescriptor(
+      module: "capabilities",
+      method: "pluginBundleOpenRequest",
+      operation: "capability.plugin_bundle_open_request",
+      transport: "capability-dispatch-json",
+      cApi: "flare_capability_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "plugin_bundle_open_request",
+      callback: "FlareResultCallback");
+
+  /// pluginBundleFellBack maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_fell_back`. Operation: `capability.plugin_bundle_fell_back`.
+  static const capabilityPluginBundleFellBack = NativeCallDescriptor(
+      module: "capabilities",
+      method: "pluginBundleFellBack",
+      operation: "capability.plugin_bundle_fell_back",
+      transport: "capability-dispatch-json",
+      cApi: "flare_capability_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "plugin_bundle_fell_back",
+      callback: "FlareResultCallback");
+
+  /// pluginBundlePrefetchWhenIdle maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_bundle_prefetch_when_idle`. Operation: `capability.plugin_bundle_prefetch_when_idle`.
+  static const capabilityPluginBundlePrefetchWhenIdle = NativeCallDescriptor(
+      module: "capabilities",
+      method: "pluginBundlePrefetchWhenIdle",
+      operation: "capability.plugin_bundle_prefetch_when_idle",
+      transport: "capability-dispatch-json",
+      cApi: "flare_capability_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "plugin_bundle_prefetch_when_idle",
+      callback: "FlareResultCallback");
+
+  /// pluginCapabilityRequests maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_capability_requests`. Operation: `capability.plugin_capability_requests`.
+  static const capabilityPluginCapabilityRequests = NativeCallDescriptor(
+      module: "capabilities",
+      method: "pluginCapabilityRequests",
+      operation: "capability.plugin_capability_requests",
+      transport: "capability-dispatch-json",
+      cApi: "flare_capability_dispatch_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "plugin_capability_requests",
       callback: "FlareResultCallback");
 
   /// completePluginCapabilityRequest maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `plugin.capability_complete`.

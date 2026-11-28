@@ -1,6 +1,7 @@
 package com.flare.im.model.response
 
 import com.flare.im.model.entity.MessageSendStage
+import com.flare.im.model.entity.SendErrorDetail
 
 /** GENERATED. Do not edit by hand. */
 /** Send acknowledgement returned by core-sdk. */
@@ -25,4 +26,6 @@ data class SendMessageResponse(
     val errorCode: Int = 0,
     /** wire: `errorMessage`. Core ACK error message when success is false. */
     val errorMessage: String = "",
+    /** wire: `errorDetail`. The server's structured rejection when success is false; absent otherwise. */
+    val errorDetail: SendErrorDetail? = null,
 )

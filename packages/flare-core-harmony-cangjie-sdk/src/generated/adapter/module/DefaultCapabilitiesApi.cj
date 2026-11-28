@@ -104,6 +104,42 @@ public class DefaultCapabilitiesApi <: CapabilitiesApi {
         return bridge.invoke(descriptor: NativeCallMap.capabilityPluginBundlePrefetch, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
     }
 
+    public func pluginFileSessionOpen(request: PluginUiEvaluationRequest): String {
+        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginFileSessionOpen, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
+    }
+
+    public func pluginFileAction(request: PluginUiEvaluationRequest): String {
+        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginFileAction, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
+    }
+
+    public func pluginFilePicked(request: PluginUiEvaluationRequest): String {
+        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginFilePicked, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
+    }
+
+    public func pluginFileSend(request: PluginUiEvaluationRequest): String {
+        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginFileSend, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
+    }
+
+    public func pluginFileSessionClose(request: PluginUiEvaluationRequest): String {
+        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginFileSessionClose, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
+    }
+
+    public func pluginBundleOpenRequest(request: PluginUiEvaluationRequest): String {
+        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginBundleOpenRequest, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
+    }
+
+    public func pluginBundleFellBack(request: PluginUiEvaluationRequest): String {
+        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginBundleFellBack, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
+    }
+
+    public func pluginBundlePrefetchWhenIdle(request: PluginUiEvaluationRequest): String {
+        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginBundlePrefetchWhenIdle, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
+    }
+
+    public func pluginCapabilityRequests(request: PluginUiEvaluationRequest): String {
+        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginCapabilityRequests, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
+    }
+
     public func completePluginCapabilityRequest(request: PluginCapabilityCompletion): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.pluginCapabilityComplete, requestJson: wireEncodeRequest(pluginCapabilityCompletionToJson(request)))
     }

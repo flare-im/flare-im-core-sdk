@@ -182,4 +182,8 @@ class DefaultMessagesApi(
     override suspend fun setTyping(request: Map<String, Any?>): Unit {
         invokeUnit(bridge, NativeCallMap.MESSAGE_TYPING, request)
     }
+
+    override suspend fun actionAvailability(request: MessageActionAvailabilityRequest): MessageActionAvailability {
+        return messageActionAvailabilityFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_ACTION_AVAILABILITY, messageActionAvailabilityRequestToMap(request)))
+    }
 }
