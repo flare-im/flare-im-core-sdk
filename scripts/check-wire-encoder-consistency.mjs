@@ -86,10 +86,11 @@ function functionBody(source, fnName) {
  * protobuf3 又会把未设置的字符串序列化成 ""。表现是原生端一收到实时消息批就报
  * "Message.clientMsgId is required"，等于收不到消息。
  */
+// TypeScript and Dart keep the field helpers in their own codec file beside the wire codec.
 const STRICTNESS_RULES = [
-  { platform: "TypeScript", file: "packages/flare-core-typescript-sdk/src/generated/adapter/codec/wireCodec.ts",
+  { platform: "TypeScript", file: "packages/flare-core-typescript-sdk/src/generated/adapter/codec/wire-value.ts",
     fn: "function requiredStringField" },
-  { platform: "Dart", file: "packages/flare-core-flutter-sdk/lib/src/generated/adapter/codec/wire_codec.dart",
+  { platform: "Dart", file: "packages/flare-core-flutter-sdk/lib/src/generated/adapter/codec/wire_codec_messages.dart",
     fn: "String requiredStringField(" },
   { platform: "Swift", file: "packages/flare-core-apple-sdk/Sources/FlareCoreAppleSDK/generated/Adapter/Codec/WireCodec.swift",
     fn: "func requiredStringField" },
