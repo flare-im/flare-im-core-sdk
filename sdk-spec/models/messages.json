@@ -1,6 +1,6 @@
 {
   "group": "messages",
-  "description": "Message models mirrored from flare-im-core-engine/src/model/message.rs and message_elem.rs.",
+  "description": "Message models mirrored from flare-im-core-engine/src/domain/message/model/message.rs and src/domain/content/model/message_elem/.",
   "enums": [
     {
       "name": "SendConfirmationState",
