@@ -66,7 +66,7 @@ export class LoginFlowMockBridge implements NativeBridge {
       case "diagnostics.ffi_contract_version":
         return { version: "test-ffi" };
       case "diagnostics.data_root":
-        return { path: "memory://" };
+        return { dataRoot: "memory://" };
       case "message_builder.list_catalog":
         return {
           entries: [{ op: "create_text", label: "Text", stability: "stable" }],

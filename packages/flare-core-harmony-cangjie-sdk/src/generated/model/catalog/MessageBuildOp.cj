@@ -17,14 +17,9 @@ public enum MessageBuildOp {
     | CreateSticker
     | CreateLinkCard
     | CreateCard
-    | CreateMiniProgram
     | CreateRichDoc
     | CreateSystem
     | CreateNotification
-    | CreateVote
-    | CreateTask
-    | CreateSchedule
-    | CreateAnnouncement
     | CreateCustom
     | CreatePlaceholder
     | CreateWithContent

@@ -3,8 +3,8 @@
  *
  * Module API: `media` — Media access URL and local cache operations.
  */
-import type { MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, SaveMessageMediaRequest, SaveMessageMediaResponse } from '../../model';
-import type { CacheRemoteMediaRequest, CancelUserFileDownloadRequest, DeleteMediaFileRequest, DeleteMediaFileResponse, DeleteUserDownloadRecordRequest, DownloadFileToDownloadsRequest, DownloadToUserDirectoryRequest, GetMediaUrlRequest, GetUserDownloadSavedPathRequest, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaUploadResponse, ResolveAttachmentRequest, ResolveMediaAccessRequest, SetMediaCacheMaxBytesRequest, SetMediaCacheRootRequest, SetUserDownloadDirectoryRequest, SetUserDownloadSubfolderRequest, TempDownloadUrlRequest, UploadBytesRequest, UploadFileRequest, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../types';
+import type { DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
+import type { CacheRemoteMediaRequest, CancelUserFileDownloadRequest, DeleteMediaFileRequest, DeleteUserDownloadRecordRequest, DownloadFileToDownloadsRequest, DownloadToUserDirectoryRequest, GetMediaUrlRequest, GetUserDownloadSavedPathRequest, ResolveAttachmentRequest, ResolveMediaAccessRequest, SetMediaCacheMaxBytesRequest, SetMediaCacheRootRequest, SetUserDownloadDirectoryRequest, SetUserDownloadSubfolderRequest, TempDownloadUrlRequest, UploadBytesRequest, UploadFileRequest } from '../types';
 
 /** Media access URL and local cache operations. */
 export interface MediaApi {

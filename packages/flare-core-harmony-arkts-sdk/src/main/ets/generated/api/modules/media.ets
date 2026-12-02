@@ -1,29 +1,29 @@
 // GENERATED. Do not edit by hand.
-import { ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, ExtensionEvent, LifecycleEvent, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, SaveMessageMediaRequest, SaveMessageMediaResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
+import { ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, DeleteMediaFileResponse, ExtensionEvent, LifecycleEvent, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, SaveMessageMediaRequest, SaveMessageMediaResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult, ViewUpdate } from '../../model';
 
 /** Media access URL and local cache operations. */
 export interface MediaApi {
-  uploadFile(request: Record<string, Object>): Promise<Record<string, Object>>;
-  uploadImage(request: Record<string, Object>): Promise<Record<string, Object>>;
-  uploadVideo(request: Record<string, Object>): Promise<Record<string, Object>>;
-  uploadBytes(request: Record<string, Object>): Promise<Record<string, Object>>;
-  deleteFile(request: Record<string, Object>): Promise<Record<string, Object>>;
-  getMediaUrl(request: Record<string, Object>): Promise<Record<string, Object>>;
-  resolveAttachment(request: Record<string, Object>): Promise<Record<string, Object>>;
-  getTempDownloadUrl(request: Record<string, Object>): Promise<Record<string, Object>>;
-  resolveMediaAccess(request: Record<string, Object>): Promise<Record<string, Object>>;
-  cacheRemoteMedia(request: Record<string, Object>): Promise<Record<string, Object>>;
-  getMediaCacheStats(): Promise<Record<string, Object>>;
+  uploadFile(request: Record<string, Object>): Promise<MediaUploadResponse>;
+  uploadImage(request: Record<string, Object>): Promise<MediaUploadResponse>;
+  uploadVideo(request: Record<string, Object>): Promise<MediaUploadResponse>;
+  uploadBytes(request: Record<string, Object>): Promise<MediaUploadResponse>;
+  deleteFile(request: Record<string, Object>): Promise<DeleteMediaFileResponse>;
+  getMediaUrl(request: Record<string, Object>): Promise<MediaAccessUrl>;
+  resolveAttachment(request: Record<string, Object>): Promise<MediaAccessUrl>;
+  getTempDownloadUrl(request: Record<string, Object>): Promise<MediaAccessUrl>;
+  resolveMediaAccess(request: Record<string, Object>): Promise<MediaResolvedAccess>;
+  cacheRemoteMedia(request: Record<string, Object>): Promise<MediaCacheEntry>;
+  getMediaCacheStats(): Promise<MediaCacheStats>;
   setMediaCacheMaxBytes(request: Record<string, Object>): Promise<void>;
   setMediaCacheRoot(request: Record<string, Object>): Promise<void>;
   clearMediaCache(): Promise<void>;
-  getUserDownloadSubfolder(): Promise<Record<string, Object>>;
+  getUserDownloadSubfolder(): Promise<UserDownloadSubfolderResponse>;
   setUserDownloadSubfolder(request: Record<string, Object>): Promise<void>;
-  getUserDownloadSavedPath(request: Record<string, Object>): Promise<Record<string, Object>>;
+  getUserDownloadSavedPath(request: Record<string, Object>): Promise<UserDownloadSavedPathResponse>;
   deleteUserDownloadRecord(request: Record<string, Object>): Promise<void>;
-  getUserDownloadDirectory(): Promise<Record<string, Object>>;
-  setUserDownloadDirectory(request: Record<string, Object>): Promise<Record<string, Object>>;
-  downloadToUserDirectory(request: Record<string, Object>): Promise<Record<string, Object>>;
+  getUserDownloadDirectory(): Promise<UserDownloadDirectory>;
+  setUserDownloadDirectory(request: Record<string, Object>): Promise<UserDownloadDirectory>;
+  downloadToUserDirectory(request: Record<string, Object>): Promise<UserFileDownloadResult>;
   savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse>;
   saveMessageMedia(request: SaveMessageMediaRequest): Promise<SaveMessageMediaResponse>;
   savedKey(request: MediaSavedKeyRequest): Promise<MediaSavedKeyResponse>;
@@ -31,5 +31,5 @@ export interface MediaApi {
   cancelUpload(request: MediaTransferRequest): Promise<MediaTransferCancellation>;
   cancelTransfer(request: MediaTransferRequest): Promise<MediaTransferCancellation>;
   cancelUserFileDownload(request: Record<string, Object>): Promise<boolean>;
-  downloadFileToDownloads(request: Record<string, Object>): Promise<Record<string, Object>>;
+  downloadFileToDownloads(request: Record<string, Object>): Promise<UserDownloadSavedPathResponse>;
 }

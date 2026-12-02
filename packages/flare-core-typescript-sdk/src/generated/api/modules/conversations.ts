@@ -3,8 +3,8 @@
  *
  * Module API: `conversations` — Conversation query and local conversation state.
  */
-import type { BootstrapHomeTimelineRequest, Conversation, ConversationListQuery, ConversationTimelineSnapshot, ConversationTotalUnreadResponse, HomeTimelineSnapshot, ListConversationsResponse, OpenConversationTimelineRequest, UpdateConversationDraftRequest } from '../../model';
-import type { ClearLocalChatHistoryRequest, ConversationMemberRequest, DeleteConversationRequest, GetConversationRequest, GetGroupConversationByUserIdsRequest, GetMultipleConversationsRequest, GetOneConversationRequest, ListConversationsPaginatedRequest, MarkConversationReadRequest, MarkConversationUnreadRequest, SetConversationArchivedRequest, SetConversationMutedRequest, SetConversationNotifyAllRequest, SetConversationPinnedRequest } from '../types';
+import type { BootstrapHomeTimelineRequest, Conversation, ConversationListQuery, ConversationLookupResponse, ConversationMemberRequest, ConversationMemberResponse, ConversationTimelineSnapshot, ConversationTotalUnreadResponse, HomeTimelineSnapshot, ListConversationsResponse, OpenConversationTimelineRequest, UpdateConversationDraftRequest } from '../../model';
+import type { ClearLocalChatHistoryRequest, DeleteConversationRequest, GetConversationRequest, GetMultipleConversationsRequest, GetOrCreateConversationRequest, GetOrCreateGroupConversationByUserIdsRequest, ListConversationsPaginatedRequest, MarkConversationReadRequest, MarkConversationUnreadRequest, SetConversationArchivedRequest, SetConversationMutedRequest, SetConversationNotifyAllRequest, SetConversationPinnedRequest } from '../types';
 
 /** Conversation query and local conversation state. */
 export interface ConversationsApi {
@@ -15,13 +15,13 @@ export interface ConversationsApi {
   /** listConversationsIncludingArchived maps to `flare_sdk_invoke_json`. Operation: `conversation.list_including_archived`. */
   listConversationsIncludingArchived(): Promise<ListConversationsResponse>;
   /** getConversation maps to `flare_sdk_invoke_json`. Operation: `conversation.get`. */
-  getConversation(request: GetConversationRequest): Promise<Conversation>;
+  getConversation(request: GetConversationRequest): Promise<ConversationLookupResponse>;
   /** getConversationMember maps to `flare_sdk_invoke_json`. Operation: `conversation.member`. */
-  getConversationMember(request: ConversationMemberRequest): Promise<unknown>;
-  /** getOneConversation maps to `flare_sdk_invoke_json`. Operation: `conversation.get_one`. */
-  getOneConversation(request: GetOneConversationRequest): Promise<Conversation>;
-  /** getGroupConversationByUserIds maps to `flare_sdk_invoke_json`. Operation: `conversation.get_group_by_user_ids`. */
-  getGroupConversationByUserIds(request: GetGroupConversationByUserIdsRequest): Promise<Conversation>;
+  getConversationMember(request: ConversationMemberRequest): Promise<ConversationMemberResponse>;
+  /** getOrCreateConversation maps to `flare_sdk_invoke_json`. Operation: `conversation.get_or_create`. */
+  getOrCreateConversation(request: GetOrCreateConversationRequest): Promise<Conversation>;
+  /** getOrCreateGroupConversationByUserIds maps to `flare_sdk_invoke_json`. Operation: `conversation.get_or_create_group_by_user_ids`. */
+  getOrCreateGroupConversationByUserIds(request: GetOrCreateGroupConversationByUserIdsRequest): Promise<Conversation>;
   /** getMultipleConversations maps to `flare_sdk_invoke_json`. Operation: `conversation.get_multiple`. */
   getMultipleConversations(request: GetMultipleConversationsRequest): Promise<ListConversationsResponse>;
   /** listConversationsPaginated maps to `flare_sdk_invoke_json`. Operation: `conversation.list_paginated`. */

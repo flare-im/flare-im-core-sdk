@@ -72,21 +72,17 @@ interface MessagesApi {
     /** unmarkMessageById maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `unmark_by_message_id`. Operation: `message.unmark_by_message_id`. */
     suspend fun unmarkMessageById(request: Map<String, Any?>): Unit
     /** getMessage maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `get`. Operation: `message.get`. */
-    suspend fun getMessage(request: Map<String, Any?>): Message
+    suspend fun getMessage(request: Map<String, Any?>): MessageLookupResponse
     /** getMessageByKey maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `get_by_key`. Operation: `message.get_by_key`. */
-    suspend fun getMessageByKey(request: MessageKey): MessageByKeyResponse
+    suspend fun getMessageByKey(request: MessageKey): MessageLookupResponse
     /** awaitMessageConfirmation maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `await_confirmation`. Operation: `message.await_confirmation`. */
-    suspend fun awaitMessageConfirmation(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun awaitMessageConfirmation(request: ConfirmationRequest): SendConfirmation
     /** getRawMessage maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `get_raw`. Operation: `message.get_raw`. */
-    suspend fun getRawMessage(request: Map<String, Any?>): Map<String, Any?>
-    /** searchMessages maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `search`. Operation: `message.search`. */
-    suspend fun searchMessages(request: MessageSearchQuery): ListMessagesResponse
+    suspend fun getRawMessage(request: Map<String, Any?>): MessageLookupResponse
     /** searchMessagesByQuery maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `search_by_query`. Operation: `message.search_by_query`. */
     suspend fun searchMessagesByQuery(request: MessageSearchQuery): ListMessagesResponse
-    /** searchMessagesInConversation maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `search_in_conversation`. Operation: `message.search_in_conversation`. */
-    suspend fun searchMessagesInConversation(request: MessageSearchQuery): ListMessagesResponse
     /** readReceiptMembers maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `read_receipt_members`. Operation: `message.read_receipt_members`. */
-    suspend fun readReceiptMembers(request: MessageReadReceiptMembersRequest): Map<String, Any?>
+    suspend fun readReceiptMembers(request: MessageReadReceiptMembersRequest): ReadReceiptMembersPage
     /** forwardMessages maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `forward`. Operation: `message.forward`. */
     suspend fun forwardMessages(request: ForwardMessagesRequest): ForwardMessagesResponse
     /** editRichDocByMessageId maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `edit_rich_doc_by_message_id`. Operation: `message.edit_rich_doc_by_message_id`. */

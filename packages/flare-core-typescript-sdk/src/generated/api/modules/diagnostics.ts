@@ -3,8 +3,7 @@
  *
  * Module API: `diagnostics` — SDK version and FFI contract diagnostics.
  */
-import type { RuntimeHealthResponse } from '../../model';
-import type { DataRootResponse, FfiContractVersion, SdkVersion } from '../types';
+import type { DataRootResponse, FfiContractVersion, RuntimeHealthResponse, SdkVersion } from '../../model';
 
 /** SDK version and FFI contract diagnostics. */
 export interface DiagnosticsApi {

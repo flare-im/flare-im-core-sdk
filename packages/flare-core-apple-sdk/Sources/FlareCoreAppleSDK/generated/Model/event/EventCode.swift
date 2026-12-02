@@ -36,6 +36,7 @@ public enum EventCode {
     public static let notificationPresent: Int = 3503
     public static let notificationClear: Int = 3504
     public static let notificationBadge: Int = 3505
+    public static let notificationSettingsUpdated: Int = 3506
     public static let syncStarted: Int = 4001
     public static let syncFinished: Int = 4002
     public static let syncFailed: Int = 4003

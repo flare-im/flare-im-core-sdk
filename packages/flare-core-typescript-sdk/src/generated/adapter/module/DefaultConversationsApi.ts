@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { ConversationsApi } from '../../api/modules/conversations';
-import { BootstrapHomeTimelineRequest, Conversation, ConversationListQuery, ConversationTimelineSnapshot, ConversationTotalUnreadResponse, HomeTimelineSnapshot, ListConversationsResponse, OpenConversationTimelineRequest, UpdateConversationDraftRequest } from '../../model';
+import { BootstrapHomeTimelineRequest, Conversation, ConversationListQuery, ConversationLookupResponse, ConversationMemberRequest, ConversationMemberResponse, ConversationTimelineSnapshot, ConversationTotalUnreadResponse, HomeTimelineSnapshot, ListConversationsResponse, OpenConversationTimelineRequest, UpdateConversationDraftRequest } from '../../model';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { bootstrapHomeTimelineRequestToMap, conversationFromJson, conversationListQueryToMap, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, openConversationTimelineRequestToMap, sendAckFromJson, sendMessageRequestToMap, updateConversationDraftRequestToMap } from '../codec/wireCodec';
+import { bootstrapHomeTimelineRequestToMap, conversationFromJson, conversationListQueryToMap, conversationLookupResponseFromJson, conversationMemberRequestToMap, conversationMemberResponseFromJson, conversationTotalUnreadResponseFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, openConversationTimelineRequestToMap, sendAckFromJson, sendMessageRequestToMap, updateConversationDraftRequestToMap } from '../codec/wireCodec';
 
 export class DefaultConversationsApi implements ConversationsApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -20,20 +20,22 @@ export class DefaultConversationsApi implements ConversationsApi {
     return await invokeListConversations(this.bridge, NativeCallMap.conversationListIncludingArchived);
   }
 
-  async getConversation(request: Record<string, unknown>): Promise<Conversation> {
-    return await invokeConversation(this.bridge, NativeCallMap.conversationGet, request);
+  async getConversation(request: Record<string, unknown>): Promise<ConversationLookupResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.conversationGet, request);
+    return conversationLookupResponseFromJson(raw);
   }
 
-  async getConversationMember(request: Record<string, unknown>): Promise<unknown> {
-    return await this.bridge.invoke<unknown>(NativeCallMap.conversationMember, request);
+  async getConversationMember(request: ConversationMemberRequest): Promise<ConversationMemberResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.conversationMember, conversationMemberRequestToMap(request));
+    return conversationMemberResponseFromJson(raw);
   }
 
-  async getOneConversation(request: Record<string, unknown>): Promise<Conversation> {
-    return await invokeConversation(this.bridge, NativeCallMap.conversationGetOne, request);
+  async getOrCreateConversation(request: Record<string, unknown>): Promise<Conversation> {
+    return await invokeConversation(this.bridge, NativeCallMap.conversationGetOrCreate, request);
   }
 
-  async getGroupConversationByUserIds(request: Record<string, unknown>): Promise<Conversation> {
-    return await invokeConversation(this.bridge, NativeCallMap.conversationGetGroupByUserIds, request);
+  async getOrCreateGroupConversationByUserIds(request: Record<string, unknown>): Promise<Conversation> {
+    return await invokeConversation(this.bridge, NativeCallMap.conversationGetOrCreateGroupByUserIds, request);
   }
 
   async getMultipleConversations(request: Record<string, unknown>): Promise<ListConversationsResponse> {
@@ -49,7 +51,8 @@ export class DefaultConversationsApi implements ConversationsApi {
   }
 
   async getTotalUnread(): Promise<ConversationTotalUnreadResponse> {
-    return await invokeMap(this.bridge, NativeCallMap.conversationTotalUnread) as unknown as ConversationTotalUnreadResponse;
+    const raw = await invokeMap(this.bridge, NativeCallMap.conversationTotalUnread);
+    return conversationTotalUnreadResponseFromJson(raw);
   }
 
   async bootstrapHomeTimeline(request: BootstrapHomeTimelineRequest): Promise<HomeTimelineSnapshot> {

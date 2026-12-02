@@ -83,6 +83,7 @@ export async function browserMediaCacheStats(): Promise<{
   effectiveRoot: string;
   defaultRoot: string;
   maxBytes: number;
+  maxBytesIsDefault: boolean;
   totalBytes: number;
   entryCount: number;
   cacheApiAvailable: boolean;
@@ -92,6 +93,7 @@ export async function browserMediaCacheStats(): Promise<{
       effectiveRoot: 'browser-http-cache',
       defaultRoot: 'browser-http-cache',
       maxBytes: 0,
+      maxBytesIsDefault: true,
       totalBytes: 0,
       entryCount: 0,
       cacheApiAvailable: false,
@@ -111,6 +113,7 @@ export async function browserMediaCacheStats(): Promise<{
     effectiveRoot: `cache-api://${CACHE_NAME}`,
     defaultRoot: `cache-api://${CACHE_NAME}`,
     maxBytes: 0,
+    maxBytesIsDefault: true,
     totalBytes,
     entryCount: mediaKeys.length,
     cacheApiAvailable: true,

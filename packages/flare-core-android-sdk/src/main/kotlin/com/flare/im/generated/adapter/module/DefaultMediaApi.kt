@@ -34,48 +34,48 @@ class DefaultMediaApi(
     private val bridge: NativeBridge,
 ) : MediaApi {
 
-    override suspend fun uploadFile(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_UPLOAD_FILE, request)
+    override suspend fun uploadFile(request: Map<String, Any?>): MediaUploadResponse {
+        return mediaUploadResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_UPLOAD_FILE, request))
     }
 
-    override suspend fun uploadImage(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_UPLOAD_IMAGE, request)
+    override suspend fun uploadImage(request: Map<String, Any?>): MediaUploadResponse {
+        return mediaUploadResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_UPLOAD_IMAGE, request))
     }
 
-    override suspend fun uploadVideo(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_UPLOAD_VIDEO, request)
+    override suspend fun uploadVideo(request: Map<String, Any?>): MediaUploadResponse {
+        return mediaUploadResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_UPLOAD_VIDEO, request))
     }
 
-    override suspend fun uploadBytes(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_UPLOAD_BYTES, request)
+    override suspend fun uploadBytes(request: Map<String, Any?>): MediaUploadResponse {
+        return mediaUploadResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_UPLOAD_BYTES, request))
     }
 
-    override suspend fun deleteFile(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_DELETE_FILE, request)
+    override suspend fun deleteFile(request: Map<String, Any?>): DeleteMediaFileResponse {
+        return deleteMediaFileResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_DELETE_FILE, request))
     }
 
-    override suspend fun getMediaUrl(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_GET_URL, request)
+    override suspend fun getMediaUrl(request: Map<String, Any?>): MediaAccessUrl {
+        return mediaAccessUrlFromJson(invokeMap(bridge, NativeCallMap.MEDIA_GET_URL, request))
     }
 
-    override suspend fun resolveAttachment(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_RESOLVE_ATTACHMENT, request)
+    override suspend fun resolveAttachment(request: Map<String, Any?>): MediaAccessUrl {
+        return mediaAccessUrlFromJson(invokeMap(bridge, NativeCallMap.MEDIA_RESOLVE_ATTACHMENT, request))
     }
 
-    override suspend fun getTempDownloadUrl(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_TEMP_DOWNLOAD_URL, request)
+    override suspend fun getTempDownloadUrl(request: Map<String, Any?>): MediaAccessUrl {
+        return mediaAccessUrlFromJson(invokeMap(bridge, NativeCallMap.MEDIA_TEMP_DOWNLOAD_URL, request))
     }
 
-    override suspend fun resolveMediaAccess(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_RESOLVE_ACCESS, request)
+    override suspend fun resolveMediaAccess(request: Map<String, Any?>): MediaResolvedAccess {
+        return mediaResolvedAccessFromJson(invokeMap(bridge, NativeCallMap.MEDIA_RESOLVE_ACCESS, request))
     }
 
-    override suspend fun cacheRemoteMedia(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_CACHE_REMOTE, request)
+    override suspend fun cacheRemoteMedia(request: Map<String, Any?>): MediaCacheEntry {
+        return mediaCacheEntryFromJson(invokeMap(bridge, NativeCallMap.MEDIA_CACHE_REMOTE, request))
     }
 
-    override suspend fun getMediaCacheStats(): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_CACHE_STATS)
+    override suspend fun getMediaCacheStats(): MediaCacheStats {
+        return mediaCacheStatsFromJson(invokeMap(bridge, NativeCallMap.MEDIA_CACHE_STATS))
     }
 
     override suspend fun setMediaCacheMaxBytes(request: Map<String, Any?>): Unit {
@@ -90,32 +90,32 @@ class DefaultMediaApi(
         invokeUnit(bridge, NativeCallMap.MEDIA_CLEAR_CACHE)
     }
 
-    override suspend fun getUserDownloadSubfolder(): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_GET_SUBFOLDER)
+    override suspend fun getUserDownloadSubfolder(): UserDownloadSubfolderResponse {
+        return userDownloadSubfolderResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_GET_SUBFOLDER))
     }
 
     override suspend fun setUserDownloadSubfolder(request: Map<String, Any?>): Unit {
         invokeUnit(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_SET_SUBFOLDER, request)
     }
 
-    override suspend fun getUserDownloadSavedPath(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_GET_SAVED_PATH, request)
+    override suspend fun getUserDownloadSavedPath(request: Map<String, Any?>): UserDownloadSavedPathResponse {
+        return userDownloadSavedPathResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_GET_SAVED_PATH, request))
     }
 
     override suspend fun deleteUserDownloadRecord(request: Map<String, Any?>): Unit {
         invokeUnit(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_DELETE_RECORD, request)
     }
 
-    override suspend fun getUserDownloadDirectory(): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_GET_DIRECTORY)
+    override suspend fun getUserDownloadDirectory(): UserDownloadDirectory {
+        return userDownloadDirectoryFromJson(invokeMap(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_GET_DIRECTORY))
     }
 
-    override suspend fun setUserDownloadDirectory(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_SET_DIRECTORY, request)
+    override suspend fun setUserDownloadDirectory(request: Map<String, Any?>): UserDownloadDirectory {
+        return userDownloadDirectoryFromJson(invokeMap(bridge, NativeCallMap.MEDIA_USER_DOWNLOAD_SET_DIRECTORY, request))
     }
 
-    override suspend fun downloadToUserDirectory(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_DOWNLOAD_TO_USER_DIRECTORY, request)
+    override suspend fun downloadToUserDirectory(request: Map<String, Any?>): UserFileDownloadResult {
+        return userFileDownloadResultFromJson(invokeMap(bridge, NativeCallMap.MEDIA_DOWNLOAD_TO_USER_DIRECTORY, request))
     }
 
     override suspend fun savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse {
@@ -146,7 +146,7 @@ class DefaultMediaApi(
         return invokeBool(bridge, NativeCallMap.MEDIA_CANCEL_USER_FILE_DOWNLOAD, request)
     }
 
-    override suspend fun downloadFileToDownloads(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MEDIA_DOWNLOAD_FILE_TO_DOWNLOADS, request)
+    override suspend fun downloadFileToDownloads(request: Map<String, Any?>): UserDownloadSavedPathResponse {
+        return userDownloadSavedPathResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_DOWNLOAD_FILE_TO_DOWNLOADS, request))
     }
 }

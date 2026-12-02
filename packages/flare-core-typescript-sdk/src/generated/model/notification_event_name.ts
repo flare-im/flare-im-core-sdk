@@ -5,4 +5,5 @@ export enum NotificationEventName {
   Present = "present",
   Clear = "clear",
   Badge = "badge",
+  SettingsUpdated = "settings_updated",
 }

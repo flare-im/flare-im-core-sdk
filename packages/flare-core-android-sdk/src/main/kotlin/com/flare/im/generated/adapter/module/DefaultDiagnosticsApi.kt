@@ -34,16 +34,16 @@ class DefaultDiagnosticsApi(
     private val bridge: NativeBridge,
 ) : DiagnosticsApi {
 
-    override suspend fun getSdkVersion(): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.DIAGNOSTICS_SDK_VERSION)
+    override suspend fun getSdkVersion(): SdkVersion {
+        return sdkVersionFromJson(invokeMap(bridge, NativeCallMap.DIAGNOSTICS_SDK_VERSION))
     }
 
-    override suspend fun getFfiContractVersion(): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.DIAGNOSTICS_FFI_CONTRACT_VERSION)
+    override suspend fun getFfiContractVersion(): FfiContractVersion {
+        return ffiContractVersionFromJson(invokeMap(bridge, NativeCallMap.DIAGNOSTICS_FFI_CONTRACT_VERSION))
     }
 
-    override suspend fun getDataRoot(): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.DIAGNOSTICS_DATA_ROOT)
+    override suspend fun getDataRoot(): DataRootResponse {
+        return dataRootResponseFromJson(invokeMap(bridge, NativeCallMap.DIAGNOSTICS_DATA_ROOT))
     }
 
     override suspend fun getRuntimeHealth(): RuntimeHealthResponse {

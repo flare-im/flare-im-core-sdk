@@ -35,6 +35,7 @@ describe("timeline arrival vectors", () => {
           expect(state.hasOlder).toBe(want.hasOlder);
           expect(state.hasNewer).toBe(want.hasNewer);
           expect(state.attachedToLatest).toBe(want.attachedToLatest);
+          if (want.freshness) expect(state.freshness).toEqual(want.freshness);
         }
       }
     });

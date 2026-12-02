@@ -2,7 +2,7 @@ import Foundation
 
 /// GENERATED. Do not edit by hand.
 public enum SdkContract {
-    public static let ffiContractVersion = "flare-im-core-ffi/v2"
+    public static let ffiContractVersion = "flare-im-core-ffi/v8"
 }
 
 public enum SdkOperations {
@@ -43,8 +43,8 @@ public enum SdkOperations {
     public static let conversationListIncludingArchived = "conversation.list_including_archived"
     public static let conversationGet = "conversation.get"
     public static let conversationMember = "conversation.member"
-    public static let conversationGetOne = "conversation.get_one"
-    public static let conversationGetGroupByUserIds = "conversation.get_group_by_user_ids"
+    public static let conversationGetOrCreate = "conversation.get_or_create"
+    public static let conversationGetOrCreateGroupByUserIds = "conversation.get_or_create_group_by_user_ids"
     public static let conversationGetMultiple = "conversation.get_multiple"
     public static let conversationListPaginated = "conversation.list_paginated"
     public static let conversationListRaw = "conversation.list_raw"
@@ -65,7 +65,6 @@ public enum SdkOperations {
     public static let richDocV2NormalizeFromMarkdown = "rich_doc_v2.normalize_from_markdown"
     public static let richDocV2NormalizeFromHtml = "rich_doc_v2.normalize_from_html"
     public static let richDocV2NormalizeFromDocJson = "rich_doc_v2.normalize_from_doc_json"
-    public static let messageBuilderCreateAnnouncement = "message_builder.create_announcement"
     public static let messageBuilderCreateAudio = "message_builder.create_audio"
     public static let messageBuilderCreateCard = "message_builder.create_card"
     public static let messageBuilderCreateCustom = "message_builder.create_custom"
@@ -76,19 +75,15 @@ public enum SdkOperations {
     public static let messageBuilderCreateImageGroup = "message_builder.create_image_group"
     public static let messageBuilderCreateLinkCard = "message_builder.create_link_card"
     public static let messageBuilderCreateLocation = "message_builder.create_location"
-    public static let messageBuilderCreateMiniProgram = "message_builder.create_mini_program"
     public static let messageBuilderCreateNotification = "message_builder.create_notification"
     public static let messageBuilderCreatePlaceholder = "message_builder.create_placeholder"
     public static let messageBuilderCreateQuote = "message_builder.create_quote"
     public static let messageBuilderCreateRichDoc = "message_builder.create_rich_doc"
-    public static let messageBuilderCreateSchedule = "message_builder.create_schedule"
     public static let messageBuilderCreateSticker = "message_builder.create_sticker"
     public static let messageBuilderCreateSystem = "message_builder.create_system"
-    public static let messageBuilderCreateTask = "message_builder.create_task"
     public static let messageBuilderCreateText = "message_builder.create_text"
     public static let messageBuilderCreateThreadReply = "message_builder.create_thread_reply"
     public static let messageBuilderCreateVideo = "message_builder.create_video"
-    public static let messageBuilderCreateVote = "message_builder.create_vote"
     public static let messageBuilderCreateWithContent = "message_builder.create_with_content"
     public static let messageCreateText = "message.create_text"
     public static let messageDispatch = "message.dispatch"
@@ -116,9 +111,7 @@ public enum SdkOperations {
     public static let messageGetByKey = "message.get_by_key"
     public static let messageAwaitConfirmation = "message.await_confirmation"
     public static let messageGetRaw = "message.get_raw"
-    public static let messageSearch = "message.search"
     public static let messageSearchByQuery = "message.search_by_query"
-    public static let messageSearchInConversation = "message.search_in_conversation"
     public static let messageReadReceiptMembers = "message.read_receipt_members"
     public static let messageForward = "message.forward"
     public static let messageEditRichDocByMessageId = "message.edit_rich_doc_by_message_id"

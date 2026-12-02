@@ -291,6 +291,18 @@ function realPath(target) {
     return path.resolve(target);
   }
 }
+function sdkExportAliases(sdkRoot, sourceRoot) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(sdkRoot, "package.json"), "utf8"));
+  return Object.entries(manifest.exports).map(([entry, exported]) => {
+    const name = entry === "." ? manifest.name : `${manifest.name}/${entry.slice(2)}`;
+    const target = typeof exported === "string" ? exported : exported.import ?? exported.default;
+    const destination = target.startsWith("./src/")
+      ? path.resolve(sourceRoot, target.slice(6))
+      : path.resolve(sdkRoot, target);
+    const pattern = name.split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.+)");
+    return { find: new RegExp(`^${pattern}$`), replacement: destination.replace("*", "$1") };
+  });
+}
 /** The nearest directory above `start` holding the engine checkout, or null outside a workspace. */
 function findWorkspaceRoot(start) {
   for (let dir = path.resolve(start); ; dir = path.dirname(dir)) {
@@ -395,27 +407,8 @@ function createFlareCoreWebAppViteConfig(options) {
       resolve: {
         alias: [
           ...options.extraAliases ?? [],
-          {
-            find: "@flare-im/sdk/web",
-            replacement: path.join(typeScriptSdkRoot, "adapters/web/index.ts")
-          },
-          {
-            find: "@flare-im/sdk/tauri",
-            replacement: path.join(typeScriptSdkRoot, "adapters/tauri/index.ts")
-          },
-          {
-            find: "@flare-im/sdk/transport",
-            replacement: path.join(typeScriptSdkRoot, "adapters/_shared/transportProfile.ts")
-          },
-          {
-            find: /^@flare-im\/sdk\/(.+)$/,
-            replacement: path.join(typeScriptSdkRoot, "$1")
-          },
-          ...kitAliases,
-          {
-            find: "@flare-im/sdk",
-            replacement: path.join(typeScriptSdkRoot, "index.ts")
-          }
+          ...sdkExportAliases(sdkRoot, typeScriptSdkRoot),
+          ...kitAliases
         ],
         dedupe: ["vue", "vue-router", "naive-ui", "@vicons/ionicons5", "markdown-it", "protobufjs"]
       },

@@ -157,11 +157,17 @@ describe("flare-wasm-binding-assets", () => {
 describe("SDK and workspace resolution", () => {
   it("points the SDK aliases at this package wherever the app lives", () => {
     const config = viteConfig({});
-    const alias = (find: string) => config.resolve.alias.find((entry) => entry.find === find)?.replacement;
+    const alias = (id: string) => {
+      const match = config.resolve.alias.find(({ find }) =>
+        typeof find === "string" ? id === find || id.startsWith(`${find}/`) : find.test(id));
+      return match && id.replace(match.find, match.replacement);
+    };
     const sdkSources = path.join(fs.realpathSync(packageRoot), "src");
 
     expect(alias("@flare-im/sdk/web")).toBe(path.join(sdkSources, "adapters/web/index.ts"));
     expect(alias("@flare-im/sdk")).toBe(path.join(sdkSources, "index.ts"));
+    expect(alias("@flare-im/sdk/adapter/module/DefaultEventsApi")).toBe(path.join(sdkSources, "generated/adapter/module/DefaultEventsApi.ts"));
+    expect(alias("@flare-im/sdk/nonexistent")).toBeUndefined();
     expect(fs.existsSync(alias("@flare-im/sdk/web")!)).toBe(true);
   });
 

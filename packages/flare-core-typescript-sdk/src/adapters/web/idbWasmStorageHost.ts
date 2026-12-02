@@ -1,5 +1,7 @@
+import { readAccountMessagePage } from "./idbMessagePage";
+
 const DB_NAME = "flare-core-web-app";
-const DB_VERSION = 9;
+const DB_VERSION = 10;
 const WASM_MESSAGES = "wasmMessages";
 const WASM_CONVERSATIONS = "wasmConversations";
 const WASM_CURSORS = "wasmCursors";
@@ -32,10 +34,35 @@ type PersistMessagesPayload = {
 };
 
 type LoadSnapshotPayload = { userId?: string; metadataOnly?: boolean };
+type ReleaseAccountWriter = () => Promise<void>;
+
+function acquireAccountWriter({ userId }: { userId: string }): Promise<ReleaseAccountWriter | null> {
+  return new Promise((resolve, reject) => {
+    const locks = globalThis.navigator?.locks;
+    if (!locks) {
+      reject(new Error("IndexedDB account storage requires Web Locks"));
+      return;
+    }
+    let release: () => void;
+    const held = new Promise<void>(done => { release = done; });
+    const request = locks.request(`${DB_NAME}/account-writer/${userPrefix(userId)}`, { ifAvailable: true }, lock => {
+      if (!lock) {
+        resolve(null);
+        return;
+      }
+      resolve(async () => {
+        release();
+        await request;
+      });
+      return held;
+    });
+    void request.catch(reject);
+  });
+}
 
 type ReadMessagesPayload = { userId: string } & (
   | { kind: "ids"; ids: string[] }
-  | { kind: "all" }
+  | { kind: "search"; afterKey?: string; limit: number }
   | { kind: "timeline"; conversationId: string; beforeSeq?: number; afterSeq?: number; limit?: number; oldestSeq?: number }
 );
 
@@ -104,6 +131,31 @@ function messageConversationId(message: Record<string, unknown>): string {
 
 function conversationIdFromConversation(conversation: Record<string, unknown>): string {
   return String(conversation.conversationId ?? "").trim();
+}
+
+const conversationDisplayFields = ["title", "lastSender", "notifyAll", "unreadState"];
+const conversationMemberFields = ["memberPreview", "participants"];
+
+function conversationStorageRow(conversation: Record<string, unknown>): Record<string, unknown> {
+  if (!conversationDisplayFields.some(field => field in conversation) &&
+      !conversationMemberFields.some(field => {
+        const members = conversation[field];
+        return Array.isArray(members) && members.some(member => isRecord(member) && "name" in member);
+      })) return conversation;
+  const row = {...conversation};
+  for (const field of conversationDisplayFields) delete row[field];
+  for (const field of conversationMemberFields) {
+    const members = row[field];
+    if (Array.isArray(members)) {
+      row[field] = members.map(member => {
+        if (!isRecord(member) || !("name" in member)) return member;
+        const stored = {...member};
+        delete stored.name;
+        return stored;
+      });
+    }
+  }
+  return row;
 }
 
 /**
@@ -406,7 +458,7 @@ export async function wasmStorageLoadSnapshot(payload: LoadSnapshotPayload): Pro
   return JSON.stringify({
     messages: await Promise.all(canonicalMessages.map(restoreMessage)),
     ...(previewRepairs.length ? {previewRepairs} : {}),
-    conversations: canonicalConversations.map((row) => row.conversation),
+    conversations: canonicalConversations.map((row) => conversationStorageRow(row.conversation)),
     cursors,
     pendingSends: [...canonicalPending.values()],
   });
@@ -458,11 +510,12 @@ function readTimelineRows(
 
 export async function wasmStorageReadMessages(payload: ReadMessagesPayload): Promise<string> {
   const userId = payload.userId?.trim();
-  if (!userId) return "[]";
+  if (!userId) return payload.kind === "search" ? '{"messages":[]}' : "[]";
   const db = await openDb();
   const tx = db.transaction(WASM_MESSAGES, "readonly");
   const store = tx.objectStore(WASM_MESSAGES);
   let rows: StoredMessageRow[];
+  let nextCursor: string | undefined;
   switch (payload.kind) {
     case "timeline":
       rows = await readTimelineRows(store, userId, payload);
@@ -475,11 +528,14 @@ export async function wasmStorageReadMessages(payload: ReadMessagesPayload): Pro
       rows = [...new Map(matches.map((row) => [row.key, row])).values()];
       break;
     }
-    case "all":
-      rows = await getAllForUser<StoredMessageRow>(tx, WASM_MESSAGES, userId);
+    case "search":
+      ({ rows, nextCursor } = await readAccountMessagePage<StoredMessageRow>(store, userId, payload));
       break;
+    default:
+      throw new Error("unsupported message read kind");
   }
-  return JSON.stringify(await Promise.all(rows.filter((row) => isCanonicalStoredMessage(row.message)).map(restoreMessage)));
+  const messages = await Promise.all(rows.filter((row) => isCanonicalStoredMessage(row.message)).map(restoreMessage));
+  return JSON.stringify(payload.kind === "search" ? { messages, nextCursor } : messages);
 }
 
 export async function wasmStorageSaveMessage(payload: PersistMessagePayload): Promise<void> {
@@ -587,8 +643,11 @@ export async function wasmStorageSaveMessages(payload: PersistMessagesPayload): 
           const current = read.result?.conversation;
           const putPreview = () => {
             const next = stageLatestPreview(current, preview, redacted.get(cid));
-            if (next !== current || read.result?.repairPreviewKey) summaries.put({key, userId, conversation: next});
-            committed.push(next);
+            const stored = conversationStorageRow(next);
+            if (next !== current || read.result?.repairPreviewKey) {
+              summaries.put({key, userId, conversation: stored});
+            }
+            committed.push(stored);
           };
           if (writes.length) {
             putPreview();
@@ -658,6 +717,7 @@ export async function wasmStorageCommitOutgoing({userId, message, conversation, 
               lastSenderId: conversation.lastSenderId, lastMessagePreview: conversation.lastMessagePreview,
             } : merged;
           }
+          conversation = conversationStorageRow(conversation);
           summaries.put({key, userId, conversation});
           const outbox = tx.objectStore(WASM_PENDING_SENDS);
           if (entry) outbox.put({key: pendingKey, userId, entry});
@@ -706,7 +766,10 @@ async function writeConversation(payload: PersistConversationPayload, expected?:
       const current: ConversationRow | undefined = read.result?.conversation;
       const next = payload.conversation;
       if (expected) {
-        if (!current || !matchesProjection(current, expected)) { conversation = current ?? null; return; }
+        if (!current || !matchesProjection(current, expected)) {
+          conversation = current ? conversationStorageRow(current) : null;
+          return;
+        }
         conversation = {...current};
         for (const field of [...projectionFields, "lastMessage", "ext"]) {
           if (field in next) conversation[field] = next[field];
@@ -732,6 +795,7 @@ async function writeConversation(payload: PersistConversationPayload, expected?:
           conversation.maxSeq = Math.max(Number(current.maxSeq ?? 0), Number(next.maxSeq ?? 0));
         }
       }
+      conversation = conversationStorageRow(conversation);
       store.put({key, userId, conversation});
       committed = true;
     };
@@ -824,6 +888,8 @@ function cryptoSafeId(): string {
 }
 
 export type WasmStorageHostCallbacks = {
+  /** Custom hosts may manage their own writers. The built-in host always acquires this lease. */
+  acquireAccountWriter?: (payload: { userId: string }) => Promise<ReleaseAccountWriter | null>;
   loadSnapshot: (payload: LoadSnapshotPayload) => Promise<string>;
   readMessages?: (payload: ReadMessagesPayload) => Promise<string>;
   saveMessage: (payload: PersistMessagePayload) => Promise<void>;
@@ -840,6 +906,7 @@ export type WasmStorageHostCallbacks = {
 
 export function createWasmIndexedDbStorageHost(): WasmStorageHostCallbacks {
   return {
+    acquireAccountWriter,
     loadSnapshot: wasmStorageLoadSnapshot,
     readMessages: wasmStorageReadMessages,
     saveMessage: wasmStorageSaveMessage,

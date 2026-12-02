@@ -36,6 +36,7 @@ object EventCode {
     const val NOTIFICATION_PRESENT: Int = 3503
     const val NOTIFICATION_CLEAR: Int = 3504
     const val NOTIFICATION_BADGE: Int = 3505
+    const val NOTIFICATION_SETTINGS_UPDATED: Int = 3506
     const val SYNC_STARTED: Int = 4001
     const val SYNC_FINISHED: Int = 4002
     const val SYNC_FAILED: Int = 4003

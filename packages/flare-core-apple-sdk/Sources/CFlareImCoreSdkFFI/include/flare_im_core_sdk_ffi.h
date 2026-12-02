@@ -128,6 +128,8 @@
 
 #define FLARE_EVENT_NOTIFICATION_BADGE 3505
 
+#define FLARE_EVENT_NOTIFICATION_SETTINGS_UPDATED 3506
+
 #define FLARE_EVENT_SYNC_STARTED 4001
 
 #define FLARE_EVENT_SYNC_FINISHED 4002
@@ -459,7 +461,8 @@ int32_t flare_sdk_prepare(FlareHandle handle,
                           FlareResultCallback callback);
 
 /**
- * 连接已 [`flare_sdk_prepare`] 预热好的会话并完成首次同步（登录的网络半段）。
+ * 启动已 [`flare_sdk_prepare`] 预热好的账号链路或恢复已断开的链路。
+ * `token` 为 NULL 或空字符串时使用当前会话凭据或托管鉴权。
  */
 int32_t flare_sdk_connect(FlareHandle handle,
                           const char *user_id,

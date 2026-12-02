@@ -83,6 +83,20 @@ describe('Tauri TypeScript SDK adapter', () => {
     });
   });
 
+  it('rejects stale native contracts before submitting a command', async () => {
+    const { TauriNativeBridge } = await import('./index');
+    const bridge = new TauriNativeBridge();
+    const actual = 'flare-im-ffi/v1';
+    tauri.invoke.mockResolvedValue({ version: actual });
+
+    await expect(bridge.invoke(NativeCallMap.sdkIsConnected)).rejects.toMatchObject({
+      code: 'contract.version_mismatch',
+      operation: 'diagnostics.ffi_contract_version',
+      details: { expected: ffiContractVersion, actual, transport: 'tauri-command' },
+    });
+    expect(tauri.invoke.mock.calls).toEqual([['sdk_ffi_contract_version']]);
+  });
+
   it('uses the Core endpoint contract from init through connection status', async () => {
     const { FlareCoreSdk } = await import('./index');
     tauri.invoke.mockImplementation(async (command: string, args?: { apiId: string }) => {
@@ -184,6 +198,51 @@ describe('Tauri TypeScript SDK adapter', () => {
     await client.setConnectTokenRefresher(null);
     expect(tauri.invoke).toHaveBeenCalledWith('sdk_set_connect_token_refresher', { enabled: false });
     expect(unlisten).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops queued callbacks when one window disposes its shared SDK bridge', async () => {
+    const { TauriNativeBridge } = await import('./index');
+    const first = new TauriNativeBridge();
+    const second = new TauriNativeBridge();
+    const firstEvents = { emit: vi.fn() };
+    const secondEvents = { emit: vi.fn() };
+    first.attachEventEmitter(firstEvents);
+    second.attachEventEmitter(secondEvents);
+
+    const callbacks: Array<(event: { payload: unknown }) => void> = [];
+    const statusUnlisteners = [vi.fn(), vi.fn()];
+    tauri.listen.mockImplementation(async (channel: string, callback: (event: { payload: unknown }) => void) => {
+      if (channel !== 'connection://status') return vi.fn();
+      return statusUnlisteners[callbacks.push(callback) - 1];
+    });
+    tauri.invoke.mockImplementation(async (command: string) => {
+      if (command === 'sdk_ffi_contract_version') return { version: ffiContractVersion };
+      return { phase: 'idle' };
+    });
+
+    await first.invoke(NativeCallMap.eventSubscribeBatch);
+    await second.invoke(NativeCallMap.eventSubscribeBatch);
+    const status = (endpointRevision: number) => ({ phase: 'idle', endpointRevision, attempt: 0, developmentMode: false });
+    const deliver = (revision: number) => {
+      callbacks.forEach((callback) => callback({ payload: status(revision) }));
+    };
+    deliver(1);
+
+    const closing = first.invoke(NativeCallMap.sdkDispose);
+    deliver(2);
+    await closing;
+    deliver(3);
+
+    expect(firstEvents.emit).toHaveBeenCalledTimes(1);
+    expect(secondEvents.emit.mock.calls.map(([event]) => event.endpointRevision)).toEqual([1, 2, 3]);
+    expect(firstEvents.emit.mock.calls).toEqual(secondEvents.emit.mock.calls.slice(0, 1));
+    expect(statusUnlisteners[0]).toHaveBeenCalledTimes(1);
+    expect(statusUnlisteners[1]).not.toHaveBeenCalled();
+    expect(await second.invoke(NativeCallMap.connectionGetStatus)).toEqual({ phase: 'idle' });
+    expect(tauri.invoke.mock.calls).toEqual([
+      ['sdk_ffi_contract_version'],
+      ['sdk_invoke_json', { apiId: 'connection.get_status', requestJson: '{}' }],
+    ]);
   });
 
   it('answers without a token when the host function has none', async () => {

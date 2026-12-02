@@ -23,28 +23,26 @@ public final class DefaultConversationsApi: ConversationsApiProtocol {
         return try listConversationsResponseFromJson(raw)
     }
 
-    public func getConversation(_ request: [String: AnySendable]) async throws -> Conversation {
+    public func getConversation(_ request: [String: AnySendable]) async throws -> ConversationLookupResponse {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationGet, request: unwrapRequest(AnySendable(request)))
+        return try conversationLookupResponseFromJson(raw)
+    }
+
+    public func getConversationMember(_ request: ConversationMemberRequest) async throws -> ConversationMemberResponse {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationMember, request: conversationMemberRequestToMap(request))
+        return try conversationMemberResponseFromJson(raw)
+    }
+
+    public func getOrCreateConversation(_ request: [String: AnySendable]) async throws -> Conversation {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationGetOrCreate, request: unwrapRequest(AnySendable(request)))
         if let first = listOfMaps(plainMap(raw)["conversations"]).first {
             return try conversationFromJson(first)
         }
         return try conversationFromJson(raw)
     }
 
-    public func getConversationMember(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.conversationMember, request: unwrapRequest(AnySendable(request)))
-    }
-
-    public func getOneConversation(_ request: [String: AnySendable]) async throws -> Conversation {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationGetOne, request: unwrapRequest(AnySendable(request)))
-        if let first = listOfMaps(plainMap(raw)["conversations"]).first {
-            return try conversationFromJson(first)
-        }
-        return try conversationFromJson(raw)
-    }
-
-    public func getGroupConversationByUserIds(_ request: [String: AnySendable]) async throws -> Conversation {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationGetGroupByUserIds, request: unwrapRequest(AnySendable(request)))
+    public func getOrCreateGroupConversationByUserIds(_ request: [String: AnySendable]) async throws -> Conversation {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationGetOrCreateGroupByUserIds, request: unwrapRequest(AnySendable(request)))
         if let first = listOfMaps(plainMap(raw)["conversations"]).first {
             return try conversationFromJson(first)
         }
@@ -68,7 +66,8 @@ public final class DefaultConversationsApi: ConversationsApiProtocol {
 
     public func getTotalUnread() async throws -> ConversationTotalUnreadResponse {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.conversationTotalUnread, request: nil)
-        return ConversationTotalUnreadResponse(totalUnread: try intValue(plainMap(raw)["totalUnread"]))
+        let json = plainMap(raw)
+        return ConversationTotalUnreadResponse(totalUnread: try intValue(json["totalUnread"]), freshness: try timelineFreshnessFromJson(json["freshness"]))
     }
 
     public func bootstrapHomeTimeline(_ request: BootstrapHomeTimelineRequest) async throws -> HomeTimelineSnapshot {

@@ -12,48 +12,59 @@ public class DefaultMediaApi <: MediaApi {
         this.bridge = bridge
     }
 
-    public func uploadFile(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaUploadFile, requestJson: wireEncodeRequest(requestJson))
+    public func uploadFile(requestJson: String): MediaUploadResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaUploadFile, requestJson: wireEncodeRequest(requestJson))
+        return mediaUploadResponseFromJson(raw)
     }
 
-    public func uploadImage(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaUploadImage, requestJson: wireEncodeRequest(requestJson))
+    public func uploadImage(requestJson: String): MediaUploadResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaUploadImage, requestJson: wireEncodeRequest(requestJson))
+        return mediaUploadResponseFromJson(raw)
     }
 
-    public func uploadVideo(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaUploadVideo, requestJson: wireEncodeRequest(requestJson))
+    public func uploadVideo(requestJson: String): MediaUploadResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaUploadVideo, requestJson: wireEncodeRequest(requestJson))
+        return mediaUploadResponseFromJson(raw)
     }
 
-    public func uploadBytes(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaUploadBytes, requestJson: wireEncodeRequest(requestJson))
+    public func uploadBytes(requestJson: String): MediaUploadResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaUploadBytes, requestJson: wireEncodeRequest(requestJson))
+        return mediaUploadResponseFromJson(raw)
     }
 
-    public func deleteFile(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaDeleteFile, requestJson: wireEncodeRequest(requestJson))
+    public func deleteFile(requestJson: String): DeleteMediaFileResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaDeleteFile, requestJson: wireEncodeRequest(requestJson))
+        return deleteMediaFileResponseFromJson(raw)
     }
 
-    public func getMediaUrl(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaGetUrl, requestJson: wireEncodeRequest(requestJson))
+    public func getMediaUrl(requestJson: String): MediaAccessUrl {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaGetUrl, requestJson: wireEncodeRequest(requestJson))
+        return mediaAccessUrlFromJson(raw)
     }
 
-    public func resolveAttachment(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaResolveAttachment, requestJson: wireEncodeRequest(requestJson))
+    public func resolveAttachment(requestJson: String): MediaAccessUrl {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaResolveAttachment, requestJson: wireEncodeRequest(requestJson))
+        return mediaAccessUrlFromJson(raw)
     }
 
-    public func getTempDownloadUrl(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaTempDownloadUrl, requestJson: wireEncodeRequest(requestJson))
+    public func getTempDownloadUrl(requestJson: String): MediaAccessUrl {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaTempDownloadUrl, requestJson: wireEncodeRequest(requestJson))
+        return mediaAccessUrlFromJson(raw)
     }
 
-    public func resolveMediaAccess(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaResolveAccess, requestJson: wireEncodeRequest(requestJson))
+    public func resolveMediaAccess(requestJson: String): MediaResolvedAccess {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaResolveAccess, requestJson: wireEncodeRequest(requestJson))
+        return mediaResolvedAccessFromJson(raw)
     }
 
-    public func cacheRemoteMedia(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaCacheRemote, requestJson: wireEncodeRequest(requestJson))
+    public func cacheRemoteMedia(requestJson: String): MediaCacheEntry {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaCacheRemote, requestJson: wireEncodeRequest(requestJson))
+        return mediaCacheEntryFromJson(raw)
     }
 
-    public func getMediaCacheStats(): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaCacheStats, requestJson: wireEncodeRequest("{}"))
+    public func getMediaCacheStats(): MediaCacheStats {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaCacheStats, requestJson: wireEncodeRequest("{}"))
+        return mediaCacheStatsFromJson(raw)
     }
 
     public func setMediaCacheMaxBytes(requestJson: String): Unit {
@@ -68,32 +79,37 @@ public class DefaultMediaApi <: MediaApi {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.mediaClearCache, requestJson: wireEncodeRequest("{}"))
     }
 
-    public func getUserDownloadSubfolder(): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadGetSubfolder, requestJson: wireEncodeRequest("{}"))
+    public func getUserDownloadSubfolder(): UserDownloadSubfolderResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadGetSubfolder, requestJson: wireEncodeRequest("{}"))
+        return userDownloadSubfolderResponseFromJson(raw)
     }
 
     public func setUserDownloadSubfolder(requestJson: String): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadSetSubfolder, requestJson: wireEncodeRequest(requestJson))
     }
 
-    public func getUserDownloadSavedPath(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadGetSavedPath, requestJson: wireEncodeRequest(requestJson))
+    public func getUserDownloadSavedPath(requestJson: String): UserDownloadSavedPathResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadGetSavedPath, requestJson: wireEncodeRequest(requestJson))
+        return userDownloadSavedPathResponseFromJson(raw)
     }
 
     public func deleteUserDownloadRecord(requestJson: String): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadDeleteRecord, requestJson: wireEncodeRequest(requestJson))
     }
 
-    public func getUserDownloadDirectory(): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadGetDirectory, requestJson: wireEncodeRequest("{}"))
+    public func getUserDownloadDirectory(): UserDownloadDirectory {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadGetDirectory, requestJson: wireEncodeRequest("{}"))
+        return userDownloadDirectoryFromJson(raw)
     }
 
-    public func setUserDownloadDirectory(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadSetDirectory, requestJson: wireEncodeRequest(requestJson))
+    public func setUserDownloadDirectory(requestJson: String): UserDownloadDirectory {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaUserDownloadSetDirectory, requestJson: wireEncodeRequest(requestJson))
+        return userDownloadDirectoryFromJson(raw)
     }
 
-    public func downloadToUserDirectory(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaDownloadToUserDirectory, requestJson: wireEncodeRequest(requestJson))
+    public func downloadToUserDirectory(requestJson: String): UserFileDownloadResult {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaDownloadToUserDirectory, requestJson: wireEncodeRequest(requestJson))
+        return userFileDownloadResultFromJson(raw)
     }
 
     public func savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse {
@@ -130,7 +146,8 @@ public class DefaultMediaApi <: MediaApi {
         return booleanResponseFromWire(bridge.invoke(descriptor: NativeCallMap.mediaCancelUserFileDownload, requestJson: wireEncodeRequest(requestJson)))
     }
 
-    public func downloadFileToDownloads(requestJson: String): String {
-        return bridge.invoke(descriptor: NativeCallMap.mediaDownloadFileToDownloads, requestJson: wireEncodeRequest(requestJson))
+    public func downloadFileToDownloads(requestJson: String): UserDownloadSavedPathResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaDownloadFileToDownloads, requestJson: wireEncodeRequest(requestJson))
+        return userDownloadSavedPathResponseFromJson(raw)
     }
 }

@@ -36,6 +36,42 @@ afterEach(() => {
 });
 
 describe("Web storage durability", () => {
+  it("stores account preferences and leaves display projection to the reader", async () => {
+    const userId = "tenant/account";
+    const conversation = {
+      conversationId: "room",
+      maxSeq: 5,
+      remark: "My label",
+      title: {kind: "named", text: "stale"},
+      lastSender: {kind: "named", text: "stale"},
+      unreadState: {count: 9},
+      notifyAll: true,
+      ext: {"notify_all": "1"},
+      memberPreview: [{userId: "member", nickname: "Saved nickname", name: {kind: "named"}}],
+    };
+    const expected = {
+      conversationId: "room",
+      maxSeq: 5,
+      remark: "My label",
+      ext: {"notify_all": "1"},
+      memberPreview: [{userId: "member", nickname: "Saved nickname"}],
+    };
+    const oldDb = await seed();
+    await new Promise<void>((resolve, reject) => {
+      const tx = oldDb.transaction("wasmConversations", "readwrite");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.objectStore("wasmConversations").put({key: `${userId}::room`, userId, conversation});
+    });
+    oldDb.close();
+    const host = (await import("./idbWasmStorageHost")).createWasmIndexedDbStorageHost();
+    expect(JSON.parse(await host.loadSnapshot({userId})).conversations).toEqual([expected]);
+    const put = vi.spyOn(IDBObjectStore.prototype, "put");
+    await host.saveConversation({userId, conversation});
+    expect(put).toHaveBeenCalledWith({key: `${userId}::room`, userId, conversation: expected});
+    expect(JSON.parse(await host.loadSnapshot({userId})).conversations).toEqual([expected]);
+  });
+
   it("two clients reading the same revision can commit it only once", async () => {
     const first = (await import("./idbWasmStorageHost")).createWasmIndexedDbStorageHost();
     vi.resetModules();
@@ -381,6 +417,39 @@ describe("Web storage durability", () => {
     expect((await page({ afterSeq: 2 })).map((row: { conversationSeq?: number }) => row.conversationSeq)).toEqual([3, 4]);
     expect((await page({ oldestSeq: 7, limit: 2001 })).map((row: { conversationSeq?: number }) => row.conversationSeq)).toEqual([8, 7, 6, undefined]);
     expect(JSON.parse(await host.wasmStorageReadMessages({ userId: "other", kind: "ids", ids: ["pending"] }))).toEqual([]);
+  });
+
+  it("seeks across bounded account search pages even after the cursor row is deleted", async () => {
+    const db = await seed(10);
+    const write = (operation: (store: IDBObjectStore) => void) =>
+      new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(stores[0], "readwrite");
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error);
+        operation(tx.objectStore(stores[0]));
+      });
+    await write((store) => {
+      for (const [key, userId] of [["a", "u"], ["b", "other"], ["c", "u"], ["d", "u"], ["e", "u"]]) {
+        store.put({ key, userId, message: { serverId: key, conversationId: "chat" } });
+      }
+    });
+    const host = await import("./idbWasmStorageHost");
+    const query = { userId: "u", kind: "search", limit: 2 } as const;
+    const page = async (afterKey?: string) => JSON.parse(
+      await host.wasmStorageReadMessages({ ...query, afterKey }),
+    ) as { messages: { serverId: string }[]; nextCursor?: string };
+    const getAll = vi.spyOn(IDBObjectStore.prototype, "getAll");
+    const seek = vi.spyOn(IDBCursor.prototype, "continuePrimaryKey");
+    const first = await page();
+    expect(first.messages.map((message) => message.serverId)).toEqual(["a", "c"]);
+    expect(first.nextCursor).toBe("c");
+    await write((store) => store.delete("c"));
+    const second = await page(first.nextCursor);
+    expect(second.messages.map((message) => message.serverId)).toEqual(["d", "e"]);
+    expect(second.nextCursor).toBeUndefined();
+    expect(seek).toHaveBeenCalledWith("u", "c");
+    expect(getAll).not.toHaveBeenCalled();
+    await expect(host.wasmStorageReadMessages({ ...query, limit: 257 })).rejects.toThrow("page size");
   });
 
   it("keeps one out-of-line attachment source, hydrates its original fields, and drops it on ACK", async () => {

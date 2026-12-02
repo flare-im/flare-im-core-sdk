@@ -6,7 +6,7 @@ import '../../contract/bridge_contract.dart' show ConnectTokenRefresher;
 /// SDK lifecycle, authenticated session and process-level utilities.
 abstract interface class SessionApi {
   /// create maps to `flare_sdk_create` via `ffi-symbol`. Operation: `sdk.create`.
-  Future<Map<String, Object?>> create(Map<String, Object?> request);
+  Future<CreateClientResponse> create(Map<String, Object?> request);
   /// init maps to `flare_sdk_init` via `ffi-symbol`. Operation: `sdk.init`.
   Future<void> init(Map<String, Object?> request);
   /// uninit maps to `flare_sdk_uninit` via `ffi-symbol`. Operation: `sdk.uninit`.
@@ -32,7 +32,7 @@ abstract interface class SessionApi {
   /// hardReset maps to `flare_sdk_hard_reset` via `ffi-symbol`. Operation: `sdk.hard_reset`.
   Future<void> hardReset();
   /// currentUserId maps to `flare_sdk_current_user_id` via `ffi-symbol`. Operation: `sdk.current_user_id`.
-  Future<Map<String, Object?>> currentUserId();
+  Future<CurrentUserIdResponse> currentUserId();
   /// isConnected maps to `flare_sdk_is_connected` via `ffi-symbol`. Operation: `sdk.is_connected`.
   Future<bool> isConnected();
   /// sessionActive maps to `flare_sdk_session_active` via `ffi-symbol`. Operation: `sdk.session_active`.

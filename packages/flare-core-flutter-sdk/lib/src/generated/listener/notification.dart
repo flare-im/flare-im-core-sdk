@@ -12,4 +12,6 @@ abstract class NotificationEventListener {
   void onNotificationClear(NotificationClearEvent event) {}
   /// Set the app badge to count, the unread total as the conversation list counts it. Reported when the total changes, after login and when the app returns to the foreground.
   void onNotificationBadge(NotificationBadgeEvent event) {}
+  /// The active account's notification settings are now locally available or their version changed. Reread the local settings projection.
+  void onNotificationSettingsUpdated(NotificationSettingsUpdatedEvent event) {}
 }

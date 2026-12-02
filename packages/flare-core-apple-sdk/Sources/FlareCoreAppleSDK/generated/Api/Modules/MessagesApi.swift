@@ -25,14 +25,12 @@ public protocol MessagesApiProtocol: AnyObject {
     func unmarkMessage(_ request: [String: AnySendable]) async throws -> Void
     func markMessageById(_ request: [String: AnySendable]) async throws -> Void
     func unmarkMessageById(_ request: [String: AnySendable]) async throws -> Void
-    func getMessage(_ request: [String: AnySendable]) async throws -> Message
-    func getMessageByKey(_ request: MessageKey) async throws -> MessageByKeyResponse
-    func awaitMessageConfirmation(_ request: [String: AnySendable]) async throws -> [String: AnySendable]
-    func getRawMessage(_ request: [String: AnySendable]) async throws -> [String: AnySendable]
-    func searchMessages(_ request: MessageSearchQuery) async throws -> ListMessagesResponse
+    func getMessage(_ request: [String: AnySendable]) async throws -> MessageLookupResponse
+    func getMessageByKey(_ request: MessageKey) async throws -> MessageLookupResponse
+    func awaitMessageConfirmation(_ request: ConfirmationRequest) async throws -> SendConfirmation
+    func getRawMessage(_ request: [String: AnySendable]) async throws -> MessageLookupResponse
     func searchMessagesByQuery(_ request: MessageSearchQuery) async throws -> ListMessagesResponse
-    func searchMessagesInConversation(_ request: MessageSearchQuery) async throws -> ListMessagesResponse
-    func readReceiptMembers(_ request: MessageReadReceiptMembersRequest) async throws -> [String: AnySendable]
+    func readReceiptMembers(_ request: MessageReadReceiptMembersRequest) async throws -> ReadReceiptMembersPage
     func forwardMessages(_ request: ForwardMessagesRequest) async throws -> ForwardMessagesResponse
     func editRichDocByMessageId(_ request: [String: AnySendable]) async throws -> Void
     func setTyping(_ request: [String: AnySendable]) async throws -> Void

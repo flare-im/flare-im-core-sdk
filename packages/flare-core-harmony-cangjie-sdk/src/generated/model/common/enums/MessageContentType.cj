@@ -16,15 +16,11 @@ public enum MessageContentType {
     | LinkCard
     | Forward
     | Thread
-    | MiniProgram
+    | AppCard
     | RichText
     | ImageGroup
     | System
     | Notification
-    | Vote
-    | Task
-    | Schedule
-    | Announcement
     | Custom
     | Placeholder
 }

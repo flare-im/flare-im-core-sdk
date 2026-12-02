@@ -12,16 +12,19 @@ public class DefaultDiagnosticsApi <: DiagnosticsApi {
         this.bridge = bridge
     }
 
-    public func getSdkVersion(): String {
-        return bridge.invoke(descriptor: NativeCallMap.diagnosticsSdkVersion, requestJson: wireEncodeRequest("{}"))
+    public func getSdkVersion(): SdkVersion {
+        let raw = bridge.invoke(descriptor: NativeCallMap.diagnosticsSdkVersion, requestJson: wireEncodeRequest("{}"))
+        return sdkVersionFromJson(raw)
     }
 
-    public func getFfiContractVersion(): String {
-        return bridge.invoke(descriptor: NativeCallMap.diagnosticsFfiContractVersion, requestJson: wireEncodeRequest("{}"))
+    public func getFfiContractVersion(): FfiContractVersion {
+        let raw = bridge.invoke(descriptor: NativeCallMap.diagnosticsFfiContractVersion, requestJson: wireEncodeRequest("{}"))
+        return ffiContractVersionFromJson(raw)
     }
 
-    public func getDataRoot(): String {
-        return bridge.invoke(descriptor: NativeCallMap.diagnosticsDataRoot, requestJson: wireEncodeRequest("{}"))
+    public func getDataRoot(): DataRootResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.diagnosticsDataRoot, requestJson: wireEncodeRequest("{}"))
+        return dataRootResponseFromJson(raw)
     }
 
     public func getRuntimeHealth(): RuntimeHealthResponse {

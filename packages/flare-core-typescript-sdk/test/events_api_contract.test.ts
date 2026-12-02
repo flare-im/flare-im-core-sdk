@@ -16,6 +16,7 @@ import {
   ConnectionQuality,
   MessageEventName,
   MessageContentType,
+  MessageSendStage,
   PluginEventName,
   TimelineSyncState,
   type ConnectionStatus,
@@ -47,6 +48,28 @@ function testBridge(): NativeBridge {
 }
 
 describe("DefaultEventsApi direct event callbacks", () => {
+  it("decodes the nested ACK emitted by the Rust event binding", () => {
+    const events = new DefaultEventsApi(testBridge());
+    const listener = vi.fn();
+    events.onMessageSendAck(listener);
+    const ack = {
+      ackId: "ack-1",
+      clientMsgId: "client-1",
+      conversationId: "conversation-1",
+      serverId: "server-1",
+      seq: 7,
+      timestamp: 1000,
+      success: true,
+      stage: MessageSendStage.Persisted,
+      errorCode: 0,
+      errorMessage: "",
+    };
+
+    events.emitNativeEvent(webEventType("im://send_ack"), { ack });
+
+    expect(listener).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ ack }));
+  });
+
   it("hands connection://status to the status callback as the payload alone", () => {
     const events = new DefaultEventsApi(testBridge());
     const statuses: ConnectionStatus[] = [];
@@ -285,7 +308,7 @@ describe("DefaultEventsApi direct event callbacks", () => {
     expect(event.readSeq).toBe(7);
   });
 
-  it("decodes unread-count conversation goldens into conversation refresh listeners", () => {
+  it("routes unread counts and conversation updates to their own listeners", () => {
     const events = new DefaultEventsApi(testBridge());
     const unreadCounts: number[] = [];
     const changedConversationIds: string[][] = [];
@@ -303,7 +326,13 @@ describe("DefaultEventsApi direct event callbacks", () => {
     );
 
     expect(unreadCounts).toEqual([2]);
+    expect(changedConversationIds).toEqual([]);
+
+    events.emitNativeEvent(webEventType("im://conversation_updated"), {
+      conversationId: "group-100",
+    });
     expect(changedConversationIds).toEqual([["group-100"]]);
+    expect(unreadCounts).toEqual([2]);
 
     const decoded = nativeEventFromCode(
       webEventType("im://unread_count_changed"),

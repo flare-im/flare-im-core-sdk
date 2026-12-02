@@ -15,9 +15,10 @@ import type { ViewsApi } from '../api/modules/views';
 import type { EventsApi } from '../api/modules/events';
 import type { DiagnosticsApi } from '../api/modules/diagnostics';
 import type { NotificationApi } from '../api/modules/notification';
-import type { CreateClientRequest, CreateClientResponse, CurrentUserIdResponse, LoginRequest, SdkInitRequest, UpdateAccessTokenRequest } from '../api/types';
-import type { ClearPushTokenRequest, HandleRemoteMessageRequest, HeartbeatEffectiveIntervalResponse, NotificationTapResult, PushLifecycleStatus, PushTokenInput, RemoteMessageOutcome, ResolveNotificationTapRequest, SetHeartbeatNatTimeoutRequest, SetPushPermissionRequest } from '../model';
+import type { CreateClientRequest, LoginRequest, SdkInitRequest, UpdateAccessTokenRequest } from '../api/types';
+import type { ClearPushTokenRequest, CreateClientResponse, CurrentUserIdResponse, HandleRemoteMessageRequest, HeartbeatEffectiveIntervalResponse, NotificationTapResult, PushLifecycleStatus, PushTokenInput, RemoteMessageOutcome, ResolveNotificationTapRequest, SetHeartbeatNatTimeoutRequest, SetPushPermissionRequest } from '../model';
 import { LifecycleEventName } from '../model';
+import { currentUserIdResponseFromJson } from './codec/coreResponses';
 import { emitLifecycleEvent, invokeBool, invokeMap, invokeVoid, sdkErrorPayloadFromError, userIdFromRequest } from './codec/nativeInvoke';
 import { clearPushTokenRequestToMap, handleRemoteMessageRequestToMap, pushTokenInputToMap, resolveNotificationTapRequestToMap, setHeartbeatNatTimeoutRequestToMap, setPushPermissionRequestToMap } from './codec/wireCodec';
 import type { ConnectTokenRefresher } from '../contract/bridge_contract';
@@ -76,7 +77,7 @@ export class DefaultFlareImClient implements FlareImClient {
   }
 
   async create(request: CreateClientRequest): Promise<CreateClientResponse> {
-    return await this.bridge.invoke<CreateClientResponse>(NativeCallMap.sdkCreate, request);
+    return await invokeMap(this.bridge, NativeCallMap.sdkCreate, request) as unknown as CreateClientResponse;
   }
   async init(request: SdkInitRequest): Promise<void> {
     emitLifecycleEvent(this.events as unknown as DefaultEventsApi, LifecycleEventName.Initializing, "sdk.init");
@@ -152,7 +153,8 @@ export class DefaultFlareImClient implements FlareImClient {
     await invokeVoid(this.bridge, NativeCallMap.sdkHardReset);
   }
   async currentUserId(): Promise<CurrentUserIdResponse> {
-    return await this.bridge.invoke<CurrentUserIdResponse>(NativeCallMap.sdkCurrentUserId);
+    const raw = await invokeMap(this.bridge, NativeCallMap.sdkCurrentUserId);
+    return currentUserIdResponseFromJson(raw);
   }
   async isConnected(): Promise<boolean> {
     return await invokeBool(this.bridge, NativeCallMap.sdkIsConnected);

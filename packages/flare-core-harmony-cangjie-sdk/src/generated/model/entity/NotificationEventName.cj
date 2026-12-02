@@ -7,4 +7,5 @@ public enum NotificationEventName {
     | Present
     | Clear
     | Badge
+    | SettingsUpdated
 }

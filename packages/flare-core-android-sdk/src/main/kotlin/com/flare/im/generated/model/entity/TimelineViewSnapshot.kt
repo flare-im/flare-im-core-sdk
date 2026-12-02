@@ -15,4 +15,6 @@ data class TimelineViewSnapshot(
     val attachedToLatest: Boolean = false,
     /** wire: `anchorKey`. Row key of the target when the view was opened around a message. */
     val anchorKey: String? = null,
+    /** wire: `freshness`. Last completed synchronization checkpoint for the open timeline. */
+    val freshness: TimelineFreshness? = null,
 )

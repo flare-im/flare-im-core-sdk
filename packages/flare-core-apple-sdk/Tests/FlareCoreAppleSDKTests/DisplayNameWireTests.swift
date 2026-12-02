@@ -5,6 +5,25 @@ import XCTest
 /// Projected names (`title`, `lastSender`, `sender`, participant `name`) and the typed reason of a failed send, read
 /// against the shared vectors in sdk-spec/golden.
 final class DisplayNameWireTests: XCTestCase {
+    func testMediaCacheStatsDecodeTheSharedFixture() throws {
+        var response = try golden("responses/media_cache_stats.json").mapValues(wrapSendable)
+        let stats = try mediaCacheStatsFromJson(response)
+        XCTAssertEqual(stats.effectiveRoot, "/app/cache")
+        XCTAssertEqual(stats.totalBytes, 4096)
+        XCTAssertEqual(stats.entryCount, 2)
+        XCTAssertTrue(stats.maxBytesIsDefault)
+        response.removeValue(forKey: "totalBytes")
+        XCTAssertThrowsError(try mediaCacheStatsFromJson(response))
+    }
+
+    func testSendConfirmationKeepsTheNativeSequenceExact() throws {
+        let response = try golden("responses/message_await_confirmation.json").mapValues(wrapSendable)
+        let confirmation = try sendConfirmationFromJson(response)
+        XCTAssertEqual(confirmation.state, .persisted)
+        XCTAssertEqual(confirmation.serverId, "msg-1")
+        XCTAssertEqual(confirmation.conversationSeq, 9_007_199_254_740_993)
+    }
+
     func testEveryProjectedNameDecodesAsTheCoreWroteIt() throws {
         for (name, expected) in try projectedNames() {
             let decoded = try XCTUnwrap(displayNameFromJson(expected), name)
@@ -14,7 +33,7 @@ final class DisplayNameWireTests: XCTestCase {
 
     func testConversationsMessagesAndParticipantsCarryTheirNames() throws {
         for (name, expected) in try projectedNames() {
-            var conversationJson = try golden("responses/conversation_get_one.json")
+            var conversationJson = try golden("responses/conversation_get_or_create.json")
             conversationJson["title"] = expected
             conversationJson["lastSender"] = expected
             conversationJson["memberPreview"] = [participant("u2", name: expected)]
@@ -33,10 +52,10 @@ final class DisplayNameWireTests: XCTestCase {
     }
 
     func testTheNamesEveryValueCarriesAreRequiredAndLastSenderStaysOutWithoutALatestMessage() throws {
-        var untitled = try golden("responses/conversation_get_one.json")
+        var untitled = try golden("responses/conversation_get_or_create.json")
         untitled.removeValue(forKey: "title")
         assertRequired("Conversation.title") { _ = try conversationFromJson(untitled) }
-        let conversation = try conversationFromJson(try golden("responses/conversation_get_one.json"))
+        let conversation = try conversationFromJson(try golden("responses/conversation_get_or_create.json"))
         XCTAssertEqual(conversation.title.kind, .named)
         XCTAssertEqual(conversation.title.text, "User Two")
         XCTAssertNil(conversation.lastSender)
@@ -53,7 +72,7 @@ final class DisplayNameWireTests: XCTestCase {
     func testAnUnknownKindReadsAsAnUnnamedPersonWithoutIdTail() throws {
         assertUnknownPerson(displayNameFromJson(["kind": "nickname", "text": "Alice"]))
         assertUnknownPerson(displayNameFromJson(["text": "Alice"]))
-        var conversationJson = try golden("responses/conversation_get_one.json")
+        var conversationJson = try golden("responses/conversation_get_or_create.json")
         conversationJson["title"] = ["kind": "emoji", "value": ":)"]
         assertUnknownPerson(try conversationFromJson(conversationJson).title)
     }

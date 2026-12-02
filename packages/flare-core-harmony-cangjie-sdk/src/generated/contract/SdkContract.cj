@@ -4,7 +4,7 @@ package flare_core_harmony_cangjie_sdk.contract
 // Constants generated from sdk-spec modules.
 
 public class SdkContract {
-    public static let ffiContractVersion: String = "flare-im-core-ffi/v2"
+    public static let ffiContractVersion: String = "flare-im-core-ffi/v8"
 }
 
 public class SdkOperations {
@@ -45,8 +45,8 @@ public class SdkOperations {
     public static let conversationListIncludingArchived: String = "conversation.list_including_archived"
     public static let conversationGet: String = "conversation.get"
     public static let conversationMember: String = "conversation.member"
-    public static let conversationGetOne: String = "conversation.get_one"
-    public static let conversationGetGroupByUserIds: String = "conversation.get_group_by_user_ids"
+    public static let conversationGetOrCreate: String = "conversation.get_or_create"
+    public static let conversationGetOrCreateGroupByUserIds: String = "conversation.get_or_create_group_by_user_ids"
     public static let conversationGetMultiple: String = "conversation.get_multiple"
     public static let conversationListPaginated: String = "conversation.list_paginated"
     public static let conversationListRaw: String = "conversation.list_raw"
@@ -67,7 +67,6 @@ public class SdkOperations {
     public static let richDocV2NormalizeFromMarkdown: String = "rich_doc_v2.normalize_from_markdown"
     public static let richDocV2NormalizeFromHtml: String = "rich_doc_v2.normalize_from_html"
     public static let richDocV2NormalizeFromDocJson: String = "rich_doc_v2.normalize_from_doc_json"
-    public static let messageBuilderCreateAnnouncement: String = "message_builder.create_announcement"
     public static let messageBuilderCreateAudio: String = "message_builder.create_audio"
     public static let messageBuilderCreateCard: String = "message_builder.create_card"
     public static let messageBuilderCreateCustom: String = "message_builder.create_custom"
@@ -78,19 +77,15 @@ public class SdkOperations {
     public static let messageBuilderCreateImageGroup: String = "message_builder.create_image_group"
     public static let messageBuilderCreateLinkCard: String = "message_builder.create_link_card"
     public static let messageBuilderCreateLocation: String = "message_builder.create_location"
-    public static let messageBuilderCreateMiniProgram: String = "message_builder.create_mini_program"
     public static let messageBuilderCreateNotification: String = "message_builder.create_notification"
     public static let messageBuilderCreatePlaceholder: String = "message_builder.create_placeholder"
     public static let messageBuilderCreateQuote: String = "message_builder.create_quote"
     public static let messageBuilderCreateRichDoc: String = "message_builder.create_rich_doc"
-    public static let messageBuilderCreateSchedule: String = "message_builder.create_schedule"
     public static let messageBuilderCreateSticker: String = "message_builder.create_sticker"
     public static let messageBuilderCreateSystem: String = "message_builder.create_system"
-    public static let messageBuilderCreateTask: String = "message_builder.create_task"
     public static let messageBuilderCreateText: String = "message_builder.create_text"
     public static let messageBuilderCreateThreadReply: String = "message_builder.create_thread_reply"
     public static let messageBuilderCreateVideo: String = "message_builder.create_video"
-    public static let messageBuilderCreateVote: String = "message_builder.create_vote"
     public static let messageBuilderCreateWithContent: String = "message_builder.create_with_content"
     public static let messageCreateText: String = "message.create_text"
     public static let messageDispatch: String = "message.dispatch"
@@ -118,9 +113,7 @@ public class SdkOperations {
     public static let messageGetByKey: String = "message.get_by_key"
     public static let messageAwaitConfirmation: String = "message.await_confirmation"
     public static let messageGetRaw: String = "message.get_raw"
-    public static let messageSearch: String = "message.search"
     public static let messageSearchByQuery: String = "message.search_by_query"
-    public static let messageSearchInConversation: String = "message.search_in_conversation"
     public static let messageReadReceiptMembers: String = "message.read_receipt_members"
     public static let messageForward: String = "message.forward"
     public static let messageEditRichDocByMessageId: String = "message.edit_rich_doc_by_message_id"

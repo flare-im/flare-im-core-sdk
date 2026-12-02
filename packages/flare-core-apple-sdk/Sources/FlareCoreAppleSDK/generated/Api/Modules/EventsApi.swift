@@ -66,4 +66,5 @@ public protocol EventsApiProtocol: AnyObject {
     func onNotificationPresent(_ listener: @escaping EventCallback<NotificationPresentation>) -> any EventSubscription
     func onNotificationClear(_ listener: @escaping EventCallback<NotificationClearEvent>) -> any EventSubscription
     func onNotificationBadge(_ listener: @escaping EventCallback<NotificationBadgeEvent>) -> any EventSubscription
+    func onNotificationSettingsUpdated(_ listener: @escaping EventCallback<NotificationSettingsUpdatedEvent>) -> any EventSubscription
 }

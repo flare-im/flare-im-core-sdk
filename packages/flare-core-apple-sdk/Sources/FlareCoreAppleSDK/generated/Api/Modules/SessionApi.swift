@@ -3,7 +3,7 @@ import Foundation
 /// GENERATED. Do not edit by hand.
 /// SDK lifecycle, authenticated session and process-level utilities.
 public protocol SessionApiProtocol: AnyObject {
-    func create(_ request: [String: AnySendable]) async throws -> [String: AnySendable]
+    func create(_ request: [String: AnySendable]) async throws -> CreateClientResponse
     func `init`(_ request: [String: AnySendable]) async throws -> Void
     func uninit() async throws -> Void
     func login(_ request: [String: AnySendable]) async throws -> Void
@@ -17,7 +17,7 @@ public protocol SessionApiProtocol: AnyObject {
     func logout() async throws -> Void
     func dispose() async throws -> Void
     func hardReset() async throws -> Void
-    func currentUserId() async throws -> [String: AnySendable]
+    func currentUserId() async throws -> CurrentUserIdResponse
     func isConnected() async throws -> Bool
     func sessionActive() async throws -> Bool
     func updatePushToken(_ request: PushTokenInput) async throws -> PushLifecycleStatus

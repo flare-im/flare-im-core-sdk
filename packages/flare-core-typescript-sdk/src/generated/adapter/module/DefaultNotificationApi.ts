@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { NotificationApi } from '../../api/modules/notification';
-import { BackgroundRefreshRequest, BackgroundRefreshResult, NotificationAlertPreferences, NotificationAlertSaveResult, SetBackgroundPresenterRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
+import { BackgroundRefreshRequest, BackgroundRefreshResult, NotificationAlertPreferences, NotificationAlertPreferencesRead, NotificationAlertSaveResult, NotificationSettingsRead, SetBackgroundPresenterRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { backgroundRefreshRequestToMap, conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, notificationAlertPreferencesToMap, sendAckFromJson, sendMessageRequestToMap, setBackgroundPresenterRequestToMap, setNotificationFocusRequestToMap, setNotificationSnapshotDirectoryRequestToMap, updateUserNotificationSettingsRequestToMap } from '../codec/wireCodec';
+import { backgroundRefreshRequestToMap, conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, notificationAlertPreferencesReadFromJson, notificationAlertPreferencesToMap, notificationSettingsReadFromJson, sendAckFromJson, sendMessageRequestToMap, setBackgroundPresenterRequestToMap, setNotificationFocusRequestToMap, setNotificationSnapshotDirectoryRequestToMap, updateUserNotificationSettingsRequestToMap } from '../codec/wireCodec';
 
 export class DefaultNotificationApi implements NotificationApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -12,16 +12,18 @@ export class DefaultNotificationApi implements NotificationApi {
     await invokeVoid(this.bridge, NativeCallMap.notificationSetFocus, setNotificationFocusRequestToMap(request));
   }
 
-  async getSettings(): Promise<UserNotificationSettings> {
-    return await invokeMap(this.bridge, NativeCallMap.notificationGetSettings) as unknown as UserNotificationSettings;
+  async getSettings(): Promise<NotificationSettingsRead> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.notificationGetSettings);
+    return notificationSettingsReadFromJson(raw);
   }
 
   async updateSettings(request: UpdateUserNotificationSettingsRequest): Promise<UserNotificationSettings> {
     return await invokeMap(this.bridge, NativeCallMap.notificationUpdateSettings, updateUserNotificationSettingsRequestToMap(request)) as unknown as UserNotificationSettings;
   }
 
-  async getAlertPreferences(): Promise<NotificationAlertPreferences> {
-    return await invokeMap(this.bridge, NativeCallMap.notificationAlertPreferences) as unknown as NotificationAlertPreferences;
+  async getAlertPreferences(): Promise<NotificationAlertPreferencesRead> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.notificationAlertPreferences);
+    return notificationAlertPreferencesReadFromJson(raw);
   }
 
   async changeAlertPreferences(request: NotificationAlertPreferences): Promise<NotificationAlertSaveResult> {

@@ -94,4 +94,5 @@ interface EventsApi {
     fun onNotificationPresent(listener: EventCallback<NotificationPresentation>): EventSubscription
     fun onNotificationClear(listener: EventCallback<NotificationClearEvent>): EventSubscription
     fun onNotificationBadge(listener: EventCallback<NotificationBadgeEvent>): EventSubscription
+    fun onNotificationSettingsUpdated(listener: EventCallback<NotificationSettingsUpdatedEvent>): EventSubscription
 }

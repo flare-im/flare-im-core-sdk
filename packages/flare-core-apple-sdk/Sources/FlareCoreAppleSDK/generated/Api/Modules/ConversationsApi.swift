@@ -6,10 +6,10 @@ public protocol ConversationsApiProtocol: AnyObject {
     func listConversations() async throws -> ListConversationsResponse
     func listConversationsByQuery(_ request: ConversationListQuery) async throws -> ListConversationsResponse
     func listConversationsIncludingArchived() async throws -> ListConversationsResponse
-    func getConversation(_ request: [String: AnySendable]) async throws -> Conversation
-    func getConversationMember(_ request: [String: AnySendable]) async throws -> [String: AnySendable]
-    func getOneConversation(_ request: [String: AnySendable]) async throws -> Conversation
-    func getGroupConversationByUserIds(_ request: [String: AnySendable]) async throws -> Conversation
+    func getConversation(_ request: [String: AnySendable]) async throws -> ConversationLookupResponse
+    func getConversationMember(_ request: ConversationMemberRequest) async throws -> ConversationMemberResponse
+    func getOrCreateConversation(_ request: [String: AnySendable]) async throws -> Conversation
+    func getOrCreateGroupConversationByUserIds(_ request: [String: AnySendable]) async throws -> Conversation
     func getMultipleConversations(_ request: [String: AnySendable]) async throws -> ListConversationsResponse
     func listConversationsPaginated(_ request: [String: AnySendable]) async throws -> ListConversationsResponse
     func listRawConversations() async throws -> ListConversationsResponse

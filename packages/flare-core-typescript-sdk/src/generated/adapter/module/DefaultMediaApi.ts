@@ -1,57 +1,68 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { MediaApi } from '../../api/modules/media';
-import { MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, SaveMessageMediaRequest, SaveMessageMediaResponse } from '../../model';
+import { DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
 import { FlareSdkException } from '../../bridge/flareSdkException';
 import { pickDisplayUrlFromResolved } from '../media/mediaAccess';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, mediaSavedKeyRequestToMap, mediaTransferRequestToMap, mediaUploadRecoveryRequestToMap, messageFromJson, saveMessageMediaRequestToMap, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
+import { conversationFromJson, deleteMediaFileResponseFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, mediaAccessUrlFromJson, mediaCacheEntryFromJson, mediaCacheStatsFromJson, mediaResolvedAccessFromJson, mediaSavedKeyRequestToMap, mediaTransferRequestToMap, mediaUploadRecoveryRequestToMap, mediaUploadResponseFromJson, messageFromJson, saveMessageMediaRequestToMap, sendAckFromJson, sendMessageRequestToMap, userDownloadDirectoryFromJson, userDownloadSavedPathResponseFromJson, userDownloadSubfolderResponseFromJson, userFileDownloadResultFromJson } from '../codec/wireCodec';
 
 export class DefaultMediaApi implements MediaApi {
   constructor(private readonly bridge: NativeBridge) {}
 
-  async uploadFile(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaUploadFile, request);
+  async uploadFile(request: Record<string, unknown>): Promise<MediaUploadResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaUploadFile, request);
+    return mediaUploadResponseFromJson(raw);
   }
 
-  async uploadImage(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaUploadImage, request);
+  async uploadImage(request: Record<string, unknown>): Promise<MediaUploadResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaUploadImage, request);
+    return mediaUploadResponseFromJson(raw);
   }
 
-  async uploadVideo(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaUploadVideo, request);
+  async uploadVideo(request: Record<string, unknown>): Promise<MediaUploadResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaUploadVideo, request);
+    return mediaUploadResponseFromJson(raw);
   }
 
-  async uploadBytes(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaUploadBytes, request);
+  async uploadBytes(request: Record<string, unknown>): Promise<MediaUploadResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaUploadBytes, request);
+    return mediaUploadResponseFromJson(raw);
   }
 
-  async deleteFile(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaDeleteFile, request);
+  async deleteFile(request: Record<string, unknown>): Promise<DeleteMediaFileResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaDeleteFile, request);
+    return deleteMediaFileResponseFromJson(raw);
   }
 
-  async getMediaUrl(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaGetUrl, request);
+  async getMediaUrl(request: Record<string, unknown>): Promise<MediaAccessUrl> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaGetUrl, request);
+    return mediaAccessUrlFromJson(raw);
   }
 
-  async resolveAttachment(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaResolveAttachment, request);
+  async resolveAttachment(request: Record<string, unknown>): Promise<MediaAccessUrl> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaResolveAttachment, request);
+    return mediaAccessUrlFromJson(raw);
   }
 
-  async getTempDownloadUrl(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaTempDownloadUrl, request);
+  async getTempDownloadUrl(request: Record<string, unknown>): Promise<MediaAccessUrl> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaTempDownloadUrl, request);
+    return mediaAccessUrlFromJson(raw);
   }
 
-  async resolveMediaAccess(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaResolveAccess, request);
+  async resolveMediaAccess(request: Record<string, unknown>): Promise<MediaResolvedAccess> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaResolveAccess, request);
+    return mediaResolvedAccessFromJson(raw);
   }
 
-  async cacheRemoteMedia(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaCacheRemote, request);
+  async cacheRemoteMedia(request: Record<string, unknown>): Promise<MediaCacheEntry> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaCacheRemote, request);
+    return mediaCacheEntryFromJson(raw);
   }
 
-  async getMediaCacheStats(): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaCacheStats);
+  async getMediaCacheStats(): Promise<MediaCacheStats> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaCacheStats);
+    return mediaCacheStatsFromJson(raw);
   }
 
   async setMediaCacheMaxBytes(request: Record<string, unknown>): Promise<void> {
@@ -66,32 +77,37 @@ export class DefaultMediaApi implements MediaApi {
     await invokeVoid(this.bridge, NativeCallMap.mediaClearCache);
   }
 
-  async getUserDownloadSubfolder(): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaUserDownloadGetSubfolder);
+  async getUserDownloadSubfolder(): Promise<UserDownloadSubfolderResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaUserDownloadGetSubfolder);
+    return userDownloadSubfolderResponseFromJson(raw);
   }
 
   async setUserDownloadSubfolder(request: Record<string, unknown>): Promise<void> {
     await invokeVoid(this.bridge, NativeCallMap.mediaUserDownloadSetSubfolder, request);
   }
 
-  async getUserDownloadSavedPath(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaUserDownloadGetSavedPath, request);
+  async getUserDownloadSavedPath(request: Record<string, unknown>): Promise<UserDownloadSavedPathResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaUserDownloadGetSavedPath, request);
+    return userDownloadSavedPathResponseFromJson(raw);
   }
 
   async deleteUserDownloadRecord(request: Record<string, unknown>): Promise<void> {
     await invokeVoid(this.bridge, NativeCallMap.mediaUserDownloadDeleteRecord, request);
   }
 
-  async getUserDownloadDirectory(): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaUserDownloadGetDirectory);
+  async getUserDownloadDirectory(): Promise<UserDownloadDirectory> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaUserDownloadGetDirectory);
+    return userDownloadDirectoryFromJson(raw);
   }
 
-  async setUserDownloadDirectory(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaUserDownloadSetDirectory, request);
+  async setUserDownloadDirectory(request: Record<string, unknown>): Promise<UserDownloadDirectory> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaUserDownloadSetDirectory, request);
+    return userDownloadDirectoryFromJson(raw);
   }
 
-  async downloadToUserDirectory(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaDownloadToUserDirectory, request);
+  async downloadToUserDirectory(request: Record<string, unknown>): Promise<UserFileDownloadResult> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaDownloadToUserDirectory, request);
+    return userFileDownloadResultFromJson(raw);
   }
 
   async savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse> {
@@ -122,8 +138,9 @@ export class DefaultMediaApi implements MediaApi {
     return await invokeBool(this.bridge, NativeCallMap.mediaCancelUserFileDownload, request);
   }
 
-  async downloadFileToDownloads(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.mediaDownloadFileToDownloads, request);
+  async downloadFileToDownloads(request: Record<string, unknown>): Promise<UserDownloadSavedPathResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaDownloadFileToDownloads, request);
+    return userDownloadSavedPathResponseFromJson(raw);
   }
 
   async resolveDisplayUrl(request: Record<string, unknown>): Promise<string> {

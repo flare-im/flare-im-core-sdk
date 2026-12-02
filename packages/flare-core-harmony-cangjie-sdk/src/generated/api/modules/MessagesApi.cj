@@ -27,14 +27,12 @@ public interface MessagesApi {
     func unmarkMessage(requestJson: String): Unit
     func markMessageById(requestJson: String): Unit
     func unmarkMessageById(requestJson: String): Unit
-    func getMessage(requestJson: String): Message
-    func getMessageByKey(request: MessageKey): MessageByKeyResponse
-    func awaitMessageConfirmation(requestJson: String): JsonValue
-    func getRawMessage(requestJson: String): JsonValue
-    func searchMessages(request: MessageSearchQuery): ListMessagesResponse
+    func getMessage(requestJson: String): MessageLookupResponse
+    func getMessageByKey(request: MessageKey): MessageLookupResponse
+    func awaitMessageConfirmation(request: ConfirmationRequest): SendConfirmation
+    func getRawMessage(requestJson: String): MessageLookupResponse
     func searchMessagesByQuery(request: MessageSearchQuery): ListMessagesResponse
-    func searchMessagesInConversation(request: MessageSearchQuery): ListMessagesResponse
-    func readReceiptMembers(request: MessageReadReceiptMembersRequest): String
+    func readReceiptMembers(request: MessageReadReceiptMembersRequest): ReadReceiptMembersPage
     func forwardMessages(request: ForwardMessagesRequest): ForwardMessagesResponse
     func editRichDocByMessageId(requestJson: String): Unit
     func setTyping(requestJson: String): Unit

@@ -12,9 +12,9 @@ public final class DefaultNotificationApi: NotificationApiProtocol {
         try await invokeVoid(bridge, descriptor: NativeCallMap.notificationSetFocus, request: AnySendable(setNotificationFocusRequestToMap(request)))
     }
 
-    public func getSettings() async throws -> UserNotificationSettings {
+    public func getSettings() async throws -> NotificationSettingsRead {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.notificationGetSettings, request: nil)
-        return try userNotificationSettingsFromJson(raw)
+        return try notificationSettingsReadFromJson(raw)
     }
 
     public func updateSettings(_ request: UpdateUserNotificationSettingsRequest) async throws -> UserNotificationSettings {
@@ -22,9 +22,9 @@ public final class DefaultNotificationApi: NotificationApiProtocol {
         return try userNotificationSettingsFromJson(raw)
     }
 
-    public func getAlertPreferences() async throws -> NotificationAlertPreferences {
+    public func getAlertPreferences() async throws -> NotificationAlertPreferencesRead {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.notificationAlertPreferences, request: nil)
-        return try notificationAlertPreferencesFromJson(raw)
+        return try notificationAlertPreferencesReadFromJson(raw)
     }
 
     public func changeAlertPreferences(_ request: NotificationAlertPreferences) async throws -> NotificationAlertSaveResult {

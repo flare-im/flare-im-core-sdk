@@ -1,23 +1,26 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { DiagnosticsApi } from '../../api/modules/diagnostics';
-import { RuntimeHealthResponse } from '../../model';
+import { DataRootResponse, FfiContractVersion, RuntimeHealthResponse, SdkVersion } from '../../model';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
+import { conversationFromJson, dataRootResponseFromJson, ffiContractVersionFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, sdkVersionFromJson, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
 
 export class DefaultDiagnosticsApi implements DiagnosticsApi {
   constructor(private readonly bridge: NativeBridge) {}
 
-  async getSdkVersion(): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.diagnosticsSdkVersion);
+  async getSdkVersion(): Promise<SdkVersion> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.diagnosticsSdkVersion);
+    return sdkVersionFromJson(raw);
   }
 
-  async getFfiContractVersion(): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.diagnosticsFfiContractVersion);
+  async getFfiContractVersion(): Promise<FfiContractVersion> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.diagnosticsFfiContractVersion);
+    return ffiContractVersionFromJson(raw);
   }
 
-  async getDataRoot(): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.diagnosticsDataRoot);
+  async getDataRoot(): Promise<DataRootResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.diagnosticsDataRoot);
+    return dataRootResponseFromJson(raw);
   }
 
   async getRuntimeHealth(): Promise<RuntimeHealthResponse> {

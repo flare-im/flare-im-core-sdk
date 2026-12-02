@@ -8,16 +8,19 @@ public final class DefaultDiagnosticsApi: DiagnosticsApiProtocol {
         self.bridge = bridge
     }
 
-    public func getSdkVersion() async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.diagnosticsSdkVersion, request: nil)
+    public func getSdkVersion() async throws -> SdkVersion {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.diagnosticsSdkVersion, request: nil)
+        return try sdkVersionFromJson(raw)
     }
 
-    public func getFfiContractVersion() async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.diagnosticsFfiContractVersion, request: nil)
+    public func getFfiContractVersion() async throws -> FfiContractVersion {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.diagnosticsFfiContractVersion, request: nil)
+        return try ffiContractVersionFromJson(raw)
     }
 
-    public func getDataRoot() async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.diagnosticsDataRoot, request: nil)
+    public func getDataRoot() async throws -> DataRootResponse {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.diagnosticsDataRoot, request: nil)
+        return try dataRootResponseFromJson(raw)
     }
 
     public func getRuntimeHealth() async throws -> RuntimeHealthResponse {

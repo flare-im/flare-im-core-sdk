@@ -2,7 +2,7 @@ package com.flare.im.contract
 
 /** GENERATED. Do not edit by hand. */
 object SdkContract {
-    const val FFI_CONTRACT_VERSION: String = "flare-im-core-ffi/v2"
+    const val FFI_CONTRACT_VERSION: String = "flare-im-core-ffi/v8"
 }
 
 object SdkOperations {
@@ -43,8 +43,8 @@ object SdkOperations {
     const val CONVERSATION_LIST_INCLUDING_ARCHIVED: String = "conversation.list_including_archived"
     const val CONVERSATION_GET: String = "conversation.get"
     const val CONVERSATION_MEMBER: String = "conversation.member"
-    const val CONVERSATION_GET_ONE: String = "conversation.get_one"
-    const val CONVERSATION_GET_GROUP_BY_USER_IDS: String = "conversation.get_group_by_user_ids"
+    const val CONVERSATION_GET_OR_CREATE: String = "conversation.get_or_create"
+    const val CONVERSATION_GET_OR_CREATE_GROUP_BY_USER_IDS: String = "conversation.get_or_create_group_by_user_ids"
     const val CONVERSATION_GET_MULTIPLE: String = "conversation.get_multiple"
     const val CONVERSATION_LIST_PAGINATED: String = "conversation.list_paginated"
     const val CONVERSATION_LIST_RAW: String = "conversation.list_raw"
@@ -65,7 +65,6 @@ object SdkOperations {
     const val RICH_DOC_V2_NORMALIZE_FROM_MARKDOWN: String = "rich_doc_v2.normalize_from_markdown"
     const val RICH_DOC_V2_NORMALIZE_FROM_HTML: String = "rich_doc_v2.normalize_from_html"
     const val RICH_DOC_V2_NORMALIZE_FROM_DOC_JSON: String = "rich_doc_v2.normalize_from_doc_json"
-    const val MESSAGE_BUILDER_CREATE_ANNOUNCEMENT: String = "message_builder.create_announcement"
     const val MESSAGE_BUILDER_CREATE_AUDIO: String = "message_builder.create_audio"
     const val MESSAGE_BUILDER_CREATE_CARD: String = "message_builder.create_card"
     const val MESSAGE_BUILDER_CREATE_CUSTOM: String = "message_builder.create_custom"
@@ -76,19 +75,15 @@ object SdkOperations {
     const val MESSAGE_BUILDER_CREATE_IMAGE_GROUP: String = "message_builder.create_image_group"
     const val MESSAGE_BUILDER_CREATE_LINK_CARD: String = "message_builder.create_link_card"
     const val MESSAGE_BUILDER_CREATE_LOCATION: String = "message_builder.create_location"
-    const val MESSAGE_BUILDER_CREATE_MINI_PROGRAM: String = "message_builder.create_mini_program"
     const val MESSAGE_BUILDER_CREATE_NOTIFICATION: String = "message_builder.create_notification"
     const val MESSAGE_BUILDER_CREATE_PLACEHOLDER: String = "message_builder.create_placeholder"
     const val MESSAGE_BUILDER_CREATE_QUOTE: String = "message_builder.create_quote"
     const val MESSAGE_BUILDER_CREATE_RICH_DOC: String = "message_builder.create_rich_doc"
-    const val MESSAGE_BUILDER_CREATE_SCHEDULE: String = "message_builder.create_schedule"
     const val MESSAGE_BUILDER_CREATE_STICKER: String = "message_builder.create_sticker"
     const val MESSAGE_BUILDER_CREATE_SYSTEM: String = "message_builder.create_system"
-    const val MESSAGE_BUILDER_CREATE_TASK: String = "message_builder.create_task"
     const val MESSAGE_BUILDER_CREATE_TEXT: String = "message_builder.create_text"
     const val MESSAGE_BUILDER_CREATE_THREAD_REPLY: String = "message_builder.create_thread_reply"
     const val MESSAGE_BUILDER_CREATE_VIDEO: String = "message_builder.create_video"
-    const val MESSAGE_BUILDER_CREATE_VOTE: String = "message_builder.create_vote"
     const val MESSAGE_BUILDER_CREATE_WITH_CONTENT: String = "message_builder.create_with_content"
     const val MESSAGE_CREATE_TEXT: String = "message.create_text"
     const val MESSAGE_DISPATCH: String = "message.dispatch"
@@ -116,9 +111,7 @@ object SdkOperations {
     const val MESSAGE_GET_BY_KEY: String = "message.get_by_key"
     const val MESSAGE_AWAIT_CONFIRMATION: String = "message.await_confirmation"
     const val MESSAGE_GET_RAW: String = "message.get_raw"
-    const val MESSAGE_SEARCH: String = "message.search"
     const val MESSAGE_SEARCH_BY_QUERY: String = "message.search_by_query"
-    const val MESSAGE_SEARCH_IN_CONVERSATION: String = "message.search_in_conversation"
     const val MESSAGE_READ_RECEIPT_MEMBERS: String = "message.read_receipt_members"
     const val MESSAGE_FORWARD: String = "message.forward"
     const val MESSAGE_EDIT_RICH_DOC_BY_MESSAGE_ID: String = "message.edit_rich_doc_by_message_id"

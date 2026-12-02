@@ -5,27 +5,27 @@ import flare_core_harmony_cangjie_sdk.model.*
 // GENERATED. Do not edit by hand.
 // Media access URL and local cache operations.
 public interface MediaApi {
-    func uploadFile(requestJson: String): String
-    func uploadImage(requestJson: String): String
-    func uploadVideo(requestJson: String): String
-    func uploadBytes(requestJson: String): String
-    func deleteFile(requestJson: String): String
-    func getMediaUrl(requestJson: String): String
-    func resolveAttachment(requestJson: String): String
-    func getTempDownloadUrl(requestJson: String): String
-    func resolveMediaAccess(requestJson: String): String
-    func cacheRemoteMedia(requestJson: String): String
-    func getMediaCacheStats(): String
+    func uploadFile(requestJson: String): MediaUploadResponse
+    func uploadImage(requestJson: String): MediaUploadResponse
+    func uploadVideo(requestJson: String): MediaUploadResponse
+    func uploadBytes(requestJson: String): MediaUploadResponse
+    func deleteFile(requestJson: String): DeleteMediaFileResponse
+    func getMediaUrl(requestJson: String): MediaAccessUrl
+    func resolveAttachment(requestJson: String): MediaAccessUrl
+    func getTempDownloadUrl(requestJson: String): MediaAccessUrl
+    func resolveMediaAccess(requestJson: String): MediaResolvedAccess
+    func cacheRemoteMedia(requestJson: String): MediaCacheEntry
+    func getMediaCacheStats(): MediaCacheStats
     func setMediaCacheMaxBytes(requestJson: String): Unit
     func setMediaCacheRoot(requestJson: String): Unit
     func clearMediaCache(): Unit
-    func getUserDownloadSubfolder(): String
+    func getUserDownloadSubfolder(): UserDownloadSubfolderResponse
     func setUserDownloadSubfolder(requestJson: String): Unit
-    func getUserDownloadSavedPath(requestJson: String): String
+    func getUserDownloadSavedPath(requestJson: String): UserDownloadSavedPathResponse
     func deleteUserDownloadRecord(requestJson: String): Unit
-    func getUserDownloadDirectory(): String
-    func setUserDownloadDirectory(requestJson: String): String
-    func downloadToUserDirectory(requestJson: String): String
+    func getUserDownloadDirectory(): UserDownloadDirectory
+    func setUserDownloadDirectory(requestJson: String): UserDownloadDirectory
+    func downloadToUserDirectory(requestJson: String): UserFileDownloadResult
     func savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse
     func saveMessageMedia(request: SaveMessageMediaRequest): SaveMessageMediaResponse
     func savedKey(request: MediaSavedKeyRequest): MediaSavedKeyResponse
@@ -33,5 +33,5 @@ public interface MediaApi {
     func cancelUpload(request: MediaTransferRequest): MediaTransferCancellation
     func cancelTransfer(request: MediaTransferRequest): MediaTransferCancellation
     func cancelUserFileDownload(requestJson: String): BooleanResponse
-    func downloadFileToDownloads(requestJson: String): String
+    func downloadFileToDownloads(requestJson: String): UserDownloadSavedPathResponse
 }

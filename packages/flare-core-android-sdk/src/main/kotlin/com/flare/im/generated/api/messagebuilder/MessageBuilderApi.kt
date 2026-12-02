@@ -35,8 +35,6 @@ interface MessageBuilderApi {
     suspend fun normalizeRichDocFromHtml(request: NormalizeRichDocFromHtmlRequest): RichDocV2Normalized
     /** normalizeRichDocFromDocJson maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `rich_doc_v2.normalize_from_doc_json`. */
     suspend fun normalizeRichDocFromDocJson(request: NormalizeRichDocFromDocJsonRequest): RichDocV2Normalized
-    /** buildAnnouncement maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_announcement`. Operation: `message_builder.create_announcement`. */
-    suspend fun buildAnnouncement(request: BuildAnnouncementMessageRequest): Message
     /** buildAudio maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_audio`. Operation: `message_builder.create_audio`. */
     suspend fun buildAudio(request: BuildAudioMessageRequest): Message
     /** buildCard maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_card`. Operation: `message_builder.create_card`. */
@@ -57,8 +55,6 @@ interface MessageBuilderApi {
     suspend fun buildLinkCard(request: BuildLinkCardMessageRequest): Message
     /** buildLocation maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_location`. Operation: `message_builder.create_location`. */
     suspend fun buildLocation(request: BuildLocationMessageRequest): Message
-    /** buildMiniProgram maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_mini_program`. Operation: `message_builder.create_mini_program`. */
-    suspend fun buildMiniProgram(request: BuildMiniProgramMessageRequest): Message
     /** buildNotification maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_notification`. Operation: `message_builder.create_notification`. */
     suspend fun buildNotification(request: BuildNotificationMessageRequest): Message
     /** buildPlaceholder maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_placeholder`. Operation: `message_builder.create_placeholder`. */
@@ -67,22 +63,16 @@ interface MessageBuilderApi {
     suspend fun buildQuote(request: BuildQuoteMessageRequest): Message
     /** buildRichDoc maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_rich_doc`. Operation: `message_builder.create_rich_doc`. */
     suspend fun buildRichDoc(request: BuildRichDocMessageRequest): Message
-    /** buildSchedule maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_schedule`. Operation: `message_builder.create_schedule`. */
-    suspend fun buildSchedule(request: BuildScheduleMessageRequest): Message
     /** buildSticker maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_sticker`. Operation: `message_builder.create_sticker`. */
     suspend fun buildSticker(request: BuildStickerMessageRequest): Message
     /** buildSystem maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_system`. Operation: `message_builder.create_system`. */
     suspend fun buildSystem(request: BuildSystemMessageRequest): Message
-    /** buildTask maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_task`. Operation: `message_builder.create_task`. */
-    suspend fun buildTask(request: BuildTaskMessageRequest): Message
     /** buildText maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_text`. Operation: `message_builder.create_text`. */
     suspend fun buildText(request: BuildTextMessageRequest): Message
     /** buildThreadReply maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_thread_reply`. Operation: `message_builder.create_thread_reply`. */
     suspend fun buildThreadReply(request: BuildThreadReplyMessageRequest): Message
     /** buildVideo maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_video`. Operation: `message_builder.create_video`. */
     suspend fun buildVideo(request: BuildVideoMessageRequest): Message
-    /** buildVote maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_vote`. Operation: `message_builder.create_vote`. */
-    suspend fun buildVote(request: BuildVoteMessageRequest): Message
     /** buildWithContent maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_with_content`. Operation: `message_builder.create_with_content`. */
     suspend fun buildWithContent(request: BuildWithContentMessageRequest): Message
 }

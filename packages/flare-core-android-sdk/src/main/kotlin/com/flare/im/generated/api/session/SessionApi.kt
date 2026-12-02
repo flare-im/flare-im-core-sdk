@@ -29,7 +29,7 @@ import com.flare.im.model.response.*
 /** SDK lifecycle, authenticated session and process-level utilities. */
 interface SessionApi {
     /** create maps to `flare_sdk_create` via `ffi-symbol`. Operation: `sdk.create`. */
-    suspend fun create(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun create(request: Map<String, Any?>): CreateClientResponse
     /** init maps to `flare_sdk_init` via `ffi-symbol`. Operation: `sdk.init`. */
     suspend fun init(request: Map<String, Any?>): Unit
     /** uninit maps to `flare_sdk_uninit` via `ffi-symbol`. Operation: `sdk.uninit`. */
@@ -55,7 +55,7 @@ interface SessionApi {
     /** hardReset maps to `flare_sdk_hard_reset` via `ffi-symbol`. Operation: `sdk.hard_reset`. */
     suspend fun hardReset(): Unit
     /** currentUserId maps to `flare_sdk_current_user_id` via `ffi-symbol`. Operation: `sdk.current_user_id`. */
-    suspend fun currentUserId(): Map<String, Any?>
+    suspend fun currentUserId(): CurrentUserIdResponse
     /** isConnected maps to `flare_sdk_is_connected` via `ffi-symbol`. Operation: `sdk.is_connected`. */
     suspend fun isConnected(): Boolean
     /** sessionActive maps to `flare_sdk_session_active` via `ffi-symbol`. Operation: `sdk.session_active`. */

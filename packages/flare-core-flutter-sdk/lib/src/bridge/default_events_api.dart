@@ -304,6 +304,10 @@ final class DefaultEventsApi implements EventsApi {
         _emit(NotificationBadgeEvent(
           count: _requiredEventInt(eventPayload['count'], 'count'),
         ));
+      case EventCode.notificationSettingsUpdated:
+        _emit(NotificationSettingsUpdatedEvent(
+          settingsVersion: _requiredEventInt(eventPayload['settingsVersion'], 'settingsVersion'),
+        ));
       case EventCode.viewUpdated:
         _emit(viewUpdateFromJson(eventPayload));
       // Core also publishes binary payloads (as JSON byte arrays); those stay
@@ -513,6 +517,9 @@ final class DefaultEventsApi implements EventsApi {
   @override
   EventSubscription onNotificationBadge(EventCallback<NotificationBadgeEvent> listener) =>
       _addTyped(listener);
+  @override
+  EventSubscription onNotificationSettingsUpdated(EventCallback<NotificationSettingsUpdatedEvent> listener) =>
+      _addTyped(listener);
 
   EventSubscription _addTyped<T>(EventCallback<T> callback) {
     return _addWhere(callback, (_) => true);
@@ -632,6 +639,7 @@ final class _ListenerHandler {
     if (event is NotificationPresentation) return listener.onNotificationPresent(event);
     if (event is NotificationClearEvent) return listener.onNotificationClear(event);
     if (event is NotificationBadgeEvent) return listener.onNotificationBadge(event);
+    if (event is NotificationSettingsUpdatedEvent) return listener.onNotificationSettingsUpdated(event);
   }
 }
 

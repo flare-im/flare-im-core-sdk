@@ -1,7 +1,7 @@
 import type { MediaApi } from "../generated/api/modules/media";
 import type { MessageBuilderApi } from "../generated/api/modules/message_builder";
 import type { MediaUploadResponse } from "../generated/api/types";
-import type { Message } from "../generated/model";
+import type { Message, MessageLookupResponse } from "../generated/model";
 import { WebMediaApi } from "../adapters/web/media/WebMediaApi";
 
 import type { MediaUploadOptions } from "../generated/model/media_upload_options";
@@ -241,7 +241,7 @@ export type CoreMediaInvoke = (op: string, params: Record<string, unknown>) => P
 export function browserMediaFor(invoke: CoreMediaInvoke): WebMediaApi {
   async function withMessageReference(request: Record<string, unknown>): Promise<Record<string, unknown>> {
     if (request.conversationId !== undefined || request.messageSeq !== undefined || !request.messageId) return request;
-    const message = await invoke("message.get", { messageId: request.messageId }) as Partial<Message> | null;
+    const { message } = await invoke("message.get", { messageId: request.messageId }) as MessageLookupResponse;
     const conversationId = message?.conversationId;
     const messageSeq = message?.conversationSeq;
     if (typeof conversationId !== "string" || !conversationId || typeof messageSeq !== "number" || !Number.isSafeInteger(messageSeq) || messageSeq <= 0) return request;

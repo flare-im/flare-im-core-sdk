@@ -10,6 +10,7 @@ import com.flare.im.contract.NativeCallMap
 import com.flare.im.contract.SdkOperations
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.Continuation
@@ -80,10 +81,17 @@ class JniNativeBridge(
     private val libraryName: String = "flare_im_core_android_sdk_jni",
     /** `sdk.init` 时补进配置的应用版本信息（宿主在请求里显式给的值优先），见 [FlareAppInfo]。 */
     private val appInfo: FlareAppInfo? = null,
-) : NativeBridge {
+    /** Creation configuration for a product linked with a configured handle factory. */
+    private val creationConfig: String? = null,
+) : NativeBridge, AutoCloseable {
     private var handle: Long = 0
     private var released: Boolean = false
-    private var eventSink: NativeEventSink? = null
+    @Volatile private var eventSink: NativeEventSink? = null
+    @Volatile private var subscriptionHandler: NativeEventSink? = null
+    private val deliverEvent: NativeEventSink = { code, payload ->
+        eventSink?.invoke(code, payload)
+        subscriptionHandler?.invoke(code, payload)
+    }
     private var contractVersionChecked: Boolean = false
 
     init {
@@ -97,7 +105,7 @@ class JniNativeBridge(
         val value: Any? = when (descriptor.operation) {
             "sdk.create" -> createHandle()
             "sdk.dispose" -> {
-                releaseHandle()
+                close()
                 null
             }
             "sdk.hard_reset" -> {
@@ -105,6 +113,7 @@ class JniNativeBridge(
                     eventSinks.remove(handle)
                 }
                 tokenRefreshRouter.removeAll()
+                subscriptionHandler = null
                 nativeHardReset()
                 handle = 0
                 released = true
@@ -114,14 +123,23 @@ class JniNativeBridge(
             "sdk.session_active" -> nativeSessionActive(requireHandle())
             "diagnostics.sdk_version" -> mapOf("version" to nativeSdkVersion())
             "diagnostics.ffi_contract_version" -> mapOf("version" to nativeFfiContractVersion())
-            "event.subscribe" -> mapOf("subscription" to nativeSubscribeEvents(requireHandle()))
+            "event.subscribe" -> {
+                @Suppress("UNCHECKED_CAST")
+                val handler = (request as? Map<*, *>)?.get("handler") as? NativeEventSink
+                val current = requireHandle()
+                subscriptionHandler = handler
+                eventSinks[current] = deliverEvent
+                mapOf("subscription" to nativeSubscribeEvents(current))
+            }
             "event.subscribe_batch" -> mapOf("subscription" to nativeSubscribeEventsBatch(requireHandle()))
             "event.unsubscribe" -> {
                 nativeUnsubscribeEvents(longField(request, "subscription"))
+                subscriptionHandler = null
                 null
             }
             "event.unsubscribe_all" -> {
                 nativeUnsubscribeAllEvents()
+                subscriptionHandler = null
                 null
             }
             else -> invokeAsync(descriptor, request)
@@ -129,6 +147,8 @@ class JniNativeBridge(
         @Suppress("UNCHECKED_CAST")
         return value as T
     }
+
+    override fun close() = releaseHandle()
 
     /**
      * Installs (or, with null, removes) the host's connect token refresher. The core calls back on
@@ -183,23 +203,23 @@ class JniNativeBridge(
         contractVersionChecked = true
     }
 
-    private fun createHandle(): Map<String, Any?> {
+    @Synchronized private fun createHandle(): Map<String, Any?> {
         if (handle == 0L || released) {
-            handle = nativeCreate()
+            handle = nativeCreate(creationConfig)
             released = false
-            eventSink?.let { eventSinks[handle] = it }
         }
         if (handle == 0L) {
             throw FlareSdkException(
                 code = "native_create_failed",
-                message = "flare_sdk_create returned an invalid handle.",
+                message = "The native handle factory rejected the creation configuration.",
                 operation = "sdk.create",
             )
         }
+        if (eventSink != null || subscriptionHandler != null) eventSinks[handle] = deliverEvent
         return mapOf("handle" to handle)
     }
 
-    private fun releaseHandle() {
+    @Synchronized private fun releaseHandle() {
         if (handle != 0L && !released) {
             eventSinks.remove(handle)
             tokenRefreshRouter.remove(handle)
@@ -207,12 +227,13 @@ class JniNativeBridge(
         }
         handle = 0
         released = true
+        subscriptionHandler = null
     }
 
     internal fun registerEventSink(sink: NativeEventSink) {
         eventSink = sink
         if (handle != 0L && !released) {
-            eventSinks[handle] = sink
+            eventSinks[handle] = deliverEvent
         }
     }
 
@@ -314,7 +335,7 @@ class JniNativeBridge(
         val continuation: Continuation<Any?>,
     )
 
-    private external fun nativeCreate(): Long
+    private external fun nativeCreate(configJson: String?): Long
     private external fun nativeRelease(handle: Long)
     private external fun nativeHardReset()
     private external fun nativeIsConnected(handle: Long): Boolean
@@ -347,6 +368,7 @@ class JniNativeBridge(
         private val pending = ConcurrentHashMap<Long, PendingCall>()
         private val eventSinks = ConcurrentHashMap<Long, NativeEventSink>()
         private val tokenRefreshRouter = ConnectTokenRefreshRouter()
+        private val jsonNumber = Regex("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")
 
         /** Called by the JNI shim on an SDK thread when the core needs a new connect token. */
         @JvmStatic
@@ -369,12 +391,14 @@ class JniNativeBridge(
                 )
                 return
             }
-            val value = when (pendingCall.descriptor.responseEncoding) {
-                "unit" -> null
-                "json", "json-object" -> decodeJsonValue(resultJson)
-                else -> decodeJsonObject(resultJson)
+            val result = runCatching {
+                when (pendingCall.descriptor.responseEncoding) {
+                    "unit" -> null
+                    "json", "json-object" -> decodeJsonValue(resultJson)
+                    else -> decodeJsonObject(resultJson)
+                }
             }
-            pendingCall.continuation.resume(value)
+            pendingCall.continuation.resumeWith(result)
         }
 
         @JvmStatic
@@ -383,13 +407,21 @@ class JniNativeBridge(
             sink(eventType, decodeJsonObject(eventJson))
         }
 
-        /** 对象之外也有裸数组结果，按原样交给适配层解码。 */
-        private fun decodeJsonValue(json: String?): Any? {
-            val trimmed = json?.trimStart()
-            if (trimmed == null || !trimmed.startsWith("[")) {
-                return decodeJsonObject(json)
+        /** Contracts also return top-level arrays, strings, numbers, booleans and null. */
+        internal fun decodeJsonValue(json: String?): Any? {
+            if (json.isNullOrEmpty()) return null
+            val raw = json.trim()
+            val first = raw.firstOrNull()
+            return runCatching {
+                require(first in listOf('{', '[', '"') || raw in listOf("true", "false", "null") ||
+                    jsonNumber.matches(raw))
+                val reader = JSONTokener(raw)
+                val value = reader.nextValue()
+                require(reader.nextClean() == '\u0000')
+                wireDecodeResponse(jsonValue(value))
+            }.getOrElse {
+                throw IllegalArgumentException("Invalid SDK JSON response")
             }
-            return wireDecodeResponse(jsonArrayToList(JSONArray(trimmed)))
         }
 
         private fun decodeJsonObject(json: String?): Map<String, Any?> {

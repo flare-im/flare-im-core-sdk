@@ -35,6 +35,7 @@ final class EventCode {
   static const int notificationPresent = 3503;
   static const int notificationClear = 3504;
   static const int notificationBadge = 3505;
+  static const int notificationSettingsUpdated = 3506;
   static const int syncStarted = 4001;
   static const int syncFinished = 4002;
   static const int syncFailed = 4003;

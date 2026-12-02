@@ -16,13 +16,16 @@ public class TimelineViewSnapshot {
     public let attachedToLatest: Bool
     // wire: `anchorKey`. Optional. Row key of the target when the view was opened around a message.
     public let anchorKey: ?String
+    // wire: `freshness`. Optional. Last completed synchronization checkpoint for the open timeline.
+    public let freshness: ?TimelineFreshness
 
-    public init(conversation!: ?Conversation, messages!: String, hasOlder!: Bool, hasNewer!: Bool, attachedToLatest!: Bool, anchorKey!: ?String) {
+    public init(conversation!: ?Conversation, messages!: String, hasOlder!: Bool, hasNewer!: Bool, attachedToLatest!: Bool, anchorKey!: ?String, freshness!: ?TimelineFreshness) {
         this.conversation = conversation
         this.messages = messages
         this.hasOlder = hasOlder
         this.hasNewer = hasNewer
         this.attachedToLatest = attachedToLatest
         this.anchorKey = anchorKey
+        this.freshness = freshness
     }
 }

@@ -5,9 +5,14 @@ plugins {
 
 val productFfiDir = providers.environmentVariable("FLARE_SDK_PRODUCT_DIST")
     .map { file(it).resolve("android") }
+// A source host can package its own product library and point the JNI linker to that same copy.
+val hostFfiDir = providers.gradleProperty("flare.coreFfiRoot")
+    .map { rootProject.file(it) }
+val linkedFfiDir = productFfiDir.orElse(hostFfiDir)
 // The C ABI library the JNI shim links (CMake FLARE_CORE_FFI_LIBRARY); unset keeps the Core one.
 val coreFfiLibrary = providers.gradleProperty("flare.coreFfiLibrary")
     .orElse(providers.environmentVariable("FLARE_CORE_FFI_LIBRARY"))
+val configuredHandleFactory = providers.gradleProperty("flare.configuredHandleFactory")
 
 android {
     namespace = "com.flare.im"
@@ -23,14 +28,21 @@ android {
         minSdk = 23
 
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+            val supported = listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+            val library = coreFfiLibrary.getOrElse("flare_im_core_sdk_ffi")
+            abiFilters += linkedFfiDir.orNull?.let { dir ->
+                supported.filter { abi -> dir.resolve("$abi/lib$library.so").isFile }.also {
+                    require(it.isNotEmpty()) { "No Android $library libraries under ${dir.absolutePath}" }
+                }
+            } ?: supported
         }
 
         externalNativeBuild {
             cmake {
                 cppFlags += listOf("-std=c++17", "-fexceptions", "-frtti")
-                productFfiDir.orNull?.let { arguments += "-DFLARE_CORE_FFI_ROOT=${it.absolutePath}" }
+                linkedFfiDir.orNull?.let { arguments += "-DFLARE_CORE_FFI_ROOT=${it.absolutePath}" }
                 coreFfiLibrary.orNull?.let { arguments += "-DFLARE_CORE_FFI_LIBRARY=$it" }
+                configuredHandleFactory.orNull?.let { arguments += "-DFLARE_CONFIGURED_HANDLE_FACTORY=$it" }
             }
         }
     }
@@ -41,8 +53,11 @@ android {
         }
     }
 
-    productFfiDir.orNull?.let { dir ->
-        sourceSets.getByName("main").jniLibs.setSrcDirs(listOf(dir))
+    val nativeLibraries = sourceSets.getByName("main").jniLibs
+    if (hostFfiDir.isPresent) {
+        nativeLibraries.setSrcDirs(emptyList<File>())
+    } else {
+        productFfiDir.orNull?.let { nativeLibraries.setSrcDirs(listOf(it)) }
     }
 }
 

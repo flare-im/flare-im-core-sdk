@@ -11,6 +11,8 @@ public protocol NotificationEventListener: AnyObject {
     func onNotificationClear(_ event: NotificationClearEvent)
     /// Set the app badge to count, the unread total as the conversation list counts it. Reported when the total changes, after login and when the app returns to the foreground.
     func onNotificationBadge(_ event: NotificationBadgeEvent)
+    /// The active account's notification settings are now locally available or their version changed. Reread the local settings projection.
+    func onNotificationSettingsUpdated(_ event: NotificationSettingsUpdatedEvent)
 }
 
 public extension NotificationEventListener {
@@ -18,4 +20,5 @@ public extension NotificationEventListener {
     func onNotificationPresent(_ event: NotificationPresentation) {}
     func onNotificationClear(_ event: NotificationClearEvent) {}
     func onNotificationBadge(_ event: NotificationBadgeEvent) {}
+    func onNotificationSettingsUpdated(_ event: NotificationSettingsUpdatedEvent) {}
 }

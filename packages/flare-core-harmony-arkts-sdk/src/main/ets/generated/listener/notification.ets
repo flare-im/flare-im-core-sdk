@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent } from '../model';
+import { NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent } from '../model';
 
 /** Notification listener callbacks. */
 export interface NotificationEventListener {
@@ -11,4 +11,6 @@ export interface NotificationEventListener {
   onNotificationClear?(event: NotificationClearEvent): void;
   /** Set the app badge to count, the unread total as the conversation list counts it. Reported when the total changes, after login and when the app returns to the foreground. */
   onNotificationBadge?(event: NotificationBadgeEvent): void;
+  /** The active account's notification settings are now locally available or their version changed. Reread the local settings projection. */
+  onNotificationSettingsUpdated?(event: NotificationSettingsUpdatedEvent): void;
 }

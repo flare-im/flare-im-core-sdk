@@ -27,23 +27,23 @@ public class DefaultConversationsApi <: ConversationsApi {
         return listConversationsResponseFromJson(raw)
     }
 
-    public func getConversation(requestJson: String): Conversation {
+    public func getConversation(requestJson: String): ConversationLookupResponse {
         let raw = bridge.invoke(descriptor: NativeCallMap.conversationGet, requestJson: wireEncodeRequest(requestJson))
+        return conversationLookupResponseFromJson(raw)
+    }
+
+    public func getConversationMember(request: ConversationMemberRequest): ConversationMemberResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.conversationMember, requestJson: wireEncodeRequest(conversationMemberRequestToJson(request)))
+        return conversationMemberResponseFromJson(raw)
+    }
+
+    public func getOrCreateConversation(requestJson: String): Conversation {
+        let raw = bridge.invoke(descriptor: NativeCallMap.conversationGetOrCreate, requestJson: wireEncodeRequest(requestJson))
         return conversationFromJson(raw)
     }
 
-    public func getConversationMember(requestJson: String): JsonValue {
-        let raw = bridge.invoke(descriptor: NativeCallMap.conversationMember, requestJson: wireEncodeRequest(requestJson))
-        return JsonValue(raw)
-    }
-
-    public func getOneConversation(requestJson: String): Conversation {
-        let raw = bridge.invoke(descriptor: NativeCallMap.conversationGetOne, requestJson: wireEncodeRequest(requestJson))
-        return conversationFromJson(raw)
-    }
-
-    public func getGroupConversationByUserIds(requestJson: String): Conversation {
-        let raw = bridge.invoke(descriptor: NativeCallMap.conversationGetGroupByUserIds, requestJson: wireEncodeRequest(requestJson))
+    public func getOrCreateGroupConversationByUserIds(requestJson: String): Conversation {
+        let raw = bridge.invoke(descriptor: NativeCallMap.conversationGetOrCreateGroupByUserIds, requestJson: wireEncodeRequest(requestJson))
         return conversationFromJson(raw)
     }
 
@@ -65,7 +65,7 @@ public class DefaultConversationsApi <: ConversationsApi {
     public func getTotalUnread(): ConversationTotalUnreadResponse {
         let raw = bridge.invoke(descriptor: NativeCallMap.conversationTotalUnread, requestJson: wireEncodeRequest("{}"))
         let object = wireDecodeResponseObject(jsonObjectFromRaw(raw))
-        return ConversationTotalUnreadResponse(totalUnread: UInt64(jsonIntField(object, "totalUnread", 0)))
+        return ConversationTotalUnreadResponse(totalUnread: UInt64(jsonIntField(object, "totalUnread", 0)), freshness: timelineFreshnessFromObject(object))
     }
 
     public func bootstrapHomeTimeline(request: BootstrapHomeTimelineRequest): HomeTimelineSnapshot {

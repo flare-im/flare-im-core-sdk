@@ -115,29 +115,24 @@ public class DefaultMessagesApi <: MessagesApi {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.messageUnmarkByMessageId, requestJson: wireEncodeRequest(requestJson))
     }
 
-    public func getMessage(requestJson: String): Message {
+    public func getMessage(requestJson: String): MessageLookupResponse {
         let raw = bridge.invoke(descriptor: NativeCallMap.messageGet, requestJson: wireEncodeRequest(requestJson))
-        return messageFromEnvelopeJson(raw)
+        return messageLookupResponseFromJson(raw)
     }
 
-    public func getMessageByKey(request: MessageKey): MessageByKeyResponse {
+    public func getMessageByKey(request: MessageKey): MessageLookupResponse {
         let raw = bridge.invoke(descriptor: NativeCallMap.messageGetByKey, requestJson: wireEncodeRequest(messageKeyToJson(request)))
-        return messageByKeyResponseFromJson(raw)
+        return messageLookupResponseFromJson(raw)
     }
 
-    public func awaitMessageConfirmation(requestJson: String): JsonValue {
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageAwaitConfirmation, requestJson: wireEncodeRequest(requestJson))
-        return JsonValue(raw)
+    public func awaitMessageConfirmation(request: ConfirmationRequest): SendConfirmation {
+        let raw = bridge.invoke(descriptor: NativeCallMap.messageAwaitConfirmation, requestJson: wireEncodeRequest(confirmationRequestToJson(request)))
+        return sendConfirmationFromJson(raw)
     }
 
-    public func getRawMessage(requestJson: String): JsonValue {
+    public func getRawMessage(requestJson: String): MessageLookupResponse {
         let raw = bridge.invoke(descriptor: NativeCallMap.messageGetRaw, requestJson: wireEncodeRequest(requestJson))
-        return JsonValue(raw)
-    }
-
-    public func searchMessages(request: MessageSearchQuery): ListMessagesResponse {
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageSearch, requestJson: wireEncodeRequest(messageSearchQueryToJson(request)))
-        return listMessagesResponseFromJson(raw)
+        return messageLookupResponseFromJson(raw)
     }
 
     public func searchMessagesByQuery(request: MessageSearchQuery): ListMessagesResponse {
@@ -145,13 +140,9 @@ public class DefaultMessagesApi <: MessagesApi {
         return listMessagesResponseFromJson(raw)
     }
 
-    public func searchMessagesInConversation(request: MessageSearchQuery): ListMessagesResponse {
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageSearchInConversation, requestJson: wireEncodeRequest(messageSearchQueryToJson(request)))
-        return listMessagesResponseFromJson(raw)
-    }
-
-    public func readReceiptMembers(request: MessageReadReceiptMembersRequest): String {
-        return bridge.invoke(descriptor: NativeCallMap.messageReadReceiptMembers, requestJson: wireEncodeRequest(messageReadReceiptMembersRequestToJson(request)))
+    public func readReceiptMembers(request: MessageReadReceiptMembersRequest): ReadReceiptMembersPage {
+        let raw = bridge.invoke(descriptor: NativeCallMap.messageReadReceiptMembers, requestJson: wireEncodeRequest(messageReadReceiptMembersRequestToJson(request)))
+        return readReceiptMembersPageFromJson(raw)
     }
 
     public func forwardMessages(request: ForwardMessagesRequest): ForwardMessagesResponse {

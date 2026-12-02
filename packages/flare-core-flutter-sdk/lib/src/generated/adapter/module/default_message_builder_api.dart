@@ -47,14 +47,6 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
   }
 
   @override
-  Future<Message> buildAnnouncement(BuildAnnouncementMessageRequest request) => _dispatchBuildMap({
-      'op': "create_announcement",
-      'conversationId': request.conversationId,
-      'title': request.title,
-      'body': request.body,
-    });
-
-  @override
   Future<Message> buildAudio(BuildAudioMessageRequest request) => _dispatchBuildMap({
       'op': "create_audio",
       'conversationId': request.conversationId,
@@ -146,17 +138,6 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
     });
 
   @override
-  Future<Message> buildMiniProgram(BuildMiniProgramMessageRequest request) => _dispatchBuildMap({
-      'op': "create_mini_program",
-      'conversationId': request.conversationId,
-      'appId': request.appId,
-      if (request.pagePath != null) 'pagePath': request.pagePath!,
-      if (request.title != null) 'title': request.title!,
-      if (request.thumbnailUrl != null) 'thumbnailUrl': request.thumbnailUrl!,
-      if (request.extra != null) 'extra': request.extra!
-    });
-
-  @override
   Future<Message> buildNotification(BuildNotificationMessageRequest request) => _dispatchBuildMap({
       'op': "create_notification",
       'conversationId': request.conversationId,
@@ -198,17 +179,6 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
     });
 
   @override
-  Future<Message> buildSchedule(BuildScheduleMessageRequest request) => _dispatchBuildMap({
-      'op': "create_schedule",
-      'conversationId': request.conversationId,
-      'scheduleId': request.scheduleId,
-      'title': request.title,
-      'startTimeMs': request.startTimeMs,
-      'endTimeMs': request.endTimeMs,
-      'participantUserIds': request.participantUserIds,
-    });
-
-  @override
   Future<Message> buildSticker(BuildStickerMessageRequest request) => _dispatchBuildMap({
       'op': "create_sticker",
       'conversationId': request.conversationId,
@@ -222,16 +192,6 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
       'conversationId': request.conversationId,
       'eventKind': request.eventKind,
       'body': request.body,
-    });
-
-  @override
-  Future<Message> buildTask(BuildTaskMessageRequest request) => _dispatchBuildMap({
-      'op': "create_task",
-      'conversationId': request.conversationId,
-      'taskId': request.taskId,
-      'title': request.title,
-      if (request.status != null) 'status': request.status!,
-      'participantUserIds': request.participantUserIds,
     });
 
   @override
@@ -256,16 +216,6 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
       'op': "create_video",
       'conversationId': request.conversationId,
       'videoId': request.videoId,
-    });
-
-  @override
-  Future<Message> buildVote(BuildVoteMessageRequest request) => _dispatchBuildMap({
-      'op': "create_vote",
-      'conversationId': request.conversationId,
-      'voteId': request.voteId,
-      'title': request.title,
-      'options': request.options,
-      'participantUserIds': request.participantUserIds,
     });
 
   @override

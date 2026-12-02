@@ -50,21 +50,17 @@ abstract interface class MessagesApi {
   /// unmarkMessageById maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `unmark_by_message_id`. Operation: `message.unmark_by_message_id`.
   Future<void> unmarkMessageById(Map<String, Object?> request);
   /// getMessage maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `get`. Operation: `message.get`.
-  Future<Message> getMessage(Map<String, Object?> request);
+  Future<MessageLookupResponse> getMessage(Map<String, Object?> request);
   /// getMessageByKey maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `get_by_key`. Operation: `message.get_by_key`.
-  Future<MessageByKeyResponse> getMessageByKey(MessageKey request);
+  Future<MessageLookupResponse> getMessageByKey(MessageKey request);
   /// awaitMessageConfirmation maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `await_confirmation`. Operation: `message.await_confirmation`.
-  Future<Map<String, Object?>> awaitMessageConfirmation(Map<String, Object?> request);
+  Future<SendConfirmation> awaitMessageConfirmation(ConfirmationRequest request);
   /// getRawMessage maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `get_raw`. Operation: `message.get_raw`.
-  Future<Map<String, Object?>> getRawMessage(Map<String, Object?> request);
-  /// searchMessages maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `search`. Operation: `message.search`.
-  Future<ListMessagesResponse> searchMessages(MessageSearchQuery request);
+  Future<MessageLookupResponse> getRawMessage(Map<String, Object?> request);
   /// searchMessagesByQuery maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `search_by_query`. Operation: `message.search_by_query`.
   Future<ListMessagesResponse> searchMessagesByQuery(MessageSearchQuery request);
-  /// searchMessagesInConversation maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `search_in_conversation`. Operation: `message.search_in_conversation`.
-  Future<ListMessagesResponse> searchMessagesInConversation(MessageSearchQuery request);
   /// readReceiptMembers maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `read_receipt_members`. Operation: `message.read_receipt_members`.
-  Future<Map<String, Object?>> readReceiptMembers(MessageReadReceiptMembersRequest request);
+  Future<ReadReceiptMembersPage> readReceiptMembers(MessageReadReceiptMembersRequest request);
   /// forwardMessages maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `forward`. Operation: `message.forward`.
   Future<ForwardMessagesResponse> forwardMessages(ForwardMessagesRequest request);
   /// editRichDocByMessageId maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `edit_rich_doc_by_message_id`. Operation: `message.edit_rich_doc_by_message_id`.

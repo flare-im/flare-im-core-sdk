@@ -13,3 +13,9 @@ public struct CompleteConnectTokenRefreshRequest: Codable, Sendable {
         self.token = token
     }
 }
+
+extension CompleteConnectTokenRefreshRequest: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    public var description: String { "CompleteConnectTokenRefreshRequest(requestId: \(String(describing: self.requestId)), token: \("<redacted>"))" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: ["requestId": String(describing: self.requestId), "token": "<redacted>"], displayStyle: .struct) }
+}

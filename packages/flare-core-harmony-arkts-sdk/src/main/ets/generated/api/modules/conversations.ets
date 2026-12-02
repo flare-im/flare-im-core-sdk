@@ -1,15 +1,15 @@
 // GENERATED. Do not edit by hand.
-import { BootstrapHomeTimelineRequest, ConnectionStatus, ConnectionSyncStateEvent, Conversation, ConversationEvent, ConversationListQuery, ConversationTimelineSnapshot, ConversationTotalUnreadResponse, ExtensionEvent, HomeTimelineSnapshot, LifecycleEvent, ListConversationsResponse, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, OpenConversationTimelineRequest, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, UpdateConversationDraftRequest, ViewUpdate } from '../../model';
+import { BootstrapHomeTimelineRequest, ConnectionStatus, ConnectionSyncStateEvent, Conversation, ConversationEvent, ConversationListQuery, ConversationLookupResponse, ConversationMemberRequest, ConversationMemberResponse, ConversationTimelineSnapshot, ConversationTotalUnreadResponse, ExtensionEvent, HomeTimelineSnapshot, LifecycleEvent, ListConversationsResponse, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, OpenConversationTimelineRequest, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, UpdateConversationDraftRequest, ViewUpdate } from '../../model';
 
 /** Conversation query and local conversation state. */
 export interface ConversationsApi {
   listConversations(): Promise<ListConversationsResponse>;
   listConversationsByQuery(request: ConversationListQuery): Promise<ListConversationsResponse>;
   listConversationsIncludingArchived(): Promise<ListConversationsResponse>;
-  getConversation(request: Record<string, Object>): Promise<Conversation>;
-  getConversationMember(request: Record<string, Object>): Promise<Record<string, Object>>;
-  getOneConversation(request: Record<string, Object>): Promise<Conversation>;
-  getGroupConversationByUserIds(request: Record<string, Object>): Promise<Conversation>;
+  getConversation(request: Record<string, Object>): Promise<ConversationLookupResponse>;
+  getConversationMember(request: ConversationMemberRequest): Promise<ConversationMemberResponse>;
+  getOrCreateConversation(request: Record<string, Object>): Promise<Conversation>;
+  getOrCreateGroupConversationByUserIds(request: Record<string, Object>): Promise<Conversation>;
   getMultipleConversations(request: Record<string, Object>): Promise<ListConversationsResponse>;
   listConversationsPaginated(request: Record<string, Object>): Promise<ListConversationsResponse>;
   listRawConversations(): Promise<ListConversationsResponse>;

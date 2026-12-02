@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-const String kFlareFfiContractVersion = 'flare-im-core-ffi/v2';
+const String kFlareFfiContractVersion = 'flare-im-core-ffi/v8';
 
 abstract final class SdkOperations {
   const SdkOperations._();
@@ -40,8 +40,8 @@ abstract final class SdkOperations {
   static const String conversationListIncludingArchived = 'conversation.list_including_archived';
   static const String conversationGet = 'conversation.get';
   static const String conversationMember = 'conversation.member';
-  static const String conversationGetOne = 'conversation.get_one';
-  static const String conversationGetGroupByUserIds = 'conversation.get_group_by_user_ids';
+  static const String conversationGetOrCreate = 'conversation.get_or_create';
+  static const String conversationGetOrCreateGroupByUserIds = 'conversation.get_or_create_group_by_user_ids';
   static const String conversationGetMultiple = 'conversation.get_multiple';
   static const String conversationListPaginated = 'conversation.list_paginated';
   static const String conversationListRaw = 'conversation.list_raw';
@@ -62,7 +62,6 @@ abstract final class SdkOperations {
   static const String richDocV2NormalizeFromMarkdown = 'rich_doc_v2.normalize_from_markdown';
   static const String richDocV2NormalizeFromHtml = 'rich_doc_v2.normalize_from_html';
   static const String richDocV2NormalizeFromDocJson = 'rich_doc_v2.normalize_from_doc_json';
-  static const String messageBuilderCreateAnnouncement = 'message_builder.create_announcement';
   static const String messageBuilderCreateAudio = 'message_builder.create_audio';
   static const String messageBuilderCreateCard = 'message_builder.create_card';
   static const String messageBuilderCreateCustom = 'message_builder.create_custom';
@@ -73,19 +72,15 @@ abstract final class SdkOperations {
   static const String messageBuilderCreateImageGroup = 'message_builder.create_image_group';
   static const String messageBuilderCreateLinkCard = 'message_builder.create_link_card';
   static const String messageBuilderCreateLocation = 'message_builder.create_location';
-  static const String messageBuilderCreateMiniProgram = 'message_builder.create_mini_program';
   static const String messageBuilderCreateNotification = 'message_builder.create_notification';
   static const String messageBuilderCreatePlaceholder = 'message_builder.create_placeholder';
   static const String messageBuilderCreateQuote = 'message_builder.create_quote';
   static const String messageBuilderCreateRichDoc = 'message_builder.create_rich_doc';
-  static const String messageBuilderCreateSchedule = 'message_builder.create_schedule';
   static const String messageBuilderCreateSticker = 'message_builder.create_sticker';
   static const String messageBuilderCreateSystem = 'message_builder.create_system';
-  static const String messageBuilderCreateTask = 'message_builder.create_task';
   static const String messageBuilderCreateText = 'message_builder.create_text';
   static const String messageBuilderCreateThreadReply = 'message_builder.create_thread_reply';
   static const String messageBuilderCreateVideo = 'message_builder.create_video';
-  static const String messageBuilderCreateVote = 'message_builder.create_vote';
   static const String messageBuilderCreateWithContent = 'message_builder.create_with_content';
   static const String messageCreateText = 'message.create_text';
   static const String messageDispatch = 'message.dispatch';
@@ -113,9 +108,7 @@ abstract final class SdkOperations {
   static const String messageGetByKey = 'message.get_by_key';
   static const String messageAwaitConfirmation = 'message.await_confirmation';
   static const String messageGetRaw = 'message.get_raw';
-  static const String messageSearch = 'message.search';
   static const String messageSearchByQuery = 'message.search_by_query';
-  static const String messageSearchInConversation = 'message.search_in_conversation';
   static const String messageReadReceiptMembers = 'message.read_receipt_members';
   static const String messageForward = 'message.forward';
   static const String messageEditRichDocByMessageId = 'message.edit_rich_doc_by_message_id';

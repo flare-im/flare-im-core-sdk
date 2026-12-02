@@ -6,6 +6,8 @@ import 'package:test/test.dart';
 void main() {
   final library = Platform.environment['FLARE_PLUGIN_TEST_FFI_LIBRARY'];
   final gateway = Platform.environment['FLARE_PLUGIN_TEST_HTTP_URL'];
+  final socket = Platform.environment['FLARE_PLUGIN_TEST_WS_URL'];
+  final token = Platform.environment['FLARE_PLUGIN_TEST_TOKEN'];
   test('actual Dart native preparation and plugin dispatch', () async {
     final directory =
         await Directory.systemTemp.createTemp('flare-plugin-dart-');
@@ -16,10 +18,11 @@ void main() {
         'sdkConfig': {
           'dataUrl': directory.uri.toString(),
           'tenantId': '201',
-          'endpoints': {'baseUrl': gateway!, 'websocketUrl': 'ws://127.0.0.1:1'},
+          'endpoints': {'baseUrl': gateway!, 'websocketUrl': socket!},
         },
       });
       await client.prepare({'userId': 'u1'});
+      await client.connect({'userId': 'u1', 'token': token!});
       final message = <String, Object?>{
         'pluginId': 'example.poll',
         'contributionId': 'example.poll.card',
@@ -85,7 +88,7 @@ void main() {
       await directory.delete(recursive: true);
     }
   },
-      skip: library == null || gateway == null
+      skip: library == null || gateway == null || socket == null || token == null
           ? 'requires an explicitly built native library and owned HTTP fixture'
           : false);
 }

@@ -33,6 +33,11 @@ void main() {
           expect(state.hasOlder, want['hasOlder']);
           expect(state.hasNewer, want['hasNewer']);
           expect(state.attachedToLatest, want['attachedToLatest']);
+          if (want['freshness'] case final Map<String, Object?> checkpoint) {
+            expect(state.freshness?.firstSyncComplete, checkpoint['firstSyncComplete']);
+            expect(state.freshness?.localVersion, checkpoint['localVersion']);
+            expect(state.freshness?.lastSyncedAt, checkpoint['lastSyncedAt']);
+          }
         }
       }
     });

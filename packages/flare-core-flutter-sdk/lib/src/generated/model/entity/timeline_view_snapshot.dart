@@ -1,6 +1,7 @@
 // GENERATED. Do not edit by hand.
 import 'conversation.dart';
 import 'message.dart';
+import 'timeline_freshness.dart';
 
 /// The window of a timeline view: rows in timeline order and where it stands.
 final class TimelineViewSnapshot {
@@ -16,6 +17,8 @@ final class TimelineViewSnapshot {
   final bool attachedToLatest;
   /// wire: `anchorKey`. Row key of the target when the view was opened around a message.
   final String? anchorKey;
+  /// wire: `freshness`. Last completed synchronization checkpoint for the open timeline.
+  final TimelineFreshness? freshness;
 
   const TimelineViewSnapshot({
     this.conversation,
@@ -24,5 +27,6 @@ final class TimelineViewSnapshot {
     this.hasNewer = false,
     this.attachedToLatest = false,
     this.anchorKey,
+    this.freshness,
   });
 }

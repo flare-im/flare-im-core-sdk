@@ -8,10 +8,10 @@ public interface ConversationsApi {
     func listConversations(): ListConversationsResponse
     func listConversationsByQuery(request: ConversationListQuery): ListConversationsResponse
     func listConversationsIncludingArchived(): ListConversationsResponse
-    func getConversation(requestJson: String): Conversation
-    func getConversationMember(requestJson: String): JsonValue
-    func getOneConversation(requestJson: String): Conversation
-    func getGroupConversationByUserIds(requestJson: String): Conversation
+    func getConversation(requestJson: String): ConversationLookupResponse
+    func getConversationMember(request: ConversationMemberRequest): ConversationMemberResponse
+    func getOrCreateConversation(requestJson: String): Conversation
+    func getOrCreateGroupConversationByUserIds(requestJson: String): Conversation
     func getMultipleConversations(requestJson: String): ListConversationsResponse
     func listConversationsPaginated(requestJson: String): ListConversationsResponse
     func listRawConversations(): ListConversationsResponse

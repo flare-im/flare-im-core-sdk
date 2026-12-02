@@ -4,6 +4,6 @@ This package is a typed adapter over `flare-im-core-engine/bindings/c`.
 
 - Status: `contract-synced`
 - Async model: Future + Stream
-- FFI contract: `flare-im-core-ffi/v2`
+- FFI contract: `flare-im-core-ffi/v8`
 
 Do not add IM business logic here. Add behavior to `flare-im-core-sdk`, expose it through `bindings/c`, then update `sdk-spec/manifest.json`.

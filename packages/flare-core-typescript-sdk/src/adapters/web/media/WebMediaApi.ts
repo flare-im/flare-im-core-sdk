@@ -236,7 +236,7 @@ export class WebMediaApi implements MediaApi {
   }
 
   async getMediaCacheStats(): Promise<MediaCacheStats> {
-    return browserMediaCacheStats() as Promise<MediaCacheStats>;
+    return browserMediaCacheStats();
   }
 
   async setMediaCacheMaxBytes(_request: SetMediaCacheMaxBytesRequest): Promise<void> {
@@ -260,7 +260,7 @@ export class WebMediaApi implements MediaApi {
   }
 
   /**
-   * Where [downloadKey] was saved in the picked folder: `{path, directory, fileName, verified}`, or `{path: null}` when
+   * Where [downloadKey] was saved in the picked folder, or an empty result when
    * it was never saved there or the file is gone (its record is dropped then, as the native core does). A file the
    * browser saved through its own download flow is not tracked. `interactive: true` (from a click) lets the check ask
    * for read access to the folder; without access the answer is the record, `verified: false`.
@@ -268,11 +268,11 @@ export class WebMediaApi implements MediaApi {
   async getUserDownloadSavedPath(request: GetUserDownloadSavedPathRequest): Promise<UserDownloadSavedPathResponse> {
     const key = stringField(request, 'downloadKey');
     const record = await savedDownloadRecord(key);
-    if (!record) return { path: null };
+    if (!record) return {};
     const presence = await savedDownloadPresence(record, request.interactive === true);
     if (presence === 'missing') {
       await forgetSavedDownload(key);
-      return { path: null };
+      return {};
     }
     return {
       path: record.directory ? `${record.directory}/${record.fileName}` : record.fileName,
@@ -308,7 +308,7 @@ export class WebMediaApi implements MediaApi {
     return {
       directory: picked?.name ?? '',
       defaultDirectory: '',
-      customDirectory: picked?.name ?? null,
+      ...(picked ? { customDirectory: picked.name } : {}),
       isCustom: picked !== undefined,
       subfolder: '',
       managedByBrowser: picked === undefined,

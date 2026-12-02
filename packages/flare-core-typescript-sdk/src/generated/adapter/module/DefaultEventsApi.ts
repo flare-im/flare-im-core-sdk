@@ -26,6 +26,7 @@ import {
   NotificationEventName,
   NotificationPresentation,
   NotificationReceivedEvent,
+  NotificationSettingsUpdatedEvent,
   PluginBundleEvent,
   PluginCapabilityRequestEvent,
   PluginCatalogChangedEvent,
@@ -84,6 +85,7 @@ const EVENT_CODE_NOTIFICATION_RECEIVED = 3501;
 const EVENT_CODE_NOTIFICATION_PRESENT = 3503;
 const EVENT_CODE_NOTIFICATION_CLEAR = 3504;
 const EVENT_CODE_NOTIFICATION_BADGE = 3505;
+const EVENT_CODE_NOTIFICATION_SETTINGS_UPDATED = 3506;
 const EVENT_CODE_SYNC_STARTED = 4001;
 const EVENT_CODE_SYNC_FINISHED = 4002;
 const EVENT_CODE_SYNC_FAILED = 4003;
@@ -134,6 +136,7 @@ const WEB_EVENT_TYPE_BY_CHANNEL: Record<string, number> = {
   "im://notification_present": EVENT_CODE_NOTIFICATION_PRESENT,
   "im://notification_clear": EVENT_CODE_NOTIFICATION_CLEAR,
   "im://notification_badge": EVENT_CODE_NOTIFICATION_BADGE,
+  "im://notification_settings_updated": EVENT_CODE_NOTIFICATION_SETTINGS_UPDATED,
   "im://sync_started": EVENT_CODE_SYNC_STARTED,
   "im://sync_finished": EVENT_CODE_SYNC_FINISHED,
   "im://sync_failed": EVENT_CODE_SYNC_FAILED,
@@ -314,7 +317,7 @@ function messageReceivedBatchEvent(payload: unknown): MessageReceivedBatchEvent 
 
 function messageSendAckEvent(payload: unknown): MessageSendAckEvent & Record<string, unknown> {
   const record = eventPayloadRecord(payload);
-  return { ...record, type: 'message', event: 'send_ack', ack: sendAckFromJson(record) };
+  return { ...record, type: 'message', event: 'send_ack', ack: sendAckFromJson(record.ack) };
 }
 
 function messageSendFailedEvent(payload: unknown): MessageSendFailedEvent & Record<string, unknown> {
@@ -519,6 +522,11 @@ function notificationBadgeEvent(payload: unknown): NotificationBadgeEvent & Reco
   return { type: 'notification', event: NotificationEventName.Badge, count: requiredNumber(record.count, 'count') };
 }
 
+function notificationSettingsUpdatedEvent(payload: unknown): NotificationSettingsUpdatedEvent & Record<string, unknown> {
+  const record = eventPayloadRecord(payload);
+  return { type: 'notification', event: NotificationEventName.SettingsUpdated, settingsVersion: requiredNumber(record.settingsVersion, 'settingsVersion') };
+}
+
 function contractEvent(type: string, event: string, payload: unknown): Record<string, unknown> {
   return { ...eventPayloadRecord(payload), type, event };
 }
@@ -583,6 +591,7 @@ export function nativeEventFromCode(eventType: number, payload: unknown): unknow
     case EVENT_CODE_NOTIFICATION_PRESENT: return notificationPresentEvent(payload);
     case EVENT_CODE_NOTIFICATION_CLEAR: return notificationClearEvent(payload);
     case EVENT_CODE_NOTIFICATION_BADGE: return notificationBadgeEvent(payload);
+    case EVENT_CODE_NOTIFICATION_SETTINGS_UPDATED: return notificationSettingsUpdatedEvent(payload);
     case EVENT_CODE_SYNC_STARTED: return syncEvent(SyncEventName.Started, "started", payload);
     case EVENT_CODE_SYNC_FINISHED: return syncEvent(SyncEventName.Finished, "finished", payload);
     case EVENT_CODE_SYNC_FAILED: return syncEvent(SyncEventName.Failed, "failed", payload);
@@ -915,6 +924,10 @@ export class DefaultEventsApi implements EventsApi {
     return this.registerWhere(listener, (event) => eventEventIs(event, 'notification', NotificationEventName.Badge));
   }
 
+  onNotificationSettingsUpdated(listener: EventCallback<NotificationSettingsUpdatedEvent>): EventSubscription {
+    return this.registerWhere(listener, (event) => eventEventIs(event, 'notification', NotificationEventName.SettingsUpdated));
+  }
+
   private requestWithDefaultHandler(request: SubscribeEventsRequest): SubscribeEventsRequest {
     const record = request as Record<string, unknown>;
     if (record.handler !== undefined) {
@@ -1182,6 +1195,10 @@ export class DefaultEventsApi implements EventsApi {
     }
     if (eventEventIs(event, 'notification', NotificationEventName.Badge)) {
       listener.onNotificationBadge?.(event as NotificationBadgeEvent);
+      return;
+    }
+    if (eventEventIs(event, 'notification', NotificationEventName.SettingsUpdated)) {
+      listener.onNotificationSettingsUpdated?.(event as NotificationSettingsUpdatedEvent);
       return;
     }
   }

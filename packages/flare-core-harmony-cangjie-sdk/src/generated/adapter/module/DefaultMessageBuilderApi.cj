@@ -31,11 +31,6 @@ public class DefaultMessageBuilderApi <: MessageBuilderApi {
         return richDocV2NormalizedFromJson(raw)
     }
 
-    public func buildAnnouncement(request: BuildAnnouncementMessageRequest): Message {
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateAnnouncement, requestJson: wireEncodeRequest(buildAnnouncementMessageRequestToJson(request)))
-        return messageFromEnvelopeJson(raw)
-    }
-
     public func buildAudio(request: BuildAudioMessageRequest): Message {
         let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateAudio, requestJson: wireEncodeRequest(buildAudioMessageRequestToJson(request)))
         return messageFromEnvelopeJson(raw)
@@ -86,11 +81,6 @@ public class DefaultMessageBuilderApi <: MessageBuilderApi {
         return messageFromEnvelopeJson(raw)
     }
 
-    public func buildMiniProgram(request: BuildMiniProgramMessageRequest): Message {
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateMiniProgram, requestJson: wireEncodeRequest(buildMiniProgramMessageRequestToJson(request)))
-        return messageFromEnvelopeJson(raw)
-    }
-
     public func buildNotification(request: BuildNotificationMessageRequest): Message {
         let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateNotification, requestJson: wireEncodeRequest(buildNotificationMessageRequestToJson(request)))
         return messageFromEnvelopeJson(raw)
@@ -111,11 +101,6 @@ public class DefaultMessageBuilderApi <: MessageBuilderApi {
         return messageFromEnvelopeJson(raw)
     }
 
-    public func buildSchedule(request: BuildScheduleMessageRequest): Message {
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateSchedule, requestJson: wireEncodeRequest(buildScheduleMessageRequestToJson(request)))
-        return messageFromEnvelopeJson(raw)
-    }
-
     public func buildSticker(request: BuildStickerMessageRequest): Message {
         let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateSticker, requestJson: wireEncodeRequest(buildStickerMessageRequestToJson(request)))
         return messageFromEnvelopeJson(raw)
@@ -123,11 +108,6 @@ public class DefaultMessageBuilderApi <: MessageBuilderApi {
 
     public func buildSystem(request: BuildSystemMessageRequest): Message {
         let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateSystem, requestJson: wireEncodeRequest(buildSystemMessageRequestToJson(request)))
-        return messageFromEnvelopeJson(raw)
-    }
-
-    public func buildTask(request: BuildTaskMessageRequest): Message {
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateTask, requestJson: wireEncodeRequest(buildTaskMessageRequestToJson(request)))
         return messageFromEnvelopeJson(raw)
     }
 
@@ -143,11 +123,6 @@ public class DefaultMessageBuilderApi <: MessageBuilderApi {
 
     public func buildVideo(request: BuildVideoMessageRequest): Message {
         let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateVideo, requestJson: wireEncodeRequest(buildVideoMessageRequestToJson(request)))
-        return messageFromEnvelopeJson(raw)
-    }
-
-    public func buildVote(request: BuildVoteMessageRequest): Message {
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageBuilderCreateVote, requestJson: wireEncodeRequest(buildVoteMessageRequestToJson(request)))
         return messageFromEnvelopeJson(raw)
     }
 

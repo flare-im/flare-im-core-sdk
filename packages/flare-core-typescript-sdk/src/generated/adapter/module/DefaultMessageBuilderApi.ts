@@ -1,10 +1,10 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { MessageBuilderApi } from '../../api/modules/message_builder';
-import { ListMessageBuildCatalogResponse, Message, BuildAnnouncementMessageRequest, BuildAudioMessageRequest, BuildCardMessageRequest, BuildCustomMessageRequest, BuildEmojiMessageRequest, BuildFileMessageRequest, BuildForwardMessageRequest, BuildImageGroupMessageRequest, BuildImageMessageRequest, BuildLinkCardMessageRequest, BuildLocationMessageRequest, BuildMiniProgramMessageRequest, BuildNotificationMessageRequest, BuildPlaceholderMessageRequest, BuildQuoteMessageRequest, BuildRichDocMessageRequest, BuildScheduleMessageRequest, BuildStickerMessageRequest, BuildSystemMessageRequest, BuildTaskMessageRequest, BuildTextMessageRequest, BuildThreadReplyMessageRequest, BuildTypedMessageRequest, BuildVideoMessageRequest, BuildVoteMessageRequest, BuildWithContentMessageRequest, NormalizeRichDocFromDocJsonRequest, NormalizeRichDocFromHtmlRequest, NormalizeRichDocFromMarkdownRequest, RichDocV2Normalized } from '../../model';
+import { ListMessageBuildCatalogResponse, Message, BuildAudioMessageRequest, BuildCardMessageRequest, BuildCustomMessageRequest, BuildEmojiMessageRequest, BuildFileMessageRequest, BuildForwardMessageRequest, BuildImageGroupMessageRequest, BuildImageMessageRequest, BuildLinkCardMessageRequest, BuildLocationMessageRequest, BuildNotificationMessageRequest, BuildPlaceholderMessageRequest, BuildQuoteMessageRequest, BuildRichDocMessageRequest, BuildStickerMessageRequest, BuildSystemMessageRequest, BuildTextMessageRequest, BuildThreadReplyMessageRequest, BuildTypedMessageRequest, BuildVideoMessageRequest, BuildWithContentMessageRequest, NormalizeRichDocFromDocJsonRequest, NormalizeRichDocFromHtmlRequest, NormalizeRichDocFromMarkdownRequest, RichDocV2Normalized } from '../../model';
 import { MESSAGE_BUILD_CATALOG } from '../catalog/messageBuildCatalog';
 import { invokeMap, invokeMessage } from '../codec/nativeInvoke';
-import { buildAnnouncementMessageRequestToMap, buildAudioMessageRequestToMap, buildCardMessageRequestToMap, buildCustomMessageRequestToMap, buildEmojiMessageRequestToMap, buildFileMessageRequestToMap, buildForwardMessageRequestToMap, buildImageGroupMessageRequestToMap, buildImageMessageRequestToMap, buildLinkCardMessageRequestToMap, buildLocationMessageRequestToMap, buildMiniProgramMessageRequestToMap, buildNotificationMessageRequestToMap, buildPlaceholderMessageRequestToMap, buildQuoteMessageRequestToMap, buildRichDocMessageRequestToMap, buildScheduleMessageRequestToMap, buildStickerMessageRequestToMap, buildSystemMessageRequestToMap, buildTaskMessageRequestToMap, buildTextMessageRequestToMap, buildThreadReplyMessageRequestToMap, buildTypedMessageRequestToMap, buildVideoMessageRequestToMap, buildVoteMessageRequestToMap, buildWithContentMessageRequestToMap, normalizeRichDocFromDocJsonRequestToMap, normalizeRichDocFromHtmlRequestToMap, normalizeRichDocFromMarkdownRequestToMap, richDocV2NormalizedFromJson } from '../codec/wireCodec';
+import { buildAudioMessageRequestToMap, buildCardMessageRequestToMap, buildCustomMessageRequestToMap, buildEmojiMessageRequestToMap, buildFileMessageRequestToMap, buildForwardMessageRequestToMap, buildImageGroupMessageRequestToMap, buildImageMessageRequestToMap, buildLinkCardMessageRequestToMap, buildLocationMessageRequestToMap, buildNotificationMessageRequestToMap, buildPlaceholderMessageRequestToMap, buildQuoteMessageRequestToMap, buildRichDocMessageRequestToMap, buildStickerMessageRequestToMap, buildSystemMessageRequestToMap, buildTextMessageRequestToMap, buildThreadReplyMessageRequestToMap, buildTypedMessageRequestToMap, buildVideoMessageRequestToMap, buildWithContentMessageRequestToMap, normalizeRichDocFromDocJsonRequestToMap, normalizeRichDocFromHtmlRequestToMap, normalizeRichDocFromMarkdownRequestToMap, richDocV2NormalizedFromJson } from '../codec/wireCodec';
 
 export class DefaultMessageBuilderApi implements MessageBuilderApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -30,10 +30,6 @@ export class DefaultMessageBuilderApi implements MessageBuilderApi {
   async normalizeRichDocFromDocJson(request: NormalizeRichDocFromDocJsonRequest): Promise<RichDocV2Normalized> {
     const raw = await invokeMap(this.bridge, NativeCallMap.richDocV2NormalizeFromDocJson, normalizeRichDocFromDocJsonRequestToMap(request));
     return richDocV2NormalizedFromJson(raw);
-  }
-
-  async buildAnnouncement(request: BuildAnnouncementMessageRequest): Promise<Message> {
-    return this.dispatchBuildMap({ op: "create_announcement", ...buildAnnouncementMessageRequestToMap(request) });
   }
 
   async buildAudio(request: BuildAudioMessageRequest): Promise<Message> {
@@ -76,10 +72,6 @@ export class DefaultMessageBuilderApi implements MessageBuilderApi {
     return this.dispatchBuildMap({ op: "create_location", ...buildLocationMessageRequestToMap(request) });
   }
 
-  async buildMiniProgram(request: BuildMiniProgramMessageRequest): Promise<Message> {
-    return this.dispatchBuildMap({ op: "create_mini_program", ...buildMiniProgramMessageRequestToMap(request) });
-  }
-
   async buildNotification(request: BuildNotificationMessageRequest): Promise<Message> {
     return this.dispatchBuildMap({ op: "create_notification", ...buildNotificationMessageRequestToMap(request) });
   }
@@ -96,20 +88,12 @@ export class DefaultMessageBuilderApi implements MessageBuilderApi {
     return this.dispatchBuildMap({ op: "create_rich_doc", ...buildRichDocMessageRequestToMap(request) });
   }
 
-  async buildSchedule(request: BuildScheduleMessageRequest): Promise<Message> {
-    return this.dispatchBuildMap({ op: "create_schedule", ...buildScheduleMessageRequestToMap(request) });
-  }
-
   async buildSticker(request: BuildStickerMessageRequest): Promise<Message> {
     return this.dispatchBuildMap({ op: "create_sticker", ...buildStickerMessageRequestToMap(request) });
   }
 
   async buildSystem(request: BuildSystemMessageRequest): Promise<Message> {
     return this.dispatchBuildMap({ op: "create_system", ...buildSystemMessageRequestToMap(request) });
-  }
-
-  async buildTask(request: BuildTaskMessageRequest): Promise<Message> {
-    return this.dispatchBuildMap({ op: "create_task", ...buildTaskMessageRequestToMap(request) });
   }
 
   async buildText(request: BuildTextMessageRequest): Promise<Message> {
@@ -122,10 +106,6 @@ export class DefaultMessageBuilderApi implements MessageBuilderApi {
 
   async buildVideo(request: BuildVideoMessageRequest): Promise<Message> {
     return this.dispatchBuildMap({ op: "create_video", ...buildVideoMessageRequestToMap(request) });
-  }
-
-  async buildVote(request: BuildVoteMessageRequest): Promise<Message> {
-    return this.dispatchBuildMap({ op: "create_vote", ...buildVoteMessageRequestToMap(request) });
   }
 
   async buildWithContent(request: BuildWithContentMessageRequest): Promise<Message> {

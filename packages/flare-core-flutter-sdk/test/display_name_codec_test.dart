@@ -23,7 +23,7 @@ void main() {
         final expected = vector['expected'] as Map<String, Object?>;
         final reason = vector['name'] as String;
         final conversation = conversationFromJson({
-          ..._golden('responses/conversation_get_one.json'),
+          ..._golden('responses/conversation_get_or_create.json'),
           'title': expected,
           'lastSender': expected,
           'memberPreview': [_participant('u2', expected)],
@@ -51,11 +51,11 @@ void main() {
           .having((error) => error.message, 'message', '$field is required'));
       expect(
         () => conversationFromJson(
-            _golden('responses/conversation_get_one.json')..remove('title')),
+            _golden('responses/conversation_get_or_create.json')..remove('title')),
         isRequired('Conversation.title'),
       );
       final conversation =
-          conversationFromJson(_golden('responses/conversation_get_one.json'));
+          conversationFromJson(_golden('responses/conversation_get_or_create.json'));
       expect(_wire(conversation.title),
           {'kind': 'named', 'text': 'User Two', 'source': 'profile'});
       expect(conversation.lastSender, isNull);
@@ -79,7 +79,7 @@ void main() {
           _unknownPerson);
       expect(_wire(displayNameFromJson({'text': 'Alice'})), _unknownPerson);
       final conversation = conversationFromJson({
-        ..._golden('responses/conversation_get_one.json'),
+        ..._golden('responses/conversation_get_or_create.json'),
         'title': {'kind': 'emoji', 'value': ':)'},
       });
       expect(_wire(conversation.title), _unknownPerson);

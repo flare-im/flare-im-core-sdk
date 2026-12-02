@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, CreateTextMessageRequest, ExtensionEvent, ForwardMessagesRequest, ForwardMessagesResponse, LifecycleEvent, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageByKeyResponse, MessageCustomEvent, MessageKey, MessageMutationEvent, MessageReadReceiptMembersRequest, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSearchQuery, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, SendMessageRequest, SendMessageResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
+import { ConfirmationRequest, ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, CreateTextMessageRequest, ExtensionEvent, ForwardMessagesRequest, ForwardMessagesResponse, LifecycleEvent, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageCustomEvent, MessageKey, MessageLookupResponse, MessageMutationEvent, MessageReadReceiptMembersRequest, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSearchQuery, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadReceiptMembersPage, ReadSummariesChangedEvent, SendConfirmation, SendMessageRequest, SendMessageResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
 import { EventCallback, EventSubscription, FlareImEventListener, MessageSendCallback } from '../../listener';
 
 /** Message build, send, query and mutation. */
@@ -26,14 +26,12 @@ export interface MessagesApi {
   unmarkMessage(request: Record<string, Object>): Promise<void>;
   markMessageById(request: Record<string, Object>): Promise<void>;
   unmarkMessageById(request: Record<string, Object>): Promise<void>;
-  getMessage(request: Record<string, Object>): Promise<Message>;
-  getMessageByKey(request: MessageKey): Promise<MessageByKeyResponse>;
-  awaitMessageConfirmation(request: Record<string, Object>): Promise<Record<string, Object>>;
-  getRawMessage(request: Record<string, Object>): Promise<Record<string, Object>>;
-  searchMessages(request: MessageSearchQuery): Promise<ListMessagesResponse>;
+  getMessage(request: Record<string, Object>): Promise<MessageLookupResponse>;
+  getMessageByKey(request: MessageKey): Promise<MessageLookupResponse>;
+  awaitMessageConfirmation(request: ConfirmationRequest): Promise<SendConfirmation>;
+  getRawMessage(request: Record<string, Object>): Promise<MessageLookupResponse>;
   searchMessagesByQuery(request: MessageSearchQuery): Promise<ListMessagesResponse>;
-  searchMessagesInConversation(request: MessageSearchQuery): Promise<ListMessagesResponse>;
-  readReceiptMembers(request: MessageReadReceiptMembersRequest): Promise<Record<string, Object>>;
+  readReceiptMembers(request: MessageReadReceiptMembersRequest): Promise<ReadReceiptMembersPage>;
   forwardMessages(request: ForwardMessagesRequest): Promise<ForwardMessagesResponse>;
   editRichDocByMessageId(request: Record<string, Object>): Promise<void>;
   setTyping(request: Record<string, Object>): Promise<void>;

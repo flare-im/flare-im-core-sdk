@@ -521,16 +521,16 @@ abstract final class NativeCallMap {
       transport: "contract-invoke-json",
       cApi: "flare_sdk_invoke_json",
       requestEncoding: "json",
-      responseEncoding: "json",
+      responseEncoding: "json-object",
       returnMode: "callback",
       handlePolicy: "client-handle",
       callback: "FlareResultCallback");
 
-  /// getOneConversation maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_one`.
-  static const conversationGetOne = NativeCallDescriptor(
+  /// getOrCreateConversation maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_or_create`.
+  static const conversationGetOrCreate = NativeCallDescriptor(
       module: "conversations",
-      method: "getOneConversation",
-      operation: "conversation.get_one",
+      method: "getOrCreateConversation",
+      operation: "conversation.get_or_create",
       transport: "contract-invoke-json",
       cApi: "flare_sdk_invoke_json",
       requestEncoding: "json",
@@ -539,11 +539,11 @@ abstract final class NativeCallMap {
       handlePolicy: "client-handle",
       callback: "FlareResultCallback");
 
-  /// getGroupConversationByUserIds maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_group_by_user_ids`.
-  static const conversationGetGroupByUserIds = NativeCallDescriptor(
+  /// getOrCreateGroupConversationByUserIds maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_or_create_group_by_user_ids`.
+  static const conversationGetOrCreateGroupByUserIds = NativeCallDescriptor(
       module: "conversations",
-      method: "getGroupConversationByUserIds",
-      operation: "conversation.get_group_by_user_ids",
+      method: "getOrCreateGroupConversationByUserIds",
+      operation: "conversation.get_or_create_group_by_user_ids",
       transport: "contract-invoke-json",
       cApi: "flare_sdk_invoke_json",
       requestEncoding: "json",
@@ -812,20 +812,6 @@ abstract final class NativeCallMap {
       handlePolicy: "client-handle",
       callback: "FlareResultCallback");
 
-  /// buildAnnouncement maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_announcement`. Operation: `message_builder.create_announcement`.
-  static const messageBuilderCreateAnnouncement = NativeCallDescriptor(
-      module: "message_builder",
-      method: "buildAnnouncement",
-      operation: "message_builder.create_announcement",
-      transport: "dispatch-json",
-      cApi: "flare_message_build_json",
-      requestEncoding: "json",
-      responseEncoding: "json-object",
-      returnMode: "callback",
-      handlePolicy: "client-handle",
-      dispatchOp: "create_announcement",
-      callback: "FlareResultCallback");
-
   /// buildAudio maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_audio`. Operation: `message_builder.create_audio`.
   static const messageBuilderCreateAudio = NativeCallDescriptor(
       module: "message_builder",
@@ -966,20 +952,6 @@ abstract final class NativeCallMap {
       dispatchOp: "create_location",
       callback: "FlareResultCallback");
 
-  /// buildMiniProgram maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_mini_program`. Operation: `message_builder.create_mini_program`.
-  static const messageBuilderCreateMiniProgram = NativeCallDescriptor(
-      module: "message_builder",
-      method: "buildMiniProgram",
-      operation: "message_builder.create_mini_program",
-      transport: "dispatch-json",
-      cApi: "flare_message_build_json",
-      requestEncoding: "json",
-      responseEncoding: "json-object",
-      returnMode: "callback",
-      handlePolicy: "client-handle",
-      dispatchOp: "create_mini_program",
-      callback: "FlareResultCallback");
-
   /// buildNotification maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_notification`. Operation: `message_builder.create_notification`.
   static const messageBuilderCreateNotification = NativeCallDescriptor(
       module: "message_builder",
@@ -1036,20 +1008,6 @@ abstract final class NativeCallMap {
       dispatchOp: "create_rich_doc",
       callback: "FlareResultCallback");
 
-  /// buildSchedule maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_schedule`. Operation: `message_builder.create_schedule`.
-  static const messageBuilderCreateSchedule = NativeCallDescriptor(
-      module: "message_builder",
-      method: "buildSchedule",
-      operation: "message_builder.create_schedule",
-      transport: "dispatch-json",
-      cApi: "flare_message_build_json",
-      requestEncoding: "json",
-      responseEncoding: "json-object",
-      returnMode: "callback",
-      handlePolicy: "client-handle",
-      dispatchOp: "create_schedule",
-      callback: "FlareResultCallback");
-
   /// buildSticker maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_sticker`. Operation: `message_builder.create_sticker`.
   static const messageBuilderCreateSticker = NativeCallDescriptor(
       module: "message_builder",
@@ -1076,20 +1034,6 @@ abstract final class NativeCallMap {
       returnMode: "callback",
       handlePolicy: "client-handle",
       dispatchOp: "create_system",
-      callback: "FlareResultCallback");
-
-  /// buildTask maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_task`. Operation: `message_builder.create_task`.
-  static const messageBuilderCreateTask = NativeCallDescriptor(
-      module: "message_builder",
-      method: "buildTask",
-      operation: "message_builder.create_task",
-      transport: "dispatch-json",
-      cApi: "flare_message_build_json",
-      requestEncoding: "json",
-      responseEncoding: "json-object",
-      returnMode: "callback",
-      handlePolicy: "client-handle",
-      dispatchOp: "create_task",
       callback: "FlareResultCallback");
 
   /// buildText maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_text`. Operation: `message_builder.create_text`.
@@ -1132,20 +1076,6 @@ abstract final class NativeCallMap {
       returnMode: "callback",
       handlePolicy: "client-handle",
       dispatchOp: "create_video",
-      callback: "FlareResultCallback");
-
-  /// buildVote maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_vote`. Operation: `message_builder.create_vote`.
-  static const messageBuilderCreateVote = NativeCallDescriptor(
-      module: "message_builder",
-      method: "buildVote",
-      operation: "message_builder.create_vote",
-      transport: "dispatch-json",
-      cApi: "flare_message_build_json",
-      requestEncoding: "json",
-      responseEncoding: "json-object",
-      returnMode: "callback",
-      handlePolicy: "client-handle",
-      dispatchOp: "create_vote",
       callback: "FlareResultCallback");
 
   /// buildWithContent maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_with_content`. Operation: `message_builder.create_with_content`.
@@ -1501,7 +1431,7 @@ abstract final class NativeCallMap {
       transport: "message-dispatch-json",
       cApi: "flare_message_dispatch_json",
       requestEncoding: "json",
-      responseEncoding: "json",
+      responseEncoding: "json-object",
       returnMode: "callback",
       handlePolicy: "client-handle",
       dispatchOp: "await_confirmation",
@@ -1515,24 +1445,10 @@ abstract final class NativeCallMap {
       transport: "message-dispatch-json",
       cApi: "flare_message_dispatch_json",
       requestEncoding: "json",
-      responseEncoding: "json",
-      returnMode: "callback",
-      handlePolicy: "client-handle",
-      dispatchOp: "get_raw",
-      callback: "FlareResultCallback");
-
-  /// searchMessages maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `search`. Operation: `message.search`.
-  static const messageSearch = NativeCallDescriptor(
-      module: "messages",
-      method: "searchMessages",
-      operation: "message.search",
-      transport: "message-dispatch-json",
-      cApi: "flare_message_dispatch_json",
-      requestEncoding: "json",
       responseEncoding: "json-object",
       returnMode: "callback",
       handlePolicy: "client-handle",
-      dispatchOp: "search",
+      dispatchOp: "get_raw",
       callback: "FlareResultCallback");
 
   /// searchMessagesByQuery maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `search_by_query`. Operation: `message.search_by_query`.
@@ -1547,20 +1463,6 @@ abstract final class NativeCallMap {
       returnMode: "callback",
       handlePolicy: "client-handle",
       dispatchOp: "search_by_query",
-      callback: "FlareResultCallback");
-
-  /// searchMessagesInConversation maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `search_in_conversation`. Operation: `message.search_in_conversation`.
-  static const messageSearchInConversation = NativeCallDescriptor(
-      module: "messages",
-      method: "searchMessagesInConversation",
-      operation: "message.search_in_conversation",
-      transport: "message-dispatch-json",
-      cApi: "flare_message_dispatch_json",
-      requestEncoding: "json",
-      responseEncoding: "json-object",
-      returnMode: "callback",
-      handlePolicy: "client-handle",
-      dispatchOp: "search_in_conversation",
       callback: "FlareResultCallback");
 
   /// readReceiptMembers maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `read_receipt_members`. Operation: `message.read_receipt_members`.

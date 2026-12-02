@@ -12,8 +12,6 @@ abstract interface class MessageBuilderApi {
   Future<RichDocV2Normalized> normalizeRichDocFromHtml(NormalizeRichDocFromHtmlRequest request);
   /// normalizeRichDocFromDocJson maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `rich_doc_v2.normalize_from_doc_json`.
   Future<RichDocV2Normalized> normalizeRichDocFromDocJson(NormalizeRichDocFromDocJsonRequest request);
-  /// buildAnnouncement maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_announcement`. Operation: `message_builder.create_announcement`.
-  Future<Message> buildAnnouncement(BuildAnnouncementMessageRequest request);
   /// buildAudio maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_audio`. Operation: `message_builder.create_audio`.
   Future<Message> buildAudio(BuildAudioMessageRequest request);
   /// buildCard maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_card`. Operation: `message_builder.create_card`.
@@ -34,8 +32,6 @@ abstract interface class MessageBuilderApi {
   Future<Message> buildLinkCard(BuildLinkCardMessageRequest request);
   /// buildLocation maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_location`. Operation: `message_builder.create_location`.
   Future<Message> buildLocation(BuildLocationMessageRequest request);
-  /// buildMiniProgram maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_mini_program`. Operation: `message_builder.create_mini_program`.
-  Future<Message> buildMiniProgram(BuildMiniProgramMessageRequest request);
   /// buildNotification maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_notification`. Operation: `message_builder.create_notification`.
   Future<Message> buildNotification(BuildNotificationMessageRequest request);
   /// buildPlaceholder maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_placeholder`. Operation: `message_builder.create_placeholder`.
@@ -44,22 +40,16 @@ abstract interface class MessageBuilderApi {
   Future<Message> buildQuote(BuildQuoteMessageRequest request);
   /// buildRichDoc maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_rich_doc`. Operation: `message_builder.create_rich_doc`.
   Future<Message> buildRichDoc(BuildRichDocMessageRequest request);
-  /// buildSchedule maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_schedule`. Operation: `message_builder.create_schedule`.
-  Future<Message> buildSchedule(BuildScheduleMessageRequest request);
   /// buildSticker maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_sticker`. Operation: `message_builder.create_sticker`.
   Future<Message> buildSticker(BuildStickerMessageRequest request);
   /// buildSystem maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_system`. Operation: `message_builder.create_system`.
   Future<Message> buildSystem(BuildSystemMessageRequest request);
-  /// buildTask maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_task`. Operation: `message_builder.create_task`.
-  Future<Message> buildTask(BuildTaskMessageRequest request);
   /// buildText maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_text`. Operation: `message_builder.create_text`.
   Future<Message> buildText(BuildTextMessageRequest request);
   /// buildThreadReply maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_thread_reply`. Operation: `message_builder.create_thread_reply`.
   Future<Message> buildThreadReply(BuildThreadReplyMessageRequest request);
   /// buildVideo maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_video`. Operation: `message_builder.create_video`.
   Future<Message> buildVideo(BuildVideoMessageRequest request);
-  /// buildVote maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_vote`. Operation: `message_builder.create_vote`.
-  Future<Message> buildVote(BuildVoteMessageRequest request);
   /// buildWithContent maps to `flare_message_build_json` via `dispatch-json`, dispatch op `create_with_content`. Operation: `message_builder.create_with_content`.
   Future<Message> buildWithContent(BuildWithContentMessageRequest request);
 }

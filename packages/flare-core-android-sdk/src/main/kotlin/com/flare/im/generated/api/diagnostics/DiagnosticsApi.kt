@@ -28,11 +28,11 @@ import com.flare.im.model.response.*
 /** SDK version and FFI contract diagnostics. */
 interface DiagnosticsApi {
     /** getSdkVersion maps to `flare_sdk_version` via `ffi-symbol`. Operation: `diagnostics.sdk_version`. */
-    suspend fun getSdkVersion(): Map<String, Any?>
+    suspend fun getSdkVersion(): SdkVersion
     /** getFfiContractVersion maps to `flare_sdk_ffi_contract_version` via `ffi-symbol`. Operation: `diagnostics.ffi_contract_version`. */
-    suspend fun getFfiContractVersion(): Map<String, Any?>
+    suspend fun getFfiContractVersion(): FfiContractVersion
     /** getDataRoot maps to `flare_sdk_data_root` via `ffi-symbol`. Operation: `diagnostics.data_root`. */
-    suspend fun getDataRoot(): Map<String, Any?>
+    suspend fun getDataRoot(): DataRootResponse
     /** getRuntimeHealth maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `diagnostics.runtime_health`. */
     suspend fun getRuntimeHealth(): RuntimeHealthResponse
 }

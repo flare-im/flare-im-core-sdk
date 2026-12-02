@@ -1,4 +1,6 @@
 import { pluginFormErrors, pluginViewExtras, type PluginActionOutcome, type PluginCardPresentation, type PluginDetailPage, type PluginDetailPresentation, type PluginPagePage, type PluginPagePresentation, type PluginPresentation, type UiFileReference } from "./view";
+import type { CapabilitiesApi } from "../generated/api/modules/capabilities";
+import { FlareSdkException } from "../generated/bridge/flareSdkException";
 export * from "./view";
 export * from "./bundle";
 /** Runtime adaptation only. Rust owns schema evaluation, lease/permission
@@ -37,6 +39,29 @@ export interface PluginUiPort {
    * bridge are unavailable and payment confirmations are refused. */
   capabilityInvoke?(request: PluginCapabilityInvokeRequest): Promise<unknown>;
   dispatch(request: { capabilityId: string; payload: unknown; conversationId?: string; tenantId?: string; userId?: string }): Promise<unknown>;
+}
+
+/** Adapt the Core capability API for a platform's plugin UI host. */
+export function createPluginUiPort(capabilities: CapabilitiesApi): PluginUiPort {
+  return {
+    catalog: () => capabilities.pluginUiCatalog({}),
+    resolveMessage: (payload) => capabilities.resolvePluginMessage({ payload: payload as Record<string, unknown> }),
+    action: (payload) => capabilities.pluginUiAction({ payload: payload as Record<string, unknown> }),
+    presentMessage: (payload) => capabilities.presentPluginMessage({ payload }),
+    invokeAction: (payload) => capabilities.invokePluginAction({ payload }),
+    pluginDetail: (payload) => capabilities.pluginDetail({ payload }),
+    pluginPage: (payload) => capabilities.pluginPage({ payload }),
+    invokePageAction: ({ pluginId, page, ...payload }) => capabilities.invokePluginAction({ payload: { ...payload, page: { pluginId, page } } }),
+    uploadFile: async (request) => {
+      const value = await capabilities.pluginFileUpload({ payload: { ...request } });
+      if (typeof value.fileId !== "string" || value.fileId.length === 0) {
+        throw new FlareSdkException("invalidParameter", "Plugin file response is missing fileId", "capability.plugin_file_upload");
+      }
+      return { fileId: value.fileId };
+    },
+    capabilityInvoke: (request) => capabilities.pluginCapabilityInvoke({ payload: { ...request } }),
+    dispatch: (request) => capabilities.dispatchCapability(request),
+  };
 }
 /**
  * An action run on a plugin page, as the port takes it: no message is named, so Core writes no card state. A document

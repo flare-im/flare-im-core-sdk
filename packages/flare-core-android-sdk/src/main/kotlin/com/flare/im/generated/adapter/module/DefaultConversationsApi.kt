@@ -46,20 +46,20 @@ class DefaultConversationsApi(
         return listConversationsResponseFromJson(invokeMap(bridge, NativeCallMap.CONVERSATION_LIST_INCLUDING_ARCHIVED))
     }
 
-    override suspend fun getConversation(request: Map<String, Any?>): Conversation {
-        return invokeConversation(bridge, NativeCallMap.CONVERSATION_GET, request)
+    override suspend fun getConversation(request: Map<String, Any?>): ConversationLookupResponse {
+        return conversationLookupResponseFromJson(invokeMap(bridge, NativeCallMap.CONVERSATION_GET, request))
     }
 
-    override suspend fun getConversationMember(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.CONVERSATION_MEMBER, request)
+    override suspend fun getConversationMember(request: ConversationMemberRequest): ConversationMemberResponse {
+        return conversationMemberResponseFromJson(invokeMap(bridge, NativeCallMap.CONVERSATION_MEMBER, conversationMemberRequestToMap(request)))
     }
 
-    override suspend fun getOneConversation(request: Map<String, Any?>): Conversation {
-        return invokeConversation(bridge, NativeCallMap.CONVERSATION_GET_ONE, request)
+    override suspend fun getOrCreateConversation(request: Map<String, Any?>): Conversation {
+        return invokeConversation(bridge, NativeCallMap.CONVERSATION_GET_OR_CREATE, request)
     }
 
-    override suspend fun getGroupConversationByUserIds(request: Map<String, Any?>): Conversation {
-        return invokeConversation(bridge, NativeCallMap.CONVERSATION_GET_GROUP_BY_USER_IDS, request)
+    override suspend fun getOrCreateGroupConversationByUserIds(request: Map<String, Any?>): Conversation {
+        return invokeConversation(bridge, NativeCallMap.CONVERSATION_GET_OR_CREATE_GROUP_BY_USER_IDS, request)
     }
 
     override suspend fun getMultipleConversations(request: Map<String, Any?>): ListConversationsResponse {
@@ -76,7 +76,7 @@ class DefaultConversationsApi(
 
     override suspend fun getTotalUnread(): ConversationTotalUnreadResponse {
         val raw = invokeMap(bridge, NativeCallMap.CONVERSATION_TOTAL_UNREAD)
-        return ConversationTotalUnreadResponse(totalUnread = intValue(raw["totalUnread"]))
+        return ConversationTotalUnreadResponse(totalUnread = intValue(raw["totalUnread"]), freshness = timelineFreshnessFromJson(raw["freshness"]))
     }
 
     override suspend fun bootstrapHomeTimeline(request: BootstrapHomeTimelineRequest): HomeTimelineSnapshot {

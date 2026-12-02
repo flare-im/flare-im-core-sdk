@@ -113,27 +113,24 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
         try await invokeVoid(bridge, descriptor: NativeCallMap.messageUnmarkByMessageId, request: AnySendable(request))
     }
 
-    public func getMessage(_ request: [String: AnySendable]) async throws -> Message {
+    public func getMessage(_ request: [String: AnySendable]) async throws -> MessageLookupResponse {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageGet, request: unwrapRequest(AnySendable(request)))
-        return try messageFromJson(raw["message"] ?? raw)
+        return try messageLookupResponseFromJson(raw)
     }
 
-    public func getMessageByKey(_ request: MessageKey) async throws -> MessageByKeyResponse {
+    public func getMessageByKey(_ request: MessageKey) async throws -> MessageLookupResponse {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageGetByKey, request: messageKeyToMap(request))
-        return try messageByKeyResponseFromJson(raw)
+        return try messageLookupResponseFromJson(raw)
     }
 
-    public func awaitMessageConfirmation(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.messageAwaitConfirmation, request: unwrapRequest(AnySendable(request)))
+    public func awaitMessageConfirmation(_ request: ConfirmationRequest) async throws -> SendConfirmation {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageAwaitConfirmation, request: confirmationRequestToMap(request))
+        return try sendConfirmationFromJson(raw)
     }
 
-    public func getRawMessage(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.messageGetRaw, request: unwrapRequest(AnySendable(request)))
-    }
-
-    public func searchMessages(_ request: MessageSearchQuery) async throws -> ListMessagesResponse {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageSearch, request: messageSearchQueryToMap(request))
-        return try listMessagesResponseFromJson(raw)
+    public func getRawMessage(_ request: [String: AnySendable]) async throws -> MessageLookupResponse {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageGetRaw, request: unwrapRequest(AnySendable(request)))
+        return try messageLookupResponseFromJson(raw)
     }
 
     public func searchMessagesByQuery(_ request: MessageSearchQuery) async throws -> ListMessagesResponse {
@@ -141,13 +138,9 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
         return try listMessagesResponseFromJson(raw)
     }
 
-    public func searchMessagesInConversation(_ request: MessageSearchQuery) async throws -> ListMessagesResponse {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageSearchInConversation, request: messageSearchQueryToMap(request))
-        return try listMessagesResponseFromJson(raw)
-    }
-
-    public func readReceiptMembers(_ request: MessageReadReceiptMembersRequest) async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.messageReadReceiptMembers, request: messageReadReceiptMembersRequestToMap(request))
+    public func readReceiptMembers(_ request: MessageReadReceiptMembersRequest) async throws -> ReadReceiptMembersPage {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageReadReceiptMembers, request: messageReadReceiptMembersRequestToMap(request))
+        return try readReceiptMembersPageFromJson(raw)
     }
 
     public func forwardMessages(_ request: ForwardMessagesRequest) async throws -> ForwardMessagesResponse {

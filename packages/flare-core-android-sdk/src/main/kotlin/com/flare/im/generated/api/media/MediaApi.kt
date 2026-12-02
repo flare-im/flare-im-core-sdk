@@ -28,27 +28,27 @@ import com.flare.im.model.response.*
 /** Media access URL and local cache operations. */
 interface MediaApi {
     /** uploadFile maps to `flare_media_upload_file` via `ffi-symbol`. Operation: `media.upload_file`. */
-    suspend fun uploadFile(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun uploadFile(request: Map<String, Any?>): MediaUploadResponse
     /** uploadImage maps to `flare_media_upload_image` via `ffi-symbol`. Operation: `media.upload_image`. */
-    suspend fun uploadImage(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun uploadImage(request: Map<String, Any?>): MediaUploadResponse
     /** uploadVideo maps to `flare_media_upload_video` via `ffi-symbol`. Operation: `media.upload_video`. */
-    suspend fun uploadVideo(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun uploadVideo(request: Map<String, Any?>): MediaUploadResponse
     /** uploadBytes maps to `flare_media_upload_bytes` via `ffi-symbol`. Operation: `media.upload_bytes`. */
-    suspend fun uploadBytes(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun uploadBytes(request: Map<String, Any?>): MediaUploadResponse
     /** deleteFile maps to `flare_media_delete_file` via `ffi-symbol`. Operation: `media.delete_file`. */
-    suspend fun deleteFile(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun deleteFile(request: Map<String, Any?>): DeleteMediaFileResponse
     /** getMediaUrl maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `get_url`. Operation: `media.get_url`. */
-    suspend fun getMediaUrl(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun getMediaUrl(request: Map<String, Any?>): MediaAccessUrl
     /** resolveAttachment maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `resolve_attachment`. Operation: `media.resolve_attachment`. */
-    suspend fun resolveAttachment(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun resolveAttachment(request: Map<String, Any?>): MediaAccessUrl
     /** getTempDownloadUrl maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `temp_download_url`. Operation: `media.temp_download_url`. */
-    suspend fun getTempDownloadUrl(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun getTempDownloadUrl(request: Map<String, Any?>): MediaAccessUrl
     /** resolveMediaAccess maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `resolve_access`. Operation: `media.resolve_access`. */
-    suspend fun resolveMediaAccess(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun resolveMediaAccess(request: Map<String, Any?>): MediaResolvedAccess
     /** cacheRemoteMedia maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `cache_remote`. Operation: `media.cache_remote`. */
-    suspend fun cacheRemoteMedia(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun cacheRemoteMedia(request: Map<String, Any?>): MediaCacheEntry
     /** getMediaCacheStats maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `cache_stats`. Operation: `media.cache_stats`. */
-    suspend fun getMediaCacheStats(): Map<String, Any?>
+    suspend fun getMediaCacheStats(): MediaCacheStats
     /** setMediaCacheMaxBytes maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `set_cache_max_bytes`. Operation: `media.set_cache_max_bytes`. */
     suspend fun setMediaCacheMaxBytes(request: Map<String, Any?>): Unit
     /** setMediaCacheRoot maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `set_cache_root`. Operation: `media.set_cache_root`. */
@@ -56,19 +56,19 @@ interface MediaApi {
     /** clearMediaCache maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `clear_cache`. Operation: `media.clear_cache`. */
     suspend fun clearMediaCache(): Unit
     /** getUserDownloadSubfolder maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `user_download_get_subfolder`. Operation: `media.user_download_get_subfolder`. */
-    suspend fun getUserDownloadSubfolder(): Map<String, Any?>
+    suspend fun getUserDownloadSubfolder(): UserDownloadSubfolderResponse
     /** setUserDownloadSubfolder maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `user_download_set_subfolder`. Operation: `media.user_download_set_subfolder`. */
     suspend fun setUserDownloadSubfolder(request: Map<String, Any?>): Unit
     /** getUserDownloadSavedPath maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `user_download_get_saved_path`. Operation: `media.user_download_get_saved_path`. */
-    suspend fun getUserDownloadSavedPath(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun getUserDownloadSavedPath(request: Map<String, Any?>): UserDownloadSavedPathResponse
     /** deleteUserDownloadRecord maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `user_download_delete_record`. Operation: `media.user_download_delete_record`. */
     suspend fun deleteUserDownloadRecord(request: Map<String, Any?>): Unit
     /** getUserDownloadDirectory maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `user_download_get_directory`. Operation: `media.user_download_get_directory`. */
-    suspend fun getUserDownloadDirectory(): Map<String, Any?>
+    suspend fun getUserDownloadDirectory(): UserDownloadDirectory
     /** setUserDownloadDirectory maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `user_download_set_directory`. Operation: `media.user_download_set_directory`. */
-    suspend fun setUserDownloadDirectory(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun setUserDownloadDirectory(request: Map<String, Any?>): UserDownloadDirectory
     /** downloadToUserDirectory maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `download_to_user_directory`. Operation: `media.download_to_user_directory`. */
-    suspend fun downloadToUserDirectory(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun downloadToUserDirectory(request: Map<String, Any?>): UserFileDownloadResult
     /** savePlan maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_plan`. Operation: `media.save_plan`. */
     suspend fun savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse
     /** saveMessageMedia maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_message_media`. Operation: `media.save_message_media`. */
@@ -84,5 +84,5 @@ interface MediaApi {
     /** cancelUserFileDownload maps to `flare_media_cancel_user_file_download` via `ffi-symbol`. Operation: `media.cancel_user_file_download`. */
     suspend fun cancelUserFileDownload(request: Map<String, Any?>): Boolean
     /** downloadFileToDownloads maps to `flare_media_download_file_to_downloads` via `ffi-symbol`. Operation: `media.download_file_to_downloads`. */
-    suspend fun downloadFileToDownloads(request: Map<String, Any?>): Map<String, Any?>
+    suspend fun downloadFileToDownloads(request: Map<String, Any?>): UserDownloadSavedPathResponse
 }

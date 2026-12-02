@@ -107,11 +107,22 @@ function completeMessage(overrides: Record<string, unknown> = {}): Record<string
 describe("wireCodec conversation enum contract", () => {
   it("decodes Rust string conversationType values", () => {
     const conversation = conversationFromJson(
-      readGolden("conversation_get_one.json"),
+      readGolden("conversation_get_or_create.json"),
     );
 
     expect(conversation.conversationId).toBe("single-u2");
     expect(conversation.conversationType).toBe(ConversationType.Single);
+  });
+
+  it("preserves the projected unread state without deriving it from summary fields", () => {
+    const row = readGolden("conversation_get_or_create.json");
+    const unreadState = {
+      unreadCount: 2, mentionCount: 1, mentionMe: true,
+      lastReadSeq: 8, maxSeq: 10, hasUnread: true, needsAttention: true,
+    };
+    expect(conversationFromJson({ ...row, unreadState }).unreadState).toEqual(unreadState);
+    expect(() => conversationFromJson({ ...row, unreadState: undefined }))
+      .toThrow("ConversationUnreadState.unreadCount is required");
   });
 
   it("decodes Rust string timeline sync state values", () => {
@@ -123,6 +134,12 @@ describe("wireCodec conversation enum contract", () => {
     expect(snapshot.conversations[0]?.conversationType).toBe(
       ConversationType.Group,
     );
+    expect(snapshot.freshness).toEqual({ firstSyncComplete: false });
+    const freshness = { firstSyncComplete: true, lastSyncedAt: 1700000000000, localVersion: 9 };
+    expect(homeTimelineSnapshotFromJson({
+      ...readGolden("home_timeline_snapshot.json"),
+      freshness,
+    }).freshness).toEqual(freshness);
   });
 
   it("encodes conversationTypes as Rust serde enum strings", () => {
@@ -142,7 +159,7 @@ describe("wireCodec conversation enum contract", () => {
   it("does not decode legacy numeric enum values", () => {
     expect(() =>
       conversationFromJson({
-        ...readGolden("conversation_get_one.json"),
+        ...readGolden("conversation_get_or_create.json"),
         conversationType: 1,
       }),
     ).toThrow("invalid conversation type: <empty>");
@@ -184,8 +201,8 @@ describe("wireCodec conversation enum contract", () => {
 
 describe("wireCodec message timeline contract", () => {
   it("routes conversation search through the full MessageSearchQuery operation", () => {
-    expect(NativeCallMap.messageSearchInConversation.operation).toBe("message.search_in_conversation");
-    expect(NativeCallMap.messageSearchInConversation.dispatchOp).toBe("search_in_conversation");
+    expect(NativeCallMap.messageSearchByQuery.operation).toBe("message.search_by_query");
+    expect(NativeCallMap.messageSearchByQuery.dispatchOp).toBe("search_by_query");
   });
 
   it("encodes search kind filters as core serde enum strings", () => {
@@ -267,6 +284,25 @@ describe("wireCodec message timeline contract", () => {
         persistent: true,
       },
     });
+  });
+
+  it("round trips the complete application-card envelope for resending", () => {
+    const content = {
+      contentType: "app_card",
+      appId: "example",
+      cardType: "example.card",
+      title: "Title",
+      subtitle: "Subtitle",
+      summary: "Summary",
+      thumbnailUrl: "https://example.test/thumbnail",
+      payloadSchema: "example.card/1",
+      payload: [0, 255, 7],
+      actions: [{ id: "open", label: "Open", actionType: "open_url", target: "https://example.test", attributes: {} }],
+      attributes: { version: "1" },
+    };
+    const message = messageFromJson(completeMessage({ messageType: 14, content }));
+    expect(message.content?.contentType).toBe("app_card");
+    expect(sendMessageRequestToMap({ message }).message).toMatchObject({ content });
   });
 
   it("does not decode legacy numeric contentType values", () => {

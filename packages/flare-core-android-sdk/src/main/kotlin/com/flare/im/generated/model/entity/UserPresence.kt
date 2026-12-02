@@ -15,4 +15,6 @@ data class UserPresence(
     val devices: List<DevicePresence> = emptyList(),
     /** wire: `display`. Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen. */
     val display: PresenceDisplay? = null,
+    /** wire: `freshness`. Freshness of the locally observed or fetched presence. */
+    val freshness: PresenceFreshness,
 )

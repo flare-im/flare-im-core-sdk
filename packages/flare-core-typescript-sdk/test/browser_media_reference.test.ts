@@ -4,7 +4,7 @@ import { browserMediaFor } from "../src/media";
 describe("browser message media authorization", () => {
   it("resolves a recipient's message reference for previews and attachment URLs", async () => {
     const invoke = vi.fn(async (op: string, request: Record<string, unknown>) => {
-      if (op === "message.get") return { conversationId: "chat-1", conversationSeq: 17 };
+      if (op === "message.get") return { message: { conversationId: "chat-1", conversationSeq: 17 }, freshness: { firstSyncComplete: true } };
       if (request.conversationId !== "chat-1" || request.messageSeq !== 17) throw new Error("FORBIDDEN");
       return op === "media.resolve_access"
         ? { source: "remote", remote: { url: "https://im.example/image" } }
@@ -22,7 +22,7 @@ describe("browser message media authorization", () => {
 
   it("preserves explicit references and lets uncommitted own media use owner authorization", async () => {
     const invoke = vi.fn(async (op: string) => op === "message.get"
-      ? { conversationId: "chat-1", conversationSeq: 0 }
+      ? { message: { conversationId: "chat-1", conversationSeq: 0 }, freshness: { firstSyncComplete: false } }
       : { url: "https://im.example/own" });
     const media = browserMediaFor(invoke);
     await media.getTempDownloadUrl({ fileId: "own", messageId: "local-1" });

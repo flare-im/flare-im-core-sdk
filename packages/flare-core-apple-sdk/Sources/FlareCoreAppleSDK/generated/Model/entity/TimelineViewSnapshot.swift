@@ -15,13 +15,16 @@ public struct TimelineViewSnapshot: Sendable {
     public let attachedToLatest: Bool
     /// wire: `anchorKey`. Row key of the target when the view was opened around a message.
     public let anchorKey: String?
+    /// wire: `freshness`. Last completed synchronization checkpoint for the open timeline.
+    public let freshness: TimelineFreshness?
 
-    public init(conversation: Conversation? = nil, messages: [Message] = [], hasOlder: Bool = false, hasNewer: Bool = false, attachedToLatest: Bool = false, anchorKey: String? = nil) {
+    public init(conversation: Conversation? = nil, messages: [Message] = [], hasOlder: Bool = false, hasNewer: Bool = false, attachedToLatest: Bool = false, anchorKey: String? = nil, freshness: TimelineFreshness? = nil) {
         self.conversation = conversation
         self.messages = messages
         self.hasOlder = hasOlder
         self.hasNewer = hasNewer
         self.attachedToLatest = attachedToLatest
         self.anchorKey = anchorKey
+        self.freshness = freshness
     }
 }

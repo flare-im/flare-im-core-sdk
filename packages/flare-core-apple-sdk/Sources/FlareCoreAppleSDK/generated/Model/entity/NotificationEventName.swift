@@ -7,4 +7,5 @@ public enum NotificationEventName: String, Codable, Sendable {
     case present = "present"
     case clear = "clear"
     case badge = "badge"
+    case settingsUpdated = "settings_updated"
 }

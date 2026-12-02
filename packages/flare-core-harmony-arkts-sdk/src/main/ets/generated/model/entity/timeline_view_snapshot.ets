@@ -1,6 +1,7 @@
 // GENERATED. Do not edit by hand.
 import { Conversation } from './conversation';
 import { Message } from './message';
+import { TimelineFreshness } from './timeline_freshness';
 
 /** The window of a timeline view: rows in timeline order and where it stands. */
 export interface TimelineViewSnapshot {
@@ -16,4 +17,6 @@ export interface TimelineViewSnapshot {
   attachedToLatest: boolean;
   /** wire: `anchorKey`. Row key of the target when the view was opened around a message. */
   anchorKey?: string;
+  /** wire: `freshness`. Last completed synchronization checkpoint for the open timeline. */
+  freshness?: TimelineFreshness;
 }

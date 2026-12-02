@@ -8,7 +8,9 @@ final class PluginNativeFfiTests: XCTestCase {
     func testActualNativePreparationAndPluginDispatch() async throws {
         let environment = ProcessInfo.processInfo.environment
         guard let library = environment["FLARE_PLUGIN_TEST_FFI_LIBRARY"],
-              let gateway = environment["FLARE_PLUGIN_TEST_HTTP_URL"] else {
+              let gateway = environment["FLARE_PLUGIN_TEST_HTTP_URL"],
+              let socket = environment["FLARE_PLUGIN_TEST_WS_URL"],
+              let token = environment["FLARE_PLUGIN_TEST_TOKEN"] else {
             throw XCTSkip("requires an explicitly built native library and owned HTTP fixture")
         }
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("flare-plugin-swift-\(UUID().uuidString)")
@@ -21,7 +23,7 @@ final class PluginNativeFfiTests: XCTestCase {
             _ = try await bridge.invoke(NativeCallMap.sdkInit, request: AnySendable([
                 "environment": "development", "sdkConfig": [
                     "dataUrl": directory.absoluteString, "tenantId": "201",
-                    "endpoints": ["baseUrl": gateway, "websocketUrl": "ws://127.0.0.1:1"],
+                    "endpoints": ["baseUrl": gateway, "websocketUrl": socket],
                 ],
             ] as [String: Any]))
             do {
@@ -31,6 +33,7 @@ final class PluginNativeFfiTests: XCTestCase {
                 XCTAssertNotEqual(error.code, "unsupported_operation", "connect must reach the actual C ABI guard")
             }
             _ = try await bridge.invoke(NativeCallMap.sdkPrepare, request: AnySendable(["userId": "u1"]))
+            _ = try await bridge.invoke(NativeCallMap.sdkConnect, request: AnySendable(["userId": "u1", "token": token]))
             let message: [String: Any] = ["pluginId": "example.poll", "contributionId": "example.poll.card", "schemaVersion": 1,
                 "summary": "Poll history", "payload": ["pollId": "poll-1", "question": "Question", "tenantId": "forged"]]
             for platform in ["web", "tauri", "android", "ios", "flutter", "harmonyos"] {

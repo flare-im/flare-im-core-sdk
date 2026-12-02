@@ -6,6 +6,23 @@ import 'package:test/test.dart';
 
 void main() {
   group('DefaultFlareImClient direct FFI request shape', () {
+    test('keeps the native sequence exact when awaiting confirmation', () async {
+      final bridge = _RecordingBridge();
+      final client = FlareCoreSdk.createClientWithBridge(bridge);
+      final response = await client.messages.awaitMessageConfirmation(
+        const ConfirmationRequest(
+          conversationId: 'c1',
+          senderId: 'me',
+          clientMsgId: 'cm1',
+          timeoutMs: 1000,
+        ),
+      );
+
+      expect(response.state, SendConfirmationState.persisted);
+      expect(response.serverId, 'msg-1');
+      expect(response.conversationSeq, 9007199254740993);
+    });
+
     test('plugin UI catalog dispatches through the Rust capability API',
         () async {
       final bridge = _RecordingBridge();
@@ -126,6 +143,8 @@ void main() {
       expect(message.mentionUsers, ['u2']);
       expect(message.attributes, {'scope': 'test'});
       expect(message.localState?.isLocal, isTrue);
+      expect(message.localState?.uploading, isTrue);
+      expect(message.localState?.uploadProgress, 37);
     });
 
     test('messageBuilder.buildText sends default mention fields', () async {
@@ -259,17 +278,17 @@ void main() {
       });
     });
 
-    test('getOneConversation decodes string conversationType from Rust JSON',
+    test('getOrCreateConversation decodes string conversationType from Rust JSON',
         () async {
       final bridge = _RecordingBridge();
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
-      final conversation = await client.conversations.getOneConversation({
+      final conversation = await client.conversations.getOrCreateConversation({
         'sourceId': 'u2',
         'conversationType': 'single',
       });
 
-      expect(bridge.lastOperation, 'conversation.get_one');
+      expect(bridge.lastOperation, 'conversation.get_or_create');
       expect(bridge.lastRequest, {
         'sourceId': 'u2',
         'conversationType': 'single',
@@ -279,11 +298,11 @@ void main() {
       expect(conversation.displayName, 'User Two');
     });
 
-    test('getOneConversation accepts empty local display asset fields',
+    test('getOrCreateConversation accepts empty local display asset fields',
         () async {
       final bridge = _RecordingBridge(
-        getOneResponse: {
-          ..._goldenMap('conversation_get_one.json'),
+        getOrCreateResponse: {
+          ..._goldenMap('conversation_get_or_create.json'),
           'avatarUrl': '',
           'lastSenderNickname': '',
           'lastSenderAvatarUrl': '',
@@ -291,7 +310,7 @@ void main() {
       );
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
-      final conversation = await client.conversations.getOneConversation({
+      final conversation = await client.conversations.getOrCreateConversation({
         'sourceId': 'u2',
         'conversationType': 'single',
       });
@@ -302,16 +321,16 @@ void main() {
       expect(conversation.lastSenderAvatarUrl, '');
     });
 
-    test('getOneConversation accepts empty local businessType', () async {
+    test('getOrCreateConversation accepts empty local businessType', () async {
       final bridge = _RecordingBridge(
-        getOneResponse: {
-          ..._goldenMap('conversation_get_one.json'),
+        getOrCreateResponse: {
+          ..._goldenMap('conversation_get_or_create.json'),
           'businessType': '',
         },
       );
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
-      final conversation = await client.conversations.getOneConversation({
+      final conversation = await client.conversations.getOrCreateConversation({
         'sourceId': 'u2',
         'conversationType': 'single',
       });
@@ -320,16 +339,16 @@ void main() {
       expect(conversation.businessType, '');
     });
 
-    test('getOneConversation accepts empty local displayName', () async {
+    test('getOrCreateConversation accepts empty local displayName', () async {
       final bridge = _RecordingBridge(
-        getOneResponse: {
-          ..._goldenMap('conversation_get_one.json'),
+        getOrCreateResponse: {
+          ..._goldenMap('conversation_get_or_create.json'),
           'displayName': '',
         },
       );
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
-      final conversation = await client.conversations.getOneConversation({
+      final conversation = await client.conversations.getOrCreateConversation({
         'sourceId': 'u2',
         'conversationType': 'single',
       });
@@ -338,18 +357,18 @@ void main() {
       expect(conversation.displayName, '');
     });
 
-    test('getOneConversation does not decode legacy numeric conversationType',
+    test('getOrCreateConversation does not decode legacy numeric conversationType',
         () async {
       final bridge = _RecordingBridge(
-        getOneResponse: {
-          ..._goldenMap('conversation_get_one.json'),
+        getOrCreateResponse: {
+          ..._goldenMap('conversation_get_or_create.json'),
           'conversationType': 1,
         },
       );
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
       await expectLater(
-        client.conversations.getOneConversation({
+        client.conversations.getOrCreateConversation({
           'sourceId': 'u2',
           'conversationType': 'single',
         }),
@@ -363,10 +382,10 @@ void main() {
       );
     });
 
-    test('getOneConversation rejects SDK response without conversationId',
+    test('getOrCreateConversation rejects SDK response without conversationId',
         () async {
       final bridge = _RecordingBridge(
-        getOneResponse: {
+        getOrCreateResponse: {
           'conversationType': 'single',
           'channelId': 'u2',
           'displayName': 'User Two',
@@ -375,12 +394,12 @@ void main() {
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
       await expectLater(
-        () => client.conversations.getOneConversation({
+        () => client.conversations.getOrCreateConversation({
           'sourceId': 'u2',
           'conversationType': 'single',
         }),
         throwsA(
-          isA<FormatException>().having(
+          isA<ArgumentError>().having(
             (error) => error.message,
             'message',
             contains('conversationId'),
@@ -389,55 +408,23 @@ void main() {
       );
     });
 
-    test('getOneConversation unwraps conversation envelope', () async {
-      final bridge = _RecordingBridge(
-        getOneResponse: {
-          'conversation': _goldenMap('conversation_get_one.json'),
-        },
-      );
-      final client = FlareCoreSdk.createClientWithBridge(bridge);
-
-      final conversation = await client.conversations.getOneConversation({
-        'sourceId': 'u2',
-        'conversationType': 'single',
-      });
-
-      expect(conversation.conversationId, 'single-u2');
-      expect(conversation.conversationType, ConversationType.single);
-    });
-
-    test('getOneConversation unwraps value envelope', () async {
-      final bridge = _RecordingBridge(
-        getOneResponse: {
-          'value': _goldenMap('conversation_get_one.json'),
-        },
-      );
-      final client = FlareCoreSdk.createClientWithBridge(bridge);
-
-      final conversation = await client.conversations.getOneConversation({
-        'sourceId': 'u2',
-        'conversationType': 'single',
-      });
-
-      expect(conversation.conversationId, 'single-u2');
-      expect(conversation.conversationType, ConversationType.single);
-    });
-
-    test('getOneConversation unwraps conversations envelope', () async {
-      final bridge = _RecordingBridge(
-        getOneResponse: {
-          'conversations': [_goldenMap('conversation_get_one.json')],
-        },
-      );
-      final client = FlareCoreSdk.createClientWithBridge(bridge);
-
-      final conversation = await client.conversations.getOneConversation({
-        'sourceId': 'u2',
-        'conversationType': 'single',
-      });
-
-      expect(conversation.conversationId, 'single-u2');
-      expect(conversation.conversationType, ConversationType.single);
+    test('getOrCreateConversation rejects alternate envelopes', () async {
+      final row = _goldenMap('conversation_get_or_create.json');
+      for (final response in [
+        {'conversation': row},
+        {'value': row},
+        {'conversations': [row]},
+      ]) {
+        final bridge = _RecordingBridge(getOrCreateResponse: response);
+        final client = FlareCoreSdk.createClientWithBridge(bridge);
+        await expectLater(
+          client.conversations.getOrCreateConversation({
+            'sourceId': 'u2',
+            'conversationType': 'single',
+          }),
+          throwsA(isA<ArgumentError>()),
+        );
+      }
     });
 
     test('bootstrapHomeTimeline decodes string syncState from Rust JSON',
@@ -485,7 +472,7 @@ void main() {
         bootstrapResponse: {
           'conversations': [
             {'conversationType': 'single', 'displayName': 'Bad'},
-            {..._goldenMap('conversation_get_one.json'), 'unreadCount': 3},
+            {..._goldenMap('conversation_get_or_create.json'), 'unreadCount': 3},
           ],
           'totalUnread': 99,
           'syncState': 'synced',
@@ -538,7 +525,7 @@ void main() {
         listResponse: {
           'conversations': [
             {
-              ..._goldenMap('conversation_get_one.json'),
+              ..._goldenMap('conversation_get_or_create.json'),
               'businessType': '',
             },
           ],
@@ -560,7 +547,7 @@ void main() {
         listResponse: {
           'conversations': [
             {
-              ..._goldenMap('conversation_get_one.json'),
+              ..._goldenMap('conversation_get_or_create.json'),
               'displayName': '',
             },
           ],
@@ -595,7 +582,7 @@ void main() {
         listResponse: {
           'conversations': [
             {'conversationType': 'single', 'displayName': 'Bad'},
-            _goldenMap('conversation_get_one.json'),
+            _goldenMap('conversation_get_or_create.json'),
           ],
         },
       );
@@ -1212,13 +1199,13 @@ void main() {
 final class _RecordingBridge implements NativeBridge {
   _RecordingBridge({
     this.createTextResponse,
-    this.getOneResponse,
+    this.getOrCreateResponse,
     this.bootstrapResponse,
     this.listResponse,
   });
 
   final Object? createTextResponse;
-  final Object? getOneResponse;
+  final Object? getOrCreateResponse;
   final Object? bootstrapResponse;
   final Object? listResponse;
 
@@ -1261,6 +1248,8 @@ final class _RecordingBridge implements NativeBridge {
         return (createTextResponse ?? _messageResponse()) as T;
       case 'message_builder.dispatch':
         return (createTextResponse ?? _messageResponse()) as T;
+      case 'message.await_confirmation':
+        return _goldenMap('message_await_confirmation.json') as T;
       case 'message.send':
         return {
           'ackId': 'ack1',
@@ -1277,15 +1266,15 @@ final class _RecordingBridge implements NativeBridge {
         return {'messages': <Object>[]} as T;
       case 'message.typing':
         return null as T;
-      case 'conversation.get_one':
-        return (getOneResponse ?? _goldenMap('conversation_get_one.json')) as T;
+      case 'conversation.get_or_create':
+        return (getOrCreateResponse ?? _goldenMap('conversation_get_or_create.json')) as T;
       case 'conversation.bootstrap_home':
         return (bootstrapResponse ?? _goldenMap('home_timeline_snapshot.json'))
             as T;
       case 'conversation.list':
         return (listResponse ??
             {
-              'conversations': [_goldenMap('conversation_get_one.json')],
+              'conversations': [_goldenMap('conversation_get_or_create.json')],
             }) as T;
       case 'conversation.list_by_query':
         return (listResponse ?? {'conversations': <Object>[]}) as T;
@@ -1395,6 +1384,8 @@ Map<String, Object?> _messageResponse() {
       'failed': false,
       'isLocal': true,
       'sortTs': 900,
+      'uploadProgress': 37,
+      'uploading': true,
     },
     'timelineKey': 'c1:7',
     'timelineSortTs': 1000,

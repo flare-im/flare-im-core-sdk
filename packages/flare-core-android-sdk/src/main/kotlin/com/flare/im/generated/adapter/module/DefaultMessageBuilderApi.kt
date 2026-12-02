@@ -50,11 +50,6 @@ class DefaultMessageBuilderApi(
         return richDocV2NormalizedFromJson(invokeMap(bridge, NativeCallMap.RICH_DOC_V2_NORMALIZE_FROM_DOC_JSON, normalizeRichDocFromDocJsonRequestToMap(request)))
     }
 
-    override suspend fun buildAnnouncement(request: BuildAnnouncementMessageRequest): Message {
-        val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_ANNOUNCEMENT, buildAnnouncementMessageRequestToMap(request))
-        return messageFromJson(raw["message"] ?: raw)
-    }
-
     override suspend fun buildAudio(request: BuildAudioMessageRequest): Message {
         val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_AUDIO, buildAudioMessageRequestToMap(request))
         return messageFromJson(raw["message"] ?: raw)
@@ -105,11 +100,6 @@ class DefaultMessageBuilderApi(
         return messageFromJson(raw["message"] ?: raw)
     }
 
-    override suspend fun buildMiniProgram(request: BuildMiniProgramMessageRequest): Message {
-        val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_MINI_PROGRAM, buildMiniProgramMessageRequestToMap(request))
-        return messageFromJson(raw["message"] ?: raw)
-    }
-
     override suspend fun buildNotification(request: BuildNotificationMessageRequest): Message {
         val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_NOTIFICATION, buildNotificationMessageRequestToMap(request))
         return messageFromJson(raw["message"] ?: raw)
@@ -130,11 +120,6 @@ class DefaultMessageBuilderApi(
         return messageFromJson(raw["message"] ?: raw)
     }
 
-    override suspend fun buildSchedule(request: BuildScheduleMessageRequest): Message {
-        val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_SCHEDULE, buildScheduleMessageRequestToMap(request))
-        return messageFromJson(raw["message"] ?: raw)
-    }
-
     override suspend fun buildSticker(request: BuildStickerMessageRequest): Message {
         val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_STICKER, buildStickerMessageRequestToMap(request))
         return messageFromJson(raw["message"] ?: raw)
@@ -142,11 +127,6 @@ class DefaultMessageBuilderApi(
 
     override suspend fun buildSystem(request: BuildSystemMessageRequest): Message {
         val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_SYSTEM, buildSystemMessageRequestToMap(request))
-        return messageFromJson(raw["message"] ?: raw)
-    }
-
-    override suspend fun buildTask(request: BuildTaskMessageRequest): Message {
-        val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_TASK, buildTaskMessageRequestToMap(request))
         return messageFromJson(raw["message"] ?: raw)
     }
 
@@ -162,11 +142,6 @@ class DefaultMessageBuilderApi(
 
     override suspend fun buildVideo(request: BuildVideoMessageRequest): Message {
         val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_VIDEO, buildVideoMessageRequestToMap(request))
-        return messageFromJson(raw["message"] ?: raw)
-    }
-
-    override suspend fun buildVote(request: BuildVoteMessageRequest): Message {
-        val raw = invokeMap(bridge, NativeCallMap.MESSAGE_BUILDER_CREATE_VOTE, buildVoteMessageRequestToMap(request))
         return messageFromJson(raw["message"] ?: raw)
     }
 

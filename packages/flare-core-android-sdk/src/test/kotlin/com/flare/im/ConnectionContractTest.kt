@@ -11,6 +11,7 @@ import com.flare.im.bridge.UpgradeRequiredException
 import com.flare.im.contract.ConnectTokenRefresher
 import com.flare.im.contract.SdkErrorCodes
 import com.flare.im.listener.FlareImEventListener
+import com.flare.im.model.command.CompleteConnectTokenRefreshRequest
 import com.flare.im.model.entity.ConnectionPhase
 import com.flare.im.model.entity.ConnectionQuality
 import com.flare.im.model.entity.ConnectionStatus
@@ -26,6 +27,15 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class ConnectionContractTest {
+    @Test
+    fun connectTokenRefreshRequestRedactsDiagnosticsOnly() {
+        val token = "test-refresh-value"
+        val request = CompleteConnectTokenRefreshRequest(requestId = 9, token = token)
+        assertFalse(request.toString().contains(token))
+        assertTrue(request.toString().contains("<redacted>"))
+        assertEquals(token, request.token)
+    }
+
     // connection://status and access events
 
     /** The C ABI event: every field present, null without a value, plus `type` / `event`. */

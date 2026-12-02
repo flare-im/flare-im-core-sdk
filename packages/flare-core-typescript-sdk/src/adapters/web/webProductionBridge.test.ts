@@ -58,7 +58,7 @@ describe("WebProductionBridge session recovery", () => {
       const stuck = bridge.invoke({ operation: "conversation.update_draft" } as never, {}).catch(e => e.code);
       await vi.advanceTimersByTimeAsync(5_001);
       expect(await stuck).toBe("wasm.invoke_timeout");
-      const search = bridge.invoke({ operation: "message.search_in_conversation" } as never, {});
+      const search = bridge.invoke({ operation: "message.search_by_query" } as never, {});
       await vi.advanceTimersByTimeAsync(5_001);
       await expect(search).resolves.toEqual({ messages: [] });
       expect(loadRuntime).toHaveBeenCalledTimes(1);
@@ -98,11 +98,11 @@ describe("WebProductionBridge session recovery", () => {
       const pending = bridge.invoke({ operation: "sdk.connect" } as never).catch(e => e.code);
       await vi.advanceTimersByTimeAsync(22_001);
       expect(await pending).toBe("wasm.invoke_timeout");
-      await expect(bridge.invoke({ operation: "message.search" } as never)).rejects.toMatchObject({ code: "wasm.recovery_pending" });
+      await expect(bridge.invoke({ operation: "message.search_by_query" } as never)).rejects.toMatchObject({ code: "wasm.recovery_pending" });
       expect(loader).toHaveBeenCalledTimes(1);
       finish("null");
       await vi.advanceTimersByTimeAsync(1);
-      await expect(bridge.invoke({ operation: "message.search" } as never)).resolves.toEqual({ messages: [] });
+      await expect(bridge.invoke({ operation: "message.search_by_query" } as never)).resolves.toEqual({ messages: [] });
     } finally { log.mockRestore(); vi.useRealTimers(); }
   });
 });

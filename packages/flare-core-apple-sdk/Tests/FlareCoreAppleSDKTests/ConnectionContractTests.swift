@@ -2,6 +2,16 @@ import XCTest
 @testable import FlareCoreAppleSDK
 
 final class ConnectionContractTests: XCTestCase {
+    func testConnectTokenRefreshRequestRedactsDiagnosticsOnly() throws {
+        let token = "test-refresh-value"
+        let request = CompleteConnectTokenRefreshRequest(requestId: 9, token: token)
+        XCTAssertFalse(String(describing: request).contains(token))
+        XCTAssertFalse(String(reflecting: request).contains(token))
+        XCTAssertEqual(Mirror(reflecting: request).descendant("token") as? String, "<redacted>")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any])
+        XCTAssertEqual(json["token"] as? String, token)
+    }
+
     // MARK: - connection://status events
 
     /// The C ABI event: every field present, null without a value, plus `type` / `event`.

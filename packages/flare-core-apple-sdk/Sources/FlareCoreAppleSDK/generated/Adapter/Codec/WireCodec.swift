@@ -529,6 +529,8 @@ func messageLocalStateToMap(_ request: MessageLocalState) -> [String: AnySendabl
         "failed": wrapSendable(request.failed),
         "isLocal": wrapSendable(request.isLocal),
         "sortTs": wrapSendable(request.sortTs),
+        "uploadProgress": wrapSendable(request.uploadProgress),
+        "uploading": wrapSendable(request.uploading),
     ]
 }
 func messageContentToMap(_ request: MessageContent) -> [String: AnySendable] {
@@ -806,16 +808,6 @@ func buildCardMessageRequestToMap(_ request: BuildCardMessageRequest) -> [String
         "attributes": wrapSendable(request.attributes),
     ]
 }
-func buildMiniProgramMessageRequestToMap(_ request: BuildMiniProgramMessageRequest) -> [String: AnySendable] {
-    [
-        "conversationId": wrapSendable(request.conversationId),
-        "appId": wrapSendable(request.appId),
-        "pagePath": wrapSendable(request.pagePath),
-        "title": wrapSendable(request.title),
-        "thumbnailUrl": wrapSendable(request.thumbnailUrl),
-        "extra": wrapSendable(request.extra),
-    ]
-}
 func buildRichDocMessageRequestToMap(_ request: BuildRichDocMessageRequest) -> [String: AnySendable] {
     [
         "conversationId": wrapSendable(request.conversationId),
@@ -865,41 +857,6 @@ func buildSystemMessageRequestToMap(_ request: BuildSystemMessageRequest) -> [St
     ]
 }
 func buildNotificationMessageRequestToMap(_ request: BuildNotificationMessageRequest) -> [String: AnySendable] {
-    [
-        "conversationId": wrapSendable(request.conversationId),
-        "title": wrapSendable(request.title),
-        "body": wrapSendable(request.body),
-    ]
-}
-func buildVoteMessageRequestToMap(_ request: BuildVoteMessageRequest) -> [String: AnySendable] {
-    [
-        "conversationId": wrapSendable(request.conversationId),
-        "voteId": wrapSendable(request.voteId),
-        "title": wrapSendable(request.title),
-        "options": wrapSendable(request.options),
-        "participantUserIds": wrapSendable(request.participantUserIds),
-    ]
-}
-func buildTaskMessageRequestToMap(_ request: BuildTaskMessageRequest) -> [String: AnySendable] {
-    [
-        "conversationId": wrapSendable(request.conversationId),
-        "taskId": wrapSendable(request.taskId),
-        "title": wrapSendable(request.title),
-        "status": wrapSendable(request.status),
-        "participantUserIds": wrapSendable(request.participantUserIds),
-    ]
-}
-func buildScheduleMessageRequestToMap(_ request: BuildScheduleMessageRequest) -> [String: AnySendable] {
-    [
-        "conversationId": wrapSendable(request.conversationId),
-        "scheduleId": wrapSendable(request.scheduleId),
-        "title": wrapSendable(request.title),
-        "startTimeMs": wrapSendable(request.startTimeMs),
-        "endTimeMs": wrapSendable(request.endTimeMs),
-        "participantUserIds": wrapSendable(request.participantUserIds),
-    ]
-}
-func buildAnnouncementMessageRequestToMap(_ request: BuildAnnouncementMessageRequest) -> [String: AnySendable] {
     [
         "conversationId": wrapSendable(request.conversationId),
         "title": wrapSendable(request.title),
@@ -1605,6 +1562,15 @@ func runtimeHealthResponseFromJson(_ value: [String: AnySendable]) throws -> Run
     )
 }
 
+func timelineFreshnessFromJson(_ value: Any?) throws -> TimelineFreshness {
+    let json = value as? [String: Any] ?? [:]
+    return TimelineFreshness(
+        firstSyncComplete: try boolValue(json["firstSyncComplete"] ?? false),
+        lastSyncedAt: try optionalUInt64Value(json["lastSyncedAt"]),
+        localVersion: try optionalUInt64Value(json["localVersion"])
+    )
+}
+
 public func homeTimelineSnapshotFromJson(_ value: [String: AnySendable]) throws -> HomeTimelineSnapshot {
     let json = plainMap(value)
     var conversations: [Conversation] = []
@@ -1613,6 +1579,7 @@ public func homeTimelineSnapshotFromJson(_ value: [String: AnySendable]) throws 
     }
     return HomeTimelineSnapshot(
         conversations: conversations,
+        freshness: try timelineFreshnessFromJson(json["freshness"]),
         syncState: try timelineSyncStateFromJson(json["syncState"]),
         totalUnread: try intValue(json["totalUnread"])
     )
@@ -1632,6 +1599,7 @@ public func conversationTimelineSnapshotFromJson(_ value: [String: AnySendable])
     }
     return ConversationTimelineSnapshot(
         conversation: conversation,
+        freshness: try timelineFreshnessFromJson(json["freshness"]),
         hasMore: try boolValue(json["hasMore"]),
         messages: messages
     )
@@ -1693,7 +1661,8 @@ public func timelineViewSnapshotFromJson(_ value: [String: AnySendable]) throws 
         hasOlder: try boolValue(json["hasOlder"]),
         hasNewer: try boolValue(json["hasNewer"]),
         attachedToLatest: try boolValue(json["attachedToLatest"]),
-        anchorKey: anchorKey
+        anchorKey: anchorKey,
+        freshness: try (json["freshness"] as? [String: Any]).map(timelineFreshnessFromJson)
     )
 }
 
@@ -1880,7 +1849,9 @@ func messageLocalStateFromJson(_ value: Any?) throws -> MessageLocalState? {
         failed: try boolValue(json["failed"]),
         isLocal: try boolValue(json["isLocal"]),
         sending: try boolValue(json["sending"]),
-        sortTs: try intValue(json["sortTs"])
+        sortTs: try intValue(json["sortTs"]),
+        uploadProgress: try requiredUInt32Field(json, "uploadProgress", "MessageLocalState"),
+        uploading: try boolValue(json["uploading"])
     )
 }
 
@@ -2143,7 +2114,7 @@ func listConversationsResponseFromJson(_ value: [String: AnySendable]) throws ->
     for item in try requiredListOfMaps(json["conversations"], "conversations", "ListConversationsResponse") {
         conversations.append(try conversationFromJson(item))
     }
-    return ListConversationsResponse(conversations: conversations)
+    return ListConversationsResponse(conversations: conversations, freshness: try timelineFreshnessFromJson(json["freshness"]))
 }
 
 func listMessagesResponseFromJson(_ value: [String: AnySendable]) throws -> ListMessagesResponse {
@@ -2152,7 +2123,7 @@ func listMessagesResponseFromJson(_ value: [String: AnySendable]) throws -> List
     for item in try requiredListOfMaps(json["messages"], "messages", "ListMessagesResponse") {
         messages.append(try messageFromJson(item))
     }
-    return ListMessagesResponse(messages: messages)
+    return ListMessagesResponse(messages: messages, freshness: try timelineFreshnessFromJson(json["freshness"]))
 }
 
 public func conversationFromJson(_ value: [String: AnySendable]) throws -> Conversation {
@@ -2267,9 +2238,59 @@ func mediaTransferCancellationFromJson(_ value: [String: AnySendable]) throws ->
     )
 }
 
-func messageByKeyResponseFromJson(_ value: [String: AnySendable]) throws -> MessageByKeyResponse {
-    guard let raw = plainMap(value)["message"], !(raw is NSNull) else { return MessageByKeyResponse(message: nil) }
-    return MessageByKeyResponse(message: try messageFromJson(raw))
+func messageLookupResponseFromJson(_ value: [String: AnySendable]) throws -> MessageLookupResponse {
+    let json = plainMap(value)
+    let message = try json["message"].flatMap { $0 is NSNull ? nil : try messageFromJson($0) }
+    return MessageLookupResponse(message: message, freshness: try timelineFreshnessFromJson(json["freshness"]))
+}
+
+func conversationLookupResponseFromJson(_ value: [String: AnySendable]) throws -> ConversationLookupResponse {
+    let json = plainMap(value)
+    let conversation = try json["conversation"].flatMap {
+        $0 is NSNull ? nil : try conversationFromJson(wireObject($0, "ConversationLookupResponse.conversation"))
+    }
+    return ConversationLookupResponse(conversation: conversation, freshness: try timelineFreshnessFromJson(json["freshness"]))
+}
+
+func conversationMemberRequestToMap(_ request: ConversationMemberRequest) -> [String: AnySendable] {
+    ["conversationId": wrapSendable(request.conversationId), "user": wrapSendable(["userId": request.user.userId])]
+}
+
+func conversationMemberResponseFromJson(_ value: [String: AnySendable]) throws -> ConversationMemberResponse {
+    let json = plainMap(value)
+    let member = try json["member"].flatMap {
+        $0 is NSNull ? nil : try conversationParticipantFromJson(wireObject($0, "ConversationMemberResponse.member"))
+    }
+    return ConversationMemberResponse(
+        member: member,
+        freshness: try timelineFreshnessFromJson(json["freshness"])
+    )
+}
+
+func confirmationRequestToMap(_ request: ConfirmationRequest) -> [String: AnySendable] {
+    [
+        "conversationId": wrapSendable(request.conversationId),
+        "senderId": wrapSendable(request.senderId),
+        "clientMsgId": wrapSendable(request.clientMsgId),
+        "timeoutMs": wrapSendable(request.timeoutMs),
+    ]
+}
+
+func sendConfirmationFromJson(_ value: [String: AnySendable]) throws -> SendConfirmation {
+    let context = "SendConfirmation"
+    let json = plainMap(value)
+    switch try requiredStringField(json, "state", context) {
+    case "persisted":
+        return SendConfirmation(
+            state: .persisted,
+            serverId: try requiredStringField(json, "serverId", context),
+            conversationSeq: try requiredUInt64Field(json, "conversationSeq", context)
+        )
+    case "failed":
+        return SendConfirmation(state: .failed, reason: try requiredStringField(json, "reason", context))
+    default:
+        throw FlareSdkException(code: "invalidParameter", message: "\(context).state is unknown", operation: "wire.decode")
+    }
 }
 
 func forwardMessagesRequestToMap(_ request: ForwardMessagesRequest) -> [String: AnySendable] {
@@ -2427,13 +2448,19 @@ func devicePresenceFromJson(_ value: Any?) throws -> DevicePresence {
 func userPresenceFromJson(_ value: Any?) throws -> UserPresence {
     let context = "UserPresence"
     let json = try wireObject(value, context)
+    let freshness = json["freshness"] as? [String: Any] ?? [:]
     return UserPresence(
         userId: try requiredStringField(json, "userId", context),
         isOnline: try requiredBoolField(json, "isOnline", context),
         status: try requiredStringField(json, "status", context),
         lastSeenMs: try wireInt64(json, "lastSeenMs", context),
         devices: try requiredListOfMaps(json["devices"], "devices", context).map(devicePresenceFromJson),
-        display: try wireEnum(json, "display", context)
+        display: try wireEnum(json, "display", context),
+        freshness: PresenceFreshness(
+            localVersion: try optionalUInt64Value(freshness["localVersion"]),
+            lastSyncedAt: (freshness["lastSyncedAt"] as? NSNumber)?.int64Value,
+            firstSyncComplete: try boolValue(freshness["firstSyncComplete"] ?? false)
+        )
     )
 }
 

@@ -63,6 +63,10 @@ public interface NotificationReceivedEventCallback {
     func handle(event: NotificationReceivedEvent): Unit
 }
 
+public interface NotificationSettingsUpdatedEventCallback {
+    func handle(event: NotificationSettingsUpdatedEvent): Unit
+}
+
 public interface PluginBundleEventCallback {
     func handle(event: PluginBundleEvent): Unit
 }

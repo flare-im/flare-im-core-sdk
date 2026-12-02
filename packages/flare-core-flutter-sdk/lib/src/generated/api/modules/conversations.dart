@@ -11,13 +11,13 @@ abstract interface class ConversationsApi {
   /// listConversationsIncludingArchived maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.list_including_archived`.
   Future<ListConversationsResponse> listConversationsIncludingArchived();
   /// getConversation maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get`.
-  Future<Conversation> getConversation(Map<String, Object?> request);
+  Future<ConversationLookupResponse> getConversation(Map<String, Object?> request);
   /// getConversationMember maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.member`.
-  Future<Map<String, Object?>> getConversationMember(Map<String, Object?> request);
-  /// getOneConversation maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_one`.
-  Future<Conversation> getOneConversation(Map<String, Object?> request);
-  /// getGroupConversationByUserIds maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_group_by_user_ids`.
-  Future<Conversation> getGroupConversationByUserIds(Map<String, Object?> request);
+  Future<ConversationMemberResponse> getConversationMember(ConversationMemberRequest request);
+  /// getOrCreateConversation maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_or_create`.
+  Future<Conversation> getOrCreateConversation(Map<String, Object?> request);
+  /// getOrCreateGroupConversationByUserIds maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_or_create_group_by_user_ids`.
+  Future<Conversation> getOrCreateGroupConversationByUserIds(Map<String, Object?> request);
   /// getMultipleConversations maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_multiple`.
   Future<ListConversationsResponse> getMultipleConversations(Map<String, Object?> request);
   /// listConversationsPaginated maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.list_paginated`.

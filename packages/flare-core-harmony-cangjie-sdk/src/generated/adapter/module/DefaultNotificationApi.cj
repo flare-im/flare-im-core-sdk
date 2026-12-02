@@ -17,7 +17,7 @@ public class DefaultNotificationApi <: NotificationApi {
         throw Exception("FlareSdkException(code=capabilityUnavailable, operation=notification.set_focus, message=notification is not available on HarmonyOS yet.)")
     }
 
-    public func getSettings(): UserNotificationSettings {
+    public func getSettings(): NotificationSettingsRead {
         throw Exception("FlareSdkException(code=capabilityUnavailable, operation=notification.get_settings, message=notification is not available on HarmonyOS yet.)")
     }
 
@@ -25,7 +25,7 @@ public class DefaultNotificationApi <: NotificationApi {
         throw Exception("FlareSdkException(code=capabilityUnavailable, operation=notification.update_settings, message=notification is not available on HarmonyOS yet.)")
     }
 
-    public func getAlertPreferences(): NotificationAlertPreferences {
+    public func getAlertPreferences(): NotificationAlertPreferencesRead {
         throw Exception("FlareSdkException(code=capabilityUnavailable, operation=notification.alert_preferences, message=notification is not available on HarmonyOS yet.)")
     }
 

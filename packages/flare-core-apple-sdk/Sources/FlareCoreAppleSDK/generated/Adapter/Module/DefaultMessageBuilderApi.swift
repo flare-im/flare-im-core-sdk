@@ -27,11 +27,6 @@ public final class DefaultMessageBuilderApi: MessageBuilderApiProtocol {
         return try richDocV2NormalizedFromJson(raw)
     }
 
-    public func buildAnnouncement(_ request: BuildAnnouncementMessageRequest) async throws -> Message {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateAnnouncement, request: buildAnnouncementMessageRequestToMap(request))
-        return try messageFromJson(raw["message"] ?? raw)
-    }
-
     public func buildAudio(_ request: BuildAudioMessageRequest) async throws -> Message {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateAudio, request: buildAudioMessageRequestToMap(request))
         return try messageFromJson(raw["message"] ?? raw)
@@ -82,11 +77,6 @@ public final class DefaultMessageBuilderApi: MessageBuilderApiProtocol {
         return try messageFromJson(raw["message"] ?? raw)
     }
 
-    public func buildMiniProgram(_ request: BuildMiniProgramMessageRequest) async throws -> Message {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateMiniProgram, request: buildMiniProgramMessageRequestToMap(request))
-        return try messageFromJson(raw["message"] ?? raw)
-    }
-
     public func buildNotification(_ request: BuildNotificationMessageRequest) async throws -> Message {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateNotification, request: buildNotificationMessageRequestToMap(request))
         return try messageFromJson(raw["message"] ?? raw)
@@ -107,11 +97,6 @@ public final class DefaultMessageBuilderApi: MessageBuilderApiProtocol {
         return try messageFromJson(raw["message"] ?? raw)
     }
 
-    public func buildSchedule(_ request: BuildScheduleMessageRequest) async throws -> Message {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateSchedule, request: buildScheduleMessageRequestToMap(request))
-        return try messageFromJson(raw["message"] ?? raw)
-    }
-
     public func buildSticker(_ request: BuildStickerMessageRequest) async throws -> Message {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateSticker, request: buildStickerMessageRequestToMap(request))
         return try messageFromJson(raw["message"] ?? raw)
@@ -119,11 +104,6 @@ public final class DefaultMessageBuilderApi: MessageBuilderApiProtocol {
 
     public func buildSystem(_ request: BuildSystemMessageRequest) async throws -> Message {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateSystem, request: buildSystemMessageRequestToMap(request))
-        return try messageFromJson(raw["message"] ?? raw)
-    }
-
-    public func buildTask(_ request: BuildTaskMessageRequest) async throws -> Message {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateTask, request: buildTaskMessageRequestToMap(request))
         return try messageFromJson(raw["message"] ?? raw)
     }
 
@@ -139,11 +119,6 @@ public final class DefaultMessageBuilderApi: MessageBuilderApiProtocol {
 
     public func buildVideo(_ request: BuildVideoMessageRequest) async throws -> Message {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateVideo, request: buildVideoMessageRequestToMap(request))
-        return try messageFromJson(raw["message"] ?? raw)
-    }
-
-    public func buildVote(_ request: BuildVoteMessageRequest) async throws -> Message {
-        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageBuilderCreateVote, request: buildVoteMessageRequestToMap(request))
         return try messageFromJson(raw["message"] ?? raw)
     }
 

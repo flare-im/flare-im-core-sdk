@@ -154,16 +154,16 @@ describe("WebMediaApi downloads", () => {
 
     // The user deleted it: the record goes, and the next lookup finds nothing either.
     pickedSave.presence = "missing";
-    expect(await api.getUserDownloadSavedPath({ downloadKey: "f4" })).toEqual({ path: null });
+    expect(await api.getUserDownloadSavedPath({ downloadKey: "f4" })).toEqual({});
     pickedSave.presence = "present";
-    expect(await api.getUserDownloadSavedPath({ downloadKey: "f4" })).toEqual({ path: null });
+    expect(await api.getUserDownloadSavedPath({ downloadKey: "f4" })).toEqual({});
   });
 
   it("does not track a file the browser saved through its own download flow", async () => {
     pickedSave.records.set("f5", { directory: "Flare 下载", fileName: "old.png" });
     const api = WebMediaApi.fromInner(innerApi());
     await api.downloadToUserDirectory({ fileId: "f5", fileName: "新.png" });
-    expect(await api.getUserDownloadSavedPath({ downloadKey: "f5" })).toEqual({ path: null });
+    expect(await api.getUserDownloadSavedPath({ downloadKey: "f5" })).toEqual({});
   });
 
   it("falls back to the browser downloading the attachment URL when it cannot be read (CORS)", async () => {

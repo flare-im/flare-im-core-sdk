@@ -34,13 +34,13 @@ interface ConversationsApi {
     /** listConversationsIncludingArchived maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.list_including_archived`. */
     suspend fun listConversationsIncludingArchived(): ListConversationsResponse
     /** getConversation maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get`. */
-    suspend fun getConversation(request: Map<String, Any?>): Conversation
+    suspend fun getConversation(request: Map<String, Any?>): ConversationLookupResponse
     /** getConversationMember maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.member`. */
-    suspend fun getConversationMember(request: Map<String, Any?>): Map<String, Any?>
-    /** getOneConversation maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_one`. */
-    suspend fun getOneConversation(request: Map<String, Any?>): Conversation
-    /** getGroupConversationByUserIds maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_group_by_user_ids`. */
-    suspend fun getGroupConversationByUserIds(request: Map<String, Any?>): Conversation
+    suspend fun getConversationMember(request: ConversationMemberRequest): ConversationMemberResponse
+    /** getOrCreateConversation maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_or_create`. */
+    suspend fun getOrCreateConversation(request: Map<String, Any?>): Conversation
+    /** getOrCreateGroupConversationByUserIds maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_or_create_group_by_user_ids`. */
+    suspend fun getOrCreateGroupConversationByUserIds(request: Map<String, Any?>): Conversation
     /** getMultipleConversations maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.get_multiple`. */
     suspend fun getMultipleConversations(request: Map<String, Any?>): ListConversationsResponse
     /** listConversationsPaginated maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.list_paginated`. */

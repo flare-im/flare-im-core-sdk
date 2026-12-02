@@ -6,6 +6,9 @@
 
 extern "C" {
 #include "flare_im_core_sdk_ffi.h"
+#if defined(FLARE_CONFIGURED_HANDLE_FACTORY)
+FlareHandle FLARE_CONFIGURED_HANDLE_FACTORY(const char *config_json);
+#endif
 }
 
 namespace {
@@ -194,8 +197,16 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void * /*reserved*/) {
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_flare_im_bridge_JniNativeBridge_nativeCreate(JNIEnv * /*env*/, jobject /*self*/) {
+Java_com_flare_im_bridge_JniNativeBridge_nativeCreate(JNIEnv *env, jobject /*self*/, jstring config_json) {
+#if defined(FLARE_CONFIGURED_HANDLE_FACTORY)
+    const auto config = to_std_string(env, config_json);
+    return static_cast<jlong>(FLARE_CONFIGURED_HANDLE_FACTORY(config.empty() ? nullptr : config.c_str()));
+#else
+    if (config_json != nullptr) {
+        return 0;
+    }
     return static_cast<jlong>(flare_sdk_create());
+#endif
 }
 
 extern "C" JNIEXPORT void JNICALL

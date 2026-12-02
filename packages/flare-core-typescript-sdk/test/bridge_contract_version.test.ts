@@ -6,6 +6,8 @@ import { WasmNativeBridge } from "../src/generated/bridge/wasmNativeBridge";
 import { NativeCallMap } from "../src/generated/contract/bridge_contract";
 import { ffiContractVersion } from "../src/generated/contract/sdk_contract";
 
+const publishedV1 = "flare-im-ffi/v1";
+
 describe("binding contract version guard", () => {
   it("checks the wasm runtime contract version before invoking operations", async () => {
     const invoke = vi.fn(async () => ({ ok: true }));
@@ -25,13 +27,14 @@ describe("binding contract version guard", () => {
     const bridge = new WasmNativeBridge({
       runtime: {
         invoke,
-        flareBindingContractVersion: () => "flare-im-ffi/old",
+        flareBindingContractVersion: () => publishedV1,
       },
     });
 
     await expect(bridge.invoke(NativeCallMap.sdkSessionActive)).rejects.toMatchObject({
       code: "contract.version_mismatch",
       operation: "diagnostics.ffi_contract_version",
+      details: { expected: ffiContractVersion, actual: publishedV1, transport: "wasm" },
     });
     expect(invoke).not.toHaveBeenCalled();
   });
@@ -67,5 +70,19 @@ describe("binding contract version guard", () => {
       code: "contract.version_unavailable",
       operation: "diagnostics.ffi_contract_version",
     });
+  });
+
+  it("rejects stale C-FFI hosts before submitting a business operation", async () => {
+    const invoke = vi.fn(async (_operation: string) => JSON.stringify({ version: publishedV1 }));
+    const bridge = new FfiNativeBridge({ invoke });
+
+    await expect(bridge.invoke(NativeCallMap.sdkSessionActive)).rejects.toMatchObject({
+      code: "contract.version_mismatch",
+      operation: "diagnostics.ffi_contract_version",
+      details: { expected: ffiContractVersion, actual: publishedV1, transport: "ffi" },
+    });
+    expect(invoke.mock.calls.map(([operation]) => operation)).toEqual([
+      "diagnostics.ffi_contract_version",
+    ]);
   });
 });

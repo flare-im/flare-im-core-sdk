@@ -125,6 +125,9 @@ describe.skipIf(!wasmPkgAvailable())("web login flow (wasm integration)", () => 
         installPlatformLifecycle: false,
       }),
     ).resolves.toBeUndefined();
+    await expect(raw.diagnostics.getFfiContractVersion()).resolves.toEqual({ version: ffiContractVersion });
+    await expect(raw.diagnostics.getDataRoot()).resolves.toMatchObject({ dataRoot: expect.any(String) });
+    await expect(raw.currentUserId()).resolves.toEqual({ userId: "" });
   });
 
   it("wasm runtime accepts generated message builder dispatch route", async () => {

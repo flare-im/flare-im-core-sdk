@@ -6,7 +6,7 @@ import flare_core_harmony_cangjie_sdk.contract.ConnectTokenRefresher
 // GENERATED. Do not edit by hand.
 // SDK lifecycle, authenticated session and process-level utilities.
 public interface SessionApi {
-    func create(requestJson: String): String
+    func create(requestJson: String): CreateClientResponse
     func initSdk(requestJson: String): Unit
     func uninit(): Unit
     func login(requestJson: String): Unit
@@ -20,7 +20,7 @@ public interface SessionApi {
     func logout(): Unit
     func dispose(): Unit
     func hardReset(): Unit
-    func currentUserId(): String
+    func currentUserId(): CurrentUserIdResponse
     func isConnected(): BooleanResponse
     func sessionActive(): BooleanResponse
     func updatePushToken(request: PushTokenInput): PushLifecycleStatus

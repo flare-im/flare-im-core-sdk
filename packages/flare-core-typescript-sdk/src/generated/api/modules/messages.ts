@@ -4,8 +4,8 @@
  * Module API: `messages` — Message build, send, query and mutation.
  */
 import type { MessageSendCallback } from '../../callback';
-import type { CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageByKeyResponse, MessageKey, MessageReadReceiptMembersRequest, MessageSearchQuery, SendMessageRequest, SendMessageResponse } from '../../model';
-import type { ConfirmationRequest, DeleteMessageRequest, EditRichDocByMessageIdRequest, EditTextByMessageIdRequest, GetMessageRequest, JsonObject, MarkMessageReadAndBurnRequest, MessageDispatchRequest, MessageMutationRequest, ReactionMutationRequest, RecallMessageRequest, SetTypingRequest } from '../types';
+import type { ConfirmationRequest, CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageKey, MessageLookupResponse, MessageReadReceiptMembersRequest, MessageSearchQuery, ReadReceiptMembersPage, SendConfirmation, SendMessageRequest, SendMessageResponse } from '../../model';
+import type { DeleteMessageRequest, EditRichDocByMessageIdRequest, EditTextByMessageIdRequest, GetMessageRequest, MarkMessageReadAndBurnRequest, MessageDispatchRequest, MessageMutationRequest, ReactionMutationRequest, RecallMessageRequest, SetTypingRequest } from '../types';
 
 /** Message build, send, query and mutation. */
 export interface MessagesApi {
@@ -54,21 +54,17 @@ export interface MessagesApi {
   /** unmarkMessageById maps to `flare_message_dispatch_json`, dispatch op `unmark_by_message_id`. Operation: `message.unmark_by_message_id`. */
   unmarkMessageById(request: MessageMutationRequest): Promise<void>;
   /** getMessage maps to `flare_message_dispatch_json`, dispatch op `get`. Operation: `message.get`. */
-  getMessage(request: GetMessageRequest): Promise<Message>;
+  getMessage(request: GetMessageRequest): Promise<MessageLookupResponse>;
   /** getMessageByKey maps to `flare_message_dispatch_json`, dispatch op `get_by_key`. Operation: `message.get_by_key`. */
-  getMessageByKey(request: MessageKey): Promise<MessageByKeyResponse>;
+  getMessageByKey(request: MessageKey): Promise<MessageLookupResponse>;
   /** awaitMessageConfirmation maps to `flare_message_dispatch_json`, dispatch op `await_confirmation`. Operation: `message.await_confirmation`. */
-  awaitMessageConfirmation(request: ConfirmationRequest): Promise<unknown>;
+  awaitMessageConfirmation(request: ConfirmationRequest): Promise<SendConfirmation>;
   /** getRawMessage maps to `flare_message_dispatch_json`, dispatch op `get_raw`. Operation: `message.get_raw`. */
-  getRawMessage(request: GetMessageRequest): Promise<unknown>;
-  /** searchMessages maps to `flare_message_dispatch_json`, dispatch op `search`. Operation: `message.search`. */
-  searchMessages(request: MessageSearchQuery): Promise<ListMessagesResponse>;
+  getRawMessage(request: GetMessageRequest): Promise<MessageLookupResponse>;
   /** searchMessagesByQuery maps to `flare_message_dispatch_json`, dispatch op `search_by_query`. Operation: `message.search_by_query`. */
   searchMessagesByQuery(request: MessageSearchQuery): Promise<ListMessagesResponse>;
-  /** searchMessagesInConversation maps to `flare_message_dispatch_json`, dispatch op `search_in_conversation`. Operation: `message.search_in_conversation`. */
-  searchMessagesInConversation(request: MessageSearchQuery): Promise<ListMessagesResponse>;
   /** readReceiptMembers maps to `flare_message_dispatch_json`, dispatch op `read_receipt_members`. Operation: `message.read_receipt_members`. */
-  readReceiptMembers(request: MessageReadReceiptMembersRequest): Promise<JsonObject>;
+  readReceiptMembers(request: MessageReadReceiptMembersRequest): Promise<ReadReceiptMembersPage>;
   /** forwardMessages maps to `flare_message_dispatch_json`, dispatch op `forward`. Operation: `message.forward`. */
   forwardMessages(request: ForwardMessagesRequest): Promise<ForwardMessagesResponse>;
   /** editRichDocByMessageId maps to `flare_message_dispatch_json`, dispatch op `edit_rich_doc_by_message_id`. Operation: `message.edit_rich_doc_by_message_id`. */

@@ -60,6 +60,11 @@ class TimelineArrivalVectorTest {
                         assertEquals(name, expect["hasOlder"], state.hasOlder)
                         assertEquals(name, expect["hasNewer"], state.hasNewer)
                         assertEquals(name, expect["attachedToLatest"], state.attachedToLatest)
+                        (expect["freshness"] as? Map<*, *>)?.let { checkpoint ->
+                            assertEquals(name, checkpoint["firstSyncComplete"], state.freshness?.firstSyncComplete)
+                            assertEquals(name, (checkpoint["localVersion"] as? Number)?.toLong(), state.freshness?.localVersion)
+                            assertEquals(name, (checkpoint["lastSyncedAt"] as? Number)?.toLong(), state.freshness?.lastSyncedAt)
+                        }
                     }
                 }
             }

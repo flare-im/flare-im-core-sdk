@@ -56,7 +56,7 @@ describe("DisplayName wire codec", () => {
   it("reads title, lastSender, sender and participant names from the values the core hands over", () => {
     for (const { name, expected } of projectedNames()) {
       const conversation = conversationFromJson({
-        ...readJson("responses/conversation_get_one.json"),
+        ...readJson("responses/conversation_get_or_create.json"),
         title: expected,
         lastSender: expected,
         memberPreview: [participant("u2", expected)],
@@ -73,10 +73,10 @@ describe("DisplayName wire codec", () => {
   });
 
   it("requires the names every value carries and leaves lastSender out without a latest message", () => {
-    const { title: _title, ...untitled } = readJson("responses/conversation_get_one.json");
+    const { title: _title, ...untitled } = readJson("responses/conversation_get_or_create.json");
     expect(() => conversationFromJson(untitled)).toThrow("Conversation.title is required");
     expect(() => conversationFromJson({ ...untitled, title: null })).toThrow("Conversation.title is required");
-    const conversation = conversationFromJson(readJson("responses/conversation_get_one.json"));
+    const conversation = conversationFromJson(readJson("responses/conversation_get_or_create.json"));
     expect(conversation.title).toEqual({ kind: DisplayNameKind.Named, text: "User Two", source: "profile" });
     expect("lastSender" in conversation).toBe(false);
 
@@ -85,7 +85,7 @@ describe("DisplayName wire codec", () => {
 
     expect(() => conversationParticipantFromJson(participant("u2"))).toThrow("ConversationParticipant.name is required");
     expect(() =>
-      conversationFromJson({ ...readJson("responses/conversation_get_one.json"), memberPreview: [participant("u2")] }),
+      conversationFromJson({ ...readJson("responses/conversation_get_or_create.json"), memberPreview: [participant("u2")] }),
     ).toThrow("ConversationParticipant.name is required");
 
     expect(displayNameFromJson(undefined)).toBeUndefined();
@@ -96,7 +96,7 @@ describe("DisplayName wire codec", () => {
     expect(displayNameFromJson({ kind: "nickname", text: "Alice" })).toEqual(unknownPerson);
     expect(displayNameFromJson({ text: "Alice" })).toEqual(unknownPerson);
     const conversation = conversationFromJson({
-      ...readJson("responses/conversation_get_one.json"),
+      ...readJson("responses/conversation_get_or_create.json"),
       title: { kind: "emoji", value: ":)" },
     });
     expect(conversation.title).toEqual(unknownPerson);

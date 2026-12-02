@@ -138,37 +138,28 @@ class DefaultMessagesApi(
         invokeUnit(bridge, NativeCallMap.MESSAGE_UNMARK_BY_MESSAGE_ID, request)
     }
 
-    override suspend fun getMessage(request: Map<String, Any?>): Message {
-        val raw = invokeMap(bridge, NativeCallMap.MESSAGE_GET, request)
-        return messageFromJson(raw["message"] ?: raw)
+    override suspend fun getMessage(request: Map<String, Any?>): MessageLookupResponse {
+        return messageLookupResponseFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_GET, request))
     }
 
-    override suspend fun getMessageByKey(request: MessageKey): MessageByKeyResponse {
-        return messageByKeyResponseFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_GET_BY_KEY, messageKeyToMap(request)))
+    override suspend fun getMessageByKey(request: MessageKey): MessageLookupResponse {
+        return messageLookupResponseFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_GET_BY_KEY, messageKeyToMap(request)))
     }
 
-    override suspend fun awaitMessageConfirmation(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MESSAGE_AWAIT_CONFIRMATION, request)
+    override suspend fun awaitMessageConfirmation(request: ConfirmationRequest): SendConfirmation {
+        return sendConfirmationFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_AWAIT_CONFIRMATION, confirmationRequestToMap(request)))
     }
 
-    override suspend fun getRawMessage(request: Map<String, Any?>): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MESSAGE_GET_RAW, request)
-    }
-
-    override suspend fun searchMessages(request: MessageSearchQuery): ListMessagesResponse {
-        return listMessagesResponseFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_SEARCH, messageSearchQueryToMap(request)))
+    override suspend fun getRawMessage(request: Map<String, Any?>): MessageLookupResponse {
+        return messageLookupResponseFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_GET_RAW, request))
     }
 
     override suspend fun searchMessagesByQuery(request: MessageSearchQuery): ListMessagesResponse {
         return listMessagesResponseFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_SEARCH_BY_QUERY, messageSearchQueryToMap(request)))
     }
 
-    override suspend fun searchMessagesInConversation(request: MessageSearchQuery): ListMessagesResponse {
-        return listMessagesResponseFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_SEARCH_IN_CONVERSATION, messageSearchQueryToMap(request)))
-    }
-
-    override suspend fun readReceiptMembers(request: MessageReadReceiptMembersRequest): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.MESSAGE_READ_RECEIPT_MEMBERS, messageReadReceiptMembersRequestToMap(request))
+    override suspend fun readReceiptMembers(request: MessageReadReceiptMembersRequest): ReadReceiptMembersPage {
+        return readReceiptMembersPageFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_READ_RECEIPT_MEMBERS, messageReadReceiptMembersRequestToMap(request)))
     }
 
     override suspend fun forwardMessages(request: ForwardMessagesRequest): ForwardMessagesResponse {

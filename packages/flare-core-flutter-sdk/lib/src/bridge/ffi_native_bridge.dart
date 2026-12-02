@@ -59,10 +59,16 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
   FfiNativeBridge({
     DynamicLibrary? library,
     String? libraryPath,
-  }) : _bindings = _NativeBindings(
+    int Function()? createHandle,
+    Future<void> Function(NativeBridge, Map<String, Object?>)? initialize,
+  })  : _createNativeHandle = createHandle,
+        _initialize = initialize,
+        _bindings = _NativeBindings(
           library ?? loadFlareNativeLibrary(libraryPath: libraryPath),
         );
 
+  final int Function()? _createNativeHandle;
+  final Future<void> Function(NativeBridge, Map<String, Object?>)? _initialize;
   final _NativeBindings _bindings;
   int _handle = 0;
   bool _released = false;
@@ -137,6 +143,8 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
         _released = true;
         return Future.value();
       case 'sdk.init':
+        final initialize = _initialize;
+        if (initialize != null) return initialize(this, asMap(request));
         return _callWithJson(_bindings.sdkInit, request);
       case 'sdk.uninit':
         return _call0(_bindings.sdkUninit);
@@ -248,13 +256,13 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
 
   Map<String, Object?> _createHandle() {
     if (_handle == 0 || _released) {
-      _handle = _bindings.sdkCreate();
+      _handle = _createNativeHandle?.call() ?? _bindings.sdkCreate();
       _released = false;
     }
     if (_handle == 0) {
       throw const FlareSdkException(
         code: 'native_create_failed',
-        message: 'flare_sdk_create returned an invalid handle.',
+        message: 'The native SDK factory returned an invalid handle.',
         operation: 'sdk.create',
       );
     }

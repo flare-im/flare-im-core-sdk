@@ -68,24 +68,19 @@ export interface SdkConfig {
 }
 export type SdkInitRequest = SdkConfig | { environment?: string; sdkConfig?: SdkConfig; installPlatformLifecycle?: boolean };
 export interface CreateClientRequest { config: SdkConfig; }
-export interface CreateClientResponse { handle: bigint | number; }
 export interface LoginRequest { userId: string; token?: string; storeConfigJson?: string; }
 export interface MessageDispatchRequest { op: string; params: Record<string, unknown>; }
 export interface Subscription { id: bigint | number; }
 export type FlareJsonObject = Record<string, unknown>;
 
 export interface SdkResult<T> { value?: T; error?: FlareSdkError; }
+export type { CreateClientResponse, MediaUploadResponse, DeleteMediaFileResponse, MediaAccessUrl, MediaResolvedAccess, MediaCacheEntry, MediaCacheStats, UserDownloadSubfolderResponse, UserDownloadSavedPathResponse, UserDownloadDirectory, UserFileDownloadResult, SdkVersion, FfiContractVersion, DataRootResponse, CurrentUserIdResponse, ReadReceiptMembersPage } from '../model';
 export type BatchGetUserPresenceRequest = FlareJsonObject;
 export type CacheRemoteMediaRequest = FlareJsonObject;
 export type CancelUserFileDownloadRequest = FlareJsonObject;
 export type ClearLocalChatHistoryRequest = FlareJsonObject;
-export type ConfirmationRequest = FlareJsonObject;
-export type ConversationMemberRequest = FlareJsonObject;
-export type CurrentUserIdResponse = FlareJsonObject;
-export type DataRootResponse = FlareJsonObject;
 export type DeleteConversationRequest = FlareJsonObject;
 export type DeleteMediaFileRequest = FlareJsonObject;
-export type DeleteMediaFileResponse = FlareJsonObject;
 export type DeleteMessageRequest = FlareJsonObject;
 export type DeleteUserDownloadRecordRequest = FlareJsonObject;
 export type DispatchCapabilityRequest = FlareJsonObject;
@@ -94,13 +89,12 @@ export type DownloadFileToDownloadsRequest = FlareJsonObject;
 export type DownloadToUserDirectoryRequest = FlareJsonObject;
 export type EditRichDocByMessageIdRequest = FlareJsonObject;
 export type EditTextByMessageIdRequest = FlareJsonObject;
-export type FfiContractVersion = FlareJsonObject;
 export type GetConversationRequest = FlareJsonObject;
-export type GetGroupConversationByUserIdsRequest = FlareJsonObject;
 export type GetMediaUrlRequest = FlareJsonObject;
 export type GetMessageRequest = FlareJsonObject;
 export type GetMultipleConversationsRequest = FlareJsonObject;
-export type GetOneConversationRequest = FlareJsonObject;
+export type GetOrCreateConversationRequest = FlareJsonObject;
+export type GetOrCreateGroupConversationByUserIdsRequest = FlareJsonObject;
 export type GetUserDownloadSavedPathRequest = FlareJsonObject;
 export type GetUserPresenceRequest = FlareJsonObject;
 export type JsonObject = FlareJsonObject;
@@ -110,17 +104,11 @@ export type ListConversationsPaginatedRequest = FlareJsonObject;
 export type MarkConversationReadRequest = FlareJsonObject;
 export type MarkConversationUnreadRequest = FlareJsonObject;
 export type MarkMessageReadAndBurnRequest = FlareJsonObject;
-export type MediaAccessUrl = FlareJsonObject;
-export type MediaCacheEntry = FlareJsonObject;
-export type MediaCacheStats = FlareJsonObject;
-export type MediaResolvedAccess = FlareJsonObject;
-export type MediaUploadResponse = FlareJsonObject;
 export type MessageMutationRequest = FlareJsonObject;
 export type ReactionMutationRequest = FlareJsonObject;
 export type RecallMessageRequest = FlareJsonObject;
 export type ResolveAttachmentRequest = FlareJsonObject;
 export type ResolveMediaAccessRequest = FlareJsonObject;
-export type SdkVersion = FlareJsonObject;
 export type SetConversationArchivedRequest = FlareJsonObject;
 export type SetConversationMutedRequest = FlareJsonObject;
 export type SetConversationNotifyAllRequest = FlareJsonObject;
@@ -140,7 +128,3 @@ export type UpdateAccessTokenRequest = FlareJsonObject;
 export type UploadBytesRequest = FlareJsonObject;
 export type UploadFileRequest = FlareJsonObject;
 export type UpsertUserProfilesRequest = FlareJsonObject;
-export type UserDownloadDirectory = FlareJsonObject;
-export type UserDownloadSavedPathResponse = FlareJsonObject;
-export type UserDownloadSubfolderResponse = FlareJsonObject;
-export type UserFileDownloadResult = FlareJsonObject;

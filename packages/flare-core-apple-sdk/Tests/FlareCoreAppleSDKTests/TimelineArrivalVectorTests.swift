@@ -39,6 +39,11 @@ final class TimelineArrivalVectorTests: XCTestCase {
                     XCTAssertEqual(state.hasOlder, expect["hasOlder"] as? Bool, name)
                     XCTAssertEqual(state.hasNewer, expect["hasNewer"] as? Bool, name)
                     XCTAssertEqual(state.attachedToLatest, expect["attachedToLatest"] as? Bool, name)
+                    if let checkpoint = expect["freshness"] as? [String: Any] {
+                        XCTAssertEqual(state.freshness?.firstSyncComplete, checkpoint["firstSyncComplete"] as? Bool, name)
+                        XCTAssertEqual(state.freshness?.localVersion, (checkpoint["localVersion"] as? NSNumber)?.uint64Value, name)
+                        XCTAssertEqual(state.freshness?.lastSyncedAt, (checkpoint["lastSyncedAt"] as? NSNumber)?.uint64Value, name)
+                    }
                 }
             }
         }

@@ -16,6 +16,11 @@ endif()
 
 add_library(flare_im_core_android_sdk_jni SHARED flare_jni_bridge.cpp)
 
+if(DEFINED FLARE_CONFIGURED_HANDLE_FACTORY)
+    target_compile_definitions(flare_im_core_android_sdk_jni PRIVATE
+        FLARE_CONFIGURED_HANDLE_FACTORY=${FLARE_CONFIGURED_HANDLE_FACTORY})
+endif()
+
 target_include_directories(
     flare_im_core_android_sdk_jni
     PRIVATE "${FLARE_CORE_FFI_HEADER_DIR}"

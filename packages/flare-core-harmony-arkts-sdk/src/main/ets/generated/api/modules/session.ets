@@ -1,10 +1,10 @@
 // GENERATED. Do not edit by hand.
-import { ClearPushTokenRequest, ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, ExtensionEvent, HandleRemoteMessageRequest, HeartbeatEffectiveIntervalResponse, LifecycleEvent, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationTapResult, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, PushLifecycleStatus, PushTokenInput, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, RemoteMessageOutcome, ResolveNotificationTapRequest, ServerClockResponse, SetHeartbeatNatTimeoutRequest, SetPushPermissionRequest, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
+import { ClearPushTokenRequest, ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, CreateClientResponse, CurrentUserIdResponse, ExtensionEvent, HandleRemoteMessageRequest, HeartbeatEffectiveIntervalResponse, LifecycleEvent, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, NotificationTapResult, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, PushLifecycleStatus, PushTokenInput, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, RemoteMessageOutcome, ResolveNotificationTapRequest, ServerClockResponse, SetHeartbeatNatTimeoutRequest, SetPushPermissionRequest, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
 import { ConnectTokenRefresher } from '../../contract/BridgeContract';
 
 /** SDK lifecycle, authenticated session and process-level utilities. */
 export interface SessionApi {
-  create(request: Record<string, Object>): Promise<Record<string, Object>>;
+  create(request: Record<string, Object>): Promise<CreateClientResponse>;
   init(request: Record<string, Object>): Promise<void>;
   uninit(): Promise<void>;
   login(request: Record<string, Object>): Promise<void>;
@@ -18,7 +18,7 @@ export interface SessionApi {
   logout(): Promise<void>;
   dispose(): Promise<void>;
   hardReset(): Promise<void>;
-  currentUserId(): Promise<Record<string, Object>>;
+  currentUserId(): Promise<CurrentUserIdResponse>;
   isConnected(): Promise<boolean>;
   sessionActive(): Promise<boolean>;
   updatePushToken(request: PushTokenInput): Promise<PushLifecycleStatus>;
