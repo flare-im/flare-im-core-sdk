@@ -7446,6 +7446,15 @@
                 "kind": "unnamed"
               },
               "unreadCount": 0,
+              "unreadState": {
+                "hasUnread": false,
+                "lastReadSeq": 0,
+                "maxSeq": 20,
+                "mentionCount": 0,
+                "mentionMe": false,
+                "needsAttention": false,
+                "unreadCount": 0
+              },
               "updatedAt": 0,
               "version": 0,
               "visibleAfterSeq": 0

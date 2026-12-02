@@ -20,14 +20,9 @@
         "create_sticker",
         "create_link_card",
         "create_card",
-        "create_mini_program",
         "create_rich_doc",
         "create_system",
         "create_notification",
-        "create_vote",
-        "create_task",
-        "create_schedule",
-        "create_announcement",
         "create_custom",
         "create_placeholder",
         "create_with_content"
@@ -602,54 +597,6 @@
       ]
     },
     {
-      "name": "BuildMiniProgramMessageRequest",
-      "description": "Build a mini program message.",
-      "fields": [
-        {
-          "name": "conversationId",
-          "wireName": "conversationId",
-          "type": "String",
-          "required": true,
-          "description": "Target conversation id."
-        },
-        {
-          "name": "appId",
-          "wireName": "appId",
-          "type": "String",
-          "required": true,
-          "description": "Mini program app id."
-        },
-        {
-          "name": "pagePath",
-          "wireName": "pagePath",
-          "type": "String",
-          "required": false,
-          "description": "Entry path."
-        },
-        {
-          "name": "title",
-          "wireName": "title",
-          "type": "String",
-          "required": false,
-          "description": "Display title."
-        },
-        {
-          "name": "thumbnailUrl",
-          "wireName": "thumbnailUrl",
-          "type": "String",
-          "required": false,
-          "description": "Thumbnail URL."
-        },
-        {
-          "name": "extra",
-          "wireName": "extra",
-          "type": "StringMap",
-          "required": false,
-          "description": "Mini program extension fields."
-        }
-      ]
-    },
-    {
       "name": "BuildRichDocMessageRequest",
       "description": "Build a rich document message.",
       "fields": [
@@ -877,163 +824,6 @@
           "type": "String",
           "required": true,
           "description": "Notification body."
-        }
-      ]
-    },
-    {
-      "name": "BuildVoteMessageRequest",
-      "description": "Build a vote message.",
-      "fields": [
-        {
-          "name": "conversationId",
-          "wireName": "conversationId",
-          "type": "String",
-          "required": true,
-          "description": "Target conversation id."
-        },
-        {
-          "name": "voteId",
-          "wireName": "voteId",
-          "type": "String",
-          "required": true,
-          "description": "Vote id."
-        },
-        {
-          "name": "title",
-          "wireName": "title",
-          "type": "String",
-          "required": true,
-          "description": "Vote title."
-        },
-        {
-          "name": "options",
-          "wireName": "options",
-          "type": "StringList",
-          "required": true,
-          "description": "Vote options."
-        },
-        {
-          "name": "participantUserIds",
-          "wireName": "participantUserIds",
-          "type": "StringList",
-          "required": true,
-          "description": "Participants allowed to vote."
-        }
-      ]
-    },
-    {
-      "name": "BuildTaskMessageRequest",
-      "description": "Build a task message.",
-      "fields": [
-        {
-          "name": "conversationId",
-          "wireName": "conversationId",
-          "type": "String",
-          "required": true,
-          "description": "Target conversation id."
-        },
-        {
-          "name": "taskId",
-          "wireName": "taskId",
-          "type": "String",
-          "required": true,
-          "description": "Task id."
-        },
-        {
-          "name": "title",
-          "wireName": "title",
-          "type": "String",
-          "required": true,
-          "description": "Task title."
-        },
-        {
-          "name": "status",
-          "wireName": "status",
-          "type": "String",
-          "required": false,
-          "description": "Task status."
-        },
-        {
-          "name": "participantUserIds",
-          "wireName": "participantUserIds",
-          "type": "StringList",
-          "required": true,
-          "description": "Task participants."
-        }
-      ]
-    },
-    {
-      "name": "BuildScheduleMessageRequest",
-      "description": "Build a schedule message.",
-      "fields": [
-        {
-          "name": "conversationId",
-          "wireName": "conversationId",
-          "type": "String",
-          "required": true,
-          "description": "Target conversation id."
-        },
-        {
-          "name": "scheduleId",
-          "wireName": "scheduleId",
-          "type": "String",
-          "required": true,
-          "description": "Schedule id."
-        },
-        {
-          "name": "title",
-          "wireName": "title",
-          "type": "String",
-          "required": true,
-          "description": "Schedule title."
-        },
-        {
-          "name": "startTimeMs",
-          "wireName": "startTimeMs",
-          "type": "Int64",
-          "required": true,
-          "description": "Start time in milliseconds since epoch."
-        },
-        {
-          "name": "endTimeMs",
-          "wireName": "endTimeMs",
-          "type": "Int64",
-          "required": true,
-          "description": "End time in milliseconds since epoch."
-        },
-        {
-          "name": "participantUserIds",
-          "wireName": "participantUserIds",
-          "type": "StringList",
-          "required": true,
-          "description": "Schedule participants."
-        }
-      ]
-    },
-    {
-      "name": "BuildAnnouncementMessageRequest",
-      "description": "Build an announcement message.",
-      "fields": [
-        {
-          "name": "conversationId",
-          "wireName": "conversationId",
-          "type": "String",
-          "required": true,
-          "description": "Target conversation id."
-        },
-        {
-          "name": "title",
-          "wireName": "title",
-          "type": "String",
-          "required": true,
-          "description": "Announcement title."
-        },
-        {
-          "name": "body",
-          "wireName": "body",
-          "type": "String",
-          "required": true,
-          "description": "Announcement body."
         }
       ]
     },

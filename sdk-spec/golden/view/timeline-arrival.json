@@ -3333,6 +3333,173 @@
           }
         }
       ]
+    },
+    {
+      "name": "a checkpoint advances without row changes and survives later updates",
+      "steps": [
+        {
+          "open": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true,
+                "freshness": {
+                  "firstSyncComplete": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "rows": [],
+            "revision": 1,
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true,
+            "freshness": {
+              "firstSyncComplete": false
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 2,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true,
+                "freshness": {
+                  "firstSyncComplete": true,
+                  "localVersion": 41,
+                  "lastSyncedAt": 1000
+                }
+              }
+            },
+            "kind": "snapshot"
+          }
+        },
+        {
+          "expect": {
+            "rows": [],
+            "revision": 2,
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true,
+            "freshness": {
+              "firstSyncComplete": true,
+              "localVersion": 41,
+              "lastSyncedAt": 1000
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 1,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true,
+                "freshness": {
+                  "firstSyncComplete": false
+                }
+              }
+            },
+            "kind": "snapshot"
+          }
+        },
+        {
+          "expect": {
+            "rows": [],
+            "revision": 2,
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true,
+            "freshness": {
+              "firstSyncComplete": true,
+              "localVersion": 41,
+              "lastSyncedAt": 1000
+            }
+          }
+        },
+        {
+          "event": {
+            "viewId": "timeline:1",
+            "revision": 3,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            },
+            "kind": "snapshot"
+          }
+        },
+        {
+          "expect": {
+            "rows": [],
+            "revision": 3,
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true,
+            "freshness": {
+              "firstSyncComplete": true,
+              "localVersion": 41,
+              "lastSyncedAt": 1000
+            }
+          }
+        },
+        {
+          "snapshot": {
+            "viewId": "timeline:1",
+            "revision": 4,
+            "snapshot": {
+              "viewType": "timeline",
+              "data": {
+                "messages": [],
+                "hasOlder": false,
+                "hasNewer": false,
+                "attachedToLatest": true
+              }
+            }
+          }
+        },
+        {
+          "expect": {
+            "rows": [],
+            "revision": 4,
+            "needsSnapshot": false,
+            "hasOlder": false,
+            "hasNewer": false,
+            "attachedToLatest": true,
+            "freshness": {
+              "firstSyncComplete": true,
+              "localVersion": 41,
+              "lastSyncedAt": 1000
+            }
+          }
+        }
+      ]
     }
   ]
 }

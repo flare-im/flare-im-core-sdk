@@ -323,6 +323,33 @@
       ]
     },
     {
+      "name": "PresenceFreshness",
+      "description": "The local checkpoint for a user's presence in the current account session.",
+      "fields": [
+        {
+          "name": "localVersion",
+          "wireName": "localVersion",
+          "type": "UInt64",
+          "required": false,
+          "description": "Local projection version, absent until a hint or snapshot has arrived."
+        },
+        {
+          "name": "lastSyncedAt",
+          "wireName": "lastSyncedAt",
+          "type": "Int64",
+          "required": false,
+          "description": "Unix milliseconds at which a complete presence snapshot was applied."
+        },
+        {
+          "name": "firstSyncComplete",
+          "wireName": "firstSyncComplete",
+          "type": "Boolean",
+          "required": true,
+          "description": "Whether the current cache entry has a complete presence snapshot."
+        }
+      ]
+    },
+    {
       "name": "UserPresence",
       "description": "A user's presence as the core reads it.",
       "fields": [
@@ -367,6 +394,13 @@
           "type": "PresenceDisplay",
           "required": false,
           "description": "Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen."
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "PresenceFreshness",
+          "required": true,
+          "description": "Freshness of the locally observed or fetched presence."
         }
       ]
     },

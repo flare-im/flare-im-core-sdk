@@ -3,6 +3,14 @@
   "description": "Message models mirrored from flare-im-core-engine/src/model/message.rs and message_elem.rs.",
   "enums": [
     {
+      "name": "SendConfirmationState",
+      "description": "Terminal outcome of a queued message.",
+      "values": [
+        "persisted",
+        "failed"
+      ]
+    },
+    {
       "name": "MessageSendStage",
       "description": "Stage reached by an outbound message.",
       "values": [
@@ -29,15 +37,11 @@
         "link_card",
         "forward",
         "thread",
-        "mini_program",
+        "app_card",
         "rich_text",
         "image_group",
         "system",
         "notification",
-        "vote",
-        "task",
-        "schedule",
-        "announcement",
         "custom",
         "placeholder"
       ]
@@ -77,6 +81,54 @@
   ],
   "models": [
     {
+      "name": "ReadReceiptMembersPage",
+      "description": "One page of reader identifiers in ascending order, with availability and optional summary and cursor.",
+      "fields": [
+        {
+          "name": "conversationId",
+          "wireName": "conversationId",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "serverMsgId",
+          "wireName": "serverMsgId",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "available",
+          "wireName": "available",
+          "type": "Boolean",
+          "required": true
+        },
+        {
+          "name": "summary",
+          "wireName": "summary",
+          "type": "MessageReadSummary",
+          "required": false
+        },
+        {
+          "name": "userIds",
+          "wireName": "userIds",
+          "type": "StringList",
+          "required": true
+        },
+        {
+          "name": "nextCursor",
+          "wireName": "nextCursor",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "hasMore",
+          "wireName": "hasMore",
+          "type": "Boolean",
+          "required": true
+        }
+      ]
+    },
+    {
       "name": "ReactionEntry",
       "description": "Aggregated reaction snapshot on a message.",
       "fields": [
@@ -104,14 +156,21 @@
       ]
     },
     {
-      "name": "MessageByKeyResponse",
-      "description": "A local lookup within one conversation and sender. Missing or ambiguous messages have no value.",
+      "name": "MessageLookupResponse",
+      "description": "A local message lookup and its checkpoint. Missing or ambiguous messages leave the checkpoint available.",
       "fields": [
         {
           "name": "message",
           "wireName": "message",
           "type": "Message",
           "required": false
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true,
+          "description": "Last completed synchronization checkpoint for this projection."
         }
       ]
     },
@@ -250,6 +309,66 @@
           "wireName": "clientMsgId",
           "type": "String",
           "required": true
+        }
+      ]
+    },
+    {
+      "name": "ConfirmationRequest",
+      "description": "Wait for the active sender's queued message with a bounded timeout in milliseconds.",
+      "fields": [
+        {
+          "name": "conversationId",
+          "wireName": "conversationId",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "senderId",
+          "wireName": "senderId",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "clientMsgId",
+          "wireName": "clientMsgId",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "timeoutMs",
+          "wireName": "timeoutMs",
+          "type": "UInt64",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "SendConfirmation",
+      "description": "Persisted carries the server ID and conversation sequence; failed carries the terminal reason. JavaScript adapters reject a sequence outside the safe integer range.",
+      "fields": [
+        {
+          "name": "state",
+          "wireName": "state",
+          "type": "SendConfirmationState",
+          "required": true
+        },
+        {
+          "name": "serverId",
+          "wireName": "serverId",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "conversationSeq",
+          "wireName": "conversationSeq",
+          "type": "UInt64",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "wireName": "reason",
+          "type": "String",
+          "required": false
         }
       ]
     },
@@ -735,6 +854,13 @@
           "type": "MessageList",
           "required": true,
           "description": "Returned messages."
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true,
+          "description": "Last completed synchronization checkpoint for this projection."
         }
       ]
     },

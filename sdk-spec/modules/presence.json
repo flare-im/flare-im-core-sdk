@@ -10,6 +10,7 @@
       "cApi": "flare_sdk_get_user_presence",
       "request": "GetUserPresenceRequest",
       "response": "UserPresence",
+      "source": "local-revalidate",
       "stability": "stable"
     },
     {
@@ -19,10 +20,12 @@
       "cApi": "flare_sdk_batch_get_user_presence",
       "request": "BatchGetUserPresenceRequest",
       "response": "BatchGetUserPresenceResponse",
+      "source": "local-revalidate",
       "stability": "stable"
     },
     {
       "name": "subscribeUserPresence",
+      "description": "Add users to the current session's presence subscription, up to 100 distinct users. Completion means the local registration was accepted. The first synchronization and changes to a cached user emit presence events. The subscription ends with the session.",
       "operation": "presence.subscribe",
       "transport": "ffi-symbol",
       "cApi": "flare_sdk_subscribe_user_presence",

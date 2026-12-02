@@ -377,6 +377,108 @@
       ]
     },
     {
+      "name": "AppCardActionPayload",
+      "description": "An application-defined card action descriptor.",
+      "fields": [
+        {
+          "name": "id",
+          "wireName": "id",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "label",
+          "wireName": "label",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "actionType",
+          "wireName": "actionType",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "target",
+          "wireName": "target",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "attributes",
+          "wireName": "attributes",
+          "type": "StringMap",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "AppCardContentPayload",
+      "description": "Application card envelope. Payload bytes and action descriptors are supplied by the owner of the card type.",
+      "fields": [
+        {
+          "name": "appId",
+          "wireName": "appId",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "cardType",
+          "wireName": "cardType",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "title",
+          "wireName": "title",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "subtitle",
+          "wireName": "subtitle",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "summary",
+          "wireName": "summary",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "thumbnailUrl",
+          "wireName": "thumbnailUrl",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "payloadSchema",
+          "wireName": "payloadSchema",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "payload",
+          "wireName": "payload",
+          "type": "UInt32List",
+          "required": true
+        },
+        {
+          "name": "actions",
+          "wireName": "actions",
+          "type": "AppCardActionPayloadList",
+          "required": true
+        },
+        {
+          "name": "attributes",
+          "wireName": "attributes",
+          "type": "StringMap",
+          "required": true
+        }
+      ]
+    },
+    {
       "name": "ForwardContentPayload",
       "description": "Forward message payload.",
       "fields": [

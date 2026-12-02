@@ -4,6 +4,60 @@
   "enums": [],
   "models": [
     {
+      "name": "SdkVersion",
+      "description": "Response fields for SdkVersion.",
+      "fields": [
+        {
+          "name": "version",
+          "wireName": "version",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "runtime",
+          "wireName": "runtime",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "FfiContractVersion",
+      "description": "Response fields for FfiContractVersion.",
+      "fields": [
+        {
+          "name": "version",
+          "wireName": "version",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "DataRootResponse",
+      "description": "Response fields for DataRootResponse.",
+      "fields": [
+        {
+          "name": "dataRoot",
+          "wireName": "dataRoot",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "developmentMode",
+          "wireName": "developmentMode",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "name": "tenantId",
+          "wireName": "tenantId",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "RuntimeHealthResponse",
       "description": "Runtime health snapshot including metrics and event drop counters.",
       "fields": [

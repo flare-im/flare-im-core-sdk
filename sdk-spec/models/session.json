@@ -4,6 +4,25 @@
   "enums": [],
   "models": [
     {
+      "name": "CreateClientResponse",
+      "description": "Opaque process-local native handle. Release it only through the owning bridge.",
+      "fields": [
+        { "name": "handle", "wireName": "handle", "type": "UInt64", "required": true }
+      ]
+    },
+    {
+      "name": "CurrentUserIdResponse",
+      "description": "Response fields for CurrentUserIdResponse.",
+      "fields": [
+        {
+          "name": "userId",
+          "wireName": "userId",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
       "name": "SetHeartbeatNatTimeoutRequest",
       "description": "Runtime NAT timeout hint for adaptive heartbeat scheduling. Omit or pass null to clear the hint.",
       "fields": [
@@ -72,6 +91,7 @@
           "wireName": "token",
           "type": "String",
           "required": false,
+          "sensitive": true,
           "description": "The new connect token; omitted or empty when none could be obtained."
         }
       ]

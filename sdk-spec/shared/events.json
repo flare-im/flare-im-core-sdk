@@ -80,7 +80,8 @@
         "received",
         "present",
         "clear",
-        "badge"
+        "badge",
+        "settings_updated"
       ],
       "type": "notification"
     },

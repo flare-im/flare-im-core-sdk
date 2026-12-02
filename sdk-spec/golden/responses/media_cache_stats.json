@@ -1,0 +1,8 @@
+{
+  "effectiveRoot": "/app/cache",
+  "defaultRoot": "/app/cache",
+  "maxBytes": 1073741824,
+  "maxBytesIsDefault": true,
+  "totalBytes": 4096,
+  "entryCount": 2
+}

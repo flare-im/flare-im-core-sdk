@@ -19,9 +19,10 @@
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "Unit",
-      "response": "UserNotificationSettings",
+      "response": "NotificationSettingsRead",
+      "source": "local",
       "stability": "stable",
-      "description": "The user's notification settings (quiet hours, preview, multi-device policy). Reads the last confirmed copy from memory or the local account database, including after an offline restart. The engine refreshes it after connecting and on device changes. A session without a local copy reads from the server."
+      "description": "The active account's last confirmed notification settings and synchronization checkpoint. An empty value with firstSyncComplete false means the first synchronization is pending. The engine synchronizes on link-up and after a settings-change signal, then publishes notification.settings_updated."
     },
     {
       "name": "updateSettings",
@@ -37,8 +38,9 @@
       "name": "getAlertPreferences",
       "operation": "notification.alert_preferences",
       "request": "Unit",
-      "response": "NotificationAlertPreferences",
-      "description": "What the settings page shows for alerts (quiet hours, preview, multi-device): the stored settings with quiet hours kept as last shown while they are off. While a save is running it answers the value being saved instead of reading.",
+      "response": "NotificationAlertPreferencesRead",
+      "source": "local",
+      "description": "The settings page's alert preferences and the account's synchronization checkpoint. The value is empty until settings have been synchronized. While a save is running the value reflects the pending edits. Subscribe to notification.settings_updated to reread after synchronization.",
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "stability": "experimental"

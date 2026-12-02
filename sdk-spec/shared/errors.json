@@ -78,7 +78,8 @@
           "ServiceUnavailable",
           "OperationNotSupported",
           "ConfigurationError",
-          "MessageNotFound"
+          "MessageNotFound",
+          "LocalStoreInUse"
         ],
         "meaning": "internal or currently unmapped core error",
         "name": "FLARE_ERR_INTERNAL"

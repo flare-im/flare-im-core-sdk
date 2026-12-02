@@ -1,0 +1,54 @@
+{
+  "group": "notification",
+  "description": "Account notification settings reads and projection notifications.",
+  "models": [
+    {
+      "name": "NotificationSettingsRead",
+      "description": "Local notification settings and their completed checkpoint.",
+      "fields": [
+        {
+          "name": "value",
+          "wireName": "value",
+          "type": "UserNotificationSettings",
+          "required": false
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "NotificationAlertPreferencesRead",
+      "description": "Local alert preferences and their completed checkpoint.",
+      "fields": [
+        {
+          "name": "value",
+          "wireName": "value",
+          "type": "NotificationAlertPreferences",
+          "required": false
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "NotificationSettingsUpdatedEvent",
+      "description": "The active account's notification settings projection is available or advanced.",
+      "fields": [
+        {
+          "name": "settingsVersion",
+          "wireName": "settingsVersion",
+          "type": "UInt64",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

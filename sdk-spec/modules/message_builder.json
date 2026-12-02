@@ -19,14 +19,9 @@
       "create_sticker",
       "create_link_card",
       "create_card",
-      "create_mini_program",
       "create_rich_doc",
       "create_system",
       "create_notification",
-      "create_vote",
-      "create_task",
-      "create_schedule",
-      "create_announcement",
       "create_custom",
       "create_placeholder",
       "create_with_content"
@@ -38,6 +33,7 @@
     {
       "name": "listSupportedBuildOperations",
       "operation": "message_builder.list_catalog",
+      "source": "local",
       "transport": "catalog-static",
       "cApi": "flare_message_build_json",
       "request": "Unit",

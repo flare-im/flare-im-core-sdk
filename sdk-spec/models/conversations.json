@@ -64,6 +64,55 @@
   ],
   "models": [
     {
+      "name": "UserRef",
+      "description": "References a user by their opaque ID.",
+      "fields": [
+        {
+          "name": "userId",
+          "wireName": "userId",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "ConversationMemberRequest",
+      "description": "Identifies a member of a conversation in the active account's local projection.",
+      "fields": [
+        {
+          "name": "conversationId",
+          "wireName": "conversationId",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "user",
+          "wireName": "user",
+          "type": "UserRef",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "ConversationMemberResponse",
+      "description": "The locally projected participant, absent when the member is unknown to this account.",
+      "fields": [
+        {
+          "name": "member",
+          "wireName": "member",
+          "type": "ConversationParticipant",
+          "required": false
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true,
+          "description": "Last completed synchronization checkpoint for this projection."
+        }
+      ]
+    },
+    {
       "name": "DisplayName",
       "description": "Final name of a person or conversation projected by core-sdk (title-and-name-projection). Tagged by kind: named {text, source}; members {names, total} for an unnamed group titled by up to three named members other than the current user (total counts every member, the current user included); unnamed {entity, idTail} where idTail is the last four characters of the id (empty when there is none). Hosts render it with the kit's flareDisplayNameText; an id is never a name.",
       "fields": [
@@ -673,6 +722,25 @@
       ]
     },
     {
+      "name": "ConversationLookupResponse",
+      "description": "Conversation lookup and its local checkpoint. An absent conversation leaves the checkpoint available.",
+      "fields": [
+        {
+          "name": "conversation",
+          "wireName": "conversation",
+          "type": "Conversation",
+          "required": false
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true,
+          "description": "Last completed synchronization checkpoint for this projection."
+        }
+      ]
+    },
+    {
       "name": "ListConversationsResponse",
       "description": "Conversation list response.",
       "fields": [
@@ -682,6 +750,13 @@
           "type": "ConversationList",
           "required": true,
           "description": "Returned conversations."
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true,
+          "description": "Last completed synchronization checkpoint for this projection."
         }
       ]
     },
@@ -695,6 +770,13 @@
           "type": "UInt64",
           "required": true,
           "description": "Unread total across all conversations: archived ones count nothing, muted ones count only their mentions."
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true,
+          "description": "Last completed synchronization checkpoint for this projection."
         }
       ]
     },
@@ -755,6 +837,13 @@
           "type": "TimelineSyncState",
           "required": true,
           "description": "Snapshot freshness/readiness state."
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true,
+          "description": "Last completed synchronization checkpoint for this projection."
         }
       ]
     },
@@ -782,6 +871,13 @@
           "type": "Boolean",
           "required": true,
           "description": "Whether older local messages likely exist beyond this page."
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": true,
+          "description": "Last completed synchronization checkpoint for this projection."
         }
       ]
     }

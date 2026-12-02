@@ -10,7 +10,8 @@
       "cApi": "flare_sdk_invoke_json",
       "request": "Unit",
       "response": "ListConversationsResponse",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "listConversationsByQuery",
@@ -19,7 +20,8 @@
       "cApi": "flare_sdk_invoke_json",
       "request": "ConversationListQuery",
       "response": "ListConversationsResponse",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "listConversationsIncludingArchived",
@@ -28,7 +30,8 @@
       "cApi": "flare_sdk_invoke_json",
       "request": "Unit",
       "response": "ListConversationsResponse",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "getConversation",
@@ -36,8 +39,9 @@
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "GetConversationRequest",
-      "response": "Conversation",
-      "stability": "stable"
+      "response": "ConversationLookupResponse",
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "getConversationMember",
@@ -45,25 +49,28 @@
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "ConversationMemberRequest",
-      "response": "JsonValue",
+      "response": "ConversationMemberResponse",
+      "source": "local",
       "stability": "stable",
       "description": "Request {conversationId, user:{userId}}. Returns {member}: the participant fact synced from the server with its projected name, or no member when the user is not in the conversation."
     },
     {
-      "name": "getOneConversation",
-      "operation": "conversation.get_one",
+      "name": "getOrCreateConversation",
+      "operation": "conversation.get_or_create",
+      "description": "Account-scoped command. Ensures the conversation for this source and type and saves its local projection before returning. For a direct conversation, it may also establish or restore server visibility. The returned projection does not attest to completion of the initial sync.",
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
-      "request": "GetOneConversationRequest",
+      "request": "GetOrCreateConversationRequest",
       "response": "Conversation",
       "stability": "stable"
     },
     {
-      "name": "getGroupConversationByUserIds",
-      "operation": "conversation.get_group_by_user_ids",
+      "name": "getOrCreateGroupConversationByUserIds",
+      "operation": "conversation.get_or_create_group_by_user_ids",
+      "description": "Account-scoped command. Ensures the conversation for the normalized participant set and saves its local projection before returning. The returned projection does not attest to completion of the initial sync.",
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
-      "request": "GetGroupConversationByUserIdsRequest",
+      "request": "GetOrCreateGroupConversationByUserIdsRequest",
       "response": "Conversation",
       "stability": "stable"
     },
@@ -74,7 +81,8 @@
       "cApi": "flare_sdk_invoke_json",
       "request": "GetMultipleConversationsRequest",
       "response": "ListConversationsResponse",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "listConversationsPaginated",
@@ -83,7 +91,8 @@
       "cApi": "flare_sdk_invoke_json",
       "request": "ListConversationsPaginatedRequest",
       "response": "ListConversationsResponse",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "listRawConversations",
@@ -92,7 +101,8 @@
       "cApi": "flare_sdk_invoke_json",
       "request": "Unit",
       "response": "ListConversationsResponse",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "getTotalUnread",
@@ -101,7 +111,8 @@
       "cApi": "flare_sdk_invoke_json",
       "request": "Unit",
       "response": "ConversationTotalUnreadResponse",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "bootstrapHomeTimeline",
@@ -110,7 +121,8 @@
       "cApi": "flare_sdk_invoke_json",
       "request": "BootstrapHomeTimelineRequest",
       "response": "HomeTimelineSnapshot",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "openConversationTimeline",
@@ -119,7 +131,8 @@
       "cApi": "flare_sdk_invoke_json",
       "request": "OpenConversationTimelineRequest",
       "response": "ConversationTimelineSnapshot",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "markConversationRead",

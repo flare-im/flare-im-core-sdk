@@ -2,16 +2,6 @@
   "description": "Canonical message build operations aligned with flare-im-core-sdk MessageBuildApi and flare_message_build_json.",
   "entries": [
     {
-      "contentType": "announcement",
-      "messageType": 83,
-      "method": "buildAnnouncement",
-      "op": "create_announcement",
-      "request": "BuildAnnouncementMessageRequest",
-      "sourceOperation": "message_builder.create_announcement",
-      "stability": "stable",
-      "summary": "Build announcement message"
-    },
-    {
       "contentType": "audio",
       "messageType": 4,
       "method": "buildAudio",
@@ -112,16 +102,6 @@
       "summary": "Build location message"
     },
     {
-      "contentType": "mini_program",
-      "messageType": 13,
-      "method": "buildMiniProgram",
-      "op": "create_mini_program",
-      "request": "BuildMiniProgramMessageRequest",
-      "sourceOperation": "message_builder.create_mini_program",
-      "stability": "stable",
-      "summary": "Build mini program message"
-    },
-    {
       "contentType": "notification",
       "messageType": 61,
       "method": "buildNotification",
@@ -162,16 +142,6 @@
       "summary": "Build rich doc message"
     },
     {
-      "contentType": "schedule",
-      "messageType": 82,
-      "method": "buildSchedule",
-      "op": "create_schedule",
-      "request": "BuildScheduleMessageRequest",
-      "sourceOperation": "message_builder.create_schedule",
-      "stability": "stable",
-      "summary": "Build schedule message"
-    },
-    {
       "contentType": "sticker",
       "messageType": 8,
       "method": "buildSticker",
@@ -190,16 +160,6 @@
       "sourceOperation": "message_builder.create_system",
       "stability": "stable",
       "summary": "Build system message"
-    },
-    {
-      "contentType": "task",
-      "messageType": 81,
-      "method": "buildTask",
-      "op": "create_task",
-      "request": "BuildTaskMessageRequest",
-      "sourceOperation": "message_builder.create_task",
-      "stability": "stable",
-      "summary": "Build task message"
     },
     {
       "contentType": "text",
@@ -230,16 +190,6 @@
       "sourceOperation": "message_builder.create_video",
       "stability": "stable",
       "summary": "Build video message"
-    },
-    {
-      "contentType": "vote",
-      "messageType": 80,
-      "method": "buildVote",
-      "op": "create_vote",
-      "request": "BuildVoteMessageRequest",
-      "sourceOperation": "message_builder.create_vote",
-      "stability": "stable",
-      "summary": "Build vote message"
     },
     {
       "contentType": "custom",

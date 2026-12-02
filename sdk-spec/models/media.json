@@ -23,6 +23,330 @@
   ],
   "models": [
     {
+      "name": "MediaUploadResponse",
+      "description": "Server-assigned media identifier, original metadata and optional public access URLs.",
+      "fields": [
+        {
+          "name": "fileId",
+          "wireName": "fileId",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "fileName",
+          "wireName": "fileName",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "mimeType",
+          "wireName": "mimeType",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "size",
+          "wireName": "size",
+          "type": "Int64",
+          "required": true
+        },
+        {
+          "name": "url",
+          "wireName": "url",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "cdnUrl",
+          "wireName": "cdnUrl",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "DeleteMediaFileResponse",
+      "description": "Response fields for DeleteMediaFileResponse.",
+      "fields": [
+        {
+          "name": "deleted",
+          "wireName": "deleted",
+          "type": "Boolean",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "MediaAccessUrl",
+      "description": "Response fields for MediaAccessUrl.",
+      "fields": [
+        {
+          "name": "url",
+          "wireName": "url",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "cdnUrl",
+          "wireName": "cdnUrl",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "MediaResolvedAccess",
+      "description": "Local cache location or a short-lived remote access URL.",
+      "fields": [
+        {
+          "name": "source",
+          "wireName": "source",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "localPath",
+          "wireName": "localPath",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "remote",
+          "wireName": "remote",
+          "type": "MediaAccessUrl",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "MediaCacheEntry",
+      "description": "File cached on this device. Paths and updates are local to the active account.",
+      "fields": [
+        {
+          "name": "fileId",
+          "wireName": "fileId",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "localPath",
+          "wireName": "localPath",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "mimeType",
+          "wireName": "mimeType",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "sizeBytes",
+          "wireName": "sizeBytes",
+          "type": "Int64",
+          "required": true
+        },
+        {
+          "name": "updatedAtMs",
+          "wireName": "updatedAtMs",
+          "type": "Int64",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "MediaCacheStats",
+      "description": "Local cache inventory, including the effective capacity limit in bytes.",
+      "fields": [
+        {
+          "name": "effectiveRoot",
+          "wireName": "effectiveRoot",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "defaultRoot",
+          "wireName": "defaultRoot",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "maxBytes",
+          "wireName": "maxBytes",
+          "type": "UInt64",
+          "required": true
+        },
+        {
+          "name": "maxBytesIsDefault",
+          "wireName": "maxBytesIsDefault",
+          "type": "Boolean",
+          "required": true
+        },
+        {
+          "name": "totalBytes",
+          "wireName": "totalBytes",
+          "type": "Int64",
+          "required": true
+        },
+        {
+          "name": "entryCount",
+          "wireName": "entryCount",
+          "type": "Int64",
+          "required": true
+        },
+        {
+          "name": "cacheApiAvailable",
+          "wireName": "cacheApiAvailable",
+          "type": "Boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "UserDownloadSubfolderResponse",
+      "description": "Response fields for UserDownloadSubfolderResponse.",
+      "fields": [
+        {
+          "name": "subfolder",
+          "wireName": "subfolder",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "UserDownloadSavedPathResponse",
+      "description": "Response fields for UserDownloadSavedPathResponse.",
+      "fields": [
+        {
+          "name": "directory",
+          "wireName": "directory",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "fileName",
+          "wireName": "fileName",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "savedVia",
+          "wireName": "savedVia",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "verified",
+          "wireName": "verified",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "name": "path",
+          "wireName": "path",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "UserDownloadDirectory",
+      "description": "Response fields for UserDownloadDirectory.",
+      "fields": [
+        {
+          "name": "managedByBrowser",
+          "wireName": "managedByBrowser",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "name": "supportsPicker",
+          "wireName": "supportsPicker",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "name": "directory",
+          "wireName": "directory",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "defaultDirectory",
+          "wireName": "defaultDirectory",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "customDirectory",
+          "wireName": "customDirectory",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "isCustom",
+          "wireName": "isCustom",
+          "type": "Boolean",
+          "required": true
+        },
+        {
+          "name": "subfolder",
+          "wireName": "subfolder",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "UserFileDownloadResult",
+      "description": "Response fields for UserFileDownloadResult.",
+      "fields": [
+        {
+          "name": "savedVia",
+          "wireName": "savedVia",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "path",
+          "wireName": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "directory",
+          "wireName": "directory",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "fileName",
+          "wireName": "fileName",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "sizeBytes",
+          "wireName": "sizeBytes",
+          "type": "UInt64",
+          "required": true
+        },
+        {
+          "name": "fromCache",
+          "wireName": "fromCache",
+          "type": "Boolean",
+          "required": true
+        },
+        {
+          "name": "downloadKey",
+          "wireName": "downloadKey",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
       "name": "MediaUploadRecoveryRequest",
       "fields": [
         {

@@ -1,7 +1,7 @@
 {
   "name": "flare-im-core-sdk",
-  "apiVersion": "2.0.0",
-  "ffiContractVersion": "flare-im-core-ffi/v2",
+  "apiVersion": "8.0.0",
+  "ffiContractVersion": "flare-im-core-ffi/v8",
   "sourceOfTruth": "../flare-im-core-engine",
   "ffiEntry": "../flare-im-core-engine/bindings/c",
   "principles": [
@@ -29,6 +29,7 @@
       "models/message_content_elems.json",
       "models/message_builder.json",
       "models/events.json",
+      "models/notification.json",
       "models/plugin_ui.json",
       "models/plugin_command.json",
       "models/media.json"

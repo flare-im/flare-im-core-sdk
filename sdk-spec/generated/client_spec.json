@@ -1,5 +1,5 @@
 {
-  "apiVersion": "2.0.0",
+  "apiVersion": "8.0.0",
   "cAbi": {
     "callback": "extern C fn(context, error: *const FlareError, result_json: FlareString)",
     "codes": [
@@ -79,7 +79,8 @@
           "ServiceUnavailable",
           "OperationNotSupported",
           "ConfigurationError",
-          "MessageNotFound"
+          "MessageNotFound",
+          "LocalStoreInUse"
         ],
         "meaning": "internal or currently unmapped core error",
         "name": "FLARE_ERR_INTERNAL"
@@ -264,7 +265,8 @@
         "received",
         "present",
         "clear",
-        "badge"
+        "badge",
+        "settings_updated"
       ],
       "type": "notification"
     },
@@ -303,7 +305,7 @@
       "type": "view"
     }
   ],
-  "ffiContractVersion": "flare-im-core-ffi/v2",
+  "ffiContractVersion": "flare-im-core-ffi/v8",
   "ffiEntry": "../flare-im-core-engine/bindings/c",
   "generated": true,
   "include": {
@@ -322,6 +324,7 @@
       "models/message_content_elems.json",
       "models/message_builder.json",
       "models/events.json",
+      "models/notification.json",
       "models/plugin_ui.json",
       "models/plugin_command.json",
       "models/media.json"
@@ -745,21 +748,18 @@
       "kind": "notification",
       "name": "onNotificationBadge",
       "payload": "NotificationBadgeEvent"
+    },
+    {
+      "description": "The active account's notification settings are now locally available or their version changed. Reread the local settings projection.",
+      "eventName": "settings_updated",
+      "kind": "notification",
+      "name": "onNotificationSettingsUpdated",
+      "payload": "NotificationSettingsUpdatedEvent"
     }
   ],
   "messageBuildCatalog": {
     "description": "Canonical message build operations aligned with flare-im-core-sdk MessageBuildApi and flare_message_build_json.",
     "entries": [
-      {
-        "contentType": "announcement",
-        "messageType": 83,
-        "method": "buildAnnouncement",
-        "op": "create_announcement",
-        "request": "BuildAnnouncementMessageRequest",
-        "sourceOperation": "message_builder.create_announcement",
-        "stability": "stable",
-        "summary": "Build announcement message"
-      },
       {
         "contentType": "audio",
         "messageType": 4,
@@ -861,16 +861,6 @@
         "summary": "Build location message"
       },
       {
-        "contentType": "mini_program",
-        "messageType": 13,
-        "method": "buildMiniProgram",
-        "op": "create_mini_program",
-        "request": "BuildMiniProgramMessageRequest",
-        "sourceOperation": "message_builder.create_mini_program",
-        "stability": "stable",
-        "summary": "Build mini program message"
-      },
-      {
         "contentType": "notification",
         "messageType": 61,
         "method": "buildNotification",
@@ -911,16 +901,6 @@
         "summary": "Build rich doc message"
       },
       {
-        "contentType": "schedule",
-        "messageType": 82,
-        "method": "buildSchedule",
-        "op": "create_schedule",
-        "request": "BuildScheduleMessageRequest",
-        "sourceOperation": "message_builder.create_schedule",
-        "stability": "stable",
-        "summary": "Build schedule message"
-      },
-      {
         "contentType": "sticker",
         "messageType": 8,
         "method": "buildSticker",
@@ -939,16 +919,6 @@
         "sourceOperation": "message_builder.create_system",
         "stability": "stable",
         "summary": "Build system message"
-      },
-      {
-        "contentType": "task",
-        "messageType": 81,
-        "method": "buildTask",
-        "op": "create_task",
-        "request": "BuildTaskMessageRequest",
-        "sourceOperation": "message_builder.create_task",
-        "stability": "stable",
-        "summary": "Build task message"
       },
       {
         "contentType": "text",
@@ -979,16 +949,6 @@
         "sourceOperation": "message_builder.create_video",
         "stability": "stable",
         "summary": "Build video message"
-      },
-      {
-        "contentType": "vote",
-        "messageType": 80,
-        "method": "buildVote",
-        "op": "create_vote",
-        "request": "BuildVoteMessageRequest",
-        "sourceOperation": "message_builder.create_vote",
-        "stability": "stable",
-        "summary": "Build vote message"
       },
       {
         "contentType": "custom",
@@ -1542,6 +1502,38 @@
           }
         },
         {
+          "description": "Last successfully materialized synchronization checkpoint for this read scope.",
+          "fields": [
+            {
+              "description": "Whether the local projection has finished an initial synchronization.",
+              "name": "firstSyncComplete",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "firstSyncComplete"
+            },
+            {
+              "description": "Time of the last completed synchronization, in Unix milliseconds.",
+              "name": "lastSyncedAt",
+              "required": false,
+              "type": "UInt64",
+              "wireName": "lastSyncedAt"
+            },
+            {
+              "description": "Local checkpoint version (summary watermark for home, sequence for a conversation).",
+              "name": "localVersion",
+              "required": false,
+              "type": "UInt64",
+              "wireName": "localVersion"
+            }
+          ],
+          "name": "TimelineFreshness",
+          "source": {
+            "file": "timeline_freshness.schema.json",
+            "kind": "rust-json-schema",
+            "rustType": "TimelineFreshness"
+          }
+        },
+        {
           "description": "BootstrapHomeTimelineRequest",
           "fields": [
             {
@@ -1595,6 +1587,13 @@
               "wireName": "conversations"
             },
             {
+              "description": "Last completed synchronization checkpoint for the home timeline.",
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
+            },
+            {
               "description": "",
               "name": "syncState",
               "required": true,
@@ -1625,6 +1624,13 @@
               "required": false,
               "type": "Conversation",
               "wireName": "conversation"
+            },
+            {
+              "description": "Last completed synchronization checkpoint for the conversation.",
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
             },
             {
               "description": "",
@@ -3135,6 +3141,30 @@
       "group": "session",
       "models": [
         {
+          "description": "Opaque process-local native handle. Release it only through the owning bridge.",
+          "fields": [
+            {
+              "name": "handle",
+              "required": true,
+              "type": "UInt64",
+              "wireName": "handle"
+            }
+          ],
+          "name": "CreateClientResponse"
+        },
+        {
+          "description": "Response fields for CurrentUserIdResponse.",
+          "fields": [
+            {
+              "name": "userId",
+              "required": true,
+              "type": "String",
+              "wireName": "userId"
+            }
+          ],
+          "name": "CurrentUserIdResponse"
+        },
+        {
           "description": "Runtime NAT timeout hint for adaptive heartbeat scheduling. Omit or pass null to clear the hint.",
           "fields": [
             {
@@ -3201,6 +3231,7 @@
               "description": "The new connect token; omitted or empty when none could be obtained.",
               "name": "token",
               "required": false,
+              "sensitive": true,
               "type": "String",
               "wireName": "token"
             }
@@ -3534,6 +3565,33 @@
           "name": "DevicePresence"
         },
         {
+          "description": "The local checkpoint for a user's presence in the current account session.",
+          "fields": [
+            {
+              "description": "Local projection version, absent until a hint or snapshot has arrived.",
+              "name": "localVersion",
+              "required": false,
+              "type": "UInt64",
+              "wireName": "localVersion"
+            },
+            {
+              "description": "Unix milliseconds at which a complete presence snapshot was applied.",
+              "name": "lastSyncedAt",
+              "required": false,
+              "type": "Int64",
+              "wireName": "lastSyncedAt"
+            },
+            {
+              "description": "Whether the current cache entry has a complete presence snapshot.",
+              "name": "firstSyncComplete",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "firstSyncComplete"
+            }
+          ],
+          "name": "PresenceFreshness"
+        },
+        {
           "description": "A user's presence as the core reads it.",
           "fields": [
             {
@@ -3577,6 +3635,13 @@
               "required": false,
               "type": "PresenceDisplay",
               "wireName": "display"
+            },
+            {
+              "description": "Freshness of the locally observed or fetched presence.",
+              "name": "freshness",
+              "required": true,
+              "type": "PresenceFreshness",
+              "wireName": "freshness"
             }
           ],
           "name": "UserPresence"
@@ -3630,6 +3695,60 @@
       "enums": [],
       "group": "diagnostics",
       "models": [
+        {
+          "description": "Response fields for SdkVersion.",
+          "fields": [
+            {
+              "name": "version",
+              "required": true,
+              "type": "String",
+              "wireName": "version"
+            },
+            {
+              "name": "runtime",
+              "required": false,
+              "type": "String",
+              "wireName": "runtime"
+            }
+          ],
+          "name": "SdkVersion"
+        },
+        {
+          "description": "Response fields for FfiContractVersion.",
+          "fields": [
+            {
+              "name": "version",
+              "required": true,
+              "type": "String",
+              "wireName": "version"
+            }
+          ],
+          "name": "FfiContractVersion"
+        },
+        {
+          "description": "Response fields for DataRootResponse.",
+          "fields": [
+            {
+              "name": "dataRoot",
+              "required": true,
+              "type": "String",
+              "wireName": "dataRoot"
+            },
+            {
+              "name": "developmentMode",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "developmentMode"
+            },
+            {
+              "name": "tenantId",
+              "required": false,
+              "type": "String",
+              "wireName": "tenantId"
+            }
+          ],
+          "name": "DataRootResponse"
+        },
         {
           "description": "Runtime health snapshot including metrics and event drop counters.",
           "fields": [
@@ -3721,6 +3840,55 @@
       ],
       "group": "conversations",
       "models": [
+        {
+          "description": "References a user by their opaque ID.",
+          "fields": [
+            {
+              "name": "userId",
+              "required": true,
+              "type": "String",
+              "wireName": "userId"
+            }
+          ],
+          "name": "UserRef"
+        },
+        {
+          "description": "Identifies a member of a conversation in the active account's local projection.",
+          "fields": [
+            {
+              "name": "conversationId",
+              "required": true,
+              "type": "String",
+              "wireName": "conversationId"
+            },
+            {
+              "name": "user",
+              "required": true,
+              "type": "UserRef",
+              "wireName": "user"
+            }
+          ],
+          "name": "ConversationMemberRequest"
+        },
+        {
+          "description": "The locally projected participant, absent when the member is unknown to this account.",
+          "fields": [
+            {
+              "name": "member",
+              "required": false,
+              "type": "ConversationParticipant",
+              "wireName": "member"
+            },
+            {
+              "description": "Last completed synchronization checkpoint for this projection.",
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
+            }
+          ],
+          "name": "ConversationMemberResponse"
+        },
         {
           "description": "Final name of a person or conversation projected by core-sdk (title-and-name-projection). Tagged by kind: named {text, source}; members {names, total} for an unnamed group titled by up to three named members other than the current user (total counts every member, the current user included); unnamed {entity, idTail} where idTail is the last four characters of the id (empty when there is none). Hosts render it with the kit's flareDisplayNameText; an id is never a name.",
           "fields": [
@@ -3852,6 +4020,25 @@
           "name": "UpdateConversationDraftRequest"
         },
         {
+          "description": "Conversation lookup and its local checkpoint. An absent conversation leaves the checkpoint available.",
+          "fields": [
+            {
+              "name": "conversation",
+              "required": false,
+              "type": "Conversation",
+              "wireName": "conversation"
+            },
+            {
+              "description": "Last completed synchronization checkpoint for this projection.",
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
+            }
+          ],
+          "name": "ConversationLookupResponse"
+        },
+        {
           "description": "Conversation list response.",
           "fields": [
             {
@@ -3860,6 +4047,13 @@
               "required": true,
               "type": "ConversationList",
               "wireName": "conversations"
+            },
+            {
+              "description": "Last completed synchronization checkpoint for this projection.",
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
             }
           ],
           "name": "ListConversationsResponse"
@@ -3873,6 +4067,13 @@
               "required": true,
               "type": "UInt64",
               "wireName": "totalUnread"
+            },
+            {
+              "description": "Last completed synchronization checkpoint for this projection.",
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
             }
           ],
           "name": "ConversationTotalUnreadResponse"
@@ -4053,6 +4254,13 @@
               "required": false,
               "type": "String",
               "wireName": "anchorKey"
+            },
+            {
+              "description": "Last completed synchronization checkpoint for the open timeline.",
+              "name": "freshness",
+              "required": false,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
             }
           ],
           "name": "TimelineViewSnapshot"
@@ -4411,6 +4619,14 @@
       "description": "Message models mirrored from flare-im-core-engine/src/model/message.rs and message_elem.rs.",
       "enums": [
         {
+          "description": "Terminal outcome of a queued message.",
+          "name": "SendConfirmationState",
+          "values": [
+            "persisted",
+            "failed"
+          ]
+        },
+        {
           "description": "Stage reached by an outbound message.",
           "name": "MessageSendStage",
           "values": [
@@ -4437,15 +4653,11 @@
             "link_card",
             "forward",
             "thread",
-            "mini_program",
+            "app_card",
             "rich_text",
             "image_group",
             "system",
             "notification",
-            "vote",
-            "task",
-            "schedule",
-            "announcement",
             "custom",
             "placeholder"
           ]
@@ -4473,16 +4685,71 @@
       "group": "messages",
       "models": [
         {
-          "description": "A local lookup within one conversation and sender. Missing or ambiguous messages have no value.",
+          "description": "One page of reader identifiers in ascending order, with availability and optional summary and cursor.",
+          "fields": [
+            {
+              "name": "conversationId",
+              "required": true,
+              "type": "String",
+              "wireName": "conversationId"
+            },
+            {
+              "name": "serverMsgId",
+              "required": true,
+              "type": "String",
+              "wireName": "serverMsgId"
+            },
+            {
+              "name": "available",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "available"
+            },
+            {
+              "name": "summary",
+              "required": false,
+              "type": "MessageReadSummary",
+              "wireName": "summary"
+            },
+            {
+              "name": "userIds",
+              "required": true,
+              "type": "StringList",
+              "wireName": "userIds"
+            },
+            {
+              "name": "nextCursor",
+              "required": false,
+              "type": "String",
+              "wireName": "nextCursor"
+            },
+            {
+              "name": "hasMore",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "hasMore"
+            }
+          ],
+          "name": "ReadReceiptMembersPage"
+        },
+        {
+          "description": "A local message lookup and its checkpoint. Missing or ambiguous messages leave the checkpoint available.",
           "fields": [
             {
               "name": "message",
               "required": false,
               "type": "Message",
               "wireName": "message"
+            },
+            {
+              "description": "Last completed synchronization checkpoint for this projection.",
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
             }
           ],
-          "name": "MessageByKeyResponse"
+          "name": "MessageLookupResponse"
         },
         {
           "description": "Decoded content envelope. Type-specific payload lives in `data` until per-content models are generated.",
@@ -4573,6 +4840,66 @@
             }
           ],
           "name": "MessageKey"
+        },
+        {
+          "description": "Wait for the active sender's queued message with a bounded timeout in milliseconds.",
+          "fields": [
+            {
+              "name": "conversationId",
+              "required": true,
+              "type": "String",
+              "wireName": "conversationId"
+            },
+            {
+              "name": "senderId",
+              "required": true,
+              "type": "String",
+              "wireName": "senderId"
+            },
+            {
+              "name": "clientMsgId",
+              "required": true,
+              "type": "String",
+              "wireName": "clientMsgId"
+            },
+            {
+              "name": "timeoutMs",
+              "required": true,
+              "type": "UInt64",
+              "wireName": "timeoutMs"
+            }
+          ],
+          "name": "ConfirmationRequest"
+        },
+        {
+          "description": "Persisted carries the server ID and conversation sequence; failed carries the terminal reason. JavaScript adapters reject a sequence outside the safe integer range.",
+          "fields": [
+            {
+              "name": "state",
+              "required": true,
+              "type": "SendConfirmationState",
+              "wireName": "state"
+            },
+            {
+              "name": "serverId",
+              "required": false,
+              "type": "String",
+              "wireName": "serverId"
+            },
+            {
+              "name": "conversationSeq",
+              "required": false,
+              "type": "UInt64",
+              "wireName": "conversationSeq"
+            },
+            {
+              "name": "reason",
+              "required": false,
+              "type": "String",
+              "wireName": "reason"
+            }
+          ],
+          "name": "SendConfirmation"
         },
         {
           "description": "Create a text message draft for a conversation.",
@@ -4783,6 +5110,13 @@
               "required": true,
               "type": "MessageList",
               "wireName": "messages"
+            },
+            {
+              "description": "Last completed synchronization checkpoint for this projection.",
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
             }
           ],
           "name": "ListMessagesResponse"
@@ -5407,6 +5741,108 @@
           "name": "ForwardSourceMessage"
         },
         {
+          "description": "An application-defined card action descriptor.",
+          "fields": [
+            {
+              "name": "id",
+              "required": true,
+              "type": "String",
+              "wireName": "id"
+            },
+            {
+              "name": "label",
+              "required": true,
+              "type": "String",
+              "wireName": "label"
+            },
+            {
+              "name": "actionType",
+              "required": true,
+              "type": "String",
+              "wireName": "actionType"
+            },
+            {
+              "name": "target",
+              "required": true,
+              "type": "String",
+              "wireName": "target"
+            },
+            {
+              "name": "attributes",
+              "required": true,
+              "type": "StringMap",
+              "wireName": "attributes"
+            }
+          ],
+          "name": "AppCardActionPayload"
+        },
+        {
+          "description": "Application card envelope. Payload bytes and action descriptors are supplied by the owner of the card type.",
+          "fields": [
+            {
+              "name": "appId",
+              "required": true,
+              "type": "String",
+              "wireName": "appId"
+            },
+            {
+              "name": "cardType",
+              "required": true,
+              "type": "String",
+              "wireName": "cardType"
+            },
+            {
+              "name": "title",
+              "required": true,
+              "type": "String",
+              "wireName": "title"
+            },
+            {
+              "name": "subtitle",
+              "required": true,
+              "type": "String",
+              "wireName": "subtitle"
+            },
+            {
+              "name": "summary",
+              "required": true,
+              "type": "String",
+              "wireName": "summary"
+            },
+            {
+              "name": "thumbnailUrl",
+              "required": true,
+              "type": "String",
+              "wireName": "thumbnailUrl"
+            },
+            {
+              "name": "payloadSchema",
+              "required": true,
+              "type": "String",
+              "wireName": "payloadSchema"
+            },
+            {
+              "name": "payload",
+              "required": true,
+              "type": "UInt32List",
+              "wireName": "payload"
+            },
+            {
+              "name": "actions",
+              "required": true,
+              "type": "AppCardActionPayloadList",
+              "wireName": "actions"
+            },
+            {
+              "name": "attributes",
+              "required": true,
+              "type": "StringMap",
+              "wireName": "attributes"
+            }
+          ],
+          "name": "AppCardContentPayload"
+        },
+        {
           "description": "Forward message payload.",
           "fields": [
             {
@@ -5456,14 +5892,9 @@
             "create_sticker",
             "create_link_card",
             "create_card",
-            "create_mini_program",
             "create_rich_doc",
             "create_system",
             "create_notification",
-            "create_vote",
-            "create_task",
-            "create_schedule",
-            "create_announcement",
             "create_custom",
             "create_placeholder",
             "create_with_content"
@@ -6039,54 +6470,6 @@
           "name": "BuildCardMessageRequest"
         },
         {
-          "description": "Build a mini program message.",
-          "fields": [
-            {
-              "description": "Target conversation id.",
-              "name": "conversationId",
-              "required": true,
-              "type": "String",
-              "wireName": "conversationId"
-            },
-            {
-              "description": "Mini program app id.",
-              "name": "appId",
-              "required": true,
-              "type": "String",
-              "wireName": "appId"
-            },
-            {
-              "description": "Entry path.",
-              "name": "pagePath",
-              "required": false,
-              "type": "String",
-              "wireName": "pagePath"
-            },
-            {
-              "description": "Display title.",
-              "name": "title",
-              "required": false,
-              "type": "String",
-              "wireName": "title"
-            },
-            {
-              "description": "Thumbnail URL.",
-              "name": "thumbnailUrl",
-              "required": false,
-              "type": "String",
-              "wireName": "thumbnailUrl"
-            },
-            {
-              "description": "Mini program extension fields.",
-              "name": "extra",
-              "required": false,
-              "type": "StringMap",
-              "wireName": "extra"
-            }
-          ],
-          "name": "BuildMiniProgramMessageRequest"
-        },
-        {
           "description": "Build a rich document message.",
           "fields": [
             {
@@ -6318,163 +6701,6 @@
           "name": "BuildNotificationMessageRequest"
         },
         {
-          "description": "Build a vote message.",
-          "fields": [
-            {
-              "description": "Target conversation id.",
-              "name": "conversationId",
-              "required": true,
-              "type": "String",
-              "wireName": "conversationId"
-            },
-            {
-              "description": "Vote id.",
-              "name": "voteId",
-              "required": true,
-              "type": "String",
-              "wireName": "voteId"
-            },
-            {
-              "description": "Vote title.",
-              "name": "title",
-              "required": true,
-              "type": "String",
-              "wireName": "title"
-            },
-            {
-              "description": "Vote options.",
-              "name": "options",
-              "required": true,
-              "type": "StringList",
-              "wireName": "options"
-            },
-            {
-              "description": "Participants allowed to vote.",
-              "name": "participantUserIds",
-              "required": true,
-              "type": "StringList",
-              "wireName": "participantUserIds"
-            }
-          ],
-          "name": "BuildVoteMessageRequest"
-        },
-        {
-          "description": "Build a task message.",
-          "fields": [
-            {
-              "description": "Target conversation id.",
-              "name": "conversationId",
-              "required": true,
-              "type": "String",
-              "wireName": "conversationId"
-            },
-            {
-              "description": "Task id.",
-              "name": "taskId",
-              "required": true,
-              "type": "String",
-              "wireName": "taskId"
-            },
-            {
-              "description": "Task title.",
-              "name": "title",
-              "required": true,
-              "type": "String",
-              "wireName": "title"
-            },
-            {
-              "description": "Task status.",
-              "name": "status",
-              "required": false,
-              "type": "String",
-              "wireName": "status"
-            },
-            {
-              "description": "Task participants.",
-              "name": "participantUserIds",
-              "required": true,
-              "type": "StringList",
-              "wireName": "participantUserIds"
-            }
-          ],
-          "name": "BuildTaskMessageRequest"
-        },
-        {
-          "description": "Build a schedule message.",
-          "fields": [
-            {
-              "description": "Target conversation id.",
-              "name": "conversationId",
-              "required": true,
-              "type": "String",
-              "wireName": "conversationId"
-            },
-            {
-              "description": "Schedule id.",
-              "name": "scheduleId",
-              "required": true,
-              "type": "String",
-              "wireName": "scheduleId"
-            },
-            {
-              "description": "Schedule title.",
-              "name": "title",
-              "required": true,
-              "type": "String",
-              "wireName": "title"
-            },
-            {
-              "description": "Start time in milliseconds since epoch.",
-              "name": "startTimeMs",
-              "required": true,
-              "type": "Int64",
-              "wireName": "startTimeMs"
-            },
-            {
-              "description": "End time in milliseconds since epoch.",
-              "name": "endTimeMs",
-              "required": true,
-              "type": "Int64",
-              "wireName": "endTimeMs"
-            },
-            {
-              "description": "Schedule participants.",
-              "name": "participantUserIds",
-              "required": true,
-              "type": "StringList",
-              "wireName": "participantUserIds"
-            }
-          ],
-          "name": "BuildScheduleMessageRequest"
-        },
-        {
-          "description": "Build an announcement message.",
-          "fields": [
-            {
-              "description": "Target conversation id.",
-              "name": "conversationId",
-              "required": true,
-              "type": "String",
-              "wireName": "conversationId"
-            },
-            {
-              "description": "Announcement title.",
-              "name": "title",
-              "required": true,
-              "type": "String",
-              "wireName": "title"
-            },
-            {
-              "description": "Announcement body.",
-              "name": "body",
-              "required": true,
-              "type": "String",
-              "wireName": "body"
-            }
-          ],
-          "name": "BuildAnnouncementMessageRequest"
-        },
-        {
           "description": "Build a custom extension message.",
           "fields": [
             {
@@ -6651,7 +6877,8 @@
             "received",
             "present",
             "clear",
-            "badge"
+            "badge",
+            "settings_updated"
           ]
         },
         {
@@ -7515,6 +7742,60 @@
       ]
     },
     {
+      "description": "Account notification settings reads and projection notifications.",
+      "group": "notification",
+      "models": [
+        {
+          "description": "Local notification settings and their completed checkpoint.",
+          "fields": [
+            {
+              "name": "value",
+              "required": false,
+              "type": "UserNotificationSettings",
+              "wireName": "value"
+            },
+            {
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
+            }
+          ],
+          "name": "NotificationSettingsRead"
+        },
+        {
+          "description": "Local alert preferences and their completed checkpoint.",
+          "fields": [
+            {
+              "name": "value",
+              "required": false,
+              "type": "NotificationAlertPreferences",
+              "wireName": "value"
+            },
+            {
+              "name": "freshness",
+              "required": true,
+              "type": "TimelineFreshness",
+              "wireName": "freshness"
+            }
+          ],
+          "name": "NotificationAlertPreferencesRead"
+        },
+        {
+          "description": "The active account's notification settings projection is available or advanced.",
+          "fields": [
+            {
+              "name": "settingsVersion",
+              "required": true,
+              "type": "UInt64",
+              "wireName": "settingsVersion"
+            }
+          ],
+          "name": "NotificationSettingsUpdatedEvent"
+        }
+      ]
+    },
+    {
       "description": "Data-only plugin UI evaluation, authoritative types and bounds live in flare-im-plugin-protocol/ui.rs.",
       "enums": [],
       "group": "pluginUi",
@@ -7630,6 +7911,330 @@
       ],
       "group": "media",
       "models": [
+        {
+          "description": "Server-assigned media identifier, original metadata and optional public access URLs.",
+          "fields": [
+            {
+              "name": "fileId",
+              "required": true,
+              "type": "String",
+              "wireName": "fileId"
+            },
+            {
+              "name": "fileName",
+              "required": true,
+              "type": "String",
+              "wireName": "fileName"
+            },
+            {
+              "name": "mimeType",
+              "required": true,
+              "type": "String",
+              "wireName": "mimeType"
+            },
+            {
+              "name": "size",
+              "required": true,
+              "type": "Int64",
+              "wireName": "size"
+            },
+            {
+              "name": "url",
+              "required": false,
+              "type": "String",
+              "wireName": "url"
+            },
+            {
+              "name": "cdnUrl",
+              "required": false,
+              "type": "String",
+              "wireName": "cdnUrl"
+            }
+          ],
+          "name": "MediaUploadResponse"
+        },
+        {
+          "description": "Response fields for DeleteMediaFileResponse.",
+          "fields": [
+            {
+              "name": "deleted",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "deleted"
+            }
+          ],
+          "name": "DeleteMediaFileResponse"
+        },
+        {
+          "description": "Response fields for MediaAccessUrl.",
+          "fields": [
+            {
+              "name": "url",
+              "required": true,
+              "type": "String",
+              "wireName": "url"
+            },
+            {
+              "name": "cdnUrl",
+              "required": false,
+              "type": "String",
+              "wireName": "cdnUrl"
+            }
+          ],
+          "name": "MediaAccessUrl"
+        },
+        {
+          "description": "Local cache location or a short-lived remote access URL.",
+          "fields": [
+            {
+              "name": "source",
+              "required": true,
+              "type": "String",
+              "wireName": "source"
+            },
+            {
+              "name": "localPath",
+              "required": false,
+              "type": "String",
+              "wireName": "localPath"
+            },
+            {
+              "name": "remote",
+              "required": false,
+              "type": "MediaAccessUrl",
+              "wireName": "remote"
+            }
+          ],
+          "name": "MediaResolvedAccess"
+        },
+        {
+          "description": "File cached on this device. Paths and updates are local to the active account.",
+          "fields": [
+            {
+              "name": "fileId",
+              "required": true,
+              "type": "String",
+              "wireName": "fileId"
+            },
+            {
+              "name": "localPath",
+              "required": true,
+              "type": "String",
+              "wireName": "localPath"
+            },
+            {
+              "name": "mimeType",
+              "required": true,
+              "type": "String",
+              "wireName": "mimeType"
+            },
+            {
+              "name": "sizeBytes",
+              "required": true,
+              "type": "Int64",
+              "wireName": "sizeBytes"
+            },
+            {
+              "name": "updatedAtMs",
+              "required": true,
+              "type": "Int64",
+              "wireName": "updatedAtMs"
+            }
+          ],
+          "name": "MediaCacheEntry"
+        },
+        {
+          "description": "Local cache inventory, including the effective capacity limit in bytes.",
+          "fields": [
+            {
+              "name": "effectiveRoot",
+              "required": true,
+              "type": "String",
+              "wireName": "effectiveRoot"
+            },
+            {
+              "name": "defaultRoot",
+              "required": true,
+              "type": "String",
+              "wireName": "defaultRoot"
+            },
+            {
+              "name": "maxBytes",
+              "required": true,
+              "type": "UInt64",
+              "wireName": "maxBytes"
+            },
+            {
+              "name": "maxBytesIsDefault",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "maxBytesIsDefault"
+            },
+            {
+              "name": "totalBytes",
+              "required": true,
+              "type": "Int64",
+              "wireName": "totalBytes"
+            },
+            {
+              "name": "entryCount",
+              "required": true,
+              "type": "Int64",
+              "wireName": "entryCount"
+            },
+            {
+              "name": "cacheApiAvailable",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "cacheApiAvailable"
+            }
+          ],
+          "name": "MediaCacheStats"
+        },
+        {
+          "description": "Response fields for UserDownloadSubfolderResponse.",
+          "fields": [
+            {
+              "name": "subfolder",
+              "required": true,
+              "type": "String",
+              "wireName": "subfolder"
+            }
+          ],
+          "name": "UserDownloadSubfolderResponse"
+        },
+        {
+          "description": "Response fields for UserDownloadSavedPathResponse.",
+          "fields": [
+            {
+              "name": "directory",
+              "required": false,
+              "type": "String",
+              "wireName": "directory"
+            },
+            {
+              "name": "fileName",
+              "required": false,
+              "type": "String",
+              "wireName": "fileName"
+            },
+            {
+              "name": "savedVia",
+              "required": false,
+              "type": "String",
+              "wireName": "savedVia"
+            },
+            {
+              "name": "verified",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "verified"
+            },
+            {
+              "name": "path",
+              "required": false,
+              "type": "String",
+              "wireName": "path"
+            }
+          ],
+          "name": "UserDownloadSavedPathResponse"
+        },
+        {
+          "description": "Response fields for UserDownloadDirectory.",
+          "fields": [
+            {
+              "name": "managedByBrowser",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "managedByBrowser"
+            },
+            {
+              "name": "supportsPicker",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "supportsPicker"
+            },
+            {
+              "name": "directory",
+              "required": true,
+              "type": "String",
+              "wireName": "directory"
+            },
+            {
+              "name": "defaultDirectory",
+              "required": true,
+              "type": "String",
+              "wireName": "defaultDirectory"
+            },
+            {
+              "name": "customDirectory",
+              "required": false,
+              "type": "String",
+              "wireName": "customDirectory"
+            },
+            {
+              "name": "isCustom",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "isCustom"
+            },
+            {
+              "name": "subfolder",
+              "required": true,
+              "type": "String",
+              "wireName": "subfolder"
+            }
+          ],
+          "name": "UserDownloadDirectory"
+        },
+        {
+          "description": "Response fields for UserFileDownloadResult.",
+          "fields": [
+            {
+              "name": "savedVia",
+              "required": false,
+              "type": "String",
+              "wireName": "savedVia"
+            },
+            {
+              "name": "path",
+              "required": true,
+              "type": "String",
+              "wireName": "path"
+            },
+            {
+              "name": "directory",
+              "required": true,
+              "type": "String",
+              "wireName": "directory"
+            },
+            {
+              "name": "fileName",
+              "required": true,
+              "type": "String",
+              "wireName": "fileName"
+            },
+            {
+              "name": "sizeBytes",
+              "required": true,
+              "type": "UInt64",
+              "wireName": "sizeBytes"
+            },
+            {
+              "name": "fromCache",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "fromCache"
+            },
+            {
+              "name": "downloadKey",
+              "required": true,
+              "type": "String",
+              "wireName": "downloadKey"
+            }
+          ],
+          "name": "UserFileDownloadResult"
+        },
         {
           "fields": [
             {
@@ -8317,6 +8922,7 @@
           "operation": "connection.get_status",
           "request": "Unit",
           "response": "ConnectionStatus",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8406,6 +9012,7 @@
           "operation": "connection.server_clock",
           "request": "Unit",
           "response": "ServerClockResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8473,6 +9080,7 @@
           "operation": "conversation.list",
           "request": "Unit",
           "response": "ListConversationsResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8490,6 +9098,7 @@
           "operation": "conversation.list_by_query",
           "request": "ConversationListQuery",
           "response": "ListConversationsResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8507,6 +9116,7 @@
           "operation": "conversation.list_including_archived",
           "request": "Unit",
           "response": "ListConversationsResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8523,7 +9133,8 @@
           },
           "operation": "conversation.get",
           "request": "GetConversationRequest",
-          "response": "Conversation",
+          "response": "ConversationLookupResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8536,18 +9147,20 @@
             "callback": "FlareResultCallback",
             "handlePolicy": "client-handle",
             "requestEncoding": "json",
-            "responseEncoding": "json",
+            "responseEncoding": "json-object",
             "returnMode": "callback"
           },
           "operation": "conversation.member",
           "request": "ConversationMemberRequest",
-          "response": "JsonValue",
+          "response": "ConversationMemberResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
         {
           "cApi": "flare_sdk_invoke_json",
-          "name": "getOneConversation",
+          "description": "Account-scoped command. Ensures the conversation for this source and type and saves its local projection before returning. For a direct conversation, it may also establish or restore server visibility. The returned projection does not attest to completion of the initial sync.",
+          "name": "getOrCreateConversation",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
             "callback": "FlareResultCallback",
@@ -8556,15 +9169,16 @@
             "responseEncoding": "json-object",
             "returnMode": "callback"
           },
-          "operation": "conversation.get_one",
-          "request": "GetOneConversationRequest",
+          "operation": "conversation.get_or_create",
+          "request": "GetOrCreateConversationRequest",
           "response": "Conversation",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
         {
           "cApi": "flare_sdk_invoke_json",
-          "name": "getGroupConversationByUserIds",
+          "description": "Account-scoped command. Ensures the conversation for the normalized participant set and saves its local projection before returning. The returned projection does not attest to completion of the initial sync.",
+          "name": "getOrCreateGroupConversationByUserIds",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
             "callback": "FlareResultCallback",
@@ -8573,8 +9187,8 @@
             "responseEncoding": "json-object",
             "returnMode": "callback"
           },
-          "operation": "conversation.get_group_by_user_ids",
-          "request": "GetGroupConversationByUserIdsRequest",
+          "operation": "conversation.get_or_create_group_by_user_ids",
+          "request": "GetOrCreateGroupConversationByUserIdsRequest",
           "response": "Conversation",
           "stability": "stable",
           "transport": "contract-invoke-json"
@@ -8593,6 +9207,7 @@
           "operation": "conversation.get_multiple",
           "request": "GetMultipleConversationsRequest",
           "response": "ListConversationsResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8610,6 +9225,7 @@
           "operation": "conversation.list_paginated",
           "request": "ListConversationsPaginatedRequest",
           "response": "ListConversationsResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8627,6 +9243,7 @@
           "operation": "conversation.list_raw",
           "request": "Unit",
           "response": "ListConversationsResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8644,6 +9261,7 @@
           "operation": "conversation.total_unread",
           "request": "Unit",
           "response": "ConversationTotalUnreadResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8661,6 +9279,7 @@
           "operation": "conversation.bootstrap_home",
           "request": "BootstrapHomeTimelineRequest",
           "response": "HomeTimelineSnapshot",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8678,6 +9297,7 @@
           "operation": "conversation.open_timeline",
           "request": "OpenConversationTimelineRequest",
           "response": "ConversationTimelineSnapshot",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -8872,14 +9492,9 @@
           "create_sticker",
           "create_link_card",
           "create_card",
-          "create_mini_program",
           "create_rich_doc",
           "create_system",
           "create_notification",
-          "create_vote",
-          "create_task",
-          "create_schedule",
-          "create_announcement",
           "create_custom",
           "create_placeholder",
           "create_with_content"
@@ -8906,6 +9521,7 @@
           "operation": "message_builder.list_catalog",
           "request": "Unit",
           "response": "ListMessageBuildCatalogResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "catalog-static"
         },
@@ -8962,25 +9578,6 @@
           "response": "RichDocV2Normalized",
           "stability": "stable",
           "transport": "contract-invoke-json"
-        },
-        {
-          "cApi": "flare_message_build_json",
-          "description": "Build announcement message",
-          "dispatchOp": "create_announcement",
-          "name": "buildAnnouncement",
-          "nativeBinding": {
-            "asyncReturn": "i32 immediate_submit_code",
-            "callback": "FlareResultCallback",
-            "handlePolicy": "client-handle",
-            "requestEncoding": "json",
-            "responseEncoding": "json-object",
-            "returnMode": "callback"
-          },
-          "operation": "message_builder.create_announcement",
-          "request": "BuildAnnouncementMessageRequest",
-          "response": "Message",
-          "stability": "stable",
-          "transport": "dispatch-json"
         },
         {
           "cApi": "flare_message_build_json",
@@ -9174,25 +9771,6 @@
         },
         {
           "cApi": "flare_message_build_json",
-          "description": "Build mini program message",
-          "dispatchOp": "create_mini_program",
-          "name": "buildMiniProgram",
-          "nativeBinding": {
-            "asyncReturn": "i32 immediate_submit_code",
-            "callback": "FlareResultCallback",
-            "handlePolicy": "client-handle",
-            "requestEncoding": "json",
-            "responseEncoding": "json-object",
-            "returnMode": "callback"
-          },
-          "operation": "message_builder.create_mini_program",
-          "request": "BuildMiniProgramMessageRequest",
-          "response": "Message",
-          "stability": "stable",
-          "transport": "dispatch-json"
-        },
-        {
-          "cApi": "flare_message_build_json",
           "description": "Build notification message",
           "dispatchOp": "create_notification",
           "name": "buildNotification",
@@ -9269,25 +9847,6 @@
         },
         {
           "cApi": "flare_message_build_json",
-          "description": "Build schedule message",
-          "dispatchOp": "create_schedule",
-          "name": "buildSchedule",
-          "nativeBinding": {
-            "asyncReturn": "i32 immediate_submit_code",
-            "callback": "FlareResultCallback",
-            "handlePolicy": "client-handle",
-            "requestEncoding": "json",
-            "responseEncoding": "json-object",
-            "returnMode": "callback"
-          },
-          "operation": "message_builder.create_schedule",
-          "request": "BuildScheduleMessageRequest",
-          "response": "Message",
-          "stability": "stable",
-          "transport": "dispatch-json"
-        },
-        {
-          "cApi": "flare_message_build_json",
           "description": "Build sticker message",
           "dispatchOp": "create_sticker",
           "name": "buildSticker",
@@ -9320,25 +9879,6 @@
           },
           "operation": "message_builder.create_system",
           "request": "BuildSystemMessageRequest",
-          "response": "Message",
-          "stability": "stable",
-          "transport": "dispatch-json"
-        },
-        {
-          "cApi": "flare_message_build_json",
-          "description": "Build task message",
-          "dispatchOp": "create_task",
-          "name": "buildTask",
-          "nativeBinding": {
-            "asyncReturn": "i32 immediate_submit_code",
-            "callback": "FlareResultCallback",
-            "handlePolicy": "client-handle",
-            "requestEncoding": "json",
-            "responseEncoding": "json-object",
-            "returnMode": "callback"
-          },
-          "operation": "message_builder.create_task",
-          "request": "BuildTaskMessageRequest",
           "response": "Message",
           "stability": "stable",
           "transport": "dispatch-json"
@@ -9402,25 +9942,6 @@
         },
         {
           "cApi": "flare_message_build_json",
-          "description": "Build vote message",
-          "dispatchOp": "create_vote",
-          "name": "buildVote",
-          "nativeBinding": {
-            "asyncReturn": "i32 immediate_submit_code",
-            "callback": "FlareResultCallback",
-            "handlePolicy": "client-handle",
-            "requestEncoding": "json",
-            "responseEncoding": "json-object",
-            "returnMode": "callback"
-          },
-          "operation": "message_builder.create_vote",
-          "request": "BuildVoteMessageRequest",
-          "response": "Message",
-          "stability": "stable",
-          "transport": "dispatch-json"
-        },
-        {
-          "cApi": "flare_message_build_json",
           "description": "Build with content message",
           "dispatchOp": "create_with_content",
           "name": "buildWithContent",
@@ -9449,7 +9970,6 @@
           "get_raw",
           "get_by_key",
           "await_confirmation",
-          "search",
           "search_by_query",
           "send",
           "send_no_oss",
@@ -9471,7 +9991,6 @@
           "unmark",
           "mark_by_message_id",
           "unmark_by_message_id",
-          "search_in_conversation",
           "edit_rich_doc_by_message_id",
           "action_availability"
         ]
@@ -9563,6 +10082,7 @@
           "operation": "message.list",
           "request": "ListMessagesRequest",
           "response": "ListMessagesResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "ffi-symbol"
         },
@@ -9884,7 +10404,8 @@
           },
           "operation": "message.get",
           "request": "GetMessageRequest",
-          "response": "Message",
+          "response": "MessageLookupResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "message-dispatch-json"
         },
@@ -9902,13 +10423,14 @@
           },
           "operation": "message.get_by_key",
           "request": "MessageKey",
-          "response": "MessageByKeyResponse",
+          "response": "MessageLookupResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "message-dispatch-json"
         },
         {
           "cApi": "flare_message_dispatch_json",
-          "description": "send returns once the message and its outbox entry are committed on this device. This waits for the server: {state:\"persisted\", serverId, conversationSeq} or {state:\"failed\", reason}. Request {conversationId, senderId, clientMsgId, timeoutMs}; a timeout fails with OPERATION_TIMEOUT and the message keeps retrying.",
+          "description": "Waits on the active sender's locally queued message for a service confirmation or terminal failure. Timing out leaves the outbox entry eligible for retry.",
           "dispatchOp": "await_confirmation",
           "name": "awaitMessageConfirmation",
           "nativeBinding": {
@@ -9916,12 +10438,13 @@
             "callback": "FlareResultCallback",
             "handlePolicy": "client-handle",
             "requestEncoding": "json",
-            "responseEncoding": "json",
+            "responseEncoding": "json-object",
             "returnMode": "callback"
           },
           "operation": "message.await_confirmation",
           "request": "ConfirmationRequest",
-          "response": "JsonValue",
+          "response": "SendConfirmation",
+          "source": "local",
           "stability": "stable",
           "transport": "message-dispatch-json"
         },
@@ -9934,30 +10457,13 @@
             "callback": "FlareResultCallback",
             "handlePolicy": "client-handle",
             "requestEncoding": "json",
-            "responseEncoding": "json",
+            "responseEncoding": "json-object",
             "returnMode": "callback"
           },
           "operation": "message.get_raw",
           "request": "GetMessageRequest",
-          "response": "JsonValue",
-          "stability": "stable",
-          "transport": "message-dispatch-json"
-        },
-        {
-          "cApi": "flare_message_dispatch_json",
-          "dispatchOp": "search",
-          "name": "searchMessages",
-          "nativeBinding": {
-            "asyncReturn": "i32 immediate_submit_code",
-            "callback": "FlareResultCallback",
-            "handlePolicy": "client-handle",
-            "requestEncoding": "json",
-            "responseEncoding": "json-object",
-            "returnMode": "callback"
-          },
-          "operation": "message.search",
-          "request": "MessageSearchQuery",
-          "response": "ListMessagesResponse",
+          "response": "MessageLookupResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "message-dispatch-json"
         },
@@ -9976,24 +10482,7 @@
           "operation": "message.search_by_query",
           "request": "MessageSearchQuery",
           "response": "ListMessagesResponse",
-          "stability": "stable",
-          "transport": "message-dispatch-json"
-        },
-        {
-          "cApi": "flare_message_dispatch_json",
-          "dispatchOp": "search_in_conversation",
-          "name": "searchMessagesInConversation",
-          "nativeBinding": {
-            "asyncReturn": "i32 immediate_submit_code",
-            "callback": "FlareResultCallback",
-            "handlePolicy": "client-handle",
-            "requestEncoding": "json",
-            "responseEncoding": "json-object",
-            "returnMode": "callback"
-          },
-          "operation": "message.search_in_conversation",
-          "request": "MessageSearchQuery",
-          "response": "ListMessagesResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "message-dispatch-json"
         },
@@ -10012,7 +10501,8 @@
           },
           "operation": "message.read_receipt_members",
           "request": "MessageReadReceiptMembersRequest",
-          "response": "JsonObject",
+          "response": "ReadReceiptMembersPage",
+          "source": "remote",
           "stability": "experimental",
           "transport": "message-dispatch-json"
         },
@@ -10248,6 +10738,7 @@
           "operation": "presence.get",
           "request": "GetUserPresenceRequest",
           "response": "UserPresence",
+          "source": "local-revalidate",
           "stability": "stable",
           "transport": "ffi-symbol"
         },
@@ -10265,11 +10756,13 @@
           "operation": "presence.batch_get",
           "request": "BatchGetUserPresenceRequest",
           "response": "BatchGetUserPresenceResponse",
+          "source": "local-revalidate",
           "stability": "stable",
           "transport": "ffi-symbol"
         },
         {
           "cApi": "flare_sdk_subscribe_user_presence",
+          "description": "Add users to the current session's presence subscription, up to 100 distinct users. Completion means the local registration was accepted. The first synchronization and changes to a cached user emit presence events. The subscription ends with the session.",
           "name": "subscribeUserPresence",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -10397,6 +10890,7 @@
           "operation": "media.get_url",
           "request": "GetMediaUrlRequest",
           "response": "MediaAccessUrl",
+          "source": "remote",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },
@@ -10416,6 +10910,7 @@
           "operation": "media.resolve_attachment",
           "request": "ResolveAttachmentRequest",
           "response": "MediaAccessUrl",
+          "source": "remote",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },
@@ -10434,6 +10929,7 @@
           "operation": "media.temp_download_url",
           "request": "TempDownloadUrlRequest",
           "response": "MediaAccessUrl",
+          "source": "remote",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },
@@ -10476,6 +10972,7 @@
         },
         {
           "cApi": "flare_media_dispatch_json",
+          "description": "Returns this device’s media cache usage and configured limit from local storage.",
           "dispatchOp": "cache_stats",
           "name": "getMediaCacheStats",
           "nativeBinding": {
@@ -10489,6 +10986,7 @@
           "operation": "media.cache_stats",
           "request": "Unit",
           "response": "MediaCacheStats",
+          "source": "local",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },
@@ -10548,6 +11046,7 @@
         },
         {
           "cApi": "flare_media_dispatch_json",
+          "description": "Returns the download subfolder configured on this device.",
           "dispatchOp": "user_download_get_subfolder",
           "name": "getUserDownloadSubfolder",
           "nativeBinding": {
@@ -10561,6 +11060,7 @@
           "operation": "media.user_download_get_subfolder",
           "request": "Unit",
           "response": "UserDownloadSubfolderResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },
@@ -10584,6 +11084,7 @@
         },
         {
           "cApi": "flare_media_dispatch_json",
+          "description": "Returns the saved file's path if the file still exists on this device. A missing file returns no path. The next successful download replaces a stale record.",
           "dispatchOp": "user_download_get_saved_path",
           "name": "getUserDownloadSavedPath",
           "nativeBinding": {
@@ -10597,6 +11098,7 @@
           "operation": "media.user_download_get_saved_path",
           "request": "GetUserDownloadSavedPathRequest",
           "response": "UserDownloadSavedPathResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },
@@ -10620,6 +11122,7 @@
         },
         {
           "cApi": "flare_media_dispatch_json",
+          "description": "Returns the effective, default and configured download locations on this device.",
           "dispatchOp": "user_download_get_directory",
           "name": "getUserDownloadDirectory",
           "nativeBinding": {
@@ -10633,6 +11136,7 @@
           "operation": "media.user_download_get_directory",
           "request": "Unit",
           "response": "UserDownloadDirectory",
+          "source": "local",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },
@@ -10688,6 +11192,7 @@
           "operation": "media.save_plan",
           "request": "SaveMessageMediaRequest",
           "response": "MediaSavePlanResponse",
+          "source": "local",
           "stability": "experimental",
           "transport": "media-dispatch-json"
         },
@@ -10726,11 +11231,13 @@
           "operation": "media.saved_key",
           "request": "MediaSavedKeyRequest",
           "response": "MediaSavedKeyResponse",
+          "source": "local",
           "stability": "experimental",
           "transport": "media-dispatch-json"
         },
         {
           "cApi": "flare_media_dispatch_json",
+          "description": "Returns this platform’s upload recovery capabilities for the requested source kind.",
           "dispatchOp": "upload_recovery",
           "name": "uploadRecovery",
           "nativeBinding": {
@@ -10744,6 +11251,7 @@
           "operation": "media.upload_recovery",
           "request": "MediaUploadRecoveryRequest",
           "response": "MediaUploadRecovery",
+          "source": "local",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },
@@ -11010,7 +11518,7 @@
         },
         {
           "cApi": "flare_capability_dispatch_json",
-          "description": "payload {platform, locale}. Returns {actions: [{pluginId, contributionId, title, icon?, order, audience?, clientAction?}]}: the composer-action contributions of the authorized catalog for that platform, title in locale (exact tag, then language), sorted by order (default 1000) then title. icon is a design kit icon name and is absent when undeclared. audience {conversationTypes?: [single|group], groupRoles?: [owner|admin|member]} is absent for everyone; hosts filter by the open conversation (roles apply in groups only; a role-restricted entry is hidden while the role is unknown). clientAction (lowerCamelCase, such as audioCall) names the host action the entry stands for: hosts list it only while they offer that action for the plugin and run it instead of the contribution. Reads a fresh catalog every call; the server already trimmed it by grant, capability policy and user consent.",
+          "description": "payload {platform, locale}. Returns {actions: [{pluginId, contributionId, title, icon?, order, firstScreenRank?, audience?, clientAction?}]}: the composer-action contributions of the authorized catalog for that platform, title in locale (exact tag, then language), sorted by order (default 1000) then title. icon is a design kit icon name and is absent when undeclared. firstScreenRank is a positive rank declared by a plugin for the default composer panel. audience {conversationTypes?: [single|group], groupRoles?: [owner|admin|member]} is absent for everyone; hosts filter by the open conversation (roles apply in groups only; a role-restricted entry is hidden while the role is unknown). clientAction (lowerCamelCase, such as audioCall) names the host action the entry stands for: hosts list it only while they offer that action for the plugin and run it instead of the contribution. Reads a fresh catalog every call; the server already trimmed it by grant, capability policy and user consent.",
           "dispatchOp": "plugin_composer_actions",
           "name": "pluginComposerActions",
           "nativeBinding": {
@@ -11877,7 +12385,7 @@
         },
         {
           "cApi": "flare_sdk_invoke_json",
-          "description": "The user's notification settings (quiet hours, preview, multi-device policy). Reads the last confirmed copy from memory or the local account database, including after an offline restart. The engine refreshes it after connecting and on device changes. A session without a local copy reads from the server.",
+          "description": "The active account's last confirmed notification settings and synchronization checkpoint. An empty value with firstSyncComplete false means the first synchronization is pending. The engine synchronizes on link-up and after a settings-change signal, then publishes notification.settings_updated.",
           "name": "getSettings",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -11889,7 +12397,8 @@
           },
           "operation": "notification.get_settings",
           "request": "Unit",
-          "response": "UserNotificationSettings",
+          "response": "NotificationSettingsRead",
+          "source": "local",
           "stability": "stable",
           "transport": "contract-invoke-json"
         },
@@ -11913,7 +12422,7 @@
         },
         {
           "cApi": "flare_sdk_invoke_json",
-          "description": "What the settings page shows for alerts (quiet hours, preview, multi-device): the stored settings with quiet hours kept as last shown while they are off. While a save is running it answers the value being saved instead of reading.",
+          "description": "The settings page's alert preferences and the account's synchronization checkpoint. The value is empty until settings have been synchronized. While a save is running the value reflects the pending edits. Subscribe to notification.settings_updated to reread after synchronization.",
           "name": "getAlertPreferences",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -11925,7 +12434,8 @@
           },
           "operation": "notification.alert_preferences",
           "request": "Unit",
-          "response": "NotificationAlertPreferences",
+          "response": "NotificationAlertPreferencesRead",
+          "source": "local",
           "stability": "experimental",
           "transport": "contract-invoke-json"
         },
@@ -12006,7 +12516,7 @@
   ],
   "name": "flare-im-core-sdk",
   "native": {
-    "contract": "flare-im-core-ffi/v2",
+    "contract": "flare-im-core-ffi/v8",
     "defaults": {
       "asyncReturn": "i32 immediate_submit_code",
       "callback": "FlareResultCallback",

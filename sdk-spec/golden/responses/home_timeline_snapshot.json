@@ -12,6 +12,15 @@
       "lastSenderNickname": "Alice",
       "lastSenderAvatarUrl": "https://example.com/alice.png",
       "unreadCount": 0,
+      "unreadState": {
+        "unreadCount": 0,
+        "mentionCount": 0,
+        "mentionMe": false,
+        "lastReadSeq": 0,
+        "maxSeq": 0,
+        "hasUnread": false,
+        "needsAttention": false
+      },
       "lastReadSeq": 0,
       "peerReadSeq": 0,
       "maxSeq": 0,

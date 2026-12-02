@@ -29,6 +29,15 @@
           "lastSenderNickname": "User B",
           "lastSenderAvatarUrl": "https://example.com/user-b.png",
           "unreadCount": 2,
+          "unreadState": {
+            "unreadCount": 2,
+            "mentionCount": 0,
+            "mentionMe": false,
+            "lastReadSeq": 99,
+            "maxSeq": 101,
+            "hasUnread": true,
+            "needsAttention": false
+          },
           "lastReadSeq": 99,
           "peerReadSeq": 101,
           "maxSeq": 101,

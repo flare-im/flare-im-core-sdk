@@ -173,6 +173,13 @@
           "type": "String",
           "required": false,
           "description": "Row key of the target when the view was opened around a message."
+        },
+        {
+          "name": "freshness",
+          "wireName": "freshness",
+          "type": "TimelineFreshness",
+          "required": false,
+          "description": "Last completed synchronization checkpoint for the open timeline."
         }
       ]
     },

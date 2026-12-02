@@ -9,7 +9,6 @@
       "get_raw",
       "get_by_key",
       "await_confirmation",
-      "search",
       "search_by_query",
       "send",
       "send_no_oss",
@@ -31,7 +30,6 @@
       "unmark",
       "mark_by_message_id",
       "unmark_by_message_id",
-      "search_in_conversation",
       "edit_rich_doc_by_message_id",
       "action_availability"
     ]
@@ -82,7 +80,8 @@
       "cApi": "flare_message_list",
       "request": "ListMessagesRequest",
       "response": "ListMessagesResponse",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "recallMessage",
@@ -259,8 +258,9 @@
       "cApi": "flare_message_dispatch_json",
       "dispatchOp": "get",
       "request": "GetMessageRequest",
-      "response": "Message",
-      "stability": "stable"
+      "response": "MessageLookupResponse",
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "getMessageByKey",
@@ -269,8 +269,9 @@
       "cApi": "flare_message_dispatch_json",
       "dispatchOp": "get_by_key",
       "request": "MessageKey",
-      "response": "MessageByKeyResponse",
-      "stability": "stable"
+      "response": "MessageLookupResponse",
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "awaitMessageConfirmation",
@@ -279,9 +280,10 @@
       "cApi": "flare_message_dispatch_json",
       "dispatchOp": "await_confirmation",
       "request": "ConfirmationRequest",
-      "response": "JsonValue",
+      "response": "SendConfirmation",
       "stability": "stable",
-      "description": "send returns once the message and its outbox entry are committed on this device. This waits for the server: {state:\"persisted\", serverId, conversationSeq} or {state:\"failed\", reason}. Request {conversationId, senderId, clientMsgId, timeoutMs}; a timeout fails with OPERATION_TIMEOUT and the message keeps retrying."
+      "source": "local",
+      "description": "Waits on the active sender's locally queued message for a service confirmation or terminal failure. Timing out leaves the outbox entry eligible for retry."
     },
     {
       "name": "getRawMessage",
@@ -290,17 +292,8 @@
       "cApi": "flare_message_dispatch_json",
       "dispatchOp": "get_raw",
       "request": "GetMessageRequest",
-      "response": "JsonValue",
-      "stability": "stable"
-    },
-    {
-      "name": "searchMessages",
-      "operation": "message.search",
-      "transport": "message-dispatch-json",
-      "cApi": "flare_message_dispatch_json",
-      "dispatchOp": "search",
-      "request": "MessageSearchQuery",
-      "response": "ListMessagesResponse",
+      "response": "MessageLookupResponse",
+      "source": "local",
       "stability": "stable"
     },
     {
@@ -311,17 +304,8 @@
       "dispatchOp": "search_by_query",
       "request": "MessageSearchQuery",
       "response": "ListMessagesResponse",
-      "stability": "stable"
-    },
-    {
-      "name": "searchMessagesInConversation",
-      "operation": "message.search_in_conversation",
-      "transport": "message-dispatch-json",
-      "cApi": "flare_message_dispatch_json",
-      "dispatchOp": "search_in_conversation",
-      "request": "MessageSearchQuery",
-      "response": "ListMessagesResponse",
-      "stability": "stable"
+      "stability": "stable",
+      "source": "local"
     },
     {
       "name": "readReceiptMembers",
@@ -331,7 +315,8 @@
       "cApi": "flare_message_dispatch_json",
       "dispatchOp": "read_receipt_members",
       "request": "MessageReadReceiptMembersRequest",
-      "response": "JsonObject",
+      "response": "ReadReceiptMembersPage",
+      "source": "remote",
       "stability": "experimental"
     },
     {
