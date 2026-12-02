@@ -88,6 +88,7 @@
     {
       "name": "resolvePluginMessage",
       "operation": "capability.plugin_ui_resolve",
+      "source": "local",
       "transport": "capability-dispatch-json",
       "cApi": "flare_capability_dispatch_json",
       "dispatchOp": "plugin_ui_resolve",
@@ -404,6 +405,7 @@
     {
       "name": "listCapabilities",
       "operation": "capability.list",
+      "source": "remote",
       "transport": "capability-dispatch-json",
       "cApi": "flare_capability_dispatch_json",
       "dispatchOp": "capability_list",

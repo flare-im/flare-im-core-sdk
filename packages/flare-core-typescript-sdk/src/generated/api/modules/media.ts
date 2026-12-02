@@ -26,7 +26,7 @@ export interface MediaApi {
   getTempDownloadUrl(request: TempDownloadUrlRequest): Promise<MediaAccessUrl>;
   /** resolveMediaAccess maps to `flare_media_dispatch_json`, dispatch op `resolve_access`. Operation: `media.resolve_access`. */
   resolveMediaAccess(request: ResolveMediaAccessRequest): Promise<MediaResolvedAccess>;
-  /** Resolves a media item into a display-ready URL using the canonical core media access shape. */
+  /** Display-ready URL from resolveMediaAccess (a pure read); call cacheRemoteMedia to keep a remote result. */
   resolveDisplayUrl(request: ResolveMediaAccessRequest): Promise<string>;
   /** cacheRemoteMedia maps to `flare_media_dispatch_json`, dispatch op `cache_remote`. Operation: `media.cache_remote`. */
   cacheRemoteMedia(request: CacheRemoteMediaRequest): Promise<MediaCacheEntry>;

@@ -6,6 +6,7 @@
     {
       "name": "getSdkVersion",
       "operation": "diagnostics.sdk_version",
+      "source": "local",
       "transport": "ffi-symbol",
       "cApi": "flare_sdk_version",
       "request": "Unit",
@@ -15,6 +16,7 @@
     {
       "name": "getFfiContractVersion",
       "operation": "diagnostics.ffi_contract_version",
+      "source": "local",
       "transport": "ffi-symbol",
       "cApi": "flare_sdk_ffi_contract_version",
       "request": "Unit",
@@ -24,6 +26,7 @@
     {
       "name": "getDataRoot",
       "operation": "diagnostics.data_root",
+      "source": "local",
       "transport": "ffi-symbol",
       "cApi": "flare_sdk_data_root",
       "request": "Unit",
@@ -33,6 +36,7 @@
     {
       "name": "getRuntimeHealth",
       "operation": "diagnostics.runtime_health",
+      "source": "local",
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "Unit",

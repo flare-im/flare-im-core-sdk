@@ -217,6 +217,7 @@
     {
       "name": "resolveNotificationTap",
       "operation": "sdk.resolve_notification_tap",
+      "source": "local",
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "ResolveNotificationTapRequest",

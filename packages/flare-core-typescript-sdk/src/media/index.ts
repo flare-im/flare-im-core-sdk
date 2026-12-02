@@ -234,8 +234,8 @@ export type CoreMediaInvoke = (op: string, params: Record<string, unknown>) => P
 /**
  * Browser "save to device" and display caching for a web app that reaches the core through its own
  * bridge: saves go to the folder the user picked (File System Access API) or the browser's download
- * flow, and pictures shown with `resolveDisplayUrl({ fileId, autoCache: true })` are kept in Cache
- * Storage. A timeline's `messageId` is resolved through the core's local message view so recipients
+ * flow, and pictures shown with `resolveDisplayUrl` are kept in Cache Storage by a non-blocking
+ * `cacheRemoteMedia` call after a remote result. A timeline's `messageId` is resolved through the core's local message view so recipients
  * supply the same authorization reference for previews and downloads as native clients.
  */
 export function browserMediaFor(invoke: CoreMediaInvoke): WebMediaApi {

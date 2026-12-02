@@ -216,19 +216,29 @@ describe("WebMediaApi downloads", () => {
     await expect(api.cancelUserFileDownload({ downloadKey: "k4" })).resolves.toBe(false);
   });
 
-  it("caches a displayed picture in the background only when asked, once per file", async () => {
+  it("never caches on a read; cacheRemoteMedia fetches a file once for concurrent calls", async () => {
     const api = WebMediaApi.fromInner(innerApi());
     await api.resolveMediaAccess({ fileId: "p1" });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(globalThis.fetch).not.toHaveBeenCalled();
 
-    await Promise.all([
-      api.resolveMediaAccess({ fileId: "p1", autoCache: true }),
-      api.resolveMediaAccess({ fileId: "p1", autoCache: true }),
+    const [a, b] = await Promise.all([
+      api.cacheRemoteMedia({ fileId: "p1" }),
+      api.cacheRemoteMedia({ fileId: "p1" }),
     ]);
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(a.localPath).toBe("cache-api://p1");
+    expect(b.localPath).toBe("cache-api://p1");
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     expect(await api.resolveDisplayUrl({ fileId: "p1" })).toBe("blob:saved");
+  });
+
+  it("refuses to cache a file over 32 MiB", async () => {
+    vi.mocked(globalThis.fetch).mockImplementationOnce(async () =>
+      new Response(PNG, { status: 200, headers: { "content-length": String(32 * 1024 * 1024 + 1) } }),
+    );
+    const api = WebMediaApi.fromInner(innerApi());
+    await expect(api.cacheRemoteMedia({ fileId: "v1" })).rejects.toMatchObject({ code: "resourceExhausted" });
+    expect(cache.entries.size).toBe(0);
   });
 
   it("reports the browser-managed location and refuses a named folder", async () => {

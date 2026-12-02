@@ -89,8 +89,9 @@
     },
     {
       "name": "resolveMediaAccess",
-      "description": "Supports the same paired conversationId/messageSeq read reference as getMediaUrl. Native message-bound autoCache validates the exact visible attachment before cache access and uses the configured SDK TLS client for bounded cache downloads.",
+      "description": "Pure read, never writes the cache. Returns the local cached file when there is one, else a short-lived URL. Supports the same paired conversationId/messageSeq read reference as getMediaUrl: with it the gateway authorizes the exact visible attachment before a cache hit is used. To keep a remote result for next time, call cacheRemoteMedia without blocking display.",
       "operation": "media.resolve_access",
+      "source": "remote",
       "transport": "media-dispatch-json",
       "cApi": "flare_media_dispatch_json",
       "dispatchOp": "resolve_access",
@@ -100,6 +101,7 @@
     },
     {
       "name": "cacheRemoteMedia",
+      "description": "Command: downloads the file into the local media cache and returns the entry (a cache hit returns at once). Accepts the paired conversationId/messageSeq reference of resolveMediaAccess; with it the gateway authorizes the exact visible attachment before a cache hit or download. One download per file at a time (concurrent calls wait and share the result); one entry is at most 32 MiB, larger files fail with resourceExhausted and are not cached. Native uses the SDK TLS client; web stores into the browser Cache API.",
       "operation": "media.cache_remote",
       "transport": "media-dispatch-json",
       "cApi": "flare_media_dispatch_json",

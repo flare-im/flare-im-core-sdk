@@ -75,8 +75,8 @@ function unsupported(operation: string): never {
   throw new FlareSdkException('operation.not_supported', WEB_CACHE_UNSUPPORTED, operation);
 }
 
-/** Pictures shown in chat are cached in the background up to this size (the native core's limit). */
-const AUTO_CACHE_MAX_BYTES = 32 * 1024 * 1024;
+/** One cached entry is at most this size (the native core's cache entry limit). */
+const CACHE_ENTRY_MAX_BYTES = 32 * 1024 * 1024;
 
 /** Web download progress: the request may carry a callback (a JS function, not JSON). */
 export type WebDownloadProgress = (downloaded: number, total: number | undefined) => void;
@@ -108,8 +108,8 @@ export class WebMediaApi implements MediaApi {
   /** In-flight saves by download key, so they can be cancelled. */
   private readonly downloads = new Map<string, AbortController>();
 
-  /** fileIds being cached in the background (each fetched once at a time). */
-  private readonly autoCaching = new Set<string>();
+  /** `cacheRemoteMedia` calls in flight by fileId: concurrent calls for one file share one fetch. */
+  private readonly caching = new Map<string, Promise<MediaCacheEntry>>();
 
   readonly cacheApiAvailable = isBrowserMediaCacheAvailable();
 
@@ -181,36 +181,14 @@ export class WebMediaApi implements MediaApi {
     return this.inner.getTempDownloadUrl(request);
   }
 
+  /** Pure read: never caches. Call [cacheRemoteMedia] to keep a remote result for next time. */
   async resolveMediaAccess(request: ResolveMediaAccessRequest): Promise<MediaResolvedAccess> {
-    const resolved = await this.inner.resolveMediaAccess(request);
-    if (request.autoCache === true) {
-      const url = pickDisplayUrlFromResolved(resolved);
-      if (url) this.autoCache(String(request.fileId ?? ''), url);
-    }
-    return resolved;
-  }
-
-  /** Caches [fileId] from [url] in the background, once; failures only mean "not cached". */
-  private autoCache(fileId: string, url: string): void {
-    const fid = fileId.trim();
-    if (!fid || !isBrowserMediaCacheAvailable() || this.autoCaching.has(fid)) return;
-    this.autoCaching.add(fid);
-    void (async () => {
-      try {
-        if (await hasBrowserMedia(fid)) return;
-        // Presigned URLs are signed for GET only, so the size is checked on the response itself.
-        await cacheBrowserMedia(fid, url, AUTO_CACHE_MAX_BYTES);
-      } catch {
-        // Not cached this time; the picture still shows from its URL.
-      } finally {
-        this.autoCaching.delete(fid);
-      }
-    })();
+    return this.inner.resolveMediaAccess(request);
   }
 
   /**
    * A URL an `<img>`/`<video>` can load: the cached copy (`blob:`) when there is one, else the
-   * signed URL. With `autoCache: true` a miss is cached in the background for next time.
+   * signed URL. Never caches: call [cacheRemoteMedia] (without awaiting it) to keep it for next time.
    * Release a `blob:` URL with [revokeDisplayUrl] when it is no longer shown.
    */
   async resolveDisplayUrl(request: ResolveMediaAccessRequest): Promise<string> {
@@ -400,7 +378,7 @@ export class WebMediaApi implements MediaApi {
           saveThroughBrowser(url, wanted);
           return this.savedResult(key, '', wanted, 0, false, 'browser');
         }
-        if (fileId && blob.type.startsWith('image/') && blob.size <= AUTO_CACHE_MAX_BYTES) {
+        if (fileId && blob.type.startsWith('image/') && blob.size <= CACHE_ENTRY_MAX_BYTES) {
           void cacheBrowserMediaBlob(fileId, blob).catch(() => undefined);
         }
       } else {
@@ -439,30 +417,45 @@ export class WebMediaApi implements MediaApi {
     };
   }
 
-  private async cacheRemoteWithBrowserCache(request: CacheRemoteMediaRequest): Promise<MediaCacheEntry> {
+  private cacheRemoteWithBrowserCache(request: CacheRemoteMediaRequest): Promise<MediaCacheEntry> {
     const fileId = String(request.fileId ?? '').trim();
     if (!fileId) {
-      throw new FlareSdkException('invalidParameter', 'fileId is required', 'media.cache_remote');
+      return Promise.reject(new FlareSdkException('invalidParameter', 'fileId is required', 'media.cache_remote'));
     }
     if (!isBrowserMediaCacheAvailable()) {
-      throw new FlareSdkException(
-        'operation.not_supported',
-        'Cache API is unavailable in this environment',
-        'media.cache_remote',
+      return Promise.reject(
+        new FlareSdkException('operation.not_supported', 'Cache API is unavailable in this environment', 'media.cache_remote'),
       );
     }
-    const resolved = await this.resolveMediaAccess(request);
-    const url = pickDisplayUrlFromResolved(resolved);
-    if (!url) {
-      throw new FlareSdkException('generalError', 'empty media download url', 'media.cache_remote');
-    }
-    await cacheBrowserMedia(fileId, url);
-    return {
+    const pending = this.caching.get(fileId);
+    if (pending) return pending;
+    const run = this.fillBrowserCache(fileId, request).finally(() => this.caching.delete(fileId));
+    this.caching.set(fileId, run);
+    return run;
+  }
+
+  private async fillBrowserCache(fileId: string, request: CacheRemoteMediaRequest): Promise<MediaCacheEntry> {
+    const entry = (): MediaCacheEntry => ({
       fileId,
       localPath: `cache-api://${fileId}`,
       mimeType: '',
       sizeBytes: 0,
       updatedAtMs: Date.now(),
-    };
+    });
+    // A message reference is authorized by the core before a cached copy is used.
+    const hints = request as Record<string, unknown>;
+    const bound = hints.conversationId !== undefined || hints.messageSeq !== undefined || hints.messageId !== undefined;
+    if (!bound && (await hasBrowserMedia(fileId))) return entry();
+    const resolved = await this.resolveMediaAccess(request);
+    if (await hasBrowserMedia(fileId)) return entry();
+    const url = pickDisplayUrlFromResolved(resolved);
+    if (!url) {
+      throw new FlareSdkException('generalError', 'empty media download url', 'media.cache_remote');
+    }
+    // Presigned URLs are signed for GET only, so the size is checked on the response itself.
+    if (!(await cacheBrowserMedia(fileId, url, CACHE_ENTRY_MAX_BYTES))) {
+      throw new FlareSdkException('resourceExhausted', `media over ${CACHE_ENTRY_MAX_BYTES} bytes is not cached`, 'media.cache_remote');
+    }
+    return entry();
   }
 }
