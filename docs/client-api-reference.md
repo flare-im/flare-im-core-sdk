@@ -66,10 +66,10 @@ Conversation query and local conversation state.
 | `listConversations` | `Unit` | `ListConversationsResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `listConversationsByQuery` | `ConversationListQuery` | `ListConversationsResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `listConversationsIncludingArchived` | `Unit` | `ListConversationsResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
-| `getConversation` | `GetConversationRequest` | `Conversation` | `contract-invoke-json` | `flare_sdk_invoke_json` |
-| `getConversationMember` | `ConversationMemberRequest` | `JsonValue` | `contract-invoke-json` | `flare_sdk_invoke_json` |
-| `getOneConversation` | `GetOneConversationRequest` | `Conversation` | `contract-invoke-json` | `flare_sdk_invoke_json` |
-| `getGroupConversationByUserIds` | `GetGroupConversationByUserIdsRequest` | `Conversation` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `getConversation` | `GetConversationRequest` | `ConversationLookupResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `getConversationMember` | `ConversationMemberRequest` | `ConversationMemberResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `getOrCreateConversation` | `GetOrCreateConversationRequest` | `Conversation` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `getOrCreateGroupConversationByUserIds` | `GetOrCreateGroupConversationByUserIdsRequest` | `Conversation` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `getMultipleConversations` | `GetMultipleConversationsRequest` | `ListConversationsResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `listConversationsPaginated` | `ListConversationsPaginatedRequest` | `ListConversationsResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `listRawConversations` | `Unit` | `ListConversationsResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
@@ -97,7 +97,6 @@ Typed quick-build APIs for all supported message content kinds. Prefer these ove
 | `normalizeRichDocFromMarkdown` | `NormalizeRichDocFromMarkdownRequest` | `RichDocV2Normalized` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `normalizeRichDocFromHtml` | `NormalizeRichDocFromHtmlRequest` | `RichDocV2Normalized` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `normalizeRichDocFromDocJson` | `NormalizeRichDocFromDocJsonRequest` | `RichDocV2Normalized` | `contract-invoke-json` | `flare_sdk_invoke_json` |
-| `buildAnnouncement` | `BuildAnnouncementMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildAudio` | `BuildAudioMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildCard` | `BuildCardMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildCustom` | `BuildCustomMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
@@ -108,19 +107,15 @@ Typed quick-build APIs for all supported message content kinds. Prefer these ove
 | `buildImageGroup` | `BuildImageGroupMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildLinkCard` | `BuildLinkCardMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildLocation` | `BuildLocationMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
-| `buildMiniProgram` | `BuildMiniProgramMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildNotification` | `BuildNotificationMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildPlaceholder` | `BuildPlaceholderMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildQuote` | `BuildQuoteMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildRichDoc` | `BuildRichDocMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
-| `buildSchedule` | `BuildScheduleMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildSticker` | `BuildStickerMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildSystem` | `BuildSystemMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
-| `buildTask` | `BuildTaskMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildText` | `BuildTextMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildThreadReply` | `BuildThreadReplyMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildVideo` | `BuildVideoMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
-| `buildVote` | `BuildVoteMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 | `buildWithContent` | `BuildWithContentMessageRequest` | `Message` | `dispatch-json` | `flare_message_build_json` |
 
 ## client.messages
@@ -151,14 +146,12 @@ Message build, send, query and mutation.
 | `unmarkMessage` | `MessageMutationRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `markMessageById` | `MessageMutationRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `unmarkMessageById` | `MessageMutationRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
-| `getMessage` | `GetMessageRequest` | `Message` | `message-dispatch-json` | `flare_message_dispatch_json` |
-| `getMessageByKey` | `MessageKey` | `MessageByKeyResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
-| `awaitMessageConfirmation` | `ConfirmationRequest` | `JsonValue` | `message-dispatch-json` | `flare_message_dispatch_json` |
-| `getRawMessage` | `GetMessageRequest` | `JsonValue` | `message-dispatch-json` | `flare_message_dispatch_json` |
-| `searchMessages` | `MessageSearchQuery` | `ListMessagesResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
+| `getMessage` | `GetMessageRequest` | `MessageLookupResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
+| `getMessageByKey` | `MessageKey` | `MessageLookupResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
+| `awaitMessageConfirmation` | `ConfirmationRequest` | `SendConfirmation` | `message-dispatch-json` | `flare_message_dispatch_json` |
+| `getRawMessage` | `GetMessageRequest` | `MessageLookupResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `searchMessagesByQuery` | `MessageSearchQuery` | `ListMessagesResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
-| `searchMessagesInConversation` | `MessageSearchQuery` | `ListMessagesResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
-| `readReceiptMembers` | `MessageReadReceiptMembersRequest` | `JsonObject` | `message-dispatch-json` | `flare_message_dispatch_json` |
+| `readReceiptMembers` | `MessageReadReceiptMembersRequest` | `ReadReceiptMembersPage` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `forwardMessages` | `ForwardMessagesRequest` | `ForwardMessagesResponse` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `editRichDocByMessageId` | `EditRichDocByMessageIdRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `setTyping` | `SetTypingRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
@@ -321,9 +314,9 @@ Notifications while the live link is up: which conversation is on screen, the us
 | Method | Request | Response | Transport | C API |
 |--------|---------|----------|-----------|-------|
 | `setFocus` | `SetNotificationFocusRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
-| `getSettings` | `Unit` | `UserNotificationSettings` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `getSettings` | `Unit` | `NotificationSettingsRead` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `updateSettings` | `UpdateUserNotificationSettingsRequest` | `UserNotificationSettings` | `contract-invoke-json` | `flare_sdk_invoke_json` |
-| `getAlertPreferences` | `Unit` | `NotificationAlertPreferences` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `getAlertPreferences` | `Unit` | `NotificationAlertPreferencesRead` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `changeAlertPreferences` | `NotificationAlertPreferences` | `NotificationAlertSaveResult` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `setBackgroundPresenter` | `SetBackgroundPresenterRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `setSnapshotDirectory` | `SetNotificationSnapshotDirectoryRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |

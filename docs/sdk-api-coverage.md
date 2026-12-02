@@ -33,8 +33,8 @@ Legend:
 | `listConversationsIncludingArchived` | Real | Archived filter. |
 | `listConversationsPaginated` | Lab | SDK Lab raw operations. |
 | `listRawConversations` | Lab | SDK Lab raw operations. |
-| `getConversation`, `getOneConversation` | Real | Chat/details/start single chat flow. |
-| `getGroupConversationByUserIds` | Real | Start Chat dialog supports group user-id lists and routes to the group conversation. |
+| `getConversation`, `getOrCreateConversation` | Real | Chat/details/start single chat flow. |
+| `getOrCreateGroupConversationByUserIds` | Real | Start Chat dialog supports group user-id lists and routes to the group conversation. |
 | `getMultipleConversations` | Real | Conversation list More sheet exposes bulk hydrate by conversation id. |
 | `bootstrapHomeTimeline`, `openConversationTimeline` | Real | Core home snapshot action and chat enter/open timeline path. |
 | `markConversationRead`, `markConversationUnread` | Real | Chat enter/read actions and conversation actions. |
@@ -50,7 +50,7 @@ Legend:
 | `dispatchMessage` | Lab | App facade uses dispatch for several actions; SDK Lab operation templates cover typed/raw command probes. |
 | `listMessages` | Real | Chat timeline. |
 | `getMessage`, `getRawMessage` | Lab | Raw preview exists in state path; SDK Lab operation templates expose both decoded and raw fetch. |
-| `searchMessages`, `searchMessagesByQuery`, `searchMessagesInConversation` | Real | Global and in-conversation search. |
+| `searchMessagesByQuery` | Real | Global and in-conversation search. |
 | `recallMessage`, `editTextByMessageId`, `deleteMessage`, `deleteMessageForSelf`, `deleteMessageForEveryone` | Real | Message long-press actions. |
 | `editRichDocByMessageId` | Real | Own rich-doc messages can be edited from the chat long-press menu; Markdown/HTML/doc-json input is normalized or validated through core before dispatch. |
 | `addReaction`, `removeReaction` | Real | Message long-press reactions. |
@@ -64,9 +64,9 @@ Legend:
 |------------|--------|-------------|
 | `listSupportedBuildOperations` | Lab | SDK Lab builder catalog. |
 | `buildText`, `buildImage`, `buildVideo`, `buildAudio`, `buildFile`, `buildLocation`, `buildCard`, `buildSticker`, `buildEmoji`, `buildQuote` | Lab | SDK Lab generates typed builder requests from the live builder catalog; composer covers common paths. |
-| `buildLinkCard`, `buildForward`, `buildThreadReply`, `buildMiniProgram`, `buildImageGroup` | Lab | SDK Lab generates typed builder requests from the live builder catalog. |
+| `buildLinkCard`, `buildForward`, `buildThreadReply`, `buildImageGroup` | Lab | SDK Lab generates typed builder requests from the live builder catalog. |
 | `buildRichDoc` | Real | Composer Aa flow normalizes Markdown/HTML through core RichDoc v2 APIs, builds `create_rich_doc`, and sends through the normal chat pipeline. |
-| `buildSystem`, `buildNotification`, `buildVote`, `buildTask`, `buildSchedule`, `buildAnnouncement`, `buildCustom`, `buildPlaceholder`, `buildWithContent` | Lab | SDK Lab generates typed builder requests from the live builder catalog and shows request/response preview. |
+| `buildSystem`, `buildNotification`, `buildCustom`, `buildPlaceholder`, `buildWithContent` | Lab | SDK Lab generates typed builder requests from the live builder catalog and shows request/response preview. |
 | Rich-doc normalize APIs | Real | Composer Aa flow uses Markdown/HTML normalization; SDK Lab still exposes Markdown, HTML, and doc-json probes. |
 
 ## Sync And Presence

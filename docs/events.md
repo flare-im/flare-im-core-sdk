@@ -70,6 +70,7 @@ Method return values remain the primary success/failure contract for commands su
 | `onNotificationPresent` | `notification` | `present` | `NotificationPresentation` | Show a notification, or replace the one with the same collapseId: an in-app banner (surface inApp) while the app is in the foreground, a system notification (surface system) while it is in the background and the platform presents alerts itself. Title and body are rendered in the app's language; sound says whether to play one. |
 | `onNotificationClear` | `notification` | `clear` | `NotificationClearEvent` | Remove the notifications with these collapse ids (their conversations were read or deleted), or every notification of the app when all is true (the session ended). |
 | `onNotificationBadge` | `notification` | `badge` | `NotificationBadgeEvent` | Set the app badge to count, the unread total as the conversation list counts it. Reported when the total changes, after login and when the app returns to the foreground. |
+| `onNotificationSettingsUpdated` | `notification` | `settings_updated` | `NotificationSettingsUpdatedEvent` | The active account's notification settings are now locally available or their version changed. Reread the local settings projection. |
 
 ## Event Domains
 
@@ -81,7 +82,7 @@ Method return values remain the primary success/failure contract for commands su
 | `lifecycle` | `initializing`, `initialized`, `init_failed`, `login_succeeded`, `login_failed`, `logged_out`, `disposed` |
 | `media` | `cache_changed`, `upload_progress`, `download_progress` |
 | `message` | `burn_scheduled`, `burned`, `hard_deleted`, `received`, `received_batch`, `send_ack`, `send_failed`, `recalled`, `typing`, `edited`, `reaction_changed`, `deleted`, `read_receipt`, `typing_aggregate`, `retention_scheduled`, `retention_expired`, `retention_purged`, `pinned`, `unpinned`, `marked`, `unmarked`, `presence_changed`, `custom`, `plugin_state_changed`, `read_summaries_changed` |
-| `notification` | `received`, `present`, `clear`, `badge` |
+| `notification` | `received`, `present`, `clear`, `badge`, `settings_updated` |
 | `plugin` | `realtime`, `catalog_changed`, `capability_request`, `bundle_event` |
 | `presence` | `changed` |
 | `sync` | `started`, `finished`, `failed`, `progress`, `task_completed`, `state_changed`, `resync_needed`, `readiness` |

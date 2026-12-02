@@ -116,6 +116,16 @@ SDK 层会话类型：内部统一使用，从 proto ConversationSummary 获取�
 | `version` | `version` | `UInt64` | yes |  |
 | `visibleAfterSeq` | `visibleAfterSeq` | `UInt64` | yes | 当前用户的历史可见边界；seq <= visible_after_seq 的消息不可见，不参与冷启动回灌。 |
 
+### TimelineFreshness
+
+Last successfully materialized synchronization checkpoint for this read scope.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `firstSyncComplete` | `firstSyncComplete` | `Boolean` | yes | Whether the local projection has finished an initial synchronization. |
+| `lastSyncedAt` | `lastSyncedAt` | `UInt64` | no | Time of the last completed synchronization, in Unix milliseconds. |
+| `localVersion` | `localVersion` | `UInt64` | no | Local checkpoint version (summary watermark for home, sequence for a conversation). |
+
 ### BootstrapHomeTimelineRequest
 
 BootstrapHomeTimelineRequest
@@ -140,6 +150,7 @@ HomeTimelineSnapshot
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `conversations` | `conversations` | `ConversationList` | yes |  |
+| `freshness` | `freshness` | `TimelineFreshness` | yes | Last completed synchronization checkpoint for the home timeline. |
 | `syncState` | `syncState` | `TimelineSyncState` | yes |  |
 | `totalUnread` | `totalUnread` | `UInt64` | yes | Unread total across all conversations, not only the returned ones (the rule of `conversation.total_unread`). |
 
@@ -150,6 +161,7 @@ ConversationTimelineSnapshot
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `conversation` | `conversation` | `Conversation` | no |  |
+| `freshness` | `freshness` | `TimelineFreshness` | yes | Last completed synchronization checkpoint for the conversation. |
 | `hasMore` | `hasMore` | `Boolean` | yes |  |
 | `messages` | `messages` | `MessageList` | yes |  |
 
@@ -556,6 +568,22 @@ First usable home snapshot plus diagnostics about the startup sync path.
 
 Session utility request and response models.
 
+### CreateClientResponse
+
+Opaque process-local native handle. Release it only through the owning bridge.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `handle` | `handle` | `UInt64` | yes |  |
+
+### CurrentUserIdResponse
+
+Response fields for CurrentUserIdResponse.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `userId` | `userId` | `String` | yes |  |
+
 ### SetHeartbeatNatTimeoutRequest
 
 Runtime NAT timeout hint for adaptive heartbeat scheduling. Omit or pass null to clear the hint.
@@ -681,6 +709,16 @@ One online device of a user.
 | `gatewayId` | `gatewayId` | `String` | yes | Gateway holding the link. |
 | `serverId` | `serverId` | `String` | yes | Server holding the link. |
 
+### PresenceFreshness
+
+The local checkpoint for a user's presence in the current account session.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `localVersion` | `localVersion` | `UInt64` | no | Local projection version, absent until a hint or snapshot has arrived. |
+| `lastSyncedAt` | `lastSyncedAt` | `Int64` | no | Unix milliseconds at which a complete presence snapshot was applied. |
+| `firstSyncComplete` | `firstSyncComplete` | `Boolean` | yes | Whether the current cache entry has a complete presence snapshot. |
+
 ### UserPresence
 
 A user's presence as the core reads it.
@@ -693,6 +731,7 @@ A user's presence as the core reads it.
 | `lastSeenMs` | `lastSeenMs` | `Int64` | yes | Last time seen (ms); 0 when never seen. |
 | `devices` | `devices` | `DevicePresenceList` | yes | Online devices. |
 | `display` | `display` | `PresenceDisplay` | no | Presence to show, projected by the core: busy or away while online with that status, otherwise online; offline when seen before; absent for a user never seen. |
+| `freshness` | `freshness` | `PresenceFreshness` | yes | Freshness of the locally observed or fetched presence. |
 
 ### BatchGetUserPresenceResponse
 
@@ -722,6 +761,33 @@ Foreground and background notification from the platform lifecycle.
 
 Runtime diagnostics and observability models.
 
+### SdkVersion
+
+Response fields for SdkVersion.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `version` | `version` | `String` | yes |  |
+| `runtime` | `runtime` | `String` | no |  |
+
+### FfiContractVersion
+
+Response fields for FfiContractVersion.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `version` | `version` | `String` | yes |  |
+
+### DataRootResponse
+
+Response fields for DataRootResponse.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `dataRoot` | `dataRoot` | `String` | yes |  |
+| `developmentMode` | `developmentMode` | `Boolean` | no |  |
+| `tenantId` | `tenantId` | `String` | no |  |
+
 ### RuntimeHealthResponse
 
 Runtime health snapshot including metrics and event drop counters.
@@ -746,6 +812,32 @@ Conversation models mirrored from flare-im-core-engine/src/model/conversation.rs
 - `NameSource`: Where a named DisplayName came from; for tests and diagnostics, never rendered differently. Values: `alias`, `memberNickname`, `profile`, `snapshot`, `remark`, `name`
 
 - `NameEntity`: What an unnamed DisplayName names; follows ConversationType (single chats and unknown types are a person). Values: `person`, `group`, `system`, `ai`, `customer`, `channel`, `broadcast`, `temp`
+
+### UserRef
+
+References a user by their opaque ID.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `userId` | `userId` | `String` | yes |  |
+
+### ConversationMemberRequest
+
+Identifies a member of a conversation in the active account's local projection.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `conversationId` | `conversationId` | `String` | yes |  |
+| `user` | `user` | `UserRef` | yes |  |
+
+### ConversationMemberResponse
+
+The locally projected participant, absent when the member is unknown to this account.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `member` | `member` | `ConversationParticipant` | no |  |
+| `freshness` | `freshness` | `TimelineFreshness` | yes | Last completed synchronization checkpoint for this projection. |
 
 ### DisplayName
 
@@ -784,6 +876,15 @@ Typed request for updating the current user's synced conversation draft.
 | `conversationId` | `conversationId` | `String` | yes | Conversation id whose draft is being updated. |
 | `draft` | `draft` | `String` | no | Draft text. Omit or set null to clear the draft. |
 
+### ConversationLookupResponse
+
+Conversation lookup and its local checkpoint. An absent conversation leaves the checkpoint available.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `conversation` | `conversation` | `Conversation` | no |  |
+| `freshness` | `freshness` | `TimelineFreshness` | yes | Last completed synchronization checkpoint for this projection. |
+
 ### ListConversationsResponse
 
 Conversation list response.
@@ -791,6 +892,7 @@ Conversation list response.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `conversations` | `conversations` | `ConversationList` | yes | Returned conversations. |
+| `freshness` | `freshness` | `TimelineFreshness` | yes | Last completed synchronization checkpoint for this projection. |
 
 ### ConversationTotalUnreadResponse
 
@@ -799,6 +901,7 @@ Core-owned unread total for the conversations tab badge.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `totalUnread` | `totalUnread` | `UInt64` | yes | Unread total across all conversations: archived ones count nothing, muted ones count only their mentions. |
+| `freshness` | `freshness` | `TimelineFreshness` | yes | Last completed synchronization checkpoint for this projection. |
 
 ## Views
 
@@ -877,6 +980,7 @@ The window of a timeline view: rows in timeline order and where it stands.
 | `hasNewer` | `hasNewer` | `Boolean` | yes | More messages exist above the newest row; true exactly when attachedToLatest is false. |
 | `attachedToLatest` | `attachedToLatest` | `Boolean` | yes | The newest row is the latest local message and live messages are appended. |
 | `anchorKey` | `anchorKey` | `String` | no | Row key of the target when the view was opened around a message. |
+| `freshness` | `freshness` | `TimelineFreshness` | no | Last completed synchronization checkpoint for the open timeline. |
 
 ### ViewSnapshot
 
@@ -992,21 +1096,38 @@ Message models mirrored from flare-im-core-engine/src/model/message.rs and messa
 
 ### Enums
 
+- `SendConfirmationState`: Terminal outcome of a queued message. Values: `persisted`, `failed`
+
 - `MessageSendStage`: Stage reached by an outbound message. Values: `queued`, `accepted`, `persisted`, `failed`
 
-- `MessageContentType`: Decoded message content discriminator. Values: `text`, `image`, `video`, `audio`, `file`, `location`, `card`, `sticker`, `emoji`, `quote`, `link_card`, `forward`, `thread`, `mini_program`, `rich_text`, `image_group`, `system`, `notification`, `vote`, `task`, `schedule`, `announcement`, `custom`, `placeholder`
+- `MessageContentType`: Decoded message content discriminator. Values: `text`, `image`, `video`, `audio`, `file`, `location`, `card`, `sticker`, `emoji`, `quote`, `link_card`, `forward`, `thread`, `app_card`, `rich_text`, `image_group`, `system`, `notification`, `custom`, `placeholder`
 
 - `MessageReceiptStatus`: Receipt state the core SDK projects for a message: pending (built locally, not yet sending), sending (no server sequence yet, media uploading included), sent (the server has it), read (single chat: the peer read it; group: the read summary says all members read it), failed (retryable). There is no delivered state. Values: `pending`, `sending`, `sent`, `read`, `failed`
 
 - `ForwardRefusalScope`: Whether Core refused some of the picked messages (the rest could go) or all of them. Values: `some`, `all`
 
-### MessageByKeyResponse
+### ReadReceiptMembersPage
 
-A local lookup within one conversation and sender. Missing or ambiguous messages have no value.
+One page of reader identifiers in ascending order, with availability and optional summary and cursor.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `conversationId` | `conversationId` | `String` | yes |  |
+| `serverMsgId` | `serverMsgId` | `String` | yes |  |
+| `available` | `available` | `Boolean` | yes |  |
+| `summary` | `summary` | `MessageReadSummary` | no |  |
+| `userIds` | `userIds` | `StringList` | yes |  |
+| `nextCursor` | `nextCursor` | `String` | no |  |
+| `hasMore` | `hasMore` | `Boolean` | yes |  |
+
+### MessageLookupResponse
+
+A local message lookup and its checkpoint. Missing or ambiguous messages leave the checkpoint available.
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `message` | `message` | `Message` | no |  |
+| `freshness` | `freshness` | `TimelineFreshness` | yes | Last completed synchronization checkpoint for this projection. |
 
 ### MessageContent
 
@@ -1045,6 +1166,28 @@ The receipt projection of a message, computed by the core SDK; kits draw it as i
 | `conversationId` | `conversationId` | `String` | yes |  |
 | `senderId` | `senderId` | `String` | yes |  |
 | `clientMsgId` | `clientMsgId` | `String` | yes |  |
+
+### ConfirmationRequest
+
+Wait for the active sender's queued message with a bounded timeout in milliseconds.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `conversationId` | `conversationId` | `String` | yes |  |
+| `senderId` | `senderId` | `String` | yes |  |
+| `clientMsgId` | `clientMsgId` | `String` | yes |  |
+| `timeoutMs` | `timeoutMs` | `UInt64` | yes |  |
+
+### SendConfirmation
+
+Persisted carries the server ID and conversation sequence; failed carries the terminal reason. JavaScript adapters reject a sequence outside the safe integer range.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `state` | `state` | `SendConfirmationState` | yes |  |
+| `serverId` | `serverId` | `String` | no |  |
+| `conversationSeq` | `conversationSeq` | `UInt64` | no |  |
+| `reason` | `reason` | `String` | no |  |
 
 ### CreateTextMessageRequest
 
@@ -1112,6 +1255,7 @@ Message page response.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `messages` | `messages` | `MessageList` | yes | Returned messages. |
+| `freshness` | `freshness` | `TimelineFreshness` | yes | Last completed synchronization checkpoint for this projection. |
 
 ### MessageReadReceiptMembersRequest
 
@@ -1309,6 +1453,35 @@ One source message inside a forward bundle.
 | `sourceSenderId` | `sourceSenderId` | `String` | no | Original sender id. |
 | `plainText` | `plainText` | `String` | no | Preview text. |
 
+### AppCardActionPayload
+
+An application-defined card action descriptor.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `id` | `id` | `String` | yes |  |
+| `label` | `label` | `String` | yes |  |
+| `actionType` | `actionType` | `String` | yes |  |
+| `target` | `target` | `String` | yes |  |
+| `attributes` | `attributes` | `StringMap` | yes |  |
+
+### AppCardContentPayload
+
+Application card envelope. Payload bytes and action descriptors are supplied by the owner of the card type.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `appId` | `appId` | `String` | yes |  |
+| `cardType` | `cardType` | `String` | yes |  |
+| `title` | `title` | `String` | yes |  |
+| `subtitle` | `subtitle` | `String` | yes |  |
+| `summary` | `summary` | `String` | yes |  |
+| `thumbnailUrl` | `thumbnailUrl` | `String` | yes |  |
+| `payloadSchema` | `payloadSchema` | `String` | yes |  |
+| `payload` | `payload` | `UInt32List` | yes |  |
+| `actions` | `actions` | `AppCardActionPayloadList` | yes |  |
+| `attributes` | `attributes` | `StringMap` | yes |  |
+
 ### ForwardContentPayload
 
 Forward message payload.
@@ -1325,7 +1498,7 @@ Typed requests for messageBuilder quick-build APIs and catalog metadata.
 
 ### Enums
 
-- `MessageBuildOp`: Dispatch op passed to flare_message_build_json. Values: `create_text`, `create_quote`, `create_thread_reply`, `create_forward`, `create_image`, `create_image_group`, `create_video`, `create_audio`, `create_file`, `create_emoji`, `create_location`, `create_sticker`, `create_link_card`, `create_card`, `create_mini_program`, `create_rich_doc`, `create_system`, `create_notification`, `create_vote`, `create_task`, `create_schedule`, `create_announcement`, `create_custom`, `create_placeholder`, `create_with_content`
+- `MessageBuildOp`: Dispatch op passed to flare_message_build_json. Values: `create_text`, `create_quote`, `create_thread_reply`, `create_forward`, `create_image`, `create_image_group`, `create_video`, `create_audio`, `create_file`, `create_emoji`, `create_location`, `create_sticker`, `create_link_card`, `create_card`, `create_rich_doc`, `create_system`, `create_notification`, `create_custom`, `create_placeholder`, `create_with_content`
 
 ### MessageBuildCatalogEntry
 
@@ -1512,19 +1685,6 @@ Build a structured card message.
 | `avatar` | `avatar` | `String` | no | Avatar URL or media id. |
 | `attributes` | `attributes` | `StringMap` | no | Card attributes, the card elem's extra (CardContent.attributes), such as cardType and a shared person's referrerId. Blank keys are dropped. |
 
-### BuildMiniProgramMessageRequest
-
-Build a mini program message.
-
-| Field | Wire name | Type | Required | Description |
-|-------|-----------|------|----------|-------------|
-| `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
-| `appId` | `appId` | `String` | yes | Mini program app id. |
-| `pagePath` | `pagePath` | `String` | no | Entry path. |
-| `title` | `title` | `String` | no | Display title. |
-| `thumbnailUrl` | `thumbnailUrl` | `String` | no | Thumbnail URL. |
-| `extra` | `extra` | `StringMap` | no | Mini program extension fields. |
-
 ### BuildRichDocMessageRequest
 
 Build a rich document message.
@@ -1601,53 +1761,6 @@ Build a notification message.
 | `title` | `title` | `String` | yes | Notification title. |
 | `body` | `body` | `String` | yes | Notification body. |
 
-### BuildVoteMessageRequest
-
-Build a vote message.
-
-| Field | Wire name | Type | Required | Description |
-|-------|-----------|------|----------|-------------|
-| `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
-| `voteId` | `voteId` | `String` | yes | Vote id. |
-| `title` | `title` | `String` | yes | Vote title. |
-| `options` | `options` | `StringList` | yes | Vote options. |
-| `participantUserIds` | `participantUserIds` | `StringList` | yes | Participants allowed to vote. |
-
-### BuildTaskMessageRequest
-
-Build a task message.
-
-| Field | Wire name | Type | Required | Description |
-|-------|-----------|------|----------|-------------|
-| `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
-| `taskId` | `taskId` | `String` | yes | Task id. |
-| `title` | `title` | `String` | yes | Task title. |
-| `status` | `status` | `String` | no | Task status. |
-| `participantUserIds` | `participantUserIds` | `StringList` | yes | Task participants. |
-
-### BuildScheduleMessageRequest
-
-Build a schedule message.
-
-| Field | Wire name | Type | Required | Description |
-|-------|-----------|------|----------|-------------|
-| `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
-| `scheduleId` | `scheduleId` | `String` | yes | Schedule id. |
-| `title` | `title` | `String` | yes | Schedule title. |
-| `startTimeMs` | `startTimeMs` | `Int64` | yes | Start time in milliseconds since epoch. |
-| `endTimeMs` | `endTimeMs` | `Int64` | yes | End time in milliseconds since epoch. |
-| `participantUserIds` | `participantUserIds` | `StringList` | yes | Schedule participants. |
-
-### BuildAnnouncementMessageRequest
-
-Build an announcement message.
-
-| Field | Wire name | Type | Required | Description |
-|-------|-----------|------|----------|-------------|
-| `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
-| `title` | `title` | `String` | yes | Announcement title. |
-| `body` | `body` | `String` | yes | Announcement body. |
-
 ### BuildCustomMessageRequest
 
 Build a custom extension message.
@@ -1695,7 +1808,7 @@ Typed SDK event and notification models for cross-platform subscriptions.
 
 - `ProgressEventName`: Progress notification name. Values: `sync_progress`, `upload_progress`, `download_progress`
 
-- `NotificationEventName`: Notification event name. Values: `received`, `present`, `clear`, `badge`
+- `NotificationEventName`: Notification event name. Values: `received`, `present`, `clear`, `badge`, `settings_updated`
 
 - `PluginEventName`: Plugin event notification name. Values: `realtime`, `catalog_changed`, `capability_request`, `bundle_event`
 
@@ -1974,6 +2087,36 @@ An event an extension published on the core event stream (extension.event): an e
 | `eventType` | `eventType` | `String` | yes | The publisher's event type, e.g. update.state. |
 | `payload` | `payload` | `JsonObject` | yes | Publisher-defined JSON object payload. |
 
+## Notification
+
+Account notification settings reads and projection notifications.
+
+### NotificationSettingsRead
+
+Local notification settings and their completed checkpoint.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `value` | `value` | `UserNotificationSettings` | no |  |
+| `freshness` | `freshness` | `TimelineFreshness` | yes |  |
+
+### NotificationAlertPreferencesRead
+
+Local alert preferences and their completed checkpoint.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `value` | `value` | `NotificationAlertPreferences` | no |  |
+| `freshness` | `freshness` | `TimelineFreshness` | yes |  |
+
+### NotificationSettingsUpdatedEvent
+
+The active account's notification settings projection is available or advanced.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `settingsVersion` | `settingsVersion` | `UInt64` | yes |  |
+
 ## PluginUi
 
 Data-only plugin UI evaluation, authoritative types and bounds live in flare-im-plugin-protocol/ui.rs.
@@ -2027,6 +2170,120 @@ Typed optional publication intent for existing media upload request options; mir
 - `MediaUploadPurpose`: general remains private; avatar explicitly publishes a validated image under the dedicated anonymous-read prefix. Values: `general`, `avatar`
 
 - `MediaSaveKind`: What one media save plan item is. Values: `image`, `video`, `audio`, `file`
+
+### MediaUploadResponse
+
+Server-assigned media identifier, original metadata and optional public access URLs.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `fileId` | `fileId` | `String` | yes |  |
+| `fileName` | `fileName` | `String` | yes |  |
+| `mimeType` | `mimeType` | `String` | yes |  |
+| `size` | `size` | `Int64` | yes |  |
+| `url` | `url` | `String` | no |  |
+| `cdnUrl` | `cdnUrl` | `String` | no |  |
+
+### DeleteMediaFileResponse
+
+Response fields for DeleteMediaFileResponse.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `deleted` | `deleted` | `Boolean` | yes |  |
+
+### MediaAccessUrl
+
+Response fields for MediaAccessUrl.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `url` | `url` | `String` | yes |  |
+| `cdnUrl` | `cdnUrl` | `String` | no |  |
+
+### MediaResolvedAccess
+
+Local cache location or a short-lived remote access URL.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `source` | `source` | `String` | yes |  |
+| `localPath` | `localPath` | `String` | no |  |
+| `remote` | `remote` | `MediaAccessUrl` | no |  |
+
+### MediaCacheEntry
+
+File cached on this device. Paths and updates are local to the active account.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `fileId` | `fileId` | `String` | yes |  |
+| `localPath` | `localPath` | `String` | yes |  |
+| `mimeType` | `mimeType` | `String` | yes |  |
+| `sizeBytes` | `sizeBytes` | `Int64` | yes |  |
+| `updatedAtMs` | `updatedAtMs` | `Int64` | yes |  |
+
+### MediaCacheStats
+
+Local cache inventory, including the effective capacity limit in bytes.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `effectiveRoot` | `effectiveRoot` | `String` | yes |  |
+| `defaultRoot` | `defaultRoot` | `String` | yes |  |
+| `maxBytes` | `maxBytes` | `UInt64` | yes |  |
+| `maxBytesIsDefault` | `maxBytesIsDefault` | `Boolean` | yes |  |
+| `totalBytes` | `totalBytes` | `Int64` | yes |  |
+| `entryCount` | `entryCount` | `Int64` | yes |  |
+| `cacheApiAvailable` | `cacheApiAvailable` | `Boolean` | no |  |
+
+### UserDownloadSubfolderResponse
+
+Response fields for UserDownloadSubfolderResponse.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `subfolder` | `subfolder` | `String` | yes |  |
+
+### UserDownloadSavedPathResponse
+
+Response fields for UserDownloadSavedPathResponse.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `directory` | `directory` | `String` | no |  |
+| `fileName` | `fileName` | `String` | no |  |
+| `savedVia` | `savedVia` | `String` | no |  |
+| `verified` | `verified` | `Boolean` | no |  |
+| `path` | `path` | `String` | no |  |
+
+### UserDownloadDirectory
+
+Response fields for UserDownloadDirectory.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `managedByBrowser` | `managedByBrowser` | `Boolean` | no |  |
+| `supportsPicker` | `supportsPicker` | `Boolean` | no |  |
+| `directory` | `directory` | `String` | yes |  |
+| `defaultDirectory` | `defaultDirectory` | `String` | yes |  |
+| `customDirectory` | `customDirectory` | `String` | no |  |
+| `isCustom` | `isCustom` | `Boolean` | yes |  |
+| `subfolder` | `subfolder` | `String` | yes |  |
+
+### UserFileDownloadResult
+
+Response fields for UserFileDownloadResult.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `savedVia` | `savedVia` | `String` | no |  |
+| `path` | `path` | `String` | yes |  |
+| `directory` | `directory` | `String` | yes |  |
+| `fileName` | `fileName` | `String` | yes |  |
+| `sizeBytes` | `sizeBytes` | `UInt64` | yes |  |
+| `fromCache` | `fromCache` | `Boolean` | yes |  |
+| `downloadKey` | `downloadKey` | `String` | yes |  |
 
 ### MediaUploadRecoveryRequest
 
