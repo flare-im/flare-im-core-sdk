@@ -12,8 +12,11 @@ let server;
 let base = process.argv[2];
 if (!base) {
   server = createServer(async (req, res) => {
-    const name = req.url?.split("/").pop();
-    if (!["flare_im_core_sdk.js", "flare_im_core_sdk_bg.wasm"].includes(name)) {
+    const prefix = "/flare-core-wasm/";
+    const name = req.url?.startsWith(prefix) ? req.url.slice(prefix.length) : "";
+    const isArtifact = ["flare_im_core_sdk.js", "flare_im_core_sdk_bg.wasm"].includes(name)
+      || /^snippets\/(?:[\w-]+\/)+[\w-]+\.m?js$/.test(name);
+    if (!isArtifact) {
       res.end("<!doctype html><title>Search regression</title>"); return;
     }
     try {
@@ -26,7 +29,7 @@ if (!base) {
 }
 let browser;
 try {
-  browser = await chromium.launch();
+  browser = await chromium.launch({ executablePath: process.env.FLARE_PLAYWRIGHT_CHROMIUM });
   const page = await browser.newPage();
   await page.goto(base, { waitUntil: "domcontentloaded" });
   const matrix = await Promise.race([
@@ -57,17 +60,27 @@ try {
       rows.push({ ...file, serverId: "sender", clientMsgId: "sender", senderId: "bob", createdAt: 2000 });
       const runtime = mod.createWasmRuntime();
       let loads = 0;
-      runtime.setStorageHost(async () => { loads++; return JSON.stringify({ messages: rows }); },
-        ...Array.from({ length: 7 }, () => async () => {}));
+      const unexpectedWrite = async () => { throw new Error("search fixture attempted a write"); };
+      runtime.setStorageHost({
+        loadSnapshot: async () => { loads++; return JSON.stringify({ messages: rows }); },
+        commitOutgoing: unexpectedWrite,
+        saveMessage: unexpectedWrite,
+        saveConversation: unexpectedWrite,
+        saveCursor: unexpectedWrite,
+        savePendingSend: unexpectedWrite,
+        deleteMessage: unexpectedWrite,
+        deleteConversation: unexpectedWrite,
+        deletePendingSend: unexpectedWrite,
+      });
       const invoke = (op, request) => runtime.invoke(op, JSON.stringify(request));
       await invoke("sdk.init", { sdkConfig: { dataUrl: "file:///search-fixture" } });
       await invoke("sdk.prepare", { userId: "search-fixture-user" });
       const results = { loads };
       const query = { conversationId: "search-fixture", keyword: "11", kinds: [], limit: 50, includeRecalled: false };
-      for (const op of ["message.search", "message.search_in_conversation", "message.search_by_query"]) {
+      for (const [scope, conversationId] of [["scoped", "search-fixture"], ["account", null]]) {
         for (const kind of ["message", "text", "media", "image", "video", "audio", "file"]) {
-          const response = await invoke(op, { ...query, kinds: [kind] });
-          results[`${op}:${kind}`] = response.messages.map(m => m.serverId).sort();
+          const response = await invoke("message.search_by_query", { ...query, conversationId, kinds: [kind] });
+          results[`${scope}:${kind}`] = response.messages.map(m => m.serverId).sort();
         }
       }
       for (const [label, patch] of Object.entries({
@@ -91,14 +104,17 @@ try {
     text: ["mention", "text"], media: ["audio", "file", "image", "imageGroup", "sender", "video"],
     image: ["image", "imageGroup"], video: ["video"], audio: ["audio"], file: ["file", "sender"],
   };
-  for (const op of ["message.search", "message.search_in_conversation", "message.search_by_query"])
-    for (const [kind, ids] of Object.entries(expected)) assert.deepEqual(matrix[`${op}:${kind}`], ids, `${op}:${kind}`);
+  for (const [kind, ids] of Object.entries(expected)) {
+    assert.deepEqual(matrix[`scoped:${kind}`], ids, `scoped:${kind}`);
+    const accountIds = ["message", "media", "file"].includes(kind) ? [...ids, "foreign"].sort() : ids;
+    assert.deepEqual(matrix[`account:${kind}`], accountIds, `account:${kind}`);
+  }
   assert.deepEqual(matrix.combined, ["file"]);
   assert.deepEqual(matrix.recalled, ["file", "recalled"]);
   assert.deepEqual(matrix.filename, ["file"]);
   assert.deepEqual(matrix.globalMissing, []);
   assert.deepEqual(matrix.typeOnly, ["image", "imageGroup"]);
-  console.log(`PASS ${base}: 21 route/type combinations + 5 compound queries; IndexedDB host used`);
+  console.log(`PASS ${base}: 14 scope/type combinations + 5 compound queries; IndexedDB host used`);
 } finally {
   await browser?.close();
   if (server) await new Promise(resolve => server.close(resolve));
