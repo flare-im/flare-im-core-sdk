@@ -57,7 +57,7 @@ export interface SdkConfig {
   messageDedupeCapacity?: number;
   resourceProfile?: SdkResourceProfile;
   syncBatchSize?: number;
-  tenantId?: string;
+  appId?: string;
   tlsCaCert?: string;
   tlsCaCertPath?: string;
   /**

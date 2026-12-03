@@ -474,7 +474,7 @@ int32_t flare_sdk_logout(FlareHandle handle, void *context, FlareResultCallback 
 
 int32_t flare_sdk_update_access_token(FlareHandle handle,
                                       const char *access_token,
-                                      const char *tenant_id,
+                                      const char *app_id,
                                       void *context,
                                       FlareResultCallback callback);
 

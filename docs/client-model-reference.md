@@ -459,7 +459,7 @@ One remote push the platform push module received.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `budgetMs` | `budgetMs` | `UInt32` | no | Background execution time the platform holds for this push, in milliseconds. Above zero the engine also wakes the link for one incremental sync within it; the answer never waits for that. |
-| `payload` | `payload` | `StringMap` | yes | The push payload flattened to strings (snake_case keys): uid, tenant_id, conversation_id, message_id, seq, collapse_id, thread_id, disposition, alert_class, count, badge, title, body, sound. Keys the engine does not know are ignored. |
+| `payload` | `payload` | `StringMap` | yes | The push payload flattened to strings (snake_case keys): uid, app_id, conversation_id, message_id, seq, collapse_id, thread_id, disposition, alert_class, count, badge, title, body, sound. Keys the engine does not know are ignored. |
 | `provider` | `provider` | `String` | yes | Push channel that delivered the message. |
 
 ### RemoteMessageOutcome
@@ -1092,7 +1092,7 @@ Result of direct local-store historical backfill for one conversation.
 
 ## Messages
 
-Message models mirrored from flare-im-core-engine/src/domain/message/model/message.rs and message_elem.rs.
+Message models mirrored from flare-im-core-engine/src/domain/message/model/message.rs and src/domain/content/model/message_elem/.
 
 ### Enums
 
