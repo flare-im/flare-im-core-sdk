@@ -167,7 +167,7 @@
           "wireName": "reason",
           "type": "String",
           "required": false,
-          "description": "actionRequired: kicked, expired, upgradeRequired or tenantUnavailable. switching: drain or manual. Transport failure: transportUnavailable."
+          "description": "actionRequired: kicked, expired, upgradeRequired or appUnavailable. switching: drain or manual. Transport failure: transportUnavailable."
         },
         {
           "name": "developmentMode",

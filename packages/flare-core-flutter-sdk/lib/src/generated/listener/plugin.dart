@@ -6,7 +6,7 @@ abstract class PluginEventListener {
   const PluginEventListener();
   /// A plugin delivered a realtime packet to this user's online connections (im.realtime.deliver): online only, at most once, never stored. Expired packets and payloads that are not JSON objects never arrive. Route by pluginId and packetType.
   void onPluginRealtime(PluginRealtimeEvent event) {}
-  /// The tenant's plugin catalog changed (a plugin enabled, disabled or reconfigured). The SDK has already invalidated its plugin catalog; read plugin entries and configuration again. Arrives a random 0-3 s after the notice, with the notices of 3 s merged into one.
+  /// The app's plugin catalog changed (a plugin enabled, disabled or reconfigured). The SDK has already invalidated its plugin catalog; read plugin entries and configuration again. Arrives a random 0-3 s after the notice, with the notices of 3 s merged into one.
   void onPluginCatalogChanged(PluginCatalogChangedEvent event) {}
   /// The engine asks the host to handle consent, captureDocument, pickFile, scanCode, confirmPayment or locateOnce. Answer with completePluginCapabilityRequest({requestId, result}) within 10 minutes. paymentSettled is a notification and does not require a response.
   void onPluginCapabilityRequest(PluginCapabilityRequestEvent event) {}

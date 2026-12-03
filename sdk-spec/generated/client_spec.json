@@ -694,7 +694,7 @@
       "payload": "PluginRealtimeEvent"
     },
     {
-      "description": "The tenant's plugin catalog changed (a plugin enabled, disabled or reconfigured). The SDK has already invalidated its plugin catalog; read plugin entries and configuration again. Arrives a random 0-3 s after the notice, with the notices of 3 s merged into one.",
+      "description": "The app's plugin catalog changed (a plugin enabled, disabled or reconfigured). The SDK has already invalidated its plugin catalog; read plugin entries and configuration again. Arrives a random 0-3 s after the notice, with the notices of 3 s merged into one.",
       "eventName": "catalog_changed",
       "kind": "plugin",
       "name": "onPluginCatalogChanged",
@@ -3404,7 +3404,7 @@
               "wireName": "nextRetryAt"
             },
             {
-              "description": "actionRequired: kicked, expired, upgradeRequired or tenantUnavailable. switching: drain or manual. Transport failure: transportUnavailable.",
+              "description": "actionRequired: kicked, expired, upgradeRequired or appUnavailable. switching: drain or manual. Transport failure: transportUnavailable.",
               "name": "reason",
               "required": false,
               "type": "String",
@@ -3741,10 +3741,10 @@
               "wireName": "developmentMode"
             },
             {
-              "name": "tenantId",
+              "name": "appId",
               "required": false,
               "type": "String",
-              "wireName": "tenantId"
+              "wireName": "appId"
             }
           ],
           "name": "DataRootResponse"
@@ -7646,7 +7646,7 @@
           "name": "PluginRealtimeEvent"
         },
         {
-          "description": "The tenant's plugin catalog changed; the SDK has already invalidated its plugin catalog.",
+          "description": "The app's plugin catalog changed; the SDK has already invalidated its plugin catalog.",
           "fields": [
             {
               "description": "Plugin authorization projection version Core announced.",
@@ -11503,7 +11503,7 @@
         },
         {
           "cApi": "flare_capability_dispatch_json",
-          "description": "The authorized plugin UI catalog of the signed-in tenant. Each plugin carries configuration, the client-visible subset of its tenant configuration (keys marked x-flare-client-visible), absent when empty. The catalog expires (validUntilMs); drop it on logout. unavailable lists the tenant's plugins this viewer cannot use, with their reason; a plugin this client cannot read is dropped (only that plugin, or only that contribution) instead of failing the catalog.",
+          "description": "The authorized plugin UI catalog of the signed-in app. Each plugin carries configuration, the client-visible subset of its app configuration (keys marked x-flare-client-visible), absent when empty. The catalog expires (validUntilMs); drop it on logout. unavailable lists the app's plugins this viewer cannot use, with their reason; a plugin this client cannot read is dropped (only that plugin, or only that contribution) instead of failing the catalog.",
           "dispatchOp": "plugin_ui_catalog",
           "name": "pluginUiCatalog",
           "nativeBinding": {
@@ -12070,7 +12070,7 @@
         },
         {
           "cApi": "flare_capability_dispatch_json",
-          "description": "Value payload: {pluginId,page?|contributionId?,actionId,platform,expectedUserId,_session:{tenantId,userId},operation,payload,conversationId?}. Rechecks the current User session and fresh approved catalog, declared reauthenticate native action, platform and same-provider explicit transientOperations authority. Refuses commandId anywhere in the payload. Dispatches once without page command journal, automatic network retry or secret persistence; only the trusted host coordinator consumes the result.",
+          "description": "Value payload: {pluginId,page?|contributionId?,actionId,platform,expectedUserId,_session:{appId,userId},operation,payload,conversationId?}. Rechecks the current User session and fresh approved catalog, declared reauthenticate native action, platform and same-provider explicit transientOperations authority. Refuses commandId anywhere in the payload. Dispatches once without page command journal, automatic network retry or secret persistence; only the trusted host coordinator consumes the result.",
           "dispatchOp": "plugin_native_invoke",
           "name": "pluginNativeInvoke",
           "nativeBinding": {

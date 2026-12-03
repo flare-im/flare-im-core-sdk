@@ -18,7 +18,7 @@ export interface ConnectionStatus {
   attempt: number;
   /** wire: `nextRetryAt`. When the next round starts: Unix milliseconds on the device clock (not the server clock, not a delay). */
   nextRetryAt?: number;
-  /** wire: `reason`. actionRequired: kicked, expired, upgradeRequired or tenantUnavailable. switching: drain or manual. Transport failure: transportUnavailable. */
+  /** wire: `reason`. actionRequired: kicked, expired, upgradeRequired or appUnavailable. switching: drain or manual. Transport failure: transportUnavailable. */
   reason?: string;
   /** wire: `developmentMode`. Endpoints come from development-mode configuration: the Kit shows its development badge in every phase. */
   developmentMode: boolean;

@@ -6,6 +6,6 @@ export interface DataRootResponse {
   dataRoot: string;
   /** wire: `developmentMode`.  */
   developmentMode?: boolean;
-  /** wire: `tenantId`.  */
-  tenantId?: string;
+  /** wire: `appId`.  */
+  appId?: string;
 }

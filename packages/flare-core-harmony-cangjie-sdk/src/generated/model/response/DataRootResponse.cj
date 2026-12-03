@@ -8,12 +8,12 @@ public class DataRootResponse {
     public let dataRoot: String
     // wire: `developmentMode`. Optional. 
     public let developmentMode: ?Bool
-    // wire: `tenantId`. Optional. 
-    public let tenantId: ?String
+    // wire: `appId`. Optional. 
+    public let appId: ?String
 
-    public init(dataRoot!: String, developmentMode!: ?Bool, tenantId!: ?String) {
+    public init(dataRoot!: String, developmentMode!: ?Bool, appId!: ?String) {
         this.dataRoot = dataRoot
         this.developmentMode = developmentMode
-        this.tenantId = tenantId
+        this.appId = appId
     }
 }

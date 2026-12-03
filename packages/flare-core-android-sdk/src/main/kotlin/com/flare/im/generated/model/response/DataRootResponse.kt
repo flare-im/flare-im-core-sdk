@@ -7,6 +7,6 @@ data class DataRootResponse(
     val dataRoot: String = "",
     /** wire: `developmentMode`.  */
     val developmentMode: Boolean? = null,
-    /** wire: `tenantId`.  */
-    val tenantId: String? = null,
+    /** wire: `appId`.  */
+    val appId: String? = null,
 )

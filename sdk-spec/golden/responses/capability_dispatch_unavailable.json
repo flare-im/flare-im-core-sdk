@@ -3,7 +3,7 @@
   "capability": "sfu.call",
   "error": {
     "code": "capabilityUnavailable",
-    "message": "Capability sfu.call is not enabled for this tenant.",
+    "message": "Capability sfu.call is not enabled for this app.",
     "operation": "capability.dispatch",
     "retryable": false,
     "details": {

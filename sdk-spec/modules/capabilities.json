@@ -98,7 +98,7 @@
     },
     {
       "name": "pluginUiCatalog",
-      "description": "The authorized plugin UI catalog of the signed-in tenant. Each plugin carries configuration, the client-visible subset of its tenant configuration (keys marked x-flare-client-visible), absent when empty. The catalog expires (validUntilMs); drop it on logout. unavailable lists the tenant's plugins this viewer cannot use, with their reason; a plugin this client cannot read is dropped (only that plugin, or only that contribution) instead of failing the catalog.",
+      "description": "The authorized plugin UI catalog of the signed-in app. Each plugin carries configuration, the client-visible subset of its app configuration (keys marked x-flare-client-visible), absent when empty. The catalog expires (validUntilMs); drop it on logout. unavailable lists the app's plugins this viewer cannot use, with their reason; a plugin this client cannot read is dropped (only that plugin, or only that contribution) instead of failing the catalog.",
       "operation": "capability.plugin_ui_catalog",
       "transport": "capability-dispatch-json",
       "cApi": "flare_capability_dispatch_json",
@@ -425,7 +425,7 @@
     },
     {
       "name": "pluginNativeInvoke",
-      "description": "Value payload: {pluginId,page?|contributionId?,actionId,platform,expectedUserId,_session:{tenantId,userId},operation,payload,conversationId?}. Rechecks the current User session and fresh approved catalog, declared reauthenticate native action, platform and same-provider explicit transientOperations authority. Refuses commandId anywhere in the payload. Dispatches once without page command journal, automatic network retry or secret persistence; only the trusted host coordinator consumes the result.",
+      "description": "Value payload: {pluginId,page?|contributionId?,actionId,platform,expectedUserId,_session:{appId,userId},operation,payload,conversationId?}. Rechecks the current User session and fresh approved catalog, declared reauthenticate native action, platform and same-provider explicit transientOperations authority. Refuses commandId anywhere in the payload. Dispatches once without page command journal, automatic network retry or secret persistence; only the trusted host coordinator consumes the result.",
       "operation": "capability.plugin_native_invoke",
       "transport": "capability-dispatch-json",
       "cApi": "flare_capability_dispatch_json",

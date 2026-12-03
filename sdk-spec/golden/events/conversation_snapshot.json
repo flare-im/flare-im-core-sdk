@@ -49,7 +49,7 @@
           "updatedAt": 1782795601000,
           "createdAt": 1782795500000,
           "ext": {
-            "tenant": "test"
+            "app": "test"
           },
           "participantVersion": 7,
           "memberPreview": [

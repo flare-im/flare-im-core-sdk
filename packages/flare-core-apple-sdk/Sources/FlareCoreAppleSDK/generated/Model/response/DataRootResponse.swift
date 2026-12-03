@@ -7,12 +7,12 @@ public struct DataRootResponse: Codable, Sendable {
     public let dataRoot: String
     /// wire: `developmentMode`. 
     public let developmentMode: Bool?
-    /// wire: `tenantId`. 
-    public let tenantId: String?
+    /// wire: `appId`. 
+    public let appId: String?
 
-    public init(dataRoot: String = "", developmentMode: Bool? = nil, tenantId: String? = nil) {
+    public init(dataRoot: String = "", developmentMode: Bool? = nil, appId: String? = nil) {
         self.dataRoot = dataRoot
         self.developmentMode = developmentMode
-        self.tenantId = tenantId
+        self.appId = appId
     }
 }

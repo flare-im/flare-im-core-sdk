@@ -18,7 +18,7 @@ public class ConnectionStatus {
     public let attempt: UInt32
     // wire: `nextRetryAt`. Optional. When the next round starts: Unix milliseconds on the device clock (not the server clock, not a delay).
     public let nextRetryAt: ?Int64
-    // wire: `reason`. Optional. actionRequired: kicked, expired, upgradeRequired or tenantUnavailable. switching: drain or manual. Transport failure: transportUnavailable.
+    // wire: `reason`. Optional. actionRequired: kicked, expired, upgradeRequired or appUnavailable. switching: drain or manual. Transport failure: transportUnavailable.
     public let reason: ?String
     // wire: `developmentMode`. Endpoints come from development-mode configuration: the Kit shows its development badge in every phase.
     public let developmentMode: Bool

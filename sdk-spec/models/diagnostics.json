@@ -50,8 +50,8 @@
           "required": false
         },
         {
-          "name": "tenantId",
-          "wireName": "tenantId",
+          "name": "appId",
+          "wireName": "appId",
           "type": "String",
           "required": false
         }

@@ -883,7 +883,7 @@
     },
     {
       "name": "PluginCatalogChangedEvent",
-      "description": "The tenant's plugin catalog changed; the SDK has already invalidated its plugin catalog.",
+      "description": "The app's plugin catalog changed; the SDK has already invalidated its plugin catalog.",
       "fields": [
         {
           "name": "version",

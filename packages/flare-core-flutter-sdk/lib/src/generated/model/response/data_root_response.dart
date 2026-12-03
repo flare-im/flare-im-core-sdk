@@ -6,12 +6,12 @@ final class DataRootResponse {
   final String dataRoot;
   /// wire: `developmentMode`. 
   final bool? developmentMode;
-  /// wire: `tenantId`. 
-  final String? tenantId;
+  /// wire: `appId`. 
+  final String? appId;
 
   const DataRootResponse({
     this.dataRoot = '',
     this.developmentMode,
-    this.tenantId,
+    this.appId,
   });
 }

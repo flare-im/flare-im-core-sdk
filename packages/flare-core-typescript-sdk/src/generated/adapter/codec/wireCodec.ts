@@ -811,7 +811,7 @@ export function dataRootResponseToMap(request: DataRootResponse): Record<string,
   return {
   dataRoot: request.dataRoot,
   developmentMode: request.developmentMode,
-  ...(request.tenantId !== undefined ? { tenantId: request.tenantId } : {}),
+  ...(request.appId !== undefined ? { appId: request.appId } : {}),
   };
 }
 

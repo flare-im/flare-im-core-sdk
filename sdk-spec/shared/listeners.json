@@ -348,7 +348,7 @@
       "kind": "plugin",
       "eventName": "catalog_changed",
       "payload": "PluginCatalogChangedEvent",
-      "description": "The tenant's plugin catalog changed (a plugin enabled, disabled or reconfigured). The SDK has already invalidated its plugin catalog; read plugin entries and configuration again. Arrives a random 0-3 s after the notice, with the notices of 3 s merged into one."
+      "description": "The app's plugin catalog changed (a plugin enabled, disabled or reconfigured). The SDK has already invalidated its plugin catalog; read plugin entries and configuration again. Arrives a random 0-3 s after the notice, with the notices of 3 s merged into one."
     },
     {
       "name": "onPluginCapabilityRequest",
