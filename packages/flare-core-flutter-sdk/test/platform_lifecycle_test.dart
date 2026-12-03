@@ -146,16 +146,16 @@ void main() {
     );
 
     test('fills app when the host gave none', () {
-      final config = platformInitConfig({'tenantId': '0'}, info);
+      final config = platformInitConfig({'appId': '0'}, info);
       expect(config, {
-        'tenantId': '0',
+        'appId': '0',
         'app': {'version': '3.2.1', 'build': 30201, 'distribution': 'play'},
       });
     });
 
     test('keeps host keys and fills only the missing ones', () {
       final config = platformInitConfig({
-        'tenantId': '0',
+        'appId': '0',
         'app': {'channel': 'beta'},
       }, info);
       expect(config['app'], {
@@ -178,20 +178,20 @@ void main() {
     test('fills sdkConfig.app in the wrapped shape', () {
       final config = platformInitConfig({
         'environment': 'development',
-        'sdkConfig': {'tenantId': '0'},
+        'sdkConfig': {'appId': '0'},
       }, info);
       expect(config['environment'], 'development');
       expect(config['sdkConfig'], {
-        'tenantId': '0',
+        'appId': '0',
         'app': {'version': '3.2.1', 'build': 30201, 'distribution': 'play'},
       });
     });
 
     test('writes no app when the platform knows nothing', () {
-      expect(platformInitConfig({'tenantId': '0'}, null), {'tenantId': '0'});
+      expect(platformInitConfig({'appId': '0'}, null), {'appId': '0'});
       expect(
-        platformInitConfig({'tenantId': '0'}, const PlatformAppInfo()),
-        {'tenantId': '0'},
+        platformInitConfig({'appId': '0'}, const PlatformAppInfo()),
+        {'appId': '0'},
       );
     });
   });
@@ -207,11 +207,11 @@ void main() {
 
       expect(source.listening, isFalse);
       await client.init({
-        'tenantId': '0',
+        'appId': '0',
         'app': {'channel': 'stable'},
       }, platform: source);
       expect(bridge.initRequest, {
-        'tenantId': '0',
+        'appId': '0',
         'app': {'channel': 'stable', 'version': '1.0.0', 'build': 7},
       });
       expect(source.listening, isTrue);
@@ -245,7 +245,7 @@ void main() {
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
       await expectLater(
-        client.init({'tenantId': '0'}, platform: source),
+        client.init({'appId': '0'}, platform: source),
         throwsStateError,
       );
       expect(source.listening, isFalse);
@@ -257,11 +257,11 @@ void main() {
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
       await client.init(
-        {'tenantId': '0'},
+        {'appId': '0'},
         platform: source,
         installPlatformLifecycle: false,
       );
-      expect(bridge.initRequest, {'tenantId': '0'});
+      expect(bridge.initRequest, {'appId': '0'});
       expect(source.listening, isFalse);
     });
 
@@ -271,13 +271,13 @@ void main() {
       final source = _FakeSource();
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
-      await client.init({'tenantId': '0'}, platform: source);
+      await client.init({'appId': '0'}, platform: source);
       expect(source.listening, isTrue);
       await client.uninit();
       expect(source.listening, isFalse);
       // Through the plain interface: no source given, the first one is reused.
       final FlareImClient plain = client;
-      await plain.init({'tenantId': '0'});
+      await plain.init({'appId': '0'});
       expect(source.listening, isTrue);
       await client.hardReset();
       expect(source.listening, isFalse);
@@ -287,8 +287,8 @@ void main() {
       final bridge = _LifecycleBridge();
       final client = FlareCoreSdk.createClientWithBridge(bridge);
 
-      await client.init({'tenantId': '0'});
-      expect(bridge.initRequest, {'tenantId': '0'});
+      await client.init({'appId': '0'});
+      expect(bridge.initRequest, {'appId': '0'});
     });
   });
 }

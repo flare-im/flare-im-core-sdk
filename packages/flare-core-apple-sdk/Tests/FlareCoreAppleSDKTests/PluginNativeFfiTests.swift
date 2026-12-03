@@ -22,7 +22,7 @@ final class PluginNativeFfiTests: XCTestCase {
             // The HTTP fixture serves the Core API.
             _ = try await bridge.invoke(NativeCallMap.sdkInit, request: AnySendable([
                 "environment": "development", "sdkConfig": [
-                    "dataUrl": directory.absoluteString, "tenantId": "201",
+                    "dataUrl": directory.absoluteString, "appId": "201",
                     "endpoints": ["baseUrl": gateway, "websocketUrl": socket],
                 ],
             ] as [String: Any]))
@@ -35,7 +35,7 @@ final class PluginNativeFfiTests: XCTestCase {
             _ = try await bridge.invoke(NativeCallMap.sdkPrepare, request: AnySendable(["userId": "u1"]))
             _ = try await bridge.invoke(NativeCallMap.sdkConnect, request: AnySendable(["userId": "u1", "token": token]))
             let message: [String: Any] = ["pluginId": "example.poll", "contributionId": "example.poll.card", "schemaVersion": 1,
-                "summary": "Poll history", "payload": ["pollId": "poll-1", "question": "Question", "tenantId": "forged"]]
+                "summary": "Poll history", "payload": ["pollId": "poll-1", "question": "Question", "appId": "forged"]]
             for platform in ["web", "tauri", "android", "ios", "flutter", "harmonyos"] {
                 let view = try await api.presentPluginMessage(PluginUiEvaluationRequest(payload: [
                     "message": AnySendable(message), "platform": AnySendable(platform), "locale": AnySendable("en-US"),

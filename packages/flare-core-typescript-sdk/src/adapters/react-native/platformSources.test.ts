@@ -60,10 +60,10 @@ describe("platform lifecycle under React Native", () => {
     const bridge = new RecordingBridge();
     const client = new DefaultFlareImClient(bridge);
 
-    await expect(client.init({ tenantId: "0" })).resolves.toBeUndefined();
+    await expect(client.init({ appId: "0" })).resolves.toBeUndefined();
     await flush();
 
-    expect(bridge.calls).toEqual([{ operation: "sdk.init", request: { tenantId: "0" } }]);
+    expect(bridge.calls).toEqual([{ operation: "sdk.init", request: { appId: "0" } }]);
   });
 
   it("reports AppState changes through lifecycle.setAppState", async () => {
@@ -73,7 +73,7 @@ describe("platform lifecycle under React Native", () => {
     const bridge = new RecordingBridge();
     const client = new DefaultFlareImClient(bridge);
 
-    await client.init({ tenantId: "0" });
+    await client.init({ appId: "0" });
     await flush();
     appState.change("inactive");
     appState.change("background");

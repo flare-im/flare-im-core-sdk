@@ -38,7 +38,7 @@ export interface PluginUiPort {
    * then the host's part through `plugin.capability_request`). Without it native targets other than the host's own
    * bridge are unavailable and payment confirmations are refused. */
   capabilityInvoke?(request: PluginCapabilityInvokeRequest): Promise<unknown>;
-  dispatch(request: { capabilityId: string; payload: unknown; conversationId?: string; tenantId?: string; userId?: string }): Promise<unknown>;
+  dispatch(request: { capabilityId: string; payload: unknown; conversationId?: string; appId?: string; userId?: string }): Promise<unknown>;
 }
 
 /** Adapt the Core capability API for a platform's plugin UI host. */

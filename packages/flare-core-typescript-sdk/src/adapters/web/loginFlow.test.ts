@@ -50,7 +50,7 @@ describe("web login flow (raw SDK)", () => {
     await raw.init({
       endpoints: { baseUrl: "https://127.0.0.1:50050", websocketUrl: "wss://127.0.0.1:50051" },
       dataUrl: "idb://flare-core-web-app",
-      tenantId: "0",
+      appId: "0",
       installPlatformLifecycle: false,
     });
     await raw.events.subscribeEvents({
@@ -121,7 +121,7 @@ describe.skipIf(!wasmPkgAvailable())("web login flow (wasm integration)", () => 
     await expect(
       raw.init({
         endpoints: { baseUrl: "https://127.0.0.1:50050", websocketUrl: "wss://127.0.0.1:50051" },
-        tenantId: "0",
+        appId: "0",
         installPlatformLifecycle: false,
       }),
     ).resolves.toBeUndefined();

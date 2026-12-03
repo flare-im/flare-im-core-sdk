@@ -3,7 +3,7 @@ import { pluginUiEvaluationRequestToMap } from "../generated/adapter/codec/wireC
 
 describe("generated plugin request codecs", () => {
   it("preserves nested UI evaluation data", () => {
-    const payload = { catalog: { tenantId: "201" }, message: { payload: { count: 2 } }, platform: "web" };
+    const payload = { catalog: { appId: "201" }, message: { payload: { count: 2 } }, platform: "web" };
     expect(pluginUiEvaluationRequestToMap({ payload })).toEqual({ payload });
   });
 });

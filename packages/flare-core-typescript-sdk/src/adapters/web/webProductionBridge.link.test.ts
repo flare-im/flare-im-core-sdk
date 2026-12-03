@@ -67,7 +67,7 @@ describe("WebProductionBridge link wiring", () => {
     const runtime = fakeRuntime();
     const { client } = webClient(runtime);
 
-    await client.init({ tenantId: "0", installPlatformLifecycle: false });
+    await client.init({ appId: "0", installPlatformLifecycle: false });
 
     expect(runtime.steps).toEqual(["setStorageHost", "sdk.init"]);
   });
@@ -76,8 +76,8 @@ describe("WebProductionBridge link wiring", () => {
     const runtime = fakeRuntime();
     const { client } = webClient(runtime, { version: "3.2.1", build: 30201 });
 
-    await client.init({ tenantId: "0", installPlatformLifecycle: false });
-    expect(runtime.requests.get("sdk.init")).toEqual({ tenantId: "0", app: { version: "3.2.1", build: 30201 } });
+    await client.init({ appId: "0", installPlatformLifecycle: false });
+    expect(runtime.requests.get("sdk.init")).toEqual({ appId: "0", app: { version: "3.2.1", build: 30201 } });
 
     await client.init({ app: { channel: "stable" }, installPlatformLifecycle: false });
     expect(runtime.requests.get("sdk.init")).toEqual({ app: { channel: "stable", version: "3.2.1", build: 30201 } });
@@ -87,14 +87,14 @@ describe("WebProductionBridge link wiring", () => {
   });
 
   it("adds no app without build-time identity, and handles the wrapped init shape", () => {
-    expect(withWebAppInfo({ tenantId: "0" }, {})).toEqual({ tenantId: "0" });
-    expect(withWebAppInfo({ environment: "development", sdkConfig: { tenantId: "0" } }, { version: "1.0.0" }))
-      .toEqual({ environment: "development", sdkConfig: { tenantId: "0", app: { version: "1.0.0" } } });
+    expect(withWebAppInfo({ appId: "0" }, {})).toEqual({ appId: "0" });
+    expect(withWebAppInfo({ environment: "development", sdkConfig: { appId: "0" } }, { version: "1.0.0" }))
+      .toEqual({ environment: "development", sdkConfig: { appId: "0", app: { version: "1.0.0" } } });
   });
 
   it("fills the update center's app keys the host left out", () => {
     const info = { channel: "beta", buildId: "20261105-abc", locale: "en-US", target: "darwin-aarch64" };
-    expect(withWebAppInfo({ tenantId: "0" }, info)).toEqual({ tenantId: "0", app: info });
+    expect(withWebAppInfo({ appId: "0" }, info)).toEqual({ appId: "0", app: info });
     expect(withWebAppInfo({ app: { locale: "zh-CN" } }, info)).toEqual({ app: { ...info, locale: "zh-CN" } });
   });
 

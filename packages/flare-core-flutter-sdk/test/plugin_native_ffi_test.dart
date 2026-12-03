@@ -17,7 +17,7 @@ void main() {
         'environment': 'development',
         'sdkConfig': {
           'dataUrl': directory.uri.toString(),
-          'tenantId': '201',
+          'appId': '201',
           'endpoints': {'baseUrl': gateway!, 'websocketUrl': socket!},
         },
       });
@@ -31,7 +31,7 @@ void main() {
         'payload': {
           'pollId': 'poll-1',
           'question': 'Question',
-          'tenantId': 'forged'
+          'appId': 'forged'
         }
       };
       for (final platform in [

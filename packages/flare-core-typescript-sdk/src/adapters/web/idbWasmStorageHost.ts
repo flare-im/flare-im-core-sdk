@@ -20,7 +20,7 @@ export type WasmStorageChangedDetail = {
   conversation?: Record<string, unknown>;
 };
 
-// userId is the opaque tenant/user partition supplied by Core, not the account ID.
+// userId is the opaque app/user partition supplied by Core, not the account ID.
 type PersistMessagePayload = {
   userId: string;
   message: Record<string, unknown>;

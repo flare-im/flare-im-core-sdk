@@ -61,7 +61,7 @@ describe("platform lifecycle under uni-app", () => {
     const bridge = new RecordingBridge();
     const client = new DefaultFlareImClient(bridge);
 
-    await client.init({ tenantId: "0" });
+    await client.init({ appId: "0" });
     await flush();
     uni.emitHide();
     uni.emitNetwork(true, "4g");

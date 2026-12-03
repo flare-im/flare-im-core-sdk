@@ -40,7 +40,7 @@ final class ClientPlatformLifecycleTests: XCTestCase {
             built.make(connection: connection, lifecycle: lifecycle)
         }
 
-        try await client.`init`(["tenantId": AnySendable("0")])
+        try await client.`init`(["appId": AnySendable("0")])
         XCTAssertEqual(built.count, 1)
         XCTAssertEqual(built.last?.starts, 1)
         XCTAssertFalse(built.last?.stopped ?? true)
@@ -57,9 +57,9 @@ final class ClientPlatformLifecycleTests: XCTestCase {
             built.make(connection: connection, lifecycle: lifecycle)
         }
 
-        try await client.`init`(["tenantId": AnySendable("0")])
+        try await client.`init`(["appId": AnySendable("0")])
         let first = built.last
-        try await client.`init`(["tenantId": AnySendable("0")])
+        try await client.`init`(["appId": AnySendable("0")])
 
         XCTAssertEqual(built.count, 2)
         XCTAssertTrue(first?.stopped ?? false)
@@ -74,12 +74,12 @@ final class ClientPlatformLifecycleTests: XCTestCase {
             built.make(connection: connection, lifecycle: lifecycle)
         }
 
-        try await client.`init`(["tenantId": AnySendable("0"), "installPlatformLifecycle": AnySendable(false)])
+        try await client.`init`(["appId": AnySendable("0"), "installPlatformLifecycle": AnySendable(false)])
 
         XCTAssertEqual(built.count, 0)
         let initCall = try XCTUnwrap(bridge.calls.first { $0.operation == "sdk.init" })
         XCTAssertNil(initCall.request["installPlatformLifecycle"])
-        XCTAssertEqual(initCall.request["tenantId"] as? String, "0")
+        XCTAssertEqual(initCall.request["appId"] as? String, "0")
     }
 
     /// A failed init installs nothing.
@@ -91,7 +91,7 @@ final class ClientPlatformLifecycleTests: XCTestCase {
         }
 
         do {
-            try await client.`init`(["tenantId": AnySendable("0")])
+            try await client.`init`(["appId": AnySendable("0")])
             XCTFail("init should fail")
         } catch {}
         XCTAssertEqual(built.count, 0)

@@ -23,7 +23,7 @@ void main() {
     prefs = await SharedPreferences.getInstance();
     store = MobileCredentialStore(
       preferences: prefs,
-      binding: 'tenant/device',
+      binding: 'app/device',
       key: key,
       legacyKey: legacy,
     );
@@ -58,7 +58,7 @@ void main() {
       await prefs.setString(legacy, 'old-credential');
       expect(await store.read(), 'old-credential');
       expect(prefs.containsKey(legacy), false);
-      expect(jsonDecode(encrypted[key]!)['binding'], 'tenant/device');
+      expect(jsonDecode(encrypted[key]!)['binding'], 'app/device');
       await prefs.setString(legacy, 'stale-credential');
       expect(await store.read(), 'old-credential');
       expect(prefs.containsKey(legacy), false);
@@ -84,11 +84,11 @@ void main() {
     expect(prefs.getBool('$key.blocked'), true);
   });
   test(
-    'tenant or installation mismatch and future schema fail closed',
+    'app or installation mismatch and future schema fail closed',
     () async {
       for (final record in [
         {'version': 2, 'binding': 'other/device', 'value': 'credential'},
-        {'version': 3, 'binding': 'tenant/device', 'value': 'credential'},
+        {'version': 3, 'binding': 'app/device', 'value': 'credential'},
       ]) {
         await prefs.setBool('$key.blocked', false);
         encrypted[key] = jsonEncode(record);
@@ -126,7 +126,7 @@ void main() {
       final writer = store.write('rotated');
       final second = MobileCredentialStore(
         preferences: prefs,
-        binding: 'tenant/device',
+        binding: 'app/device',
         key: key,
         legacyKey: legacy,
       );

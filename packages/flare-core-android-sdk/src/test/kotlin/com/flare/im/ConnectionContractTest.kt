@@ -257,7 +257,7 @@ class ConnectionContractTest {
         assertEquals(30201L, wrappedApp["build"])
         assertNull(wrapped["app"])
 
-        assertNull(FlareAppInfo().fill(mapOf("tenantId" to "0"))["app"])
+        assertNull(FlareAppInfo().fill(mapOf("appId" to "0"))["app"])
     }
 
     @Test

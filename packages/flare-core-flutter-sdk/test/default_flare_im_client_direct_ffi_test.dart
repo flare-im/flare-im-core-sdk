@@ -108,7 +108,7 @@ void main() {
       const request = PluginUiEvaluationRequest(payload: {
         'pluginId': 'example.plugin', 'page': 'security', 'actionId': 'verify',
         'operation': 'example.plugin.challenge', 'platform': 'flutter',
-        'expectedUserId': 'person', '_session': {'tenantId': 'tenant', 'userId': 'person'},
+        'expectedUserId': 'person', '_session': {'appId': 'app', 'userId': 'person'},
         'payload': {'action': 'setup'},
       });
       expect(await client.capabilities.pluginNativeInvoke(request), {'success': true, 'data': <String,Object?>{}});
@@ -1109,7 +1109,7 @@ void main() {
         'kicked',
         'expired',
         'upgradeRequired',
-        'tenantUnavailable',
+        'appUnavailable',
       ]) {
         bridge.emitEvent(EventCode.connectionStatus, {
           ..._statusPayload('actionRequired'),
@@ -1120,7 +1120,7 @@ void main() {
       expect(statuses.map((status) => status.phase).toSet(),
           {ConnectionPhase.actionRequired});
       expect(statuses.map((status) => status.reason),
-          ['kicked', 'expired', 'upgradeRequired', 'tenantUnavailable']);
+          ['kicked', 'expired', 'upgradeRequired', 'appUnavailable']);
     });
 
     test('connection status rejects an unknown phase', () async {

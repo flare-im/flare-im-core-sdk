@@ -436,14 +436,14 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
     return using((arena) {
       final accessToken =
           stringField(request, 'accessToken').toNativeUtf8(allocator: arena);
-      final tenantId =
-          request['tenantId']?.toString().toNativeUtf8(allocator: arena) ??
+      final appId =
+          request['appId']?.toString().toNativeUtf8(allocator: arena) ??
               nullptr;
       return _enqueue('sdk.update_access_token', (context) {
         return _bindings.sdkUpdateAccessToken(
           _requireHandle(),
           accessToken,
-          tenantId,
+          appId,
           context,
           _resultCallback.nativeFunction,
         );

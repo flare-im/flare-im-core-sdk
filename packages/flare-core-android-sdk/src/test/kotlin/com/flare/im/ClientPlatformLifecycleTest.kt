@@ -68,7 +68,7 @@ class ClientPlatformLifecycleTest {
             PlatformLifecycle.forClient(connection, lifecycle, network, FakeAppStateSource(null))
         }
 
-        client.init(mapOf("tenantId" to "0"))
+        client.init(mapOf("appId" to "0"))
         assertEquals(1, built.size)
         assertFalse(built[0].stopped)
         assertTrue(built[0].started)
@@ -86,12 +86,12 @@ class ClientPlatformLifecycleTest {
             PlatformLifecycle.forClient(connection, lifecycle, FakeNetworkSource(null), FakeAppStateSource(null))
         }
 
-        client.init(mapOf("tenantId" to "0", "installPlatformLifecycle" to false))
+        client.init(mapOf("appId" to "0", "installPlatformLifecycle" to false))
 
         assertEquals(0, built)
         val init = bridge.calls.single { it.operation == "sdk.init" }
         assertFalse(init.request.containsKey("installPlatformLifecycle"))
-        assertEquals("0", init.request["tenantId"])
+        assertEquals("0", init.request["appId"])
     }
 
     @Test
@@ -103,7 +103,7 @@ class ClientPlatformLifecycleTest {
             PlatformLifecycle.forClient(connection, lifecycle, FakeNetworkSource(null), FakeAppStateSource(null))
         }
         try {
-            client.init(mapOf("tenantId" to "0"))
+            client.init(mapOf("appId" to "0"))
             fail("init should fail")
         } catch (_: Exception) {
         }

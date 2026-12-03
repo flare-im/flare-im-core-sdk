@@ -6,8 +6,8 @@ final class FlareAppInfoTests: XCTestCase {
 
     /// 裸配置：采集到的项写进顶层的 `app` 对象，其余配置原样保留。
     func testFillsABareConfig() {
-        let filled = collected.fill(["tenantId": "0"])
-        XCTAssertEqual(filled["tenantId"] as? String, "0")
+        let filled = collected.fill(["appId": "0"])
+        XCTAssertEqual(filled["appId"] as? String, "0")
         let app = filled["app"] as? [String: Any]
         XCTAssertEqual(app?["version"] as? String, "3.2.1")
         XCTAssertEqual(app?["build"] as? UInt64, 30201)
@@ -55,7 +55,7 @@ final class FlareAppInfoTests: XCTestCase {
 
     /// 什么都没采集到时不写 `app`：引擎拿到 `app` 会整体替换构建期的值。
     func testWritesNoAppWhenNothingIsKnown() {
-        let filled = FlareAppInfo().fill(["tenantId": "0"])
+        let filled = FlareAppInfo().fill(["appId": "0"])
         XCTAssertNil(filled["app"])
     }
 

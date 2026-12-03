@@ -5,13 +5,13 @@ final class FfiCallbackRouterTests: XCTestCase {
     func testFfiJsonAsMapUnwrapsAnySendableDictionary() {
         let payload: [String: AnySendable] = [
             "userId": AnySendable("11"),
-            "nested": AnySendable(["tenantId": AnySendable("0")])
+            "nested": AnySendable(["appId": AnySendable("0")])
         ]
 
         let map = FfiJson.asMap(AnySendable(payload))
 
         XCTAssertEqual(map["userId"] as? String, "11")
-        XCTAssertEqual((map["nested"] as? [String: Any])?["tenantId"] as? String, "0")
+        XCTAssertEqual((map["nested"] as? [String: Any])?["appId"] as? String, "0")
         XCTAssertEqual(FfiFields.string(AnySendable(payload), "userId"), "11")
     }
 

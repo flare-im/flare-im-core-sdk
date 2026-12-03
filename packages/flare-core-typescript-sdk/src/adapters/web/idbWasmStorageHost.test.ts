@@ -37,7 +37,7 @@ afterEach(() => {
 
 describe("Web storage durability", () => {
   it("stores account preferences and leaves display projection to the reader", async () => {
-    const userId = "tenant/account";
+    const userId = "app/account";
     const conversation = {
       conversationId: "room",
       maxSeq: 5,
@@ -76,7 +76,7 @@ describe("Web storage durability", () => {
     const first = (await import("./idbWasmStorageHost")).createWasmIndexedDbStorageHost();
     vi.resetModules();
     const second = (await import("./idbWasmStorageHost")).createWasmIndexedDbStorageHost();
-    const userId = "tenant/account";
+    const userId = "app/account";
     const expected = {conversationId:"room", maxSeq:2, unreadCount:2, lastReadSeq:0};
     await first.saveConversation({userId,conversation:expected});
     const pending = {...expected, unreadCount:1, lastReadSeq:1, ext:{"_local.pendingReadSeq":"1"}};

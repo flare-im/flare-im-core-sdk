@@ -190,10 +190,10 @@ describe("client.init installs the platform lifecycle", () => {
     const bridge = new RecordingBridge();
     const client = new DefaultFlareImClient(bridge);
 
-    await client.init({ tenantId: "0" });
+    await client.init({ appId: "0" });
     await flush();
 
-    expect(bridge.calls[0]).toEqual({ operation: "sdk.init", request: { tenantId: "0" } });
+    expect(bridge.calls[0]).toEqual({ operation: "sdk.init", request: { appId: "0" } });
     expect(bridge.lifecycleCalls()).toEqual([
       {
         operation: "connection.notify_network_change",
@@ -229,10 +229,10 @@ describe("client.init installs the platform lifecycle", () => {
     const bridge = new RecordingBridge();
     const client = new DefaultFlareImClient(bridge);
 
-    await client.init({ tenantId: "0", installPlatformLifecycle: false });
+    await client.init({ appId: "0", installPlatformLifecycle: false });
     await flush();
 
-    expect(bridge.calls).toEqual([{ operation: "sdk.init", request: { tenantId: "0" } }]);
+    expect(bridge.calls).toEqual([{ operation: "sdk.init", request: { appId: "0" } }]);
     expect(page.window.count() + page.document.count() + page.connection.count()).toBe(0);
   });
 

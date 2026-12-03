@@ -414,15 +414,15 @@ Java_com_flare_im_bridge_JniNativeBridge_nativeSdkUpdateAccessToken(
     jobject /*self*/,
     jlong handle,
     jstring access_token,
-    jstring tenant_id,
+    jstring app_id,
     jlong context_id
 ) {
     std::string token = to_std_string(env, access_token);
-    std::string tenant = to_std_string(env, tenant_id);
+    std::string app = to_std_string(env, app_id);
     return flare_sdk_update_access_token(
         static_cast<FlareHandle>(handle),
         token.c_str(),
-        tenant.c_str(),
+        app.c_str(),
         context_from_id(context_id),
         result_callback
     );
