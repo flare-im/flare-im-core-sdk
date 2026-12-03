@@ -1,7 +1,7 @@
 # Enterprise Compliance Contract
 
 Flare keeps enterprise policy hooks explicit and product-neutral. Core provides
-the enforcement anchors; product consoles, approval flows, and organization
+the enforcement anchors; product consoles, approval flows, and tenant
 models remain business-owned integrations.
 
 ## Admin Write Audit Contract
@@ -9,23 +9,23 @@ models remain business-owned integrations.
 Admin gateway write APIs require:
 
 - authenticated admin gateway scope,
-- tenant context through `x-tenant-id`,
+- app context through `x-app-id`,
 - actor context through `x-actor-id`,
 - audit reason through `x-audit-reason`,
 - either `x-request-id` or `idempotency-key`.
 
-Read APIs still require admin scope and tenant context. A principal bound to one
-tenant cannot operate under another tenant header.
+Read APIs still require admin scope and app context. A principal bound to one
+app cannot operate under another app header.
 
 ## Enterprise Policy Discovery
 
 `GET /api/v1/admin/capabilities` exposes structured enterprise policy
 descriptors instead of stringly owned-feature hints:
 
-- `organization_policy` declares that operator identity lifecycle, business
+- `tenant_policy` declares that operator identity lifecycle, business
   roles, and approval flows come from the enterprise admin identity provider.
-- `data_residency_policy` declares tenant-scoped placement through
-  `x-tenant-id` and protects storage query, export, and media access paths.
+- `data_residency_policy` declares app-scoped placement through
+  `x-app-id` and protects storage query, export, and media access paths.
 - `retention_legal_policy` declares the core guardrails already available for
   retention events, compliance hooks, and `capability_audit_log`.
 
@@ -34,15 +34,15 @@ typed enums in the OpenAPI contract. Their JSON representation uses stable
 snake_case values, but server code does not construct those fields as arbitrary
 strings.
 
-The admin gateway remains product-neutral: it enforces tenant/audit context and
+The admin gateway remains product-neutral: it enforces app/audit context and
 publishes the policy contract, while the enterprise console supplies role
-authoring, approval workflows, tenant-region mapping, and legal-hold decisions.
+authoring, approval workflows, app-region mapping, and legal-hold decisions.
 
 ## Capability Policy Audit
 
 Capability policy mutations are audited in `capability_audit_log`. The table is
-indexed by tenant/time and action/time, and `PostgresCapabilityAuditLog` writes
-Grant / Revoke / tenant switch policy events. Dispatch hot paths do not write
+indexed by app/time and action/time, and `PostgresCapabilityAuditLog` writes
+Grant / Revoke / app switch policy events. Dispatch hot paths do not write
 this table by default.
 
 ## Message Compliance Hooks
@@ -53,7 +53,7 @@ Message compliance is pluggable through hooks:
 - `post_send` can fan out audit records, for example `audit-log-sink`.
 - `recall` can record recall policy decisions, for example `recall-audit`.
 
-Hooks carry tenant selectors and transport declarations in
+Hooks carry app selectors and transport declarations in
 `flare-im-core-server/config/hooks.example.toml`. Core does not embed business-specific
 moderation or legal-retention rules.
 
@@ -61,8 +61,8 @@ moderation or legal-retention rules.
 
 Still out of the current core implementation:
 
-- concrete organization hierarchy storage and role lifecycle APIs,
-- tenant-region placement engine and cross-region export approval,
+- concrete tenant hierarchy storage and role lifecycle APIs,
+- app-region placement engine and cross-region export approval,
 - admin console UX,
 - legal-hold policy authoring and external case-management integration.
 

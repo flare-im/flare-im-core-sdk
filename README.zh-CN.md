@@ -39,7 +39,7 @@ await client.init({
       baseUrl: "https://im.example.com",
       websocketUrl: "wss://im.example.com/ws",
     },
-    tenantId: "0",
+    appId: "0",
     auth: {},
   },
 });
