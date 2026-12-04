@@ -267,7 +267,11 @@ function messageRowForStorage(key: string, userId: string, message: Record<strin
   const { encodedContent: _encodedContent, ...stored } = message;
   return {
     ...row,
-    message: { ...stored, content: { ...content, fileId: fileId ? "" : content.fileId, url: url ? "" : content.url } },
+    message: {
+      ...stored,
+      content: { ...content, fileId: fileId ? "" : content.fileId, url: url ? "" : content.url },
+      localState: { ...localState, pendingUploads: mapPendingUploads(localState.pendingUploads, (value) => (value === fileId ? "" : value)) },
+    },
     localFileSources: {
       fileId: fileId ? new Blob([fileId]) : undefined,
       url: url ? (url === fileId ? "fileId" : new Blob([url])) : undefined,
@@ -280,7 +284,19 @@ async function restoreMessage(row: StoredMessageRow): Promise<Record<string, unk
   if (!localFileSources || !isRecord(message.content)) return message;
   const fileId = await localFileSources.fileId?.text();
   const url = localFileSources.url === "fileId" ? fileId : await localFileSources.url?.text();
-  return { ...message, content: { ...message.content, fileId: fileId ?? message.content.fileId, url: url ?? message.content.url } };
+  const localState = isRecord(message.localState)
+    ? { ...message.localState, pendingUploads: mapPendingUploads(message.localState.pendingUploads, (value) => (value === "" && fileId ? fileId : value)) }
+    : message.localState;
+  return {
+    ...message,
+    content: { ...message.content, fileId: fileId ?? message.content.fileId, url: url ?? message.content.url },
+    localState,
+  };
+}
+
+/** The pending upload of an offloaded file names the same `data:` source as `fileId`; it is stored empty alongside it. */
+function mapPendingUploads(pending: unknown, map: (value: unknown) => unknown): unknown {
+  return Array.isArray(pending) ? pending.map((source) => (isRecord(source) ? { ...source, value: map(source.value) } : source)) : pending;
 }
 
 function hasCanonicalOptionalBooleans(record: Record<string, unknown>, keys: readonly string[]): boolean {

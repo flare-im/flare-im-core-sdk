@@ -123,11 +123,11 @@
       "description": "One image inside an image group.",
       "fields": [
         {
-          "name": "imageId",
-          "wireName": "imageId",
-          "type": "String",
+          "name": "source",
+          "wireName": "source",
+          "type": "MediaSource",
           "required": true,
-          "description": "Image id."
+          "description": "Where the picture comes from; a local source is uploaded by message.send."
         },
         {
           "name": "url",

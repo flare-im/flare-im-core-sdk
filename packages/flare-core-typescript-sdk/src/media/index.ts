@@ -2,6 +2,8 @@ import type { MediaApi } from "../generated/api/modules/media";
 import type { MessageBuilderApi } from "../generated/api/modules/message_builder";
 import type { MediaUploadResponse } from "../generated/api/types";
 import type { Message, MessageLookupResponse } from "../generated/model";
+import type { MediaSource } from "../generated/model/media_source";
+import { MediaSourceKind } from "../generated/model/media_source_kind";
 import { WebMediaApi } from "../adapters/web/media/WebMediaApi";
 
 import type { MediaUploadOptions } from "../generated/model/media_upload_options";
@@ -118,7 +120,7 @@ export const BROWSER_FILE_MULTIPART_BYTES = 8 * 1024 ** 2;
 const browserFileUrls = new Set<string>();
 
 /** Keep the selected file on disk and give the Web core a local range-readable source. */
-export function browserFileMessageContent(file: File, description?: string) {
+function browserFileMessageContent(file: File, description?: string) {
   if (file.size <= 0 || !Number.isSafeInteger(file.size) || file.size > MAX_BROWSER_FILE_BYTES) {
     throw new RangeError("File size must be between 1 byte and 10 GiB");
   }
@@ -133,6 +135,28 @@ export function browserFileMessageContent(file: File, description?: string) {
     mimeType: mimeTypeOrDefault(file.type),
     description: description?.trim() ?? "",
   };
+}
+
+/**
+ * A file message straight from a picked browser file of up to 10 GiB, read by the core in ranges while it uploads:
+ * nothing is read here. The message carries the file's name, size and type at once; `message.send` uploads it.
+ * Release the source with {@link releaseBrowserFileMessageContent} once the message no longer needs it.
+ */
+export async function buildBrowserFileMessage(
+  builder: Pick<MessageBuilderApi, "buildFile">,
+  conversationId: string,
+  file: File,
+  description?: string,
+): Promise<Message> {
+  const content = browserFileMessageContent(file, description);
+  try {
+    const message = await builder.buildFile({ conversationId, source: { kind: MediaSourceKind.Blob, value: content.url } });
+    // The core reads a browser file's size and name from the message; a blob: URL carries neither.
+    return { ...message, content: { ...message.content, ...content } as Message["content"] };
+  } catch (error) {
+    releaseBrowserFileMessageContent(content);
+    throw error;
+  }
 }
 
 /** Release a selected file when the message no longer needs the local source. */
@@ -153,18 +177,21 @@ export function mediaKindForMime(mimeType: string | undefined): LocalMediaKind {
 }
 
 /**
- * A local file as a source the core sends from:
+ * A local file as a source the core sends from: a `blob` source holding
  * `data:<mime>;name=<encoded name>;size=<bytes>;base64,<bytes>`.
  *
- * Put it where a media message takes its uploaded id (`imageId`, `videoId`, `audioId`, `fileId`, an album's
- * `imageId`s) and `message.send` does the rest: the message is in the timeline at once with the file's name and size,
- * `localState.uploadProgress` rises while the core uploads, and the same message goes out when the upload is done — or
- * turns failed, and resendable, when it is not. Native hosts need no encoding: a file path works the same way.
+ * Give it as a media message's `source` (or an album picture's) and `message.send` does the rest: the message is in
+ * the timeline at once with the file's name and size, `localState.uploadProgress` rises while the core uploads, and the
+ * same message goes out when the upload is done — or turns failed, and resendable, when it is not. Native hosts need
+ * no encoding: they pass a `path` or `uri` source.
  */
-export async function localMediaSource(file: MediaUploadFileLike): Promise<string> {
+export async function localMediaSource(file: MediaUploadFileLike): Promise<MediaSource> {
   const mimeType = mimeTypeOrDefault(file.type);
   const name = encodeURIComponent(String(file.name ?? ""));
-  return `data:${mimeType};name=${name};size=${file.size};base64,${await base64Of(file)}`;
+  return {
+    kind: MediaSourceKind.Blob,
+    value: `data:${mimeType};name=${name};size=${file.size};base64,${await base64Of(file)}`,
+  };
 }
 
 async function base64Of(file: MediaUploadFileLike): Promise<string> {
@@ -202,13 +229,13 @@ export async function buildLocalMediaMessage(
   const source = await localMediaSource(file);
   switch (kind) {
     case "image":
-      return await builder.buildImage({ conversationId, imageId: source });
+      return await builder.buildImage({ conversationId, source });
     case "video":
-      return await builder.buildVideo({ conversationId, videoId: source });
+      return await builder.buildVideo({ conversationId, source });
     case "audio":
-      return await builder.buildAudio({ conversationId, audioId: source });
+      return await builder.buildAudio({ conversationId, source });
     default:
-      return await builder.buildFile({ conversationId, fileId: source });
+      return await builder.buildFile({ conversationId, source });
   }
 }
 
@@ -221,7 +248,7 @@ export async function buildLocalImageGroupMessage(
   const sources = await Promise.all(files.map((file) => localMediaSource(file)));
   return await builder.buildImageGroup({
     conversationId,
-    payload: { images: sources.map((imageId) => ({ imageId })) },
+    payload: { images: sources.map((source) => ({ source })) },
   });
 }
 

@@ -19,6 +19,16 @@
         "audio",
         "file"
       ]
+    },
+    {
+      "name": "MediaSourceKind",
+      "description": "How a media source names its file: an id already on the media service (uploaded, never uploaded again) or a local source that message.send uploads first (path, uri, blob).",
+      "values": [
+        "uploaded",
+        "path",
+        "uri",
+        "blob"
+      ]
     }
   ],
   "models": [
@@ -586,6 +596,26 @@
           "type": "String",
           "required": false,
           "description": "The key the message's saved copy is found by; absent for an album, a voice message or a message without media."
+        }
+      ]
+    },
+    {
+      "name": "MediaSource",
+      "description": "Where the media of an outgoing message comes from. uploaded: the media service file id. path: a local file path (Unix, Windows or UNC). uri: a platform URI (file://, content://, ph://, assets-library://, rnfs://, wxfile://, uni://, asset://). blob: a browser blob: URL or a data:<mime>;name=<encoded name>;size=<bytes>;base64,... URL. Core never guesses the kind from the text.",
+      "fields": [
+        {
+          "name": "kind",
+          "wireName": "kind",
+          "type": "MediaSourceKind",
+          "required": true,
+          "description": "Which kind of string value is."
+        },
+        {
+          "name": "value",
+          "wireName": "value",
+          "type": "String",
+          "required": true,
+          "description": "The uploaded id, path, URI or URL."
         }
       ]
     }

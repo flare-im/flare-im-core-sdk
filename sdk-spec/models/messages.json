@@ -219,6 +219,13 @@
           "type": "UInt64",
           "required": true,
           "description": "Local sort timestamp in milliseconds."
+        },
+        {
+          "name": "pendingUploads",
+          "wireName": "pendingUploads",
+          "type": "MediaSourceList",
+          "required": true,
+          "description": "Local sources message.send still uploads before the message leaves; empty once uploaded. Hand the message back to send as it is so a failed upload is retried."
         }
       ]
     },

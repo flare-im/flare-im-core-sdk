@@ -50,7 +50,7 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
   Future<Message> buildAudio(BuildAudioMessageRequest request) => _dispatchBuildMap({
       'op': "create_audio",
       'conversationId': request.conversationId,
-      'audioId': request.audioId,
+      'source': mediaSourceToMap(request.source),
     });
 
   @override
@@ -83,7 +83,7 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
   Future<Message> buildFile(BuildFileMessageRequest request) => _dispatchBuildMap({
       'op': "create_file",
       'conversationId': request.conversationId,
-      'fileId': request.fileId,
+      'source': mediaSourceToMap(request.source),
     });
 
   @override
@@ -98,7 +98,7 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
   Future<Message> buildImage(BuildImageMessageRequest request) => _dispatchBuildMap({
       'op': "create_image",
       'conversationId': request.conversationId,
-      'imageId': request.imageId,
+      'source': mediaSourceToMap(request.source),
     });
 
   @override
@@ -107,7 +107,7 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
       'conversationId': request.conversationId,
       'images': request.payload.images
           .map((item) => {
-        'imageId': item.imageId,
+        'source': mediaSourceToMap(item.source),
         if (item.url != null) 'url': item.url!,
         if (item.title != null) 'title': item.title!,
         if (item.width != null) 'width': item.width!,
@@ -215,7 +215,7 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
   Future<Message> buildVideo(BuildVideoMessageRequest request) => _dispatchBuildMap({
       'op': "create_video",
       'conversationId': request.conversationId,
-      'videoId': request.videoId,
+      'source': mediaSourceToMap(request.source),
     });
 
   @override

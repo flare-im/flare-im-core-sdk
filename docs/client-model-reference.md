@@ -209,6 +209,7 @@ MessageLocalState
 |-------|-----------|------|----------|-------------|
 | `failed` | `failed` | `Boolean` | yes | 是否失败 |
 | `isLocal` | `isLocal` | `Boolean` | yes | 本地消息 |
+| `pendingUploads` | `pendingUploads` | `MediaSourceList` | yes | Local sources `send` still uploads before the message leaves; empty once uploaded. |
 | `sending` | `sending` | `Boolean` | yes | 是否发送中 |
 | `sortTs` | `sortTs` | `UInt64` | yes | 本地列表排序时间（毫秒），**不是**服务端会话 `conversation_seq`。 用途：待发/未 ACK 消息常保持 `conversation_seq == 0`，可用本字段稳定停留在本地时间线尾部。 已分配 `conversation_seq` 的服务端消息必须回到 seq 优先排序，避免设备时钟偏移污染权威顺序。 |
 | `uploadProgress` | `uploadProgress` | `UInt32` | yes | 本地媒体上传进度，范围 0..=100。 |
@@ -1373,7 +1374,7 @@ One image inside an image group.
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
-| `imageId` | `imageId` | `String` | yes | Image id. |
+| `source` | `source` | `MediaSource` | yes | Where the picture comes from; a local source is uploaded by message.send. |
 | `url` | `url` | `String` | no | Resolved URL. |
 | `title` | `title` | `String` | no | Item title. |
 | `width` | `width` | `Int32` | no | Width. |
@@ -1584,7 +1585,7 @@ Build an image message.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
-| `imageId` | `imageId` | `String` | yes | Uploaded image id. |
+| `source` | `source` | `MediaSource` | yes | Where the image comes from; a local source is uploaded by message.send. |
 | `payload` | `payload` | `ImageContentPayload` | no | Optional rich image payload for UI preview. |
 
 ### BuildImageGroupMessageRequest
@@ -1603,7 +1604,7 @@ Build a video message.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
-| `videoId` | `videoId` | `String` | yes | Uploaded video id. |
+| `source` | `source` | `MediaSource` | yes | Where the video comes from; a local source is uploaded by message.send. |
 | `payload` | `payload` | `VideoContentPayload` | no | Optional video payload. |
 
 ### BuildAudioMessageRequest
@@ -1613,7 +1614,7 @@ Build an audio message.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
-| `audioId` | `audioId` | `String` | yes | Uploaded audio id. |
+| `source` | `source` | `MediaSource` | yes | Where the audio or voice clip comes from; a local source is uploaded by message.send. |
 | `payload` | `payload` | `AudioContentPayload` | no | Optional audio payload. |
 
 ### BuildFileMessageRequest
@@ -1623,7 +1624,7 @@ Build a file message.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
-| `fileId` | `fileId` | `String` | yes | Uploaded file id. |
+| `source` | `source` | `MediaSource` | yes | Where the file comes from; a local source is uploaded by message.send. |
 | `payload` | `payload` | `FileContentPayload` | no | Optional file payload. |
 
 ### BuildEmojiMessageRequest
@@ -2171,6 +2172,8 @@ Typed optional publication intent for existing media upload request options; mir
 
 - `MediaSaveKind`: What one media save plan item is. Values: `image`, `video`, `audio`, `file`
 
+- `MediaSourceKind`: How a media source names its file: an id already on the media service (uploaded, never uploaded again) or a local source that message.send uploads first (path, uri, blob). Values: `uploaded`, `path`, `uri`, `blob`
+
 ### MediaUploadResponse
 
 Server-assigned media identifier, original metadata and optional public access URLs.
@@ -2394,3 +2397,12 @@ media.saved_key answer.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `downloadKey` | `downloadKey` | `String` | no | The key the message's saved copy is found by; absent for an album, a voice message or a message without media. |
+
+### MediaSource
+
+Where the media of an outgoing message comes from. uploaded: the media service file id. path: a local file path (Unix, Windows or UNC). uri: a platform URI (file://, content://, ph://, assets-library://, rnfs://, wxfile://, uni://, asset://). blob: a browser blob: URL or a data:<mime>;name=<encoded name>;size=<bytes>;base64,... URL. Core never guesses the kind from the text.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `kind` | `kind` | `MediaSourceKind` | yes | Which kind of string value is. |
+| `value` | `value` | `String` | yes | The uploaded id, path, URI or URL. |

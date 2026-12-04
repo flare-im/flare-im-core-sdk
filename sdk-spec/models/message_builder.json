@@ -282,11 +282,11 @@
           "description": "Target conversation id."
         },
         {
-          "name": "imageId",
-          "wireName": "imageId",
-          "type": "String",
+          "name": "source",
+          "wireName": "source",
+          "type": "MediaSource",
           "required": true,
-          "description": "Uploaded image id."
+          "description": "Where the image comes from; a local source is uploaded by message.send."
         },
         {
           "name": "payload",
@@ -329,11 +329,11 @@
           "description": "Target conversation id."
         },
         {
-          "name": "videoId",
-          "wireName": "videoId",
-          "type": "String",
+          "name": "source",
+          "wireName": "source",
+          "type": "MediaSource",
           "required": true,
-          "description": "Uploaded video id."
+          "description": "Where the video comes from; a local source is uploaded by message.send."
         },
         {
           "name": "payload",
@@ -356,11 +356,11 @@
           "description": "Target conversation id."
         },
         {
-          "name": "audioId",
-          "wireName": "audioId",
-          "type": "String",
+          "name": "source",
+          "wireName": "source",
+          "type": "MediaSource",
           "required": true,
-          "description": "Uploaded audio id."
+          "description": "Where the audio or voice clip comes from; a local source is uploaded by message.send."
         },
         {
           "name": "payload",
@@ -383,11 +383,11 @@
           "description": "Target conversation id."
         },
         {
-          "name": "fileId",
-          "wireName": "fileId",
-          "type": "String",
+          "name": "source",
+          "wireName": "source",
+          "type": "MediaSource",
           "required": true,
-          "description": "Uploaded file id."
+          "description": "Where the file comes from; a local source is uploaded by message.send."
         },
         {
           "name": "payload",

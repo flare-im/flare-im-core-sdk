@@ -5,14 +5,14 @@ import Foundation
 public struct BuildFileMessageRequest: Codable, Sendable {
     /// wire: `conversationId`. Target conversation id.
     public let conversationId: String
-    /// wire: `fileId`. Uploaded file id.
-    public let fileId: String
+    /// wire: `source`. Where the file comes from; a local source is uploaded by message.send.
+    public let source: MediaSource
     /// wire: `payload`. Optional file payload.
     public let payload: FileContentPayload?
 
-    public init(conversationId: String = "", fileId: String = "", payload: FileContentPayload? = nil) {
+    public init(conversationId: String = "", source: MediaSource, payload: FileContentPayload? = nil) {
         self.conversationId = conversationId
-        self.fileId = fileId
+        self.source = source
         self.payload = payload
     }
 }

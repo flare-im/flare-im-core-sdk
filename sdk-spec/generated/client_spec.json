@@ -1819,6 +1819,13 @@
               "wireName": "isLocal"
             },
             {
+              "description": "Local sources `send` still uploads before the message leaves; empty once uploaded.",
+              "name": "pendingUploads",
+              "required": true,
+              "type": "MediaSourceList",
+              "wireName": "pendingUploads"
+            },
+            {
               "description": "是否发送中",
               "name": "sending",
               "required": true,
@@ -5486,11 +5493,11 @@
           "description": "One image inside an image group.",
           "fields": [
             {
-              "description": "Image id.",
-              "name": "imageId",
+              "description": "Where the picture comes from; a local source is uploaded by message.send.",
+              "name": "source",
               "required": true,
-              "type": "String",
-              "wireName": "imageId"
+              "type": "MediaSource",
+              "wireName": "source"
             },
             {
               "description": "Resolved URL.",
@@ -6154,11 +6161,11 @@
               "wireName": "conversationId"
             },
             {
-              "description": "Uploaded image id.",
-              "name": "imageId",
+              "description": "Where the image comes from; a local source is uploaded by message.send.",
+              "name": "source",
               "required": true,
-              "type": "String",
-              "wireName": "imageId"
+              "type": "MediaSource",
+              "wireName": "source"
             },
             {
               "description": "Optional rich image payload for UI preview.",
@@ -6201,11 +6208,11 @@
               "wireName": "conversationId"
             },
             {
-              "description": "Uploaded video id.",
-              "name": "videoId",
+              "description": "Where the video comes from; a local source is uploaded by message.send.",
+              "name": "source",
               "required": true,
-              "type": "String",
-              "wireName": "videoId"
+              "type": "MediaSource",
+              "wireName": "source"
             },
             {
               "description": "Optional video payload.",
@@ -6228,11 +6235,11 @@
               "wireName": "conversationId"
             },
             {
-              "description": "Uploaded audio id.",
-              "name": "audioId",
+              "description": "Where the audio or voice clip comes from; a local source is uploaded by message.send.",
+              "name": "source",
               "required": true,
-              "type": "String",
-              "wireName": "audioId"
+              "type": "MediaSource",
+              "wireName": "source"
             },
             {
               "description": "Optional audio payload.",
@@ -6255,11 +6262,11 @@
               "wireName": "conversationId"
             },
             {
-              "description": "Uploaded file id.",
-              "name": "fileId",
+              "description": "Where the file comes from; a local source is uploaded by message.send.",
+              "name": "source",
               "required": true,
-              "type": "String",
-              "wireName": "fileId"
+              "type": "MediaSource",
+              "wireName": "source"
             },
             {
               "description": "Optional file payload.",
@@ -7907,6 +7914,16 @@
             "audio",
             "file"
           ]
+        },
+        {
+          "description": "How a media source names its file: an id already on the media service (uploaded, never uploaded again) or a local source that message.send uploads first (path, uri, blob).",
+          "name": "MediaSourceKind",
+          "values": [
+            "uploaded",
+            "path",
+            "uri",
+            "blob"
+          ]
         }
       ],
       "group": "media",
@@ -8477,6 +8494,26 @@
             }
           ],
           "name": "MediaSavedKeyResponse"
+        },
+        {
+          "description": "Where the media of an outgoing message comes from. uploaded: the media service file id. path: a local file path (Unix, Windows or UNC). uri: a platform URI (file://, content://, ph://, assets-library://, rnfs://, wxfile://, uni://, asset://). blob: a browser blob: URL or a data:<mime>;name=<encoded name>;size=<bytes>;base64,... URL. Core never guesses the kind from the text.",
+          "fields": [
+            {
+              "description": "Which kind of string value is.",
+              "name": "kind",
+              "required": true,
+              "type": "MediaSourceKind",
+              "wireName": "kind"
+            },
+            {
+              "description": "The uploaded id, path, URI or URL.",
+              "name": "value",
+              "required": true,
+              "type": "String",
+              "wireName": "value"
+            }
+          ],
+          "name": "MediaSource"
         }
       ]
     }

@@ -36,6 +36,7 @@
     "sending": true,
     "failed": false,
     "isLocal": true,
+    "pendingUploads": [],
     "uploading": false,
     "uploadProgress": 0,
     "sortTs": 1710000000100

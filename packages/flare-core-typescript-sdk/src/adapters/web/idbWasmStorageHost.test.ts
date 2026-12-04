@@ -456,13 +456,14 @@ describe("Web storage durability", () => {
     const host = await import("./idbWasmStorageHost");
     const source = `data:application/octet-stream;name=large.bin;size=840000;base64,${"YWJj".repeat(280_000)}`;
     const content = { contentType: "file", fileId: source, url: source, fileName: "large.bin", fileSize: 840000 };
-    const message = { clientMsgId: "c", conversationId: "chat", senderId: "me", content, localState: { isLocal: true }, encodedContent: [8, 42] };
+    const message = { clientMsgId: "c", conversationId: "chat", senderId: "me", content, localState: { isLocal: true, pendingUploads: [{ kind: "blob", value: source }] }, encodedContent: [8, 42] };
     const put = vi.spyOn(IDBObjectStore.prototype, "put");
 
     await host.wasmStorageSaveMessage({ userId: "u", message });
 
     const row = put.mock.calls[0][0];
     expect(row.message.content).toEqual({ ...content, fileId: "", url: "" });
+    expect(row.message.localState.pendingUploads).toEqual([{ kind: "blob", value: "" }]);
     expect(row.message).not.toHaveProperty("encodedContent");
     expect(row.localFileSources.url).toBe("fileId");
     expect(await row.localFileSources.fileId.text()).toBe(source);
@@ -473,7 +474,7 @@ describe("Web storage durability", () => {
     expect(await snapshot()).toEqual([hydrated]);
 
     const accepted = {
-      ...message, serverId: "s", conversationSeq: 1, localState: { isLocal: false },
+      ...message, serverId: "s", conversationSeq: 1, localState: { isLocal: false, pendingUploads: [] },
       content: { ...content, fileId: "stored", url: "" },
     };
     await host.wasmStorageSaveMessage({ userId: "u", message: accepted });

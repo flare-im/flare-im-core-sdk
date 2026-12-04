@@ -47,7 +47,8 @@
           "isLocal": false,
           "uploading": false,
           "uploadProgress": 0,
-          "sortTs": 0
+          "sortTs": 0,
+          "pendingUploads": []
         },
         "receipt": {"status": "sent"}
       }

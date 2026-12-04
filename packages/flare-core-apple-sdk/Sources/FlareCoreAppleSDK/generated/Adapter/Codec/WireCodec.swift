@@ -528,9 +528,16 @@ func messageLocalStateToMap(_ request: MessageLocalState) -> [String: AnySendabl
         "sending": wrapSendable(request.sending),
         "failed": wrapSendable(request.failed),
         "isLocal": wrapSendable(request.isLocal),
+        "pendingUploads": AnySendable(request.pendingUploads.map { mediaSourceToMap($0).mapValues { $0.value } }),
         "sortTs": wrapSendable(request.sortTs),
         "uploadProgress": wrapSendable(request.uploadProgress),
         "uploading": wrapSendable(request.uploading),
+    ]
+}
+func mediaSourceToMap(_ request: MediaSource) -> [String: AnySendable] {
+    [
+        "kind": wrapSendable(request.kind.rawValue),
+        "value": wrapSendable(request.value),
     ]
 }
 func messageContentToMap(_ request: MessageContent) -> [String: AnySendable] {
@@ -608,7 +615,7 @@ func imageContentPayloadToMap(_ request: ImageContentPayload) -> [String: AnySen
 }
 func imageGroupItemToMap(_ request: ImageGroupItem) -> [String: AnySendable] {
     [
-        "imageId": wrapSendable(request.imageId),
+        "source": AnySendable(mediaSourceToMap(request.source).mapValues { $0.value }),
         "url": wrapSendable(request.url),
         "title": wrapSendable(request.title),
         "width": wrapSendable(request.width),
@@ -735,7 +742,7 @@ func buildForwardMessageRequestToMap(_ request: BuildForwardMessageRequest) -> [
 func buildImageMessageRequestToMap(_ request: BuildImageMessageRequest) -> [String: AnySendable] {
     [
         "conversationId": wrapSendable(request.conversationId),
-        "imageId": wrapSendable(request.imageId),
+        "source": AnySendable(mediaSourceToMap(request.source).mapValues { $0.value }),
         "payload": wrapSendable(optionalPlainWireMap(request.payload, imageContentPayloadToMap)),
     ]
 }
@@ -748,21 +755,21 @@ func buildImageGroupMessageRequestToMap(_ request: BuildImageGroupMessageRequest
 func buildVideoMessageRequestToMap(_ request: BuildVideoMessageRequest) -> [String: AnySendable] {
     [
         "conversationId": wrapSendable(request.conversationId),
-        "videoId": wrapSendable(request.videoId),
+        "source": AnySendable(mediaSourceToMap(request.source).mapValues { $0.value }),
         "payload": wrapSendable(optionalPlainWireMap(request.payload, videoContentPayloadToMap)),
     ]
 }
 func buildAudioMessageRequestToMap(_ request: BuildAudioMessageRequest) -> [String: AnySendable] {
     [
         "conversationId": wrapSendable(request.conversationId),
-        "audioId": wrapSendable(request.audioId),
+        "source": AnySendable(mediaSourceToMap(request.source).mapValues { $0.value }),
         "payload": wrapSendable(optionalPlainWireMap(request.payload, audioContentPayloadToMap)),
     ]
 }
 func buildFileMessageRequestToMap(_ request: BuildFileMessageRequest) -> [String: AnySendable] {
     [
         "conversationId": wrapSendable(request.conversationId),
-        "fileId": wrapSendable(request.fileId),
+        "source": AnySendable(mediaSourceToMap(request.source).mapValues { $0.value }),
         "payload": wrapSendable(optionalPlainWireMap(request.payload, fileContentPayloadToMap)),
     ]
 }
@@ -1848,11 +1855,25 @@ func messageLocalStateFromJson(_ value: Any?) throws -> MessageLocalState? {
     return MessageLocalState(
         failed: try boolValue(json["failed"]),
         isLocal: try boolValue(json["isLocal"]),
+        pendingUploads: try requiredListOfMaps(json["pendingUploads"], "pendingUploads", "MessageLocalState").map(mediaSourceFromJson),
         sending: try boolValue(json["sending"]),
         sortTs: try intValue(json["sortTs"]),
         uploadProgress: try requiredUInt32Field(json, "uploadProgress", "MessageLocalState"),
         uploading: try boolValue(json["uploading"])
     )
+}
+
+func mediaSourceFromJson(_ json: [String: Any]) throws -> MediaSource {
+    let raw = try requiredStringField(json, "kind", "MediaSource")
+    guard let kind = MediaSourceKind(rawValue: raw) else {
+        throw FlareSdkException(
+            code: SdkErrorCodes.invalidParameter,
+            message: "MediaSource.kind has an unknown value",
+            operation: "wire.decode",
+            details: ["field": "MediaSource.kind", "expected": "MediaSourceKind"]
+        )
+    }
+    return MediaSource(kind: kind, value: try requiredStringField(json, "value", "MediaSource"))
 }
 
 /// The core's receipt projection; nil when absent or malformed (an older core).

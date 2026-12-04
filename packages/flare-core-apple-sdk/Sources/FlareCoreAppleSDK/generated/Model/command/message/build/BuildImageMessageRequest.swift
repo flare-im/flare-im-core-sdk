@@ -5,14 +5,14 @@ import Foundation
 public struct BuildImageMessageRequest: Codable, Sendable {
     /// wire: `conversationId`. Target conversation id.
     public let conversationId: String
-    /// wire: `imageId`. Uploaded image id.
-    public let imageId: String
+    /// wire: `source`. Where the image comes from; a local source is uploaded by message.send.
+    public let source: MediaSource
     /// wire: `payload`. Optional rich image payload for UI preview.
     public let payload: ImageContentPayload?
 
-    public init(conversationId: String = "", imageId: String = "", payload: ImageContentPayload? = nil) {
+    public init(conversationId: String = "", source: MediaSource, payload: ImageContentPayload? = nil) {
         self.conversationId = conversationId
-        self.imageId = imageId
+        self.source = source
         self.payload = payload
     }
 }

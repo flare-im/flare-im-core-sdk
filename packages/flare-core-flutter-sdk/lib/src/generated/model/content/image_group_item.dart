@@ -1,9 +1,10 @@
 // GENERATED. Do not edit by hand.
+import '../entity/media_source.dart';
 
 /// One image inside an image group.
 final class ImageGroupItem {
-  /// wire: `imageId`. Image id.
-  final String imageId;
+  /// wire: `source`. Where the picture comes from; a local source is uploaded by message.send.
+  final MediaSource source;
   /// wire: `url`. Resolved URL.
   final String? url;
   /// wire: `title`. Item title.
@@ -14,7 +15,7 @@ final class ImageGroupItem {
   final int? height;
 
   const ImageGroupItem({
-    this.imageId = '',
+    required this.source,
     this.url,
     this.title,
     this.width,

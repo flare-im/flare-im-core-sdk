@@ -4,6 +4,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  messageLocalStateFromJson,
+  messageLocalStateToMap,
   conversationFromJson,
   conversationListQueryToMap,
   buildCardMessageRequestToMap,
@@ -669,5 +671,15 @@ describe("wireCodec view delta contract", () => {
         delta: { viewType: "conversationList", ops: [{ op: "insert", key: "k1", index: "0" }] },
       }),
     ).toThrow("ViewDeltaOp.index must be an unsigned integer");
+  });
+
+  it("keeps the local sources a built message still has to upload", () => {
+    const state = { failed: false, isLocal: true, sending: false, sortTs: 1, uploadProgress: 0, uploading: false,
+      pendingUploads: [{ kind: "path", value: "/tmp/a.png" }, { kind: "uploaded", value: "/srv/id" }] };
+    const decoded = messageLocalStateFromJson(state);
+    expect(decoded?.pendingUploads).toEqual(state.pendingUploads);
+    expect(messageLocalStateToMap(decoded!)).toMatchObject({ pendingUploads: state.pendingUploads });
+    expect(() => messageLocalStateFromJson({ ...state, pendingUploads: [{ kind: "guess", value: "x" }] }))
+      .toThrow("MediaSource.kind has an unknown value");
   });
 });

@@ -30,10 +30,13 @@ describe("local media source", () => {
 
     const source = await localMediaSource(file);
 
-    expect(source).toBe(`data:application/pdf;name=${encodeURIComponent("季度 报告;v2.pdf")};size=5;base64,aGVsbG8=`);
+    expect(source).toEqual({
+      kind: "blob",
+      value: `data:application/pdf;name=${encodeURIComponent("季度 报告;v2.pdf")};size=5;base64,aGVsbG8=`,
+    });
     // A `;` or `,` in the name would end the header early.
-    expect(source).not.toContain("报告;v2");
-    await expect(localMediaSource(new File([new Uint8Array([1])], "blob"))).resolves.toMatch(
+    expect(source.value).not.toContain("报告;v2");
+    expect((await localMediaSource(new File([new Uint8Array([1])], "blob"))).value).toMatch(
       /^data:application\/octet-stream;name=blob;size=1;base64,AQ==$/,
     );
   });
@@ -50,15 +53,15 @@ describe("local media source", () => {
     ]);
 
     expect(calls).toEqual([
-      ["video", { conversationId: "c1", videoId: "data:video/mp4;name=clip.mp4;size=3;base64,AQID" }],
-      ["file", { conversationId: "c1", fileId: "data:text/plain;name=notes.txt;size=1;base64,CQ==" }],
-      ["audio", { conversationId: "c1", audioId: "data:audio/mp4;name=v.m4a;size=1;base64,Bw==" }],
+      ["video", { conversationId: "c1", source: { kind: "blob", value: "data:video/mp4;name=clip.mp4;size=3;base64,AQID" } }],
+      ["file", { conversationId: "c1", source: { kind: "blob", value: "data:text/plain;name=notes.txt;size=1;base64,CQ==" } }],
+      ["audio", { conversationId: "c1", source: { kind: "blob", value: "data:audio/mp4;name=v.m4a;size=1;base64,Bw==" } }],
       ["imageGroup", {
         conversationId: "c1",
         payload: {
           images: [
-            { imageId: "data:image/png;name=a.png;size=1;base64,AQ==" },
-            { imageId: "data:image/jpeg;name=b.jpg;size=1;base64,Ag==" },
+            { source: { kind: "blob", value: "data:image/png;name=a.png;size=1;base64,AQ==" } },
+            { source: { kind: "blob", value: "data:image/jpeg;name=b.jpg;size=1;base64,Ag==" } },
           ],
         },
       }],

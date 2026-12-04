@@ -100,7 +100,9 @@ import {
   MediaSavePlanResponse,
   MediaSavedKeyRequest,
   MediaSavedKeyResponse,
+  MediaSource,
   MediaSourceInfo,
+  MediaSourceKind,
   MediaTransferCancellation,
   MediaTransferRequest,
   MediaUploadOptions,
@@ -237,7 +239,7 @@ import {
   ViewUpdate,
 } from '../../model';
 import {
-  boolValue, field, intValue, listOfMaps, recordValue,
+  boolValue, field, intValue, listOfMaps, mediaSourceFromJson, recordValue,
   requiredIntField, requiredListOfMaps, requiredStringField, requiredStringList,
   requiredStringMap, stringValue,
 } from './wire-value';
@@ -418,6 +420,7 @@ export function messageLocalStateToMap(request: MessageLocalState): Record<strin
   return {
   failed: request.failed,
   isLocal: request.isLocal,
+  pendingUploads: request.pendingUploads.map((item) => mediaSourceToMap(item)),
   sending: request.sending,
   sortTs: request.sortTs,
   uploadProgress: request.uploadProgress,
@@ -1249,7 +1252,7 @@ export function imageContentPayloadToMap(request: ImageContentPayload): Record<s
 
 export function imageGroupItemToMap(request: ImageGroupItem): Record<string, unknown> {
   return {
-  imageId: request.imageId,
+  source: mediaSourceToMap(request.source),
   ...(request.url !== undefined ? { url: request.url } : {}),
   ...(request.title !== undefined ? { title: request.title } : {}),
   ...(request.width !== undefined ? { width: request.width } : {}),
@@ -1416,7 +1419,7 @@ export function buildForwardMessageRequestToMap(request: BuildForwardMessageRequ
 export function buildImageMessageRequestToMap(request: BuildImageMessageRequest): Record<string, unknown> {
   return {
   conversationId: request.conversationId,
-  imageId: request.imageId,
+  source: mediaSourceToMap(request.source),
   ...(request.payload !== undefined ? { payload: imageContentPayloadToMap(request.payload) } : {}),
   };
 }
@@ -1431,7 +1434,7 @@ export function buildImageGroupMessageRequestToMap(request: BuildImageGroupMessa
 export function buildVideoMessageRequestToMap(request: BuildVideoMessageRequest): Record<string, unknown> {
   return {
   conversationId: request.conversationId,
-  videoId: request.videoId,
+  source: mediaSourceToMap(request.source),
   ...(request.payload !== undefined ? { payload: videoContentPayloadToMap(request.payload) } : {}),
   };
 }
@@ -1439,7 +1442,7 @@ export function buildVideoMessageRequestToMap(request: BuildVideoMessageRequest)
 export function buildAudioMessageRequestToMap(request: BuildAudioMessageRequest): Record<string, unknown> {
   return {
   conversationId: request.conversationId,
-  audioId: request.audioId,
+  source: mediaSourceToMap(request.source),
   ...(request.payload !== undefined ? { payload: audioContentPayloadToMap(request.payload) } : {}),
   };
 }
@@ -1447,7 +1450,7 @@ export function buildAudioMessageRequestToMap(request: BuildAudioMessageRequest)
 export function buildFileMessageRequestToMap(request: BuildFileMessageRequest): Record<string, unknown> {
   return {
   conversationId: request.conversationId,
-  fileId: request.fileId,
+  source: mediaSourceToMap(request.source),
   ...(request.payload !== undefined ? { payload: fileContentPayloadToMap(request.payload) } : {}),
   };
 }
@@ -2035,6 +2038,13 @@ export function mediaSavedKeyResponseToMap(request: MediaSavedKeyResponse): Reco
   };
 }
 
+export function mediaSourceToMap(request: MediaSource): Record<string, unknown> {
+  return {
+  kind: request.kind,
+  value: request.value,
+  };
+}
+
 
 
 export function sendMessageRequestToMap(request: SendMessageRequest): Record<string, unknown> {
@@ -2096,6 +2106,7 @@ export function messageLocalStateFromJson(value: unknown | undefined): MessageLo
     sending: boolValue(field(json, 'sending')),
     failed: boolValue(field(json, 'failed')),
     isLocal: boolValue(field(json, 'isLocal')),
+    pendingUploads: requiredListOfMaps(field(json, 'pendingUploads'), 'pendingUploads', 'MessageLocalState').map(mediaSourceFromJson),
     uploading: boolValue(field(json, 'uploading')),
     uploadProgress: intValue(field(json, 'uploadProgress')),
     sortTs: intValue(field(json, 'sortTs')),

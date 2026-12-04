@@ -5,14 +5,14 @@ import Foundation
 public struct BuildVideoMessageRequest: Codable, Sendable {
     /// wire: `conversationId`. Target conversation id.
     public let conversationId: String
-    /// wire: `videoId`. Uploaded video id.
-    public let videoId: String
+    /// wire: `source`. Where the video comes from; a local source is uploaded by message.send.
+    public let source: MediaSource
     /// wire: `payload`. Optional video payload.
     public let payload: VideoContentPayload?
 
-    public init(conversationId: String = "", videoId: String = "", payload: VideoContentPayload? = nil) {
+    public init(conversationId: String = "", source: MediaSource, payload: VideoContentPayload? = nil) {
         self.conversationId = conversationId
-        self.videoId = videoId
+        self.source = source
         self.payload = payload
     }
 }

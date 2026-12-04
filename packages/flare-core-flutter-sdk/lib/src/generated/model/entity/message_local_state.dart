@@ -1,4 +1,5 @@
 // GENERATED. Do not edit by hand.
+import 'media_source.dart';
 
 /// MessageLocalState
 final class MessageLocalState {
@@ -6,6 +7,8 @@ final class MessageLocalState {
   final bool failed;
   /// wire: `isLocal`. 本地消息
   final bool isLocal;
+  /// wire: `pendingUploads`. Local sources `send` still uploads before the message leaves; empty once uploaded.
+  final List<MediaSource> pendingUploads;
   /// wire: `sending`. 是否发送中
   final bool sending;
   /// wire: `sortTs`. 本地列表排序时间（毫秒），**不是**服务端会话 `conversation_seq`。 用途：待发/未 ACK 消息常保持 `conversation_seq == 0`，可用本字段稳定停留在本地时间线尾部。 已分配 `conversation_seq` 的服务端消息必须回到 seq 优先排序，避免设备时钟偏移污染权威顺序。
@@ -18,6 +21,7 @@ final class MessageLocalState {
   const MessageLocalState({
     this.failed = false,
     this.isLocal = false,
+    this.pendingUploads = const [],
     this.sending = false,
     this.sortTs = 0,
     this.uploadProgress = 0,
