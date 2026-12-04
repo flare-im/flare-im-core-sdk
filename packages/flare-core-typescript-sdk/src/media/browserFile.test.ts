@@ -13,7 +13,7 @@ describe("browser file message source", () => {
     const file = { name: "large.bin", type: "", size: MAX_BROWSER_FILE_BYTES, arrayBuffer } as unknown as File;
     const buildFile = vi.fn(async () => ({
       clientMsgId: "m1",
-      content: { contentType: "file", fileId: url, url: "", fileName: "", fileSize: 0 },
+      content: { contentType: "file", data: { fileId: url, url: "", fileName: "", fileSize: 0 } },
       localState: { pendingUploads: [{ kind: "blob", value: url }] },
     }) as unknown as Message);
 
@@ -21,8 +21,11 @@ describe("browser file message source", () => {
 
     expect(buildFile).toHaveBeenCalledWith({ conversationId: "c1", source: { kind: "blob", value: url } });
     expect(message.content).toEqual({
-      contentType: "file", fileId: url, url, fileName: "large.bin", fileSize: MAX_BROWSER_FILE_BYTES,
-      mimeType: "application/octet-stream", description: "原始文件",
+      contentType: "file",
+      data: {
+        fileId: url, url, fileName: "large.bin", fileSize: MAX_BROWSER_FILE_BYTES,
+        mimeType: "application/octet-stream", description: "原始文件",
+      },
     });
     expect(message.localState).toEqual({ pendingUploads: [{ kind: "blob", value: url }] });
     expect(create).toHaveBeenCalledWith(file);

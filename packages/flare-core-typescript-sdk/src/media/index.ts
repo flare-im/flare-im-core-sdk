@@ -148,22 +148,27 @@ export async function buildBrowserFileMessage(
   file: File,
   description?: string,
 ): Promise<Message> {
-  const content = browserFileMessageContent(file, description);
+  const { contentType: _, ...facts } = browserFileMessageContent(file, description);
   try {
-    const message = await builder.buildFile({ conversationId, source: { kind: MediaSourceKind.Blob, value: content.url } });
-    // The core reads a browser file's size and name from the message; a blob: URL carries neither.
-    return { ...message, content: { ...message.content, ...content } as Message["content"] };
+    const message = await builder.buildFile({ conversationId, source: { kind: MediaSourceKind.Blob, value: facts.url } });
+    // The core reads a browser file's size and name from the message; a blob: URL carries neither. Only
+    // `content.data` reaches the wire, so the facts go there.
+    const data = { ...(message.content?.data ?? {}), ...facts };
+    return { ...message, content: { ...message.content, data } as Message["content"] };
   } catch (error) {
-    releaseBrowserFileMessageContent(content);
+    revokeBrowserFileUrl(facts.url);
     throw error;
   }
 }
 
-/** Release a selected file when the message no longer needs the local source. */
+/** Release a selected file when the message (its `content`) no longer needs the local source. */
 export function releaseBrowserFileMessageContent(content: unknown): void {
-  const fileId = (content as { fileId?: unknown } | undefined)?.fileId;
-  if (typeof fileId === "string" && browserFileUrls.delete(fileId)) {
-    URL.revokeObjectURL(fileId);
+  revokeBrowserFileUrl((content as { data?: { fileId?: unknown } } | undefined)?.data?.fileId);
+}
+
+function revokeBrowserFileUrl(url: unknown): void {
+  if (typeof url === "string" && browserFileUrls.delete(url)) {
+    URL.revokeObjectURL(url);
   }
 }
 
