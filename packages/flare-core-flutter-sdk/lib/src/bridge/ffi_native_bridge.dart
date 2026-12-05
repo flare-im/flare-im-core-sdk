@@ -117,7 +117,7 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
       if (descriptor.returnMode == 'callback-unit') {
         return future.then((_) => null);
       }
-      return future.then(asResponseMap);
+      return future;
     }
     if (descriptor.transport == 'dispatch-json' &&
         descriptor.cApi == 'flare_message_build_json') {
