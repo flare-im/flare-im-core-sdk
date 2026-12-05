@@ -16,6 +16,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check out the Engine test vectors
+        working-directory: .
+        run: |
+          ref="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-main}}"
+          url="https://github.com/flare-im/flare-im-core-engine.git"
+          engine="../flare-im-core-engine"
+          git clone --depth 1 --branch "$ref" "$url" "$engine" \
+            || git clone --depth 1 "$url" "$engine"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -63,12 +72,12 @@ jobs:
       - name: 校验 sdk-spec JSON 合法性
         run: |
           fail=0
-          for f in $(find sdk-spec -name '*.json'); do
-            if ! node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" 2>/dev/null; then
+          while IFS= read -r -d '' f; do
+            if ! node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" "$f" 2>/dev/null; then
               echo "::error file=$f::JSON 解析失败"
               fail=1
             fi
-          done
+          done < <(find sdk-spec -name '*.json' -print0)
           exit $fail
 
   public-demos:
@@ -89,6 +98,15 @@ jobs:
         working-directory: packages/flare-core-flutter-sdk
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check out the Engine test vectors
+        working-directory: .
+        run: |
+          ref="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-main}}"
+          url="https://github.com/flare-im/flare-im-core-engine.git"
+          engine="../flare-im-core-engine"
+          git clone --depth 1 --branch "$ref" "$url" "$engine" \
+            || git clone --depth 1 "$url" "$engine"
 
       - uses: dart-lang/setup-dart@v1
         with:
