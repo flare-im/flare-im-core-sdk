@@ -144,8 +144,8 @@ which the notifier follows the same way. The subpath pulls in neither the wasm r
 ## A complete, runnable example
 
 This package is the SDK layer; running it needs the matching runtime bridge and
-a server. For complete, runnable apps see [`flare-im-core-examples`](https://github.com/flare-im/flare-im-core-examples) in the
-repository — `flare-core-uni-app` is the most fully wired one.
+a server. For complete, runnable apps see [`flare-core-web-demo`](https://github.com/flare-im/flare-core-web-demo) and
+[`flare-core-tauri-demo`](https://github.com/flare-im/flare-core-tauri-demo).
 
 For how to start the server, see `QUICKSTART.md` in the flare-im-core repository
 (up and running in five minutes, no self-built user system required).

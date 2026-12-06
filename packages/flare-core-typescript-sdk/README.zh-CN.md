@@ -104,8 +104,8 @@ worker）提供 `onActivate(listener)`，通知器同样处理。这个子路径
 
 ## 可运行的完整示例
 
-本包是 SDK 层，跑起来需要配套的运行时桥与服务端。完整可运行的应用见仓库
-[`flare-im-core-examples`](https://github.com/flare-im/flare-im-core-examples)，其中 `flare-core-uni-app` 是接线最完整的一个。
+本包是 SDK 层，跑起来需要配套的运行时桥与服务端。完整可运行的应用见
+[`flare-core-web-demo`](https://github.com/flare-im/flare-core-web-demo) 和 [`flare-core-tauri-demo`](https://github.com/flare-im/flare-core-tauri-demo)。
 
 服务端起法见 flare-im-core 仓库的 `QUICKSTART.md`（五分钟跑通，无需自建用户体系）。
 
