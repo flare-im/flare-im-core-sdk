@@ -140,7 +140,8 @@ function browserFileMessageContent(file: File, description?: string) {
 /**
  * A file message straight from a picked browser file of up to 10 GiB, read by the core in ranges while it uploads:
  * nothing is read here. The message carries the file's name, size and type at once; `message.send` uploads it.
- * Release the source with {@link releaseBrowserFileMessageContent} once the message no longer needs it.
+ * Release the source with {@link releaseBrowserFileMessageContent} once the core reports the send (`im://send_ack`),
+ * not when `message.send` returns: the core uploads after that. A failed send keeps it for the resend.
  */
 export async function buildBrowserFileMessage(
   builder: Pick<MessageBuilderApi, "buildFile">,
