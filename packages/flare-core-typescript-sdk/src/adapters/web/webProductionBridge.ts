@@ -93,8 +93,8 @@ export function invokeTimeoutMs(operation: string): number {
   if (
     operation === "message.send"
     || operation === "message.send_no_oss"
-    // build_and_send 内含本地媒体上传，超时必须与 send 同档，
-    // 否则大文件会在默认 12s 就被判超时。
+    // build_and_send 是发送的一步，与 send 同档。本地媒体只在本机落库「上传中」就返回，
+    // 上传在引擎的会话任务里继续，不占这条链。
     || operation === "message.build_and_send"
     // 发送前的消息构建（message_builder.*，含 dispatch/create_*）是发送路径的一部分。
     // 单槽被巨型会话的历史回填（view.timeline.load_older）/history_repair/慢 settle 占住时，
