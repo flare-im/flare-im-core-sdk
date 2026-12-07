@@ -9,7 +9,7 @@ const wasmBindingFiles = /* @__PURE__ */ new Set(["flare_im_core_sdk.js", "flare
 // snippets/<crate>-<hash>/ and the glue imports it relative to itself, so the whole tree ships
 // beside the two entry files. Which crates contribute snippets changes with the engine build.
 const wasmBindingSnippetsDir = "snippets";
-// This helper ships inside @flare-im/sdk (devtools/vite): the SDK sources are always two levels
+// This helper ships inside @flare-im/core-sdk (devtools/vite): the SDK sources are always two levels
 // up from here, wherever the app lives and however the package was linked or installed.
 const sdkPackageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const vueImUiAssetPublicPath = "/flare-im-ui-assets/";
@@ -223,9 +223,9 @@ function flareVueImUiChunk(id) {
   const normalized = normalizedBuildId(id);
   // 既认包名也认解析后的目录名：本地开发用 file: 依赖 / alias 指向源码目录，
   // Vite 解析出来的 id 是真实路径（.../flare-im-design/vue-im-ui/...），里面
-  // 根本没有 "@flare-im/vue-ui" 这一段。只匹配包名的话，这里的所有分包规则
+  // 根本没有 "@flare-im/design-vue" 这一段。只匹配包名的话，这里的所有分包规则
   // 都静默失效，整个 UI 库落进 vendor —— 表现是构建过体积门禁不过，而不是报错。
-  if (!normalized.includes("@flare-im/vue-ui") && !normalized.includes("/vue-im-ui/")) {
+  if (!normalized.includes("@flare-im/design-vue") && !normalized.includes("/vue-im-ui/")) {
     return void 0;
   }
   if (normalized.includes("/app/components/FlareSdkLabPanel") || normalized.includes("/app/message-enhancements/")) {
@@ -328,13 +328,13 @@ function createFlareCoreWebAppViteConfig(options) {
   // (single cross-platform source), served here at /flare-im-ui-assets/.
   const vueImUiAssetRoot = path.resolve(repoRoot, "flare-im-design/assets/emoji-sticker");
   // kit 在**另一个仓**（flare-im-design）。单独 clone 本仓的 main 里它不存在，
-  // 那时必须让 @flare-im/vue-ui 从 node_modules 的 npm 包解析 —— alias 到一个
+  // 那时必须让 @flare-im/design-vue 从 node_modules 的 npm 包解析 —— alias 到一个
   // 不存在的目录只会报「找不到模块」，看不出根因是依赖模式没切。
   //
   // 同级仓存在 → dev 语义（改 kit 立刻生效）；不存在 → published 语义。
   // 显式设了 FLARE_USE_PUBLISHED_KIT 则以它为准（用于在本工作区验证发布物）。
   //
-  // @flare-im/sdk 不需要这套判定：它和示例 app 在同一个仓里，永远都在。
+  // @flare-im/core-sdk 不需要这套判定：它和示例 app 在同一个仓里，永远都在。
   const explicitKitMode = process.env.FLARE_USE_PUBLISHED_KIT;
   const usePublishedKit =
     explicitKitMode === "true" || (explicitKitMode !== "false" && !fs.existsSync(vueImUiRoot));
@@ -342,46 +342,46 @@ function createFlareCoreWebAppViteConfig(options) {
     ? []
     : [
       {
-        find: "@flare-im/vue-ui/style.css",
+        find: "@flare-im/design-vue/style.css",
         replacement: path.join(vueImUiRoot, "design-system/styles/index.css")
       },
       {
-        find: "@flare-im/vue-ui/theme",
+        find: "@flare-im/design-vue/theme",
         replacement: path.join(vueImUiRoot, "design-system/theme/index.ts")
       },
       {
-        find: "@flare-im/vue-ui/i18n",
+        find: "@flare-im/design-vue/i18n",
         replacement: path.join(vueImUiRoot, "shared/i18n/index.ts")
       },
       {
-        find: "@flare-im/vue-ui/components",
+        find: "@flare-im/design-vue/components",
         replacement: path.join(vueImUiRoot, "components/index.ts")
       },
       {
-        find: "@flare-im/vue-ui/utils",
+        find: "@flare-im/design-vue/utils",
         replacement: path.join(vueImUiRoot, "utils/index.ts")
       },
       // 更具体的子路径必须排在 `/composables` **前面**：字符串 find 是前缀匹配，
       // 否则 `/composables/sdk` 会先命中 `/composables` 被拼成
       // `composables/index.ts/sdk`，构建报 ENOTDIR。
       {
-        find: "@flare-im/vue-ui/composables/sdk",
+        find: "@flare-im/design-vue/composables/sdk",
         replacement: path.join(vueImUiRoot, "composables/sdk.ts")
       },
       {
-        find: "@flare-im/vue-ui/composables",
+        find: "@flare-im/design-vue/composables",
         replacement: path.join(vueImUiRoot, "composables/index.ts")
       },
       {
-        find: "@flare-im/vue-ui/contracts",
+        find: "@flare-im/design-vue/contracts",
         replacement: path.join(vueImUiRoot, "shared/contracts/index.ts")
       },
       {
-        find: "@flare-im/vue-ui/icon-glyphs",
+        find: "@flare-im/design-vue/icon-glyphs",
         replacement: path.join(vueImUiRoot, "shared/icon-glyphs.ts")
       },
       {
-        find: "@flare-im/vue-ui",
+        find: "@flare-im/design-vue",
         replacement: path.join(vueImUiRoot, "index.ts")
       },
       ];
@@ -437,7 +437,7 @@ function createFlareCoreWebAppViteConfig(options) {
                 return "sdk-lab";
               }
               if (
-                normalizedId.includes("@flare-im/sdk") ||
+                normalizedId.includes("@flare-im/core-sdk") ||
                 normalizedId.includes("/flare-core-typescript-sdk/") ||
                 normalizedId.includes("flare-im-core-engine/bindings")
               ) {

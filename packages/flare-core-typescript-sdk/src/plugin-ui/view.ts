@@ -1,5 +1,5 @@
 /**
- * Shapes of the plugin views the Rust core resolves (flare-im-plugin-protocol `ResolvedPluginView`,
+ * Shapes of the plugin views the Rust core resolves (flare-im-plugin-sdk-protocol `ResolvedPluginView`,
  * card protocol v2). Kits render them as given: every path is already read, every label
  * translated, every condition applied. Optional members are absent when empty, so a v1 card
  * (fields and actions only) keeps its exact v1 shape.

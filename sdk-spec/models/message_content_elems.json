@@ -1,6 +1,6 @@
 {
   "group": "message_content_elems",
-  "description": "Typed message content payloads mirrored from flare_proto message_content.proto. Use these instead of ad-hoc JsonObject in adapters.",
+  "description": "Typed message content payloads mirrored from flare_im_core_protocol_grpc_types message_content.proto. Use these instead of ad-hoc JsonObject in adapters.",
   "models": [
     {
       "name": "MediaSourceInfo",

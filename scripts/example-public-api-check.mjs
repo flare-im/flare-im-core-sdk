@@ -16,8 +16,8 @@ const sourceRoots = [
 ];
 const sourceExtensions = new Set([".ts", ".vue", ".dart", ".kt", ".swift"]);
 const forbidden = [
-  /@flare-im\/vue-ui\/(?:src|internal|private)\//,
-  /package:flare_im_ui\/src\//,
+  /@flare-im\/design-vue\/(?:src|internal|private)\//,
+  /package:flare_im_design\/src\//,
   /com\.flare\.im\.ui\.(?:internal|impl)\./,
   /flare-im-design\/packages\/(?:vue-im-ui|flutter-im-ui|android-im-ui|ios-im-ui)\/(?:src|lib\/src|Sources)\//,
 ];
@@ -41,21 +41,21 @@ for (const relative of sourceRoots) walk(path.join(root, relative));
 const web = JSON.parse(fs.readFileSync(path.join(root, "../flare-im-core-examples/apps/flare-core-web-app/package.json"), "utf8"));
 const tauri = JSON.parse(fs.readFileSync(path.join(root, "../flare-im-core-examples/apps/flare-core-tauri-app/package.json"), "utf8"));
 for (const [name, manifest] of [["web", web], ["tauri", tauri]]) {
-  if (manifest.dependencies?.["@flare-im/vue-ui"] !== "file:../../../flare-im-design/packages/vue-im-ui") {
-    failures.push(`${name}: @flare-im/vue-ui must use the latest workspace package`);
+  if (manifest.dependencies?.["@flare-im/design-vue"] !== "file:../../../flare-im-design/packages/vue-im-ui") {
+    failures.push(`${name}: @flare-im/design-vue must use the latest workspace package`);
   }
-  if (manifest.dependencies?.["@flare-im/tokens"] !== "file:../../../flare-im-design/tokens") {
-    failures.push(`${name}: @flare-im/tokens must use the latest workspace package`);
+  if (manifest.dependencies?.["@flare-im/design-tokens"] !== "file:../../../flare-im-design/tokens") {
+    failures.push(`${name}: @flare-im/design-tokens must use the latest workspace package`);
   }
 }
 
 const flutter = fs.readFileSync(path.join(root, "../flare-im-core-examples/apps/flare-core-flutter-app/pubspec.yaml"), "utf8");
-if (!/flare_im_ui:\s*\n\s+path: \.\.\/\.\.\/\.\.\/flare-im-design\/packages\/flutter-im-ui/.test(flutter)) {
-  failures.push("flutter: flare_im_ui must use the latest workspace package");
+if (!/flare_im_design:\s*\n\s+path: \.\.\/\.\.\/\.\.\/flare-im-design\/packages\/flutter-im-ui/.test(flutter)) {
+  failures.push("flutter: flare_im_design must use the latest workspace package");
 }
 const android = fs.readFileSync(path.join(root, "../flare-im-core-examples/apps/flare-core-android-app/app/build.gradle.kts"), "utf8");
-if (!android.includes('com.flare.im:im-ui-compose:2.0.0-rc.1')) {
-  failures.push("android: im-ui-compose must target 2.0.0-rc.1");
+if (!android.includes('com.flare.im:im-ui-compose:1.0.0')) {
+  failures.push("android: im-ui-compose must target 1.0.0");
 }
 const ios = fs.readFileSync(path.join(root, "../flare-im-core-examples/apps/flare-core-ios-app/Package.swift"), "utf8");
 if (!ios.includes('.package(path: "../../../flare-im-design/packages/ios-im-ui")')) {

@@ -1,7 +1,7 @@
-name: flare_core_flutter_storage
+name: flare_im_core_sdk_storage
 description: OS credential vault adapter with crash-safe plaintext migration.
-version: 0.1.0
-publish_to: none
+version: 1.0.0
+repository: https://github.com/flare-im/flare-im-core-sdk
 environment:
   sdk: ">=3.5.0 <4.0.0"
 dependencies:

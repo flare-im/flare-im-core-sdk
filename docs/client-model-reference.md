@@ -1331,7 +1331,7 @@ The actions a message offers right now; all false for an unknown message.
 
 ## MessageContentElems
 
-Typed message content payloads mirrored from flare_proto message_content.proto. Use these instead of ad-hoc JsonObject in adapters.
+Typed message content payloads mirrored from flare_im_core_protocol_grpc_types message_content.proto. Use these instead of ad-hoc JsonObject in adapters.
 
 ### MediaSourceInfo
 

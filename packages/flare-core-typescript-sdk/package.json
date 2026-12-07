@@ -1,6 +1,6 @@
 {
-  "name": "@flare-im/sdk",
-  "version": "1.0.6",
+  "name": "@flare-im/core-sdk",
+  "version": "1.0.0",
   "description": "Flare IM client SDK for TypeScript — runtime-agnostic core with per-runtime transports (web/WASM, Tauri, React Native, uni-app).",
   "keywords": [
     "flare",

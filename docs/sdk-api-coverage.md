@@ -1,6 +1,6 @@
 # Flutter SDK API Coverage Matrix
 
-This matrix tracks how `flare-core-flutter-app` exercises the public `flare_core_flutter_sdk` API surface. The example is a reference workbench: every supported API family should have either a real interactive entry point or an explicit unavailable/diagnostic state.
+This matrix tracks how `flare-core-flutter-app` exercises the public `flare_im_core_sdk` API surface. The example is a reference workbench: every supported API family should have either a real interactive entry point or an explicit unavailable/diagnostic state.
 
 Legend:
 

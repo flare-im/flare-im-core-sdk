@@ -164,11 +164,11 @@ describe("SDK and workspace resolution", () => {
     };
     const sdkSources = path.join(fs.realpathSync(packageRoot), "src");
 
-    expect(alias("@flare-im/sdk/web")).toBe(path.join(sdkSources, "adapters/web/index.ts"));
-    expect(alias("@flare-im/sdk")).toBe(path.join(sdkSources, "index.ts"));
-    expect(alias("@flare-im/sdk/adapter/module/DefaultEventsApi")).toBe(path.join(sdkSources, "generated/adapter/module/DefaultEventsApi.ts"));
-    expect(alias("@flare-im/sdk/nonexistent")).toBeUndefined();
-    expect(fs.existsSync(alias("@flare-im/sdk/web")!)).toBe(true);
+    expect(alias("@flare-im/core-sdk/web")).toBe(path.join(sdkSources, "adapters/web/index.ts"));
+    expect(alias("@flare-im/core-sdk")).toBe(path.join(sdkSources, "index.ts"));
+    expect(alias("@flare-im/core-sdk/adapter/module/DefaultEventsApi")).toBe(path.join(sdkSources, "generated/adapter/module/DefaultEventsApi.ts"));
+    expect(alias("@flare-im/core-sdk/nonexistent")).toBeUndefined();
+    expect(fs.existsSync(alias("@flare-im/core-sdk/web")!)).toBe(true);
   });
 
   it("finds the workspace from the SDK package and allows it to be overridden", () => {

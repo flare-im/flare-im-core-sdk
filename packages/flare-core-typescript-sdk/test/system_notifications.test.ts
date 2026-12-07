@@ -460,7 +460,7 @@ describe("handleFlareNotificationClick", () => {
   });
 });
 
-describe("@flare-im/sdk/notifications subpath", () => {
+describe("@flare-im/core-sdk/notifications subpath", () => {
   it("is exported from the package and imports only its own files and models", () => {
     const root = process.cwd();
     const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as {
@@ -470,7 +470,7 @@ describe("@flare-im/sdk/notifications subpath", () => {
 
     const directory = path.join(root, "src/notifications");
     for (const file of fs.readdirSync(directory).filter((name) => name.endsWith(".ts"))) {
-      // Code only: the usage example in a doc comment (`from "@flare-im/sdk/notifications"`) is not an import.
+      // Code only: the usage example in a doc comment (`from "@flare-im/core-sdk/notifications"`) is not an import.
       const source = fs
         .readFileSync(path.join(directory, file), "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")

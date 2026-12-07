@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flare_core_flutter_storage/flare_core_flutter_storage.dart';
+import 'package:flare_im_core_sdk_storage/flare_core_flutter_storage.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

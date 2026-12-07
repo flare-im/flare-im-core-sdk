@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flare_core_flutter_sdk/flare_core_flutter_sdk.dart';
-import 'package:flare_core_flutter_sdk/src/bridge/ffi_native_bridge.dart';
+import 'package:flare_im_core_sdk/flare_core_flutter_sdk.dart';
+import 'package:flare_im_core_sdk/src/bridge/ffi_native_bridge.dart';
 import 'package:test/test.dart';
 
 void main() {

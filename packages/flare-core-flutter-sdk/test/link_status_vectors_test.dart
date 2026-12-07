@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flare_core_flutter_sdk/flare_core_flutter_sdk.dart';
+import 'package:flare_im_core_sdk/flare_core_flutter_sdk.dart';
 import 'package:test/test.dart';
 
 /// The engine's link status vectors (`flare-im-core-engine/tests/vectors/link_status.json`): each

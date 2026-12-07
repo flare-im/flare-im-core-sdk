@@ -1,4 +1,4 @@
-import 'package:flare_core_flutter_sdk/src/flare_core_sdk.dart';
+import 'package:flare_im_core_sdk/src/flare_core_sdk.dart';
 import 'package:test/test.dart';
 
 void main() {

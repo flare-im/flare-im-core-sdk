@@ -1,4 +1,4 @@
-library flare_core_flutter_sdk;
+library flare_im_core_sdk;
 
 export 'src/generated/api/api.dart';
 export 'src/generated/contract/contract.dart';

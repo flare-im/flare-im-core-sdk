@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flare_core_flutter_sdk/flare_core_flutter_sdk.dart';
-import 'package:flare_core_flutter_sdk/src/generated/adapter/codec/wire_codec.dart';
+import 'package:flare_im_core_sdk/flare_core_flutter_sdk.dart';
+import 'package:flare_im_core_sdk/src/generated/adapter/codec/wire_codec.dart';
 import 'package:test/test.dart';
 
 /// The timeline arrival vectors (`sdk-spec/golden/view/timeline-arrival.json`), shared by every platform package.

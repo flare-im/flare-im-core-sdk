@@ -1,4 +1,4 @@
-# @flare-im/sdk
+# @flare-im/core-sdk
 
 English · [中文](README.zh-CN.md)
 
@@ -11,7 +11,7 @@ TypeScript types.
 ## Install
 
 ```bash
-npm install @flare-im/sdk
+npm install @flare-im/core-sdk
 ```
 
 > **This package ships TypeScript sources, not compiled JavaScript.**
@@ -21,7 +21,7 @@ npm install @flare-im/sdk
 > Nuxt, Expo). Two cases need one line of config:
 >
 > - **Webpack**: `node_modules` is excluded from `ts-loader`/`babel-loader` by default —
->   add an include rule for `@flare-im/sdk`.
+>   add an include rule for `@flare-im/core-sdk`.
 > - **Plain Node.js**: run it through a TS-aware loader (`tsx`, `ts-node`), or import it
 >   from a bundled app rather than directly.
 >
@@ -36,13 +36,13 @@ split — import from the matching subpath:
 
 | Runtime | Import path | Transport / storage |
 |---|---|---|
-| Browser / H5 | `@flare-im/sdk/web` | WebSocket (WASM) + IndexedDB |
-| Tauri desktop | `@flare-im/sdk/tauri` | QUIC + SQLite |
-| uni-app | `@flare-im/sdk/uni-app` | native core |
-| React Native | `@flare-im/sdk/react-native` | native core |
+| Browser / H5 | `@flare-im/core-sdk/web` | WebSocket (WASM) + IndexedDB |
+| Tauri desktop | `@flare-im/core-sdk/tauri` | QUIC + SQLite |
+| uni-app | `@flare-im/core-sdk/uni-app` | native core |
+| React Native | `@flare-im/core-sdk/react-native` | native core |
 
 ```ts
-import { FlareCoreSdk } from "@flare-im/sdk/uni-app";
+import { FlareCoreSdk } from "@flare-im/core-sdk/uni-app";
 ```
 
 Swap `/uni-app` for `/web` in the browser or `/tauri` for Tauri; the rest of
@@ -53,7 +53,7 @@ your code is unchanged.
 ## Other subpaths
 
 ```ts
-import { SdkOperations, SdkEvents } from "@flare-im/sdk/contract";
+import { SdkOperations, SdkEvents } from "@flare-im/core-sdk/contract";
 ```
 
 `api` / `listener` / `model` / `callback` / `contract` / `media` / `lifecycle` /
@@ -68,7 +68,7 @@ conversation, the ring budget) and renders its text. Desktop and web alert by th
 does it:
 
 ```ts
-import { startSystemNotifications } from "@flare-im/sdk/notifications";
+import { startSystemNotifications } from "@flare-im/core-sdk/notifications";
 
 const notifications = startSystemNotifications(client.events, {
   onOpen: ({ conversationId, messageId }) => openConversation(conversationId, messageId),
@@ -99,7 +99,7 @@ The click on a notification the worker showed arrives in the worker. One line in
 page, which opens the conversation as for any other click (also for a notification an earlier page showed):
 
 ```ts
-import { handleFlareNotificationClick } from "@flare-im/sdk/notifications";
+import { handleFlareNotificationClick } from "@flare-im/core-sdk/notifications";
 
 self.addEventListener("notificationclick", (event) => handleFlareNotificationClick(event));
 ```
@@ -116,7 +116,7 @@ import {
   isPermissionGranted, requestPermission, sendNotification, removeActive,
 } from "@tauri-apps/plugin-notification";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { NotificationPresenter } from "@flare-im/sdk/notifications";
+import type { NotificationPresenter } from "@flare-im/core-sdk/notifications";
 
 const ids = new Map<string, number>(); // collapse id -> the plugin's numeric id
 const idOf = (collapseId: string) => {

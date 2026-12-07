@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flare_core_flutter_sdk/flare_core_flutter_sdk.dart';
+import 'package:flare_im_core_sdk/flare_core_flutter_sdk.dart';
 import 'package:test/test.dart';
 
 void main() {

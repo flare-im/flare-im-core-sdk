@@ -48,7 +48,7 @@ function importClosure(entry: string): { files: string[]; packages: string[] } {
   };
 }
 
-describe("@flare-im/sdk/lifecycle subpath", () => {
+describe("@flare-im/core-sdk/lifecycle subpath", () => {
   it("is exported from the package", () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8")) as {
       exports: Record<string, unknown>;

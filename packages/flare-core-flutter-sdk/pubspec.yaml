@@ -1,6 +1,7 @@
-name: flare_core_flutter_sdk
+name: flare_im_core_sdk
 description: Ready-to-use Flutter/Dart client SDK for Flare Core IM.
-version: 0.1.0
+version: 1.0.0
+repository: https://github.com/flare-im/flare-im-core-sdk
 publish_to: none
 
 environment:
