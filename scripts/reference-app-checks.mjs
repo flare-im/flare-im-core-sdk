@@ -9,7 +9,7 @@ const ts = require('typescript');
 const { parse } = require('@vue/compiler-sfc');
 const postcss = require('postcss');
 const uiPackage = JSON.parse(fs.readFileSync(path.join(root, '../flare-im-design/packages/vue-im-ui/package.json'), 'utf8'));
-const exports = new Set(Object.keys(uiPackage.exports).map(key => key === '.' ? '@flare-im/design-vue' : `@flare-im/design-vue/${key.slice(2)}`));
+const exports = new Set(Object.keys(uiPackage.exports).map(key => key === '.' ? '@flareim/design-vue' : `@flareim/design-vue/${key.slice(2)}`));
 const roots = [
   '../flare-im-core-examples/shared/vue-reference',
   ...['web', 'tauri', 'electron', 'uni'].map(platform => `../flare-im-core-examples/apps/flare-core-${platform}-app/src`),
@@ -37,7 +37,7 @@ export function sources() {
 export function checkPublicApi(file, source) {
   const errors = [];
   const check = specifier => {
-    if (specifier.startsWith('@flare-im/design-vue') && !exports.has(specifier)) errors.push(`non-public Vue export: ${specifier}`);
+    if (specifier.startsWith('@flareim/design-vue') && !exports.has(specifier)) errors.push(`non-public Vue export: ${specifier}`);
     if (/package:flare_im_design\/(?!flare_im_design\.dart$)/.test(specifier)) errors.push(`non-public Flutter import: ${specifier}`);
     if (/flare-im-design\/packages\/[^/]+\/(src|lib|Sources)\//.test(specifier)) errors.push(`direct implementation import: ${specifier}`);
   };

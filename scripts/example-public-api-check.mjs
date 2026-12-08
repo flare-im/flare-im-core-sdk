@@ -16,7 +16,7 @@ const sourceRoots = [
 ];
 const sourceExtensions = new Set([".ts", ".vue", ".dart", ".kt", ".swift"]);
 const forbidden = [
-  /@flare-im\/design-vue\/(?:src|internal|private)\//,
+  /@flareim\/design-vue\/(?:src|internal|private)\//,
   /package:flare_im_design\/src\//,
   /com\.flare\.im\.ui\.(?:internal|impl)\./,
   /flare-im-design\/packages\/(?:vue-im-ui|flutter-im-ui|android-im-ui|ios-im-ui)\/(?:src|lib\/src|Sources)\//,
@@ -41,11 +41,11 @@ for (const relative of sourceRoots) walk(path.join(root, relative));
 const web = JSON.parse(fs.readFileSync(path.join(root, "../flare-im-core-examples/apps/flare-core-web-app/package.json"), "utf8"));
 const tauri = JSON.parse(fs.readFileSync(path.join(root, "../flare-im-core-examples/apps/flare-core-tauri-app/package.json"), "utf8"));
 for (const [name, manifest] of [["web", web], ["tauri", tauri]]) {
-  if (manifest.dependencies?.["@flare-im/design-vue"] !== "file:../../../flare-im-design/packages/vue-im-ui") {
-    failures.push(`${name}: @flare-im/design-vue must use the latest workspace package`);
+  if (manifest.dependencies?.["@flareim/design-vue"] !== "file:../../../flare-im-design/packages/vue-im-ui") {
+    failures.push(`${name}: @flareim/design-vue must use the latest workspace package`);
   }
-  if (manifest.dependencies?.["@flare-im/design-tokens"] !== "file:../../../flare-im-design/tokens") {
-    failures.push(`${name}: @flare-im/design-tokens must use the latest workspace package`);
+  if (manifest.dependencies?.["@flareim/design-tokens"] !== "file:../../../flare-im-design/tokens") {
+    failures.push(`${name}: @flareim/design-tokens must use the latest workspace package`);
   }
 }
 

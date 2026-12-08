@@ -6,7 +6,7 @@
  * One line in the app's `sw.ts` hands it on:
  *
  * ```ts
- * import { handleFlareNotificationClick } from "@flare-im/core-sdk/notifications";
+ * import { handleFlareNotificationClick } from "@flareim/core-sdk/notifications";
  *
  * self.addEventListener("notificationclick", (event) => handleFlareNotificationClick(event));
  * ```

@@ -1,4 +1,4 @@
-# @flare-im/core-sdk
+# @flareim/core-sdk
 
 [English](README.md) · 中文
 
@@ -10,7 +10,7 @@ Flare IM 的 TypeScript 客户端 SDK —— 对 Rust 核心（`flare-im-core-sd
 ## 安装
 
 ```bash
-npm install @flare-im/core-sdk
+npm install @flareim/core-sdk
 ```
 
 > **本包发布的是 TypeScript 源码，不是编译后的 JavaScript。**
@@ -19,7 +19,7 @@ npm install @flare-im/core-sdk
 > （Vite、配了 `transpilePackages` 的 Next.js、Nuxt、Expo）。两种情况要加一行配置：
 >
 > - **Webpack**：`ts-loader` / `babel-loader` 默认排除 `node_modules`，需要为
->   `@flare-im/core-sdk` 加一条 include 规则。
+>   `@flareim/core-sdk` 加一条 include 规则。
 > - **直接跑 Node.js**：用支持 TS 的加载器（`tsx`、`ts-node`），或者从打包后的应用里引用。
 >
 > 发源码是有意的：各平台的运行时入口不同，且类型能保持精确。如果你的工具链无法编译
@@ -31,13 +31,13 @@ npm install @flare-im/core-sdk
 
 | 运行时 | 导入路径 | 传输 / 存储 |
 |---|---|---|
-| 浏览器 / H5 | `@flare-im/core-sdk/web` | WebSocket（WASM）+ IndexedDB |
-| Tauri 桌面 | `@flare-im/core-sdk/tauri` | QUIC + SQLite |
-| uni-app | `@flare-im/core-sdk/uni-app` | 原生核心 |
-| React Native | `@flare-im/core-sdk/react-native` | 原生核心 |
+| 浏览器 / H5 | `@flareim/core-sdk/web` | WebSocket（WASM）+ IndexedDB |
+| Tauri 桌面 | `@flareim/core-sdk/tauri` | QUIC + SQLite |
+| uni-app | `@flareim/core-sdk/uni-app` | 原生核心 |
+| React Native | `@flareim/core-sdk/react-native` | 原生核心 |
 
 ```ts
-import { FlareCoreSdk } from "@flare-im/core-sdk/uni-app";
+import { FlareCoreSdk } from "@flareim/core-sdk/uni-app";
 ```
 
 浏览器端换成 `/web`，Tauri 换成 `/tauri`，其余代码不变。
@@ -47,7 +47,7 @@ import { FlareCoreSdk } from "@flare-im/core-sdk/uni-app";
 ## 其它子路径
 
 ```ts
-import { SdkOperations, SdkEvents } from "@flare-im/core-sdk/contract";
+import { SdkOperations, SdkEvents } from "@flareim/core-sdk/contract";
 ```
 
 `api` / `listener` / `model` / `callback` / `contract` / `media` / `lifecycle` / `notifications`
@@ -60,7 +60,7 @@ import { SdkOperations, SdkEvents } from "@flare-im/core-sdk/contract";
 `notification.clear` 时撤掉。一次调用即可：
 
 ```ts
-import { startSystemNotifications } from "@flare-im/core-sdk/notifications";
+import { startSystemNotifications } from "@flareim/core-sdk/notifications";
 
 const notifications = startSystemNotifications(client.events, {
   onOpen: ({ conversationId, messageId }) => openConversation(conversationId, messageId),
@@ -88,7 +88,7 @@ worker 显示的通知，点击落在 worker 里。应用的 `sw.ts` 加一行�
 显示的通知也一样）：
 
 ```ts
-import { handleFlareNotificationClick } from "@flare-im/core-sdk/notifications";
+import { handleFlareNotificationClick } from "@flareim/core-sdk/notifications";
 
 self.addEventListener("notificationclick", (event) => handleFlareNotificationClick(event));
 ```

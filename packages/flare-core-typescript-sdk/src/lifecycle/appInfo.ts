@@ -1,7 +1,7 @@
 /**
  * App identity for CONNECT on browser runtimes: the version and build injected at build time,
  * filled into the init request's `app` keys the host left out. Free of the wasm runtime and of
- * every bridge, like the rest of `@flare-im/core-sdk/lifecycle`.
+ * every bridge, like the rest of `@flareim/core-sdk/lifecycle`.
  */
 
 /** App identity for CONNECT and the update center; fills the `sdkConfig.app` keys the host left out. */

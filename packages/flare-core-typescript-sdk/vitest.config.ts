@@ -9,9 +9,9 @@ const workspaceRoot = path.resolve(__dirname, "../../../..");
 export default defineConfig({
   resolve: {
     alias: {
-      "@flare-im/core-sdk/web": path.resolve(__dirname, "src/adapters/web/index.ts"),
-      "@flare-im/core-sdk/tauri": path.resolve(__dirname, "src/adapters/tauri/index.ts"),
-      "@flare-im/core-sdk": path.resolve(__dirname, "src/index.ts"),
+      "@flareim/core-sdk/web": path.resolve(__dirname, "src/adapters/web/index.ts"),
+      "@flareim/core-sdk/tauri": path.resolve(__dirname, "src/adapters/tauri/index.ts"),
+      "@flareim/core-sdk": path.resolve(__dirname, "src/index.ts"),
     },
   },
   server: {

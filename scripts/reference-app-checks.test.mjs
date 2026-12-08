@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { checkPublicApi, checkDuplicateUi, checkStyleOwnership } from './reference-app-checks.mjs';
 
 test('public API gate reads import/export nodes, including lazy imports', () => {
-  assert.deepEqual(checkPublicApi('view.ts', 'import { FlareComposer } from "@flare-im/design-vue/components"'), []);
-  assert.equal(checkPublicApi('view.vue', '<script setup>const x = import("@flare-im/design-vue/src/private.vue")</script>').length, 1);
+  assert.deepEqual(checkPublicApi('view.ts', 'import { FlareComposer } from "@flareim/design-vue/components"'), []);
+  assert.equal(checkPublicApi('view.vue', '<script setup>const x = import("@flareim/design-vue/src/private.vue")</script>').length, 1);
   assert.equal(checkPublicApi('view.dart', "export 'package:flare_im_design/src/components/hidden.dart';").length, 1);
 });
 test('relocation into shared composition cannot conceal a duplicate', () => {

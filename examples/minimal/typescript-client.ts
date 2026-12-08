@@ -3,7 +3,7 @@ import {
   WebProductionBridge,
   wrapWebHostBridge,
   type WasmRuntimeLoader,
-} from "@flare-im/core-sdk/web";
+} from "@flareim/core-sdk/web";
 
 /** A UI-free public SDK consumer. The host owns loading its WASM asset. */
 export async function inspectWebSdk(loadRuntime: WasmRuntimeLoader) {
