@@ -5370,7 +5370,7 @@
       ]
     },
     {
-      "description": "Typed message content payloads mirrored from flare_im_core_protocol_grpc_types message_content.proto. Use these instead of ad-hoc JsonObject in adapters.",
+      "description": "Typed message content payloads mirrored from flare_im_core_protocol message_content.proto. Use these instead of ad-hoc JsonObject in adapters.",
       "group": "message_content_elems",
       "models": [
         {

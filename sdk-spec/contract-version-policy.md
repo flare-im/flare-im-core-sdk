@@ -7,7 +7,7 @@ breaking changes behind platform adapters.
 
 | Layer | Current source | Current value | Compatibility rule |
 |-------|----------------|---------------|--------------------|
-| Shared model proto | `../flare-im-core-protocol-grpc/crates/flare-proto/Cargo.toml` | `1.0.0` | Breaking shared model/wire changes require a major version bump or a new `*.vN` proto package before public release. |
+| Shared model proto | `../flare-im-core-protocol/Cargo.toml` | `1.0.0` | Breaking shared model/wire changes require a major version bump or a new `*.vN` proto package before public release. |
 | gRPC service proto | `../flare-im-core-protocol-grpc/Cargo.toml` | `1.0.0` | Breaking request/response or service ownership changes require a major bump. |
 | Native FFI contract | `sdk-spec/manifest.json#ffiContractVersion`, `sdk-spec/native/c_abi.json#contract`, generated platform constants | `flare-im-core-ffi/v8` | Must be identical across the manifest, generated client spec, native C ABI metadata, and every generated platform package. Any incompatible C ABI, event code, operation id, callback shape, handle policy, or JSON dispatch encoding change requires `vN+1`. |
 | Platform SDK API | `sdk-spec/manifest.json#apiVersion` | `8.0.0` | Semver for the platform SDK contract overlay. Additive modules/models/events are minor bumps before 1.0; breaking platform API or DTO shape changes are minor bumps while pre-1.0 and major bumps after 1.0. |
@@ -58,7 +58,7 @@ distribution.
 - Bump `apiVersion` when platform SDK consumers see a changed public API,
   request/response DTO shape, event/listener contract, stable error code, or
   generated module surface.
-- Bump protocol crate versions when `flare-im-core-protocol-grpc-types` or `flare-im-core-protocol-grpc` changes
+- Bump protocol crate versions when `flare-im-core-protocol` or `flare-im-core-protocol-grpc` changes
   wire compatibility, service ownership, or required fields. Proto package names
   already use `v1`; a future public breaking line should introduce `v2` packages
   instead of mutating `v1` in place.
@@ -77,5 +77,5 @@ Before a client SDK release:
    `sdk-spec/generated/client_spec.json#apiVersion` must match exactly.
 3. Platform package versions that exist must be valid semver and must not claim
    a major version newer than `sdk-spec` `apiVersion`.
-4. Release notes must list: `flare-im-core-protocol-grpc-types` version, `flare-im-core-protocol-grpc` version,
+4. Release notes must list: `flare-im-core-protocol` version, `flare-im-core-protocol-grpc` version,
    `apiVersion`, `ffiContractVersion`, and supported platform package versions.

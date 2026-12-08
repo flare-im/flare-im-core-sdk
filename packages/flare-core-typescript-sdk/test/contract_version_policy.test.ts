@@ -92,18 +92,18 @@ describe("contract version policy", () => {
     expect(semverMajor(flutterVersion)).toBeLessThanOrEqual(apiMajor);
   });
 
-  // 这条要读同级仓库（flare-im-core-protocol-grpc-types / flare-im-core-protocol-grpc）的 Cargo.toml，
+  // 这条要读同级仓库（flare-im-core-protocol / flare-im-core-protocol-grpc）的 Cargo.toml，
   // 只有在多仓开发布局下才成立；单仓 checkout（CI 默认）里它们不存在，
   // 此时应显式跳过而不是失败——失败会把「环境缺件」误报成「契约不一致」。
   const protocolCratesPresent =
-    fs.existsSync(path.join(flareRoot, "flare-im-core-protocol-grpc/crates/flare-proto/Cargo.toml")) &&
+    fs.existsSync(path.join(flareRoot, "flare-im-core-protocol/Cargo.toml")) &&
     fs.existsSync(path.join(flareRoot, "flare-im-core-protocol-grpc/Cargo.toml"));
 
   it.skipIf(!protocolCratesPresent)("documents current protocol crate version sources used by release notes", () => {
     const policy = readText(path.join(clientSdkRoot, "sdk-spec/contract-version-policy.md"));
-    const flareProtoCargo = readText(path.join(flareRoot, "flare-im-core-protocol-grpc/crates/flare-proto/Cargo.toml"));
+    const flareProtoCargo = readText(path.join(flareRoot, "flare-im-core-protocol/Cargo.toml"));
     const flareGrpcProtoCargo = readText(path.join(flareRoot, "flare-im-core-protocol-grpc/Cargo.toml"));
-    const flareProtoVersion = capture(flareProtoCargo, /^version\s*=\s*"([^"]+)"/m, "flare-im-core-protocol-grpc-types version");
+    const flareProtoVersion = capture(flareProtoCargo, /^version\s*=\s*"([^"]+)"/m, "flare-im-core-protocol version");
     const flareGrpcProtoVersion = capture(flareGrpcProtoCargo, /^version\s*=\s*"([^"]+)"/m, "flare-im-core-protocol-grpc version");
 
     expect(policy).toContain("Shared model proto");
