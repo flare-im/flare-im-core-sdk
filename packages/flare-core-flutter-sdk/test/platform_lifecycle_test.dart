@@ -283,6 +283,29 @@ void main() {
       expect(source.listening, isFalse);
     });
 
+    test('an initializer replaces the native init; the lifecycle still installs',
+        () async {
+      final bridge = _LifecycleBridge();
+      final source = _FakeSource(
+        appInfo: const PlatformAppInfo(version: '1.0.0', build: 7),
+      );
+      final client = FlareCoreSdk.createClientWithBridge(bridge);
+      Map<String, Object?>? received;
+
+      await client.init(
+        {'appId': '0'},
+        platform: source,
+        initializer: (config) async => received = config,
+      );
+      expect(received, {
+        'appId': '0',
+        'app': {'version': '1.0.0', 'build': 7},
+      });
+      expect(bridge.initRequest, isNull);
+      expect(source.listening, isTrue);
+      await client.dispose();
+    });
+
     test('a client without a platform source sends init unchanged', () async {
       final bridge = _LifecycleBridge();
       final client = FlareCoreSdk.createClientWithBridge(bridge);

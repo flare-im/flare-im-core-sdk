@@ -160,6 +160,10 @@ abstract interface class PlatformLifecycleSource {
   Future<PlatformAppInfo?> appInfo();
 }
 
+/// Initializes the core with the configuration `init` prepared (platform `app`
+/// keys filled in), in place of the native `sdk.init` call.
+typedef NativeInitializer = Future<void> Function(Map<String, Object?> config);
+
 /// The init configuration the core receives: [request] with the platform's
 /// [appInfo] filling the `app` keys the host left out.
 ///
