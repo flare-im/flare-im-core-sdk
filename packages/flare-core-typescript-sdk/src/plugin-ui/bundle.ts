@@ -36,6 +36,8 @@ export interface PluginBundleOpenRequest {
   /** A route inside the bundle; the contribution's own route otherwise. */
   route?: string;
   arguments?: Record<string, unknown>;
+  /** Engine-assigned journey scope for the entry contribution. */
+  flowId?: string;
   presentation?: PluginBundlePresentation;
   conversation?: { id: string; type: string };
   locale: string;

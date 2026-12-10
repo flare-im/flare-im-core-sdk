@@ -102,20 +102,34 @@ void main() {
       expect(result, {'fileId': 'file:fixture'});
     });
 
-    test('native plugin invocation delegates the trusted typed envelope', () async {
+    test('reauthentication completes the capability event through direct FFI',
+        () async {
       final bridge = _RecordingBridge();
       final client = FlareCoreSdk.createClientWithBridge(bridge);
-      const request = PluginUiEvaluationRequest(payload: {
-        'pluginId': 'example.plugin', 'page': 'security', 'actionId': 'verify',
-        'operation': 'example.plugin.challenge', 'platform': 'flutter',
-        'expectedUserId': 'person', '_session': {'appId': 'app', 'userId': 'person'},
-        'payload': {'action': 'setup'},
+      const action = PluginUiEvaluationRequest(payload: {
+        'page': {'pluginId': 'example.plugin', 'page': 'example.plugin.page'},
+        'actionId': 'verify',
+        'platform': 'flutter',
+        'userGesture': true,
       });
-      expect(await client.capabilities.pluginNativeInvoke(request), {'success': true, 'data': <String,Object?>{}});
-      expect(bridge.lastOperation, 'capability.plugin_native_invoke');
+      await client.capabilities.invokePluginAction(action);
+      expect(bridge.lastOperation, 'capability.plugin_ui_invoke');
       expect(bridge.lastTransport, 'capability-dispatch-json');
       expect(bridge.lastCApi, 'flare_capability_dispatch_json');
-      expect(bridge.lastRequest, {'payload': request.payload});
+      expect(bridge.lastRequest, {'payload': action.payload});
+
+      const answer = PluginCapabilityCompletion(requestId: 7, result: {
+        'completion': {
+          'challengeId': 'fixture-challenge',
+          'expectedRevision': '5',
+          'proof': 'fixture-proof',
+        },
+      });
+      await client.capabilities.completePluginCapabilityRequest(answer);
+      expect(bridge.lastOperation, 'plugin.capability_complete');
+      expect(bridge.lastTransport, 'contract-invoke-json');
+      expect(bridge.lastCApi, 'flare_sdk_invoke_json');
+      expect(bridge.lastRequest, {'requestId': 7, 'result': answer.result});
     });
 
     test('createTextMessage uses platform camelCase fields', () async {
@@ -1234,8 +1248,8 @@ final class _RecordingBridge implements NativeBridge {
     switch (descriptor.operation) {
       case 'capability.plugin_ui_catalog':
         return {'items': <Object>[]} as T;
-      case 'capability.plugin_native_invoke':
-        return {'success': true, 'data': <String,Object?>{}} as T;
+      case 'plugin.capability_complete':
+        return null as T;
       case 'capability.plugin_file_upload':
         return {'fileId': 'file:fixture'} as T;
       case 'capability.plugin_ui_action':

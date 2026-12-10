@@ -6,10 +6,10 @@ The authoritative behavior is documented in
 Platform adapters must preserve the core's local session identity across transport
 disconnects. They must not silently replace a runtime on an invocation timeout,
 override false session predicates using cached connection events, or replay writes
-whose completion is unknown. Regenerate and ship WASM glue and binary together
-with the TypeScript adapter: the runtime export `cancelPendingInvocations` enables
-acknowledged cooperative recovery. An older binary without that export can only
-wait for completion and report `wasm.recovery_pending`.
+whose completion is unknown. Regenerate and ship the WASM glue and binary together
+with the TypeScript adapter. The adapter passes a cancellation promise to
+`invoke` so a deadline ends only that local waiter. Other invocations remain
+eligible to run while the waiter settles.
 
 Applications should use connection state for network readiness and session state
 for local API availability. A transport handshake (HTTP 101) is not evidence that

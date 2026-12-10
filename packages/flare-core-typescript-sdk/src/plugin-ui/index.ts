@@ -36,7 +36,7 @@ export interface PluginUiPort {
   uploadFile(request: PluginFileUploadRequest): Promise<UiFileReference>;
   /** `capability.plugin_capability_invoke`: a host capability through the engine (manifest ∩ host profile ∩ consent,
    * then the host's part through `plugin.capability_request`). Without it native targets other than the host's own
-   * bridge are unavailable and payment confirmations are refused. */
+   * bridge are unavailable. */
   capabilityInvoke?(request: PluginCapabilityInvokeRequest): Promise<unknown>;
   dispatch(request: { capabilityId: string; payload: unknown; conversationId?: string; appId?: string; userId?: string }): Promise<unknown>;
 }
@@ -72,6 +72,8 @@ export type PluginPageActionRequest = {
   pluginId: string; page: string; actionId: string; platform: PluginPlatform; userGesture: boolean;
   /** The tag `plugin_page` takes; without it the engine answers in the page's base words. */
   locale?: string;
+  /** Engine-assigned scope supplied by the entry's host request. */
+  flowId?: string;
   data?: Record<string, unknown>; row?: { key: string; input: Record<string, unknown> }; conversationId?: string;
   formValues?: Record<string, unknown>; selection?: readonly number[];
 };
@@ -94,16 +96,13 @@ export interface PluginFileUploadRequest {
 }
 /**
  * `capability.plugin_capability_invoke` payload. `into` names a page input the result is written to (a document's
- * upload, a location fix); it then needs the page and its form context, as `uploadFile` does. `orderId` names the
- * payment order an operation returned (`confirmation`), for `paymentConfirmation` only: the engine confirms only an
- * order it recorded from that result, never one the host supplies.
+ * upload, a location fix); it then needs the page and its form context, as `uploadFile` does.
  */
 export interface PluginCapabilityInvokeRequest {
   pluginId: string;
   capability: string;
   params?: Record<string, unknown>;
   into?: string;
-  orderId?: string;
   platform: PluginPlatform;
   locale?: string;
   page?: { pluginId: string; page: string };
@@ -114,12 +113,11 @@ export interface PluginCapabilityInvokeRequest {
   commandId?: string;
   userGesture: true;
 }
-/** What a capability request asks for besides its capability: the native target's `params` and `into`, or an order id. */
+/** What a capability request asks for besides its capability: the native target's `params` and `into`. */
 export interface PluginCapabilityCall {
   capability: string;
   params?: Record<string, unknown>;
   into?: string;
-  orderId?: string;
 }
 /** The page a capability writes into, with the form it reads: the same context `uploadFile` takes. */
 export interface PluginCapabilityPageContext {
@@ -183,12 +181,10 @@ export interface PluginNativeContext {
   readonly actionId: string;
   readonly generation: number;
   readonly signal: AbortSignal;
-  /** One-use local form input, never a public native payload or serializable state. */
-  readonly takeTransientInputs: () => Record<string, unknown>;
   readonly isCurrent: () => boolean;
 }
 export interface NativePluginBridge {
-  capabilities: ReadonlyArray<"selectImage" | "selectFile" | "camera" | "microphone" | "clipboardWrite" | "reauthenticate">;
+  capabilities: ReadonlyArray<"selectImage" | "selectFile" | "camera" | "microphone" | "clipboardWrite">;
   invoke(capability: string, payload: Record<string, unknown>, context: PluginNativeContext): Promise<unknown>;
 }
 /** The longest text a `clipboardWrite` target copies, in UTF-8 bytes (the native hosts' bound). */
@@ -215,7 +211,6 @@ export function webClipboardBridge(write: (text: string) => Promise<void> = (tex
 export class PluginUiSession {
   private generation = 0;
   private nativeAbort = new AbortController();
-  private nativeTransientCleanup = new WeakMap<PluginNativeContext, () => void>();
   private catalogInFlight: Promise<unknown> | null = null;
   constructor(private readonly port: PluginUiPort, readonly platform: PluginPlatform,
     private readonly locale: () => string = () => "en-US", private readonly native?: NativePluginBridge,
@@ -306,16 +301,15 @@ export class PluginUiSession {
     options: { messageId?: string; conversationId?: string; userGesture: boolean; formValues?: Record<string, unknown>; selection?: number[] }): Promise<PluginActionOutcome> {
     const generation = this.generation;
     const { messageId, conversationId, userGesture, formValues, selection } = options;
-    const transientInputs = formValues ? JSON.parse(JSON.stringify(formValues)) as Record<string, unknown> : undefined;
     const value = await this.port.invokeAction({ message, ...(messageId && validPluginMessageId(messageId) ? { messageId } : {}),
       ...(conversationId ? { conversationId } : {}), platform: this.platform, actionId, userGesture,
-      ...(transientInputs ? { formValues: transientInputs } : {}), ...(selection ? { selection } : {}) });
+      ...(formValues ? { formValues } : {}), ...(selection ? { selection } : {}) });
     if (generation !== this.generation) throw new Error("Plugin session changed");
-    return this.actionOutcome(value, this.nativeContext(message.pluginId, actionId, generation, { contributionId: message.contributionId, conversationId }, transientInputs));
+    return this.actionOutcome(value, this.nativeContext(message.pluginId, actionId, generation, { contributionId: message.contributionId, conversationId }));
   }
   /**
    * A host capability through the engine (`capabilityInvoke`): a native target's capability with its `params` and
-   * `into`, or `paymentConfirmation` with the `orderId` of the order an operation returned. With `context` (a page) the result may be
+   * `into`. With `context` (a page) the result may be
    * written into one of its inputs (`{kind: "input"}`). A capability the engine leaves to the host (`clipboardWrite`)
    * comes back as `{kind: "host", result: {capability}}`. Throws when the session changed meanwhile.
    */
@@ -332,7 +326,7 @@ export class PluginUiSession {
     const { conversationId, context, commandId } = options;
     const value = await this.port.capabilityInvoke({ pluginId, capability: call.capability,
       ...(call.params ? { params: call.params } : {}), ...(call.into ? { into: call.into } : {}),
-      ...(call.orderId ? { orderId: call.orderId } : {}), platform: this.platform, locale: this.locale(),
+      platform: this.platform, locale: this.locale(),
       ...(conversationId ? { conversationId } : {}), ...(context ? { page: context.page } : {}),
       ...(context?.arguments ? { arguments: context.arguments } : {}), ...(context?.data ? { data: context.data } : {}),
       ...(context?.formValues ? { formValues: context.formValues } : {}), ...(commandId ? { commandId } : {}),
@@ -348,13 +342,14 @@ export class PluginUiSession {
    * unreachable) gives an inert page with `unavailableReason` on the first page and on a refresh; a
    * next page throws instead. Throws when the port has no page call or the session changed meanwhile.
    */
-  async page(pluginId: string, page: string, options: { conversationId?: string; args?: Record<string, unknown>; filters?: Record<string, unknown>; page?: PluginPagePage; refresh?: PluginPagePresentation } = {}): Promise<PluginPagePresentation> {
+  async page(pluginId: string, page: string, options: { conversationId?: string; flowId?: string; args?: Record<string, unknown>; filters?: Record<string, unknown>; page?: PluginPagePage; refresh?: PluginPagePresentation } = {}): Promise<PluginPagePresentation> {
     const generation = this.generation;
     if (!this.port.pluginPage) throw new Error("Plugin page unavailable");
     const { args, filters, page: next, refresh } = options;
     const conversationId = options.conversationId ?? next?.previous.conversationId ?? refresh?.conversationId;
     if (next && refresh) throw new Error("Plugin page: page and refresh exclude each other");
     const value = await this.port.pluginPage({ pluginId, page, platform: this.platform, locale: this.locale(),
+      ...(options.flowId ? { flowId: options.flowId } : {}),
       ...(conversationId ? { conversationId } : {}), ...(args ? { arguments: args } : {}), ...(filters ? { filters } : {}),
       ...(next ? { cursor: next.cursor, previous: next.previous } : {}), ...(refresh ? { refresh: true, previous: refresh } : {}) });
     if (generation !== this.generation) throw new Error("Plugin session changed");
@@ -376,64 +371,63 @@ export class PluginUiSession {
    * through `navigate` with the bound payload as the next page's arguments; native targets run here.
    */
   async invokePageAction(pluginId: string, page: string, actionId: string,
-    options: { data?: Record<string, unknown>; row?: { key: string; input: Record<string, unknown> }; conversationId?: string; userGesture: boolean; formValues?: Record<string, unknown>; selection?: number[];
+    options: { data?: Record<string, unknown>; row?: { key: string; input: Record<string, unknown> }; conversationId?: string; flowId?: string; userGesture: boolean; formValues?: Record<string, unknown>; selection?: number[];
       /** The page's arguments: a native target writing into one of its inputs reads the page with them. */
       arguments?: Record<string, unknown> }): Promise<PluginActionOutcome> {
     const generation = this.generation;
     const { data, row, conversationId, userGesture, formValues, selection } = options;
-    const transientInputs = formValues ? JSON.parse(JSON.stringify(formValues)) as Record<string, unknown> : undefined;
     const value = await this.port.invokePageAction({ pluginId, page, actionId, platform: this.platform, locale: this.locale(), userGesture,
+      ...(options.flowId ? { flowId: options.flowId } : {}),
       ...(data ? { data } : {}), ...(row ? { row } : {}),
-      ...(conversationId ? { conversationId } : {}), ...(transientInputs ? { formValues: transientInputs } : {}), ...(selection ? { selection } : {}) });
+      ...(conversationId ? { conversationId } : {}), ...(formValues ? { formValues } : {}), ...(selection ? { selection } : {}) });
     if (generation !== this.generation) throw new Error("Plugin session changed");
-    return this.actionOutcome(value, this.nativeContext(pluginId, actionId, generation, { page, conversationId }, transientInputs),
+    return this.actionOutcome(value, this.nativeContext(pluginId, actionId, generation, { page, conversationId }),
       { page: { pluginId, page }, ...(options.arguments ? { arguments: options.arguments } : {}), ...(data ? { data } : {}), ...(formValues ? { formValues } : {}) });
   }
   private nativeContext(pluginId: string, actionId: string, generation: number,
-    source: { page?: string; contributionId?: string; conversationId?: string }, inputs?: Record<string, unknown>): PluginNativeContext {
-    let transient = inputs ? { ...inputs } : {};
-    const signal = this.nativeAbort.signal;
-    const clear = () => { transient = {}; };
-    signal.addEventListener("abort", clear, { once: true });
-    const context = Object.freeze({ pluginId, actionId, generation, ...source, signal,
-      isCurrent: () => generation === this.generation,
-      takeTransientInputs: () => { const value = generation === this.generation ? transient : {}; clear(); return value; } });
-    this.nativeTransientCleanup.set(context, () => { clear(); signal.removeEventListener("abort", clear); });
-    return context;
+    source: { page?: string; contributionId?: string; conversationId?: string }): PluginNativeContext {
+    return Object.freeze({ pluginId, actionId, generation, ...source, signal: this.nativeAbort.signal,
+      isCurrent: () => generation === this.generation });
   }
   private async invokeNative(capability: string, payload: Record<string, unknown>, context: PluginNativeContext): Promise<unknown> {
     if (!context.isCurrent() || !this.native) throw new Error("Plugin session changed");
-    try {
-      const result = await this.native.invoke(capability, payload, context);
-      if (!context.isCurrent()) throw new Error("Plugin session changed");
-      return result;
-    } finally {
-      this.nativeTransientCleanup.get(context)?.(); this.nativeTransientCleanup.delete(context);
-    }
+    const result = await this.native.invoke(capability, payload, context);
+    if (!context.isCurrent()) throw new Error("Plugin session changed");
+    return result;
   }
   /** Core's answer to a card or page action: an operation's response, form problems, or a host target run here (a
-   * page target of the plugin that declared the action, unless it names another, or a native capability). An
-   * operation that returned a payment order (`confirmation`) is confirmed through the engine (`paymentConfirmation`)
-   * and its transient operation's response is the outcome; a native target goes through the engine too
+   * page target or a native capability). A native target goes through the engine
    * (`invokeCapability`), and only what the engine leaves to the host runs on the host's bridge, under the action's
-   * `lease` (with its one-use form input). `context` is the page a capability may write into. */
+   * `lease`. `context` is the page a capability may write into. */
   private async actionOutcome(value: unknown, lease: PluginNativeContext,
     context?: PluginCapabilityPageContext): Promise<PluginActionOutcome> {
     const { pluginId, conversationId } = lease;
-    try {
-    const result = value as { kind?: unknown; response?: unknown; errors?: unknown; conversationId?: unknown; confirmation?: unknown; run?: unknown; target?: { kind: string; page?: string; pluginId?: string; capability?: string; params?: unknown; into?: unknown }; payload?: Record<string, unknown> } | null;
-    if (result?.kind === "operation" && result.response && typeof result.response === "object") {
-      const order = result.confirmation as { orderId?: unknown } | null | undefined;
-      if (order && typeof order === "object" && !Array.isArray(order) && typeof order.orderId === "string") {
-        const confirmed = await this.capabilityValue(pluginId, { capability: "paymentConfirmation", orderId: order.orderId },
-          { ...(conversationId ? { conversationId } : {}) });
-        if (confirmed === undefined) return { kind: "declined", reason: "unavailable" };
-        // A pay action's continuation runs after the confirmed payment: its page opens like the action's own would.
-        const next = confirmed as { kind?: unknown; target?: { kind?: unknown } } | null;
-        if (next?.kind === "host" && next.target?.kind === "page") return this.actionOutcome(confirmed, lease, context);
-        return pluginCapabilityOutcome(confirmed);
+    const result = value as {
+      kind?: unknown;
+      result?: { status?: unknown; output?: unknown };
+      next?: { kind?: unknown; target?: { kind?: unknown } };
+      commandId?: unknown;
+      response?: unknown;
+      errors?: unknown;
+      conversationId?: unknown;
+      run?: unknown;
+      target?: { kind: string; page?: string; pluginId?: string; capability?: string; params?: unknown; into?: unknown };
+      payload?: Record<string, unknown>;
+    } | null;
+    if (result?.kind === "flow" || result?.kind === "flowComplete") {
+      const status = result.result?.status;
+      if (status !== "completed" && status !== "cancelled" && status !== "failed") return { kind: "declined", reason: "unavailable" };
+      if (result.kind === "flow" && status === "completed" && this.navigate && result.next?.kind === "host" && result.next.target?.kind === "page") {
+        await this.actionOutcome(result.next, lease);
       }
+      return { kind: result.kind, result: { status, ...(status === "completed" && result.result?.output !== undefined ? { output: result.result.output } : {}) } };
+    }
+    if (result?.kind === "cancelled" || result?.kind === "unavailable" || result?.kind === "denied") return pluginCapabilityOutcome(result);
+    if (result?.kind === "operation" && result.response && typeof result.response === "object") {
       return pluginCapabilityOutcome(result);
+    }
+    if (result?.kind === "outcome_unknown" && typeof result.commandId === "string" && result.commandId) {
+      return { kind: "outcome_unknown", commandId: result.commandId };
     }
     if (result?.kind === "formErrors") return { kind: "formErrors", errors: pluginFormErrors(result.errors) };
     const target = result?.kind === "host" ? result.target : undefined;
@@ -456,7 +450,6 @@ export class PluginUiSession {
       }
     }
     throw new Error("Plugin target unavailable");
-    } finally { this.nativeTransientCleanup.get(lease)?.(); this.nativeTransientCleanup.delete(lease); }
   }
   /**
    * The card's "view all" sheet: Core runs the contribution's detail operation with the input bound

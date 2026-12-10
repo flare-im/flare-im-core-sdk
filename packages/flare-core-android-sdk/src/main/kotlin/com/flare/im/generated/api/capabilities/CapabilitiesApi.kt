@@ -93,6 +93,8 @@ interface CapabilitiesApi {
     suspend fun pluginCapabilityRequests(request: PluginUiEvaluationRequest): Map<String, Any?>
     /** completePluginCapabilityRequest maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `plugin.capability_complete`. */
     suspend fun completePluginCapabilityRequest(request: PluginCapabilityCompletion): Unit
+    /** readPluginProtectedFile maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `plugin.protected_file_read`. */
+    suspend fun readPluginProtectedFile(request: PluginProtectedFileReadRequest): PluginProtectedFile
     /** pluginAccountEntries maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_account_entries`. Operation: `capability.plugin_account_entries`. */
     suspend fun pluginAccountEntries(request: PluginUiEvaluationRequest): Map<String, Any?>
     /** pluginScanHandlers maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_scan_handlers`. Operation: `capability.plugin_scan_handlers`. */
@@ -105,6 +107,4 @@ interface CapabilitiesApi {
     suspend fun listCapabilities(request: Map<String, Any?>): Map<String, Any?>
     /** dispatchCapability maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `capability_dispatch`. Operation: `capability.dispatch`. */
     suspend fun dispatchCapability(request: Map<String, Any?>): Map<String, Any?>
-    /** pluginNativeInvoke maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_native_invoke`. Operation: `capability.plugin_native_invoke`. */
-    suspend fun pluginNativeInvoke(request: PluginUiEvaluationRequest): Map<String, Any?>
 }

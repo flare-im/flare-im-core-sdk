@@ -263,13 +263,13 @@ Capability discovery and optional plugin dispatch through capability dispatch op
 | `pluginBundlePrefetchWhenIdle` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `pluginCapabilityRequests` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `completePluginCapabilityRequest` | `PluginCapabilityCompletion` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `readPluginProtectedFile` | `PluginProtectedFileReadRequest` | `PluginProtectedFile` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `pluginAccountEntries` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `pluginScanHandlers` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `invalidatePluginCatalog` | `ListCapabilitiesRequest` | `Unit` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `setPluginHostProfile` | `PluginHostProfile` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `listCapabilities` | `ListCapabilitiesRequest` | `ListCapabilitiesResponse` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 | `dispatchCapability` | `DispatchCapabilityRequest` | `DispatchCapabilityResponse` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
-| `pluginNativeInvoke` | `PluginUiEvaluationRequest` | `JsonObject` | `capability-dispatch-json` | `flare_capability_dispatch_json` |
 
 ## client.views
 

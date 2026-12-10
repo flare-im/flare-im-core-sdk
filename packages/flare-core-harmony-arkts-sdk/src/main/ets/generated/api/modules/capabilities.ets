@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, ExtensionEvent, LifecycleEvent, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, PluginBundleEvent, PluginCapabilityCompletion, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginCommandRequest, PluginHostProfile, PluginRealtimeEvent, PluginUiEvaluationRequest, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
+import { ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, ExtensionEvent, LifecycleEvent, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, PluginBundleEvent, PluginCapabilityCompletion, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginCommandRequest, PluginHostProfile, PluginProtectedFile, PluginProtectedFileReadRequest, PluginRealtimeEvent, PluginUiEvaluationRequest, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
 
 /** Capability discovery and optional plugin dispatch through capability dispatch ops. */
 export interface CapabilitiesApi {
@@ -36,11 +36,11 @@ export interface CapabilitiesApi {
   pluginBundlePrefetchWhenIdle(request: PluginUiEvaluationRequest): Promise<Record<string, Object>>;
   pluginCapabilityRequests(request: PluginUiEvaluationRequest): Promise<Record<string, Object>>;
   completePluginCapabilityRequest(request: PluginCapabilityCompletion): Promise<void>;
+  readPluginProtectedFile(request: PluginProtectedFileReadRequest): Promise<PluginProtectedFile>;
   pluginAccountEntries(request: PluginUiEvaluationRequest): Promise<Record<string, Object>>;
   pluginScanHandlers(request: PluginUiEvaluationRequest): Promise<Record<string, Object>>;
   invalidatePluginCatalog(request: Record<string, Object>): Promise<void>;
   setPluginHostProfile(request: PluginHostProfile): Promise<void>;
   listCapabilities(request: Record<string, Object>): Promise<Record<string, Object>>;
   dispatchCapability(request: Record<string, Object>): Promise<Record<string, Object>>;
-  pluginNativeInvoke(request: PluginUiEvaluationRequest): Promise<Record<string, Object>>;
 }

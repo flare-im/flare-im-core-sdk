@@ -140,6 +140,11 @@ public final class DefaultCapabilitiesApi: CapabilitiesApiProtocol {
         try await invokeVoid(bridge, descriptor: NativeCallMap.pluginCapabilityComplete, request: AnySendable(pluginCapabilityCompletionToMap(request)))
     }
 
+    public func readPluginProtectedFile(_ request: PluginProtectedFileReadRequest) async throws -> PluginProtectedFile {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.pluginProtectedFileRead, request: pluginProtectedFileReadRequestToMap(request))
+        return try pluginProtectedFileFromJson(raw)
+    }
+
     public func pluginAccountEntries(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
         return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginAccountEntries, request: pluginUiEvaluationRequestToMap(request))
     }
@@ -162,9 +167,5 @@ public final class DefaultCapabilitiesApi: CapabilitiesApiProtocol {
 
     public func dispatchCapability(_ request: [String: AnySendable]) async throws -> [String: AnySendable] {
         return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityDispatch, request: unwrapRequest(AnySendable(request)))
-    }
-
-    public func pluginNativeInvoke(_ request: PluginUiEvaluationRequest) async throws -> [String: AnySendable] {
-        return try await invokeMap(bridge, descriptor: NativeCallMap.capabilityPluginNativeInvoke, request: pluginUiEvaluationRequestToMap(request))
     }
 }

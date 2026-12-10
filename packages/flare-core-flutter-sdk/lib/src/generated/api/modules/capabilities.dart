@@ -70,6 +70,8 @@ abstract interface class CapabilitiesApi {
   Future<Map<String, Object?>> pluginCapabilityRequests(PluginUiEvaluationRequest request);
   /// completePluginCapabilityRequest maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `plugin.capability_complete`.
   Future<void> completePluginCapabilityRequest(PluginCapabilityCompletion request);
+  /// readPluginProtectedFile maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `plugin.protected_file_read`.
+  Future<PluginProtectedFile> readPluginProtectedFile(PluginProtectedFileReadRequest request);
   /// pluginAccountEntries maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_account_entries`. Operation: `capability.plugin_account_entries`.
   Future<Map<String, Object?>> pluginAccountEntries(PluginUiEvaluationRequest request);
   /// pluginScanHandlers maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_scan_handlers`. Operation: `capability.plugin_scan_handlers`.
@@ -82,6 +84,4 @@ abstract interface class CapabilitiesApi {
   Future<Map<String, Object?>> listCapabilities(Map<String, Object?> request);
   /// dispatchCapability maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `capability_dispatch`. Operation: `capability.dispatch`.
   Future<Map<String, Object?>> dispatchCapability(Map<String, Object?> request);
-  /// pluginNativeInvoke maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_native_invoke`. Operation: `capability.plugin_native_invoke`.
-  Future<Map<String, Object?>> pluginNativeInvoke(PluginUiEvaluationRequest request);
 }

@@ -3,7 +3,7 @@
  *
  * Module API: `capabilities` — Capability discovery and optional plugin dispatch through capability dispatch ops.
  */
-import type { PluginCapabilityCompletion, PluginCommandRequest, PluginHostProfile, PluginUiEvaluationRequest } from '../../model';
+import type { PluginCapabilityCompletion, PluginCommandRequest, PluginHostProfile, PluginProtectedFile, PluginProtectedFileReadRequest, PluginUiEvaluationRequest } from '../../model';
 import type { DispatchCapabilityRequest, DispatchCapabilityResponse, JsonObject, ListCapabilitiesRequest, ListCapabilitiesResponse } from '../types';
 
 /** Capability discovery and optional plugin dispatch through capability dispatch ops. */
@@ -74,6 +74,8 @@ export interface CapabilitiesApi {
   pluginCapabilityRequests(request: PluginUiEvaluationRequest): Promise<JsonObject>;
   /** completePluginCapabilityRequest maps to `flare_sdk_invoke_json`. Operation: `plugin.capability_complete`. */
   completePluginCapabilityRequest(request: PluginCapabilityCompletion): Promise<void>;
+  /** readPluginProtectedFile maps to `flare_sdk_invoke_json`. Operation: `plugin.protected_file_read`. */
+  readPluginProtectedFile(request: PluginProtectedFileReadRequest): Promise<PluginProtectedFile>;
   /** pluginAccountEntries maps to `flare_capability_dispatch_json`, dispatch op `plugin_account_entries`. Operation: `capability.plugin_account_entries`. */
   pluginAccountEntries(request: PluginUiEvaluationRequest): Promise<JsonObject>;
   /** pluginScanHandlers maps to `flare_capability_dispatch_json`, dispatch op `plugin_scan_handlers`. Operation: `capability.plugin_scan_handlers`. */
@@ -86,6 +88,4 @@ export interface CapabilitiesApi {
   listCapabilities(request: ListCapabilitiesRequest): Promise<ListCapabilitiesResponse>;
   /** dispatchCapability maps to `flare_capability_dispatch_json`, dispatch op `capability_dispatch`. Operation: `capability.dispatch`. */
   dispatchCapability(request: DispatchCapabilityRequest): Promise<DispatchCapabilityResponse>;
-  /** pluginNativeInvoke maps to `flare_capability_dispatch_json`, dispatch op `plugin_native_invoke`. Operation: `capability.plugin_native_invoke`. */
-  pluginNativeInvoke(request: PluginUiEvaluationRequest): Promise<JsonObject>;
 }

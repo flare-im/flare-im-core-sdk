@@ -29,7 +29,7 @@ interface PluginEventListener {
     fun onPluginRealtime(event: PluginRealtimeEvent) {}
     /** The app's plugin catalog changed (a plugin enabled, disabled or reconfigured). The SDK has already invalidated its plugin catalog; read plugin entries and configuration again. Arrives a random 0-3 s after the notice, with the notices of 3 s merged into one. */
     fun onPluginCatalogChanged(event: PluginCatalogChangedEvent) {}
-    /** The engine asks the host to handle consent, captureDocument, pickFile, scanCode, confirmPayment or locateOnce. Answer with completePluginCapabilityRequest({requestId, result}) within 10 minutes. paymentSettled is a notification and does not require a response. */
+    /** The engine asks the host to handle consent, captureDocument, pickFile, scanCode, locateOnce, collectSealed, viewProtected, reauthenticate or openFlow. Answer with completePluginCapabilityRequest({requestId, result}) within 10 minutes. closeFlow is a notification and does not require a response. */
     fun onPluginCapabilityRequest(event: PluginCapabilityRequestEvent) {}
     /** Something for an open web bundle page: post envelope (a bridge event) to the page as it is; close the page when close is set (withdrawn, suspended, disabled, replaced, evicted or signedOut). */
     fun onPluginBundleEvent(event: PluginBundleEvent) {}

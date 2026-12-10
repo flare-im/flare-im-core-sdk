@@ -4,6 +4,6 @@
 export interface PluginCapabilityCompletion {
   /** wire: `requestId`. The event's requestId. */
   requestId: number;
-  /** wire: `result`. consent: {decision: once, always or deny} (only always is kept); captureDocument and pickFile: {file: {fileName, contentType, bytes: [0..255]}} (a document photo compressed, without EXIF); confirmPayment: {confirmation: {...}} (the proof the order's operation takes, at most 4 KiB); locateOnce: {location: {latitude, longitude, accuracyM?}}. Any of them may instead be {cancelled: true} (the viewer backed out) or {unavailable: true} (the host could not); absent counts as unavailable. */
+  /** wire: `result`. consent: {decision: once, always or deny} (only always is kept); captureDocument and pickFile: {file: {fileName, contentType, bytes: [0..255]}} (a document photo compressed, without EXIF); locateOnce: {location: {latitude, longitude, accuracyM?}}; collectSealed: {secret: string}; viewProtected: {opened: true}; reauthenticate: {completion: JsonObject}, the input for the approved completion operation. openFlow: {cancelled: true} when the viewer closes the modal, or {unavailable: true} when the host cannot open it. Keep the request pending while the entry page is open. Do not answer closeFlow notices. Other requests may instead be {cancelled: true} (the viewer backed out) or {unavailable: true} (the host could not); absent counts as unavailable. */
   result?: Record<string, unknown>;
 }

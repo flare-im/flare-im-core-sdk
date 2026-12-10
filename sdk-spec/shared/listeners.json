@@ -355,7 +355,7 @@
       "kind": "plugin",
       "eventName": "capability_request",
       "payload": "PluginCapabilityRequestEvent",
-      "description": "The engine asks the host to handle consent, captureDocument, pickFile, scanCode, confirmPayment or locateOnce. Answer with completePluginCapabilityRequest({requestId, result}) within 10 minutes. paymentSettled is a notification and does not require a response."
+      "description": "The engine asks the host to handle consent, captureDocument, pickFile, scanCode, locateOnce, collectSealed, viewProtected, reauthenticate or openFlow. Answer with completePluginCapabilityRequest({requestId, result}) within 10 minutes. closeFlow is a notification and does not require a response."
     },
     {
       "name": "onPluginBundleEvent",

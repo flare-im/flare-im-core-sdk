@@ -2525,6 +2525,19 @@ abstract final class NativeCallMap {
       handlePolicy: "client-handle",
       callback: "FlareResultCallback");
 
+  /// readPluginProtectedFile maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `plugin.protected_file_read`.
+  static const pluginProtectedFileRead = NativeCallDescriptor(
+      module: "capabilities",
+      method: "readPluginProtectedFile",
+      operation: "plugin.protected_file_read",
+      transport: "contract-invoke-json",
+      cApi: "flare_sdk_invoke_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      callback: "FlareResultCallback");
+
   /// pluginAccountEntries maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_account_entries`. Operation: `capability.plugin_account_entries`.
   static const capabilityPluginAccountEntries = NativeCallDescriptor(
       module: "capabilities",
@@ -2606,20 +2619,6 @@ abstract final class NativeCallMap {
       returnMode: "callback",
       handlePolicy: "client-handle",
       dispatchOp: "capability_dispatch",
-      callback: "FlareResultCallback");
-
-  /// pluginNativeInvoke maps to `flare_capability_dispatch_json` via `capability-dispatch-json`, dispatch op `plugin_native_invoke`. Operation: `capability.plugin_native_invoke`.
-  static const capabilityPluginNativeInvoke = NativeCallDescriptor(
-      module: "capabilities",
-      method: "pluginNativeInvoke",
-      operation: "capability.plugin_native_invoke",
-      transport: "capability-dispatch-json",
-      cApi: "flare_capability_dispatch_json",
-      requestEncoding: "json",
-      responseEncoding: "json-object",
-      returnMode: "callback",
-      handlePolicy: "client-handle",
-      dispatchOp: "plugin_native_invoke",
       callback: "FlareResultCallback");
 
   /// openTimeline maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `view.timeline.open`.

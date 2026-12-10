@@ -144,6 +144,11 @@ public class DefaultCapabilitiesApi <: CapabilitiesApi {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.pluginCapabilityComplete, requestJson: wireEncodeRequest(pluginCapabilityCompletionToJson(request)))
     }
 
+    public func readPluginProtectedFile(request: PluginProtectedFileReadRequest): PluginProtectedFile {
+        let raw = bridge.invoke(descriptor: NativeCallMap.pluginProtectedFileRead, requestJson: wireEncodeRequest(pluginProtectedFileReadRequestToJson(request)))
+        return pluginProtectedFileFromJson(raw)
+    }
+
     public func pluginAccountEntries(request: PluginUiEvaluationRequest): String {
         return bridge.invoke(descriptor: NativeCallMap.capabilityPluginAccountEntries, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
     }
@@ -166,9 +171,5 @@ public class DefaultCapabilitiesApi <: CapabilitiesApi {
 
     public func dispatchCapability(requestJson: String): String {
         return bridge.invoke(descriptor: NativeCallMap.capabilityDispatch, requestJson: wireEncodeRequest(requestJson))
-    }
-
-    public func pluginNativeInvoke(request: PluginUiEvaluationRequest): String {
-        return bridge.invoke(descriptor: NativeCallMap.capabilityPluginNativeInvoke, requestJson: wireEncodeRequest(pluginUiEvaluationRequestToJson(request)))
     }
 }

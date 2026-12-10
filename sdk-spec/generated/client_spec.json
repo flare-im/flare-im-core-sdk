@@ -701,7 +701,7 @@
       "payload": "PluginCatalogChangedEvent"
     },
     {
-      "description": "The engine asks the host to handle consent, captureDocument, pickFile, scanCode, confirmPayment or locateOnce. Answer with completePluginCapabilityRequest({requestId, result}) within 10 minutes. paymentSettled is a notification and does not require a response.",
+      "description": "The engine asks the host to handle consent, captureDocument, pickFile, scanCode, locateOnce, collectSealed, viewProtected, reauthenticate or openFlow. Answer with completePluginCapabilityRequest({requestId, result}) within 10 minutes. closeFlow is a notification and does not require a response.",
       "eventName": "capability_request",
       "kind": "plugin",
       "name": "onPluginCapabilityRequest",
@@ -7666,7 +7666,7 @@
           "name": "PluginCatalogChangedEvent"
         },
         {
-          "description": "The engine asks the host to do its part of a plugin host capability; answer with completePluginCapabilityRequest.",
+          "description": "The engine asks the host to do its part of a plugin host capability; answer requests with completePluginCapabilityRequest. Notices do not take replies.",
           "fields": [
             {
               "description": "Pass it back with the result.",
@@ -7676,14 +7676,14 @@
               "wireName": "requestId"
             },
             {
-              "description": "consent, captureDocument, pickFile, scanCode, confirmPayment, locateOnce or the paymentSettled notice.",
+              "description": "consent, captureDocument, pickFile, scanCode, locateOnce, collectSealed, viewProtected, reauthenticate, restoreSession, openFlow, or the closeFlow notice.",
               "name": "method",
               "required": true,
               "type": "String",
               "wireName": "method"
             },
             {
-              "description": "consent: {pluginId, pluginVersion, capability, params?}; captureDocument: {pluginId, side, accept, maxBytes}; pickFile: {pluginId, capability, accept, maxBytes}; scanCode: {pluginId}; confirmPayment: {pluginId, order: {orderId, amount, currency, payee, title, expiresAtMs, operation, shortfall?, topUp?}, error?: {key, code?}, reportsOutcome?}; locateOnce: {pluginId, precision}; paymentSettled (never answered): {pluginId, orderId}.",
+              "description": "consent: {pluginId, pluginVersion, capability, params?}; captureDocument: {pluginId, side, accept, maxBytes}; pickFile: {pluginId, capability, accept, maxBytes}; scanCode: {pluginId}; locateOnce: {pluginId, precision}; collectSealed: {pluginId, kind, prompt}; viewProtected: {pluginId, fileId}; reauthenticate: {pluginId, action, challengeOperation, completeOperation, expectedRevision, purpose, challenge}; restoreSession: {pluginId, userId}, answer {restored: true} after restoring the same account or {cancelled: true}; openFlow: {flowId, pluginId, page, arguments: {flowId, input}, locale, conversationId: string or null, parentFlowId: string or null}; closeFlow (never answered): {flowId}.",
               "name": "request",
               "required": true,
               "type": "JsonObject",
@@ -7810,7 +7810,7 @@
         {
           "fields": [
             {
-              "description": "Typed UI evaluation envelope defined by the shared UI protocol. presentPluginMessage, invokePluginAction and pluginDetail accept an optional messageId (server id or clientMsgId) of the message the card belongs to: the card resolves over the shared and local state layers stored on that message, and invoke stores a successful operation's data.sharedState and data.messageState on it. invokePluginAction also takes formValues and selection; pluginDetail also takes cursor and previous for the next page of a paged detail, and refresh with previous to re-read a shown sheet keeping the pages it had loaded. pluginPage takes {pluginId, page, platform, conversationId?, locale?, arguments?, filters?, cursor?, previous?, refresh?}; conversationId is host route context outside the business arguments and source DTO. Page results and page navigation host results retain this reserved top-level conversationId. invokePluginAction takes page {pluginId, page}, the same top-level conversationId, data and row {key, input} instead of message for a page action. Plugin data, arguments, filters and row input never select the invocation conversation; Core revalidates current membership. pluginFileUpload carries {page:{pluginId,page},inputId,platform,locale?,conversationId?,arguments?,data?,formValues?,fileName,contentType,bytes:[0..255],commandId}; one completed private file reference {fileId} is returned. File inputs declare exact accept MIME types, maxBytes<=5242880 and same-plugin upload prepare/complete/purpose. showWhen:{field,anyOf:[strings]} reads an earlier unconditional Select in the same collected action scope. Hidden inputs are not required or forwarded, conditional inputs do not fall back to defaults on submission, and hosts invalidate every dependent value/upload on any controller value change.",
+              "description": "Typed UI evaluation envelope defined by the shared UI protocol. presentPluginMessage, invokePluginAction and pluginDetail accept an optional messageId (server id or clientMsgId) of the message the card belongs to: the card resolves over the shared and local state layers stored on that message, and invoke stores a successful operation's data.sharedState and data.messageState on it. invokePluginAction also takes formValues and selection; pluginDetail also takes cursor and previous for the next page of a paged detail, and refresh with previous to re-read a shown sheet keeping the pages it had loaded. pluginPage takes {pluginId, page, platform, conversationId?, locale?, arguments?, flowId?, filters?, cursor?, previous?, refresh?}; conversationId is host route context outside the business arguments and source DTO. Page results and page navigation host results retain this reserved top-level conversationId. invokePluginAction takes page {pluginId, page}, the same top-level conversationId, data and row {key, input} instead of message for a page action. For a flow entry, pass the host event flowId back with page reads and actions. Plugin data, arguments, filters and row input never select the invocation conversation; Core revalidates current membership. pluginFileUpload carries {page:{pluginId,page},inputId,platform,locale?,conversationId?,arguments?,data?,formValues?,fileName,contentType,bytes:[0..255],commandId}; one completed private file reference {fileId} is returned. File inputs declare exact accept MIME types, maxBytes<=5242880 and same-plugin upload prepare/complete/purpose. showWhen:{field,anyOf:[strings]} reads an earlier unconditional Select in the same collected action scope. Hidden inputs are not required or forwarded, conditional inputs do not fall back to defaults on submission, and hosts invalidate every dependent value/upload on any controller value change.",
               "name": "payload",
               "required": true,
               "type": "JsonObject",
@@ -7830,7 +7830,7 @@
               "wireName": "requestId"
             },
             {
-              "description": "consent: {decision: once, always or deny} (only always is kept); captureDocument and pickFile: {file: {fileName, contentType, bytes: [0..255]}} (a document photo compressed, without EXIF); confirmPayment: {confirmation: {...}} (the proof the order's operation takes, at most 4 KiB); locateOnce: {location: {latitude, longitude, accuracyM?}}. Any of them may instead be {cancelled: true} (the viewer backed out) or {unavailable: true} (the host could not); absent counts as unavailable.",
+              "description": "consent: {decision: once, always or deny} (only always is kept); captureDocument and pickFile: {file: {fileName, contentType, bytes: [0..255]}} (a document photo compressed, without EXIF); locateOnce: {location: {latitude, longitude, accuracyM?}}; collectSealed: {secret: string}; viewProtected: {opened: true}; reauthenticate: {completion: JsonObject}, the input for the approved completion operation. openFlow: {cancelled: true} when the viewer closes the modal, or {unavailable: true} when the host cannot open it. Keep the request pending while the entry page is open. Do not answer closeFlow notices. Other requests may instead be {cancelled: true} (the viewer backed out) or {unavailable: true} (the host could not); absent counts as unavailable.",
               "name": "result",
               "required": false,
               "type": "JsonObject",
@@ -7838,6 +7838,35 @@
             }
           ],
           "name": "PluginCapabilityCompletion"
+        },
+        {
+          "fields": [
+            {
+              "name": "requestId",
+              "required": true,
+              "type": "UInt64",
+              "wireName": "requestId"
+            }
+          ],
+          "name": "PluginProtectedFileReadRequest"
+        },
+        {
+          "fields": [
+            {
+              "name": "contentType",
+              "required": true,
+              "type": "String",
+              "wireName": "contentType"
+            },
+            {
+              "description": "Each byte is 0–255. Maximum 4 MiB. Keep only in memory.",
+              "name": "bytes",
+              "required": true,
+              "type": "UInt32List",
+              "wireName": "bytes"
+            }
+          ],
+          "name": "PluginProtectedFile"
         },
         {
           "description": "The plugin UI a host can draw.",
@@ -7862,6 +7891,27 @@
               "required": false,
               "type": "StringList",
               "wireName": "nativeAllowlist"
+            },
+            {
+              "description": "Supported sealed panel kinds: pin and password. Defaults to empty.",
+              "name": "sealedKinds",
+              "required": false,
+              "type": "StringList",
+              "wireName": "sealedKinds"
+            },
+            {
+              "description": "The host can open protected materials in its native viewer. Defaults to false.",
+              "name": "protectedViewer",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "protectedViewer"
+            },
+            {
+              "description": "The host handles openFlow and closeFlow and preserves the modal stack. Defaults to false.",
+              "name": "flowModalStack",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "flowModalStack"
             },
             {
               "description": "{bridge, engine, engineMajor} when the host can open web bundles.",
@@ -11465,7 +11515,7 @@
         },
         {
           "cApi": "flare_capability_dispatch_json",
-          "description": "The action input is bound over the merged card data (payload, then the shared layer, then the local layer); a composer-action form binds over {config: <the plugin's client-visible configuration>} instead. An action with a form takes formValues ({inputId: value}); they are validated first against the inputs as resolved over that same data (maxPath and defaultPath apply) and problems return {kind: \"formErrors\", errors: [{input, issue}]} without sending anything (issue: required, unknown, invalidType, tooLong, outOfRange, notAChoice, tooFewItems, tooManyItems, invalidItem, duplicateItem). An action owned by a choices block takes selection (option indices). Operation targets return {kind: \"operation\", response}; page and native targets return {kind: \"host\", target, payload}. With messageId, a successful result's data.sharedState of this card's entity is applied at once as the shared layer (newer versions only) and data.messageState is stored as the local layer by version; then onMessagePluginStateChanged fires once. Calls without messageId ignore both; storage failures never change the result. A card call names its message to Core (messageId, the stored card's server id); Core accepts it only from the message bound to the card's entity, and a card marked as an unbound copy is refused locally with sdk.plugin.card_unbound. A create result's data.posted ({conversationId, serverMsgId, clientMsgId}, the card Core posted) is returned as it is. Plugin failures come back as sdk.plugin.* keys: disabled, not_installed, permission_denied, unsupported_platform, card_unbound, card_platform_only, card_not_posted, message_recalled, rate_limited, outcome_unknown, rejected (the plugin's own code in machineReason), catalog_unreachable, ui_action_unavailable; one meaning the plugin is no longer available re-announces that plugin's recently presented cards (as invalidatePluginCatalog does). A page action names page {pluginId, page} instead of message: it binds over the page view's data (pass it back as data), a row action takes row {key, input} as the view's rows gave it, and it never carries messageId; a page target's payload is the next page's arguments.",
+          "description": "The action input is bound over the merged card data (payload, then the shared layer, then the local layer); a composer-action form binds over {config: <the plugin's client-visible configuration>} instead. An action with a form takes formValues ({inputId: value}); they are validated first against the inputs as resolved over that same data (maxPath and defaultPath apply) and problems return {kind: \"formErrors\", errors: [{input, issue}]} without sending anything (issue: required, unknown, invalidType, tooLong, outOfRange, notAChoice, tooFewItems, tooManyItems, invalidItem, duplicateItem). An action owned by a choices block takes selection (option indices). Operation targets return {kind: \"operation\", response}; page and other native targets return {kind: \"host\", target, payload}. A declared reauthenticate action stays pending while the engine obtains the challenge, publishes a reauthenticate capability request and calls the transient completion. It returns {kind: \"operation\", response}, {kind: \"cancelled\"}, or {kind: \"unavailable\"}. Bound completion fields stay in the engine. With messageId, a successful result's data.sharedState of this card's entity is applied at once as the shared layer (newer versions only) and data.messageState is stored as the local layer by version; then onMessagePluginStateChanged fires once. Calls without messageId ignore both; storage failures never change the result. A card call names its message to Core (messageId, the stored card's server id); Core accepts it only from the message bound to the card's entity, and a card marked as an unbound copy is refused locally with sdk.plugin.card_unbound. A create result's data.posted ({conversationId, serverMsgId, clientMsgId}, the card Core posted) is returned as it is. Plugin failures come back as sdk.plugin.* keys: disabled, not_installed, permission_denied, unsupported_platform, card_unbound, card_platform_only, card_not_posted, message_recalled, rate_limited, outcome_unknown, rejected (the plugin's own code in machineReason), catalog_unreachable, ui_action_unavailable; one meaning the plugin is no longer available re-announces that plugin's recently presented cards (as invalidatePluginCatalog does). A page action names page {pluginId, page} instead of message: it binds over the page view's data (pass it back as data), a row action takes row {key, input} as the view's rows gave it, and it never carries messageId; a page target's payload is the next page's arguments. In a flow entry pass the top-level flowId supplied by the host event. A flow target returns {kind: \"flow\", result, next?}; a complete target returns {kind: \"flowComplete\", result}. A successful operation with a flow continuation returns the same flow result and binds next only after completion. A sealed page operation asks collectSealed and dispatches once outside the command journal. It can return {kind: cancelled} or {kind: unavailable}, or {kind: outcome_unknown, commandId}; a known offline link raises sdk.plugin.offline.",
           "dispatchOp": "plugin_ui_invoke",
           "name": "invokePluginAction",
           "nativeBinding": {
@@ -11597,7 +11647,7 @@
         },
         {
           "cApi": "flare_capability_dispatch_json",
-          "description": "payload {pluginId, page, platform, locale?, arguments?, filters?, cursor?, previous?, refresh?}. A plugin page (a page contribution, such as a wallet) resolved like a detail into a v2 view (available, title, fields, actions, menuActions?, blocks?, inputs?, nextCursor?, unavailableReason?) plus data, what it was resolved against, to pass back with a page action, and bundle: true when the page has a web bundle offered to this client (the host reported a bundle runtime and the catalog serves the selected variant's bundle): open it with pluginBundleOpen (contributionId = page) and keep this view as the fallback; without bundle, show the view at once with no opening state. arguments is the payload of the page target that opened the page ({} from an account entry); the page's source query is called with its input bound from them, and a page without a source resolves against them. filters are the values of the rows block's filter inputs, validated like a form. Paging and refresh follow pluginDetail: cursor (the view's nextCursor) with previous (the view as returned) appends the next page (rows by key, entries numbered on); refresh with previous re-reads from the first page until at least as many entries and rows are back, there is no next page, or 10 pages were read. The first page and a refresh never fail for an unavailable plugin: an unreadable catalog, a disabled, uninstalled or not permitted plugin, another platform or an unknown page give {available: false, title: \"\", unavailableReason}; a next page fails instead (keep showing previous), and any other source failure is an error with the usual sdk.plugin.* keys. Page calls carry no messageId.",
+          "description": "payload {pluginId, page, platform, locale?, arguments?, flowId?, filters?, cursor?, previous?, refresh?}. A plugin page (a page contribution, such as a wallet) resolved like a detail into a v2 view (available, title, fields, actions, menuActions?, blocks?, inputs?, nextCursor?, unavailableReason?) plus data, what it was resolved against, to pass back with a page action, and bundle: true when the page has a web bundle offered to this client (the host reported a bundle runtime and the catalog serves the selected variant's bundle): open it with pluginBundleOpen (contributionId = page) and keep this view as the fallback; without bundle, show the view at once with no opening state. arguments is the payload of the page target that opened the page ({} from an account entry); the page's source query is called with its input bound from them, and a page without a source resolves against them. filters are the values of the rows block's filter inputs, validated like a form. Paging and refresh follow pluginDetail: cursor (the view's nextCursor) with previous (the view as returned) appends the next page (rows by key, entries numbered on); refresh with previous re-reads from the first page until at least as many entries and rows are back, there is no next page, or 10 pages were read. The first page and a refresh never fail for an unavailable plugin: an unreadable catalog, a disabled, uninstalled or not permitted plugin, another platform or an unknown page give {available: false, title: \"\", unavailableReason}; a next page fails instead (keep showing previous), and any other source failure is an error with the usual sdk.plugin.* keys. Page calls carry no messageId. For the flow entry pass the top-level flowId from openFlow. The engine supplies its stored arguments.",
           "dispatchOp": "plugin_page",
           "name": "pluginPage",
           "nativeBinding": {
@@ -11635,7 +11685,7 @@
         },
         {
           "cApi": "flare_capability_dispatch_json",
-          "description": "Run a plugin host capability after a user gesture. payload is {pluginId, capability, params?, into?, orderId?, platform, locale?, page?, conversationId?, arguments?, data?, formValues?, commandId?, userGesture}: capability, params and into from the native target invokePluginAction handed back ({kind: host, target}), or capability paymentConfirmation with orderId, naming the confirmation an operation result carried (the engine records the order from that result and confirms no other). It runs only when the plugin's manifest declares it, the host profile allows it and the viewer consents (asked through a plugin.capability_request consent, kept per plugin, capability and manifest major; never asked for clipboardWrite, selectImage and selectFile). Then the host's part is asked through plugin.capability_request and the result handled: a captured document or picked file is uploaded privately into the page input into names and returned as {kind: input, input, value: {fileId}}; a location fix is truncated to the declared precision and returned for the location input of that precision into names, {kind: input, input, value: {latitude, longitude, accuracyM, precision}}; an open recorded order whose operation is one of the plugin's catalog transientOperations is drawn by the host, the credential it collects goes only to the catalog's paymentProvider operation, which answers with a one-time ticket, and the order's operation is called with {orderId, ticket}, {kind: operation, response}. Also {kind: host, capability} (the host goes on: clipboardWrite, microphone, a pick without into), {kind: denied}, {kind: cancelled}, {kind: unavailable}. An expired order fails with sdk.plugin.payment_order_expired; an undeclared or disallowed capability, or a payment without a payment provider, with sdk.plugin.native_capability_unavailable; an order the engine did not record with sdk.plugin.ui_action_unavailable.",
+          "description": "Run a plugin host capability after a user gesture. payload is {pluginId, capability, params?, into?, platform, locale?, page?, conversationId?, arguments?, data?, formValues?, commandId?, userGesture}: capability, params and into from the native target invokePluginAction handed back ({kind: host, target}). It runs only when the plugin's manifest declares it, the host profile allows it and the viewer consents (asked through a plugin.capability_request consent, kept per plugin, capability and manifest major; never asked for clipboardWrite, selectImage and selectFile). Then the host's part is asked through plugin.capability_request and the result handled: a captured document or picked file is uploaded privately into the page input into names and returned as {kind: input, input, value: {fileId}}; a location fix is truncated to the declared precision and returned for the location input of that precision into names, {kind: input, input, value: {latitude, longitude, accuracyM, precision}}. Also {kind: host, capability} (the host goes on: clipboardWrite, microphone, a pick without into), {kind: denied}, {kind: cancelled}, {kind: unavailable}. An undeclared or disallowed capability fails with sdk.plugin.native_capability_unavailable.",
           "dispatchOp": "plugin_capability_invoke",
           "name": "pluginCapabilityInvoke",
           "nativeBinding": {
@@ -11692,7 +11742,7 @@
         },
         {
           "cApi": "flare_capability_dispatch_json",
-          "description": "Open a web bundle page (L3) a catalog contribution selects: {pluginId, contributionId, route?, arguments?, presentation? (page | detail | composerForm), conversation?: {id, type}, locale, theme: {mode, tokens}, hostOrigin?}. The engine fetches the bundle from the catalog's mirrors, checks its size and SHA-256 before unpacking it into its cache (native) or reads bundle.json from the sandbox copy (Web), and answers {sessionId, origin, root, entry, csp, files?, hello}: root is the cache directory (native) or the sandbox base address (Web); files lists the only paths an interceptor may serve, with their content types; csp is the policy every file is served with; hello is the host.hello result. Errors sdk.plugin_bundle.unsupported (no bundle runtime in the host profile, or an older bridge), not_offered, unavailable, rejected.",
+          "description": "Open a web bundle page (L3) a catalog contribution selects: {pluginId, contributionId, route?, arguments?, presentation? (page | detail | composerForm), conversation?: {id, type}, locale, theme: {mode, tokens}, hostOrigin?, flowId?}. Set flowId only for the entry specified by openFlow. The engine fetches the bundle from the catalog's mirrors, checks its size and SHA-256 before unpacking it into its cache (native) or reads bundle.json from the sandbox copy (Web), and answers {sessionId, origin, root, entry, csp, files?, hello}: root is the cache directory (native) or the sandbox base address (Web); files lists the only paths an interceptor may serve, with their content types; csp is the policy every file is served with; hello is the host.hello result. Errors sdk.plugin_bundle.unsupported (no bundle runtime in the host profile, or an older bridge), not_offered, unavailable, rejected.",
           "dispatchOp": "plugin_bundle_open",
           "name": "pluginBundleOpen",
           "nativeBinding": {
@@ -11711,7 +11761,7 @@
         },
         {
           "cApi": "flare_capability_dispatch_json",
-          "description": "Hand one message a bundle posted to the engine: {sessionId, envelope (the JSON text as posted), userGesture? (the host's own record of a recent touch)}. The engine checks it (envelope, bridge version, handshake, method and parameters, bridge permission, operation, rate) and answers {envelope} to post back as is, or {host: {id, method, params}} for the host to draw (ui.navigate, ui.close, ui.setTitle, ui.toast, ui.confirm, ui.resize, ui.openExternal, clipboard.write) and answer with pluginBundleHostResult.",
+          "description": "Hand one message a bundle posted to the engine: {sessionId, envelope (the JSON text as posted), userGesture? (the host's own record of a recent touch)}. Forward {envelope} to the page or draw {host: {id, method, params}} and answer with pluginBundleHostResult. The engine resolves plugin.http and plugin.batch against approved routes and may wait for a restoreSession host completion. Keep forwarding the other host requests while the bridge call waits.",
           "dispatchOp": "plugin_bundle_bridge",
           "name": "pluginBundleBridge",
           "nativeBinding": {
@@ -11958,7 +12008,7 @@
         },
         {
           "cApi": "flare_capability_dispatch_json",
-          "description": "The plugin.capability_request events still waiting for this host, oldest first: {locale?}. Answers {requests: [{requestId, method, request, pluginName}]}; pluginName is the plugin's Me entry or first page title in locale, else its id. Show the first; completePluginCapabilityRequest takes each request once, and an answered, timed-out or ended request leaves the list. Notices (paymentSettled) are not listed.",
+          "description": "The plugin.capability_request events still waiting for this host, oldest first: {locale?}. Answers {requests: [{requestId, method, request, pluginName}]}; pluginName is the plugin's Me entry or first page title in locale, else its id. Show the first; completePluginCapabilityRequest takes each request once, and an answered, timed-out or ended request leaves the list. Notices (closeFlow) are not listed. Deduplicate openFlow by flowId.",
           "dispatchOp": "plugin_capability_requests",
           "name": "pluginCapabilityRequests",
           "nativeBinding": {
@@ -11977,7 +12027,7 @@
         },
         {
           "cApi": "flare_sdk_invoke_json",
-          "description": "The host's answer to a plugin.capability_request event: {requestId, result}. Refused with sdk.plugin.capability_request_unknown once that request no longer waits (answered, timed out after 10 minutes, or its session ended).",
+          "description": "The host's answer to a plugin.capability_request event: {requestId, result}. For openFlow reply {cancelled: true} only after a user closes the modal, or {unavailable: true} if the open fails. A successful entry completion ends the pending request in Core. Return collectSealed and reauthenticate input directly to the engine without logging or persistence. Refused with sdk.plugin.capability_request_unknown once that request no longer waits (answered, timed out after 10 minutes, or its session ended).",
           "name": "completePluginCapabilityRequest",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -11990,6 +12040,25 @@
           "operation": "plugin.capability_complete",
           "request": "PluginCapabilityCompletion",
           "response": "Unit",
+          "stability": "experimental",
+          "transport": "contract-invoke-json"
+        },
+        {
+          "cApi": "flare_sdk_invoke_json",
+          "description": "Host-only read for a pending viewProtected event. Pass its requestId and read the returned bytes into the native viewer before completing the capability request. The SDK obtains a short-lived private read grant through the page's protected-media action. No disk cache.",
+          "name": "readPluginProtectedFile",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "plugin.protected_file_read",
+          "request": "PluginProtectedFileReadRequest",
+          "response": "PluginProtectedFile",
+          "source": "remote",
           "stability": "experimental",
           "transport": "contract-invoke-json"
         },
@@ -12052,7 +12121,7 @@
         },
         {
           "cApi": "flare_sdk_invoke_json",
-          "description": "What this host draws: platform (the kit that renders), kitVocabulary (the kit's PLUGIN_UI_VOCABULARY, passed as it is), nativeAllowlist (native capabilities the host grants) and bundleRuntime when it hosts web bundles. Set once at startup, before the first catalog read; a change drops the cached catalog. Without it the catalog is asked for vocabulary 1.",
+          "description": "What this host draws: platform (the kit that renders), kitVocabulary (the kit's PLUGIN_UI_VOCABULARY, passed as it is), nativeAllowlist (native capabilities the host grants), bundleRuntime when it hosts web bundles, sealedKinds (pin and/or password, optional), protectedViewer (boolean, optional), and flowModalStack (boolean, optional). Set once at startup, before the first catalog read; a change drops the cached catalog. Without it the catalog is asked for vocabulary 1.",
           "name": "setPluginHostProfile",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -12103,25 +12172,6 @@
           "request": "DispatchCapabilityRequest",
           "response": "DispatchCapabilityResponse",
           "stability": "stable",
-          "transport": "capability-dispatch-json"
-        },
-        {
-          "cApi": "flare_capability_dispatch_json",
-          "description": "Value payload: {pluginId,page?|contributionId?,actionId,platform,expectedUserId,_session:{appId,userId},operation,payload,conversationId?}. Rechecks the current User session and fresh approved catalog, declared reauthenticate native action, platform and same-provider explicit transientOperations authority. Refuses commandId anywhere in the payload. Dispatches once without page command journal, automatic network retry or secret persistence; only the trusted host coordinator consumes the result.",
-          "dispatchOp": "plugin_native_invoke",
-          "name": "pluginNativeInvoke",
-          "nativeBinding": {
-            "asyncReturn": "i32 immediate_submit_code",
-            "callback": "FlareResultCallback",
-            "handlePolicy": "client-handle",
-            "requestEncoding": "json",
-            "responseEncoding": "json-object",
-            "returnMode": "callback"
-          },
-          "operation": "capability.plugin_native_invoke",
-          "request": "PluginUiEvaluationRequest",
-          "response": "JsonObject",
-          "stability": "experimental",
           "transport": "capability-dispatch-json"
         }
       ]

@@ -91,7 +91,7 @@ describe("WebFlareImClient", () => {
     expect(received).toEqual(["hello from wasm"]);
   });
 
-  it("does not start another WASM runtime invoke while a timed-out invoke is still running", async () => {
+  it("admits an interactive invocation while a timed-out background call is settling", async () => {
     vi.useFakeTimers();
     try {
       let finishSlowInvoke: ((value: unknown) => void) | undefined;
@@ -132,17 +132,13 @@ describe("WebFlareImClient", () => {
         operation: "sync.conversation",
       });
 
-      const next = bridge.invoke(
+      await expect(bridge.invoke(
         { operation: "message_builder.dispatch", transport: "wasm-production" },
         { op: "create_text" },
-      );
-      await Promise.resolve();
-      expect(runtime.invoke).toHaveBeenCalledTimes(1);
+      )).resolves.toBeNull();
+      expect(runtime.invoke).toHaveBeenCalledTimes(2);
 
       finishSlowInvoke?.(null);
-      await Promise.resolve();
-      await expect(next).resolves.toBeNull();
-      expect(runtime.invoke).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();
     }

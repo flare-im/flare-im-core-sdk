@@ -166,6 +166,8 @@ import {
   PluginCommandRequest,
   PluginEventName,
   PluginHostProfile,
+  PluginProtectedFile,
+  PluginProtectedFileReadRequest,
   PluginRealtimeEvent,
   PluginUiEvaluationRequest,
   PresenceChangedEvent,
@@ -1843,11 +1845,27 @@ export function pluginCapabilityCompletionToMap(request: PluginCapabilityComplet
   };
 }
 
+export function pluginProtectedFileReadRequestToMap(request: PluginProtectedFileReadRequest): Record<string, unknown> {
+  return {
+  requestId: request.requestId,
+  };
+}
+
+export function pluginProtectedFileToMap(request: PluginProtectedFile): Record<string, unknown> {
+  return {
+  contentType: request.contentType,
+  bytes: request.bytes,
+  };
+}
+
 export function pluginHostProfileToMap(request: PluginHostProfile): Record<string, unknown> {
   return {
   platform: request.platform,
   kitVocabulary: request.kitVocabulary,
   ...(request.nativeAllowlist !== undefined ? { nativeAllowlist: request.nativeAllowlist } : {}),
+  ...(request.sealedKinds !== undefined ? { sealedKinds: request.sealedKinds } : {}),
+  protectedViewer: request.protectedViewer,
+  flowModalStack: request.flowModalStack,
   bundleRuntime: request.bundleRuntime,
   };
 }

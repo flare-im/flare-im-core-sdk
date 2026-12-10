@@ -35,20 +35,24 @@ function storageHostStub() {
 }
 
 describe("WebProductionBridge session recovery", () => {
-  it("cancels a stuck operation and searches on the same authenticated runtime", async () => {
+  it("cancels only the timed-out operation and preserves concurrent work and the runtime", async () => {
     vi.useFakeTimers();
-    let cancel: (() => void) | undefined;
+    const cancelled = vi.fn();
+    let finish!: (value: object) => void;
     let loggedIn = false;
     const runtime = {
-      invoke: vi.fn(async (op: string) => {
+      invoke: vi.fn(async (op: string, _request: string, cancellation: Promise<void>) => {
         if (op === "sdk.login") { loggedIn = true; return "null"; }
         if (op === "conversation.update_draft") {
-          return new Promise((_, reject) => { cancel = () => reject(new Error("cancelled")); });
+          await cancellation;
+          cancelled();
+          throw new Error("cancelled");
         }
+        if (op === "message.get") return new Promise<object>(resolve => { finish = resolve; });
         if (!loggedIn) throw new Error("NOT_CONNECTED");
         return { messages: [] };
       }),
-      cancelPendingInvocations: vi.fn(() => { cancel?.(); return true; }),
+      cancelPendingInvocations: vi.fn(),
       dispose: vi.fn(), setEventCallback: vi.fn(), setStorageHost: vi.fn(),
     };
     const loadRuntime = vi.fn(async () => ({ runtime: runtime as never }));
@@ -56,14 +60,19 @@ describe("WebProductionBridge session recovery", () => {
     try {
       await bridge.invoke({ operation: "sdk.login" } as never, {});
       const stuck = bridge.invoke({ operation: "conversation.update_draft" } as never, {}).catch(e => e.code);
+      const independent = bridge.invoke({ operation: "message.get" } as never, {});
       await vi.advanceTimersByTimeAsync(5_001);
       expect(await stuck).toBe("wasm.invoke_timeout");
+      expect(cancelled).not.toHaveBeenCalled();
       const search = bridge.invoke({ operation: "message.search_by_query" } as never, {});
-      await vi.advanceTimersByTimeAsync(5_001);
       await expect(search).resolves.toEqual({ messages: [] });
+      await vi.advanceTimersByTimeAsync(5_001);
+      expect(cancelled).toHaveBeenCalledTimes(1);
+      finish({ message: true });
+      await expect(independent).resolves.toEqual({ message: true });
       expect(loadRuntime).toHaveBeenCalledTimes(1);
       expect(runtime.dispose).not.toHaveBeenCalled();
-      expect(runtime.cancelPendingInvocations).toHaveBeenCalledTimes(1);
+      expect(runtime.cancelPendingInvocations).not.toHaveBeenCalled();
     } finally { vi.useRealTimers(); }
   });
 

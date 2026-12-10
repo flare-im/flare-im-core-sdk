@@ -210,6 +210,8 @@ export * from './notification_alert_preferences_read';
 export * from './notification_settings_updated_event';
 export * from './plugin_ui_evaluation_request';
 export * from './plugin_capability_completion';
+export * from './plugin_protected_file_read_request';
+export * from './plugin_protected_file';
 export * from './plugin_host_profile';
 export * from './plugin_command_request';
 export * from './media_upload_response';

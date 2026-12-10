@@ -2060,13 +2060,13 @@ The app's plugin catalog changed; the SDK has already invalidated its plugin cat
 
 ### PluginCapabilityRequestEvent
 
-The engine asks the host to do its part of a plugin host capability; answer with completePluginCapabilityRequest.
+The engine asks the host to do its part of a plugin host capability; answer requests with completePluginCapabilityRequest. Notices do not take replies.
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `requestId` | `requestId` | `UInt64` | yes | Pass it back with the result. |
-| `method` | `method` | `String` | yes | consent, captureDocument, pickFile, scanCode, confirmPayment, locateOnce or the paymentSettled notice. |
-| `request` | `request` | `JsonObject` | yes | consent: {pluginId, pluginVersion, capability, params?}; captureDocument: {pluginId, side, accept, maxBytes}; pickFile: {pluginId, capability, accept, maxBytes}; scanCode: {pluginId}; confirmPayment: {pluginId, order: {orderId, amount, currency, payee, title, expiresAtMs, operation, shortfall?, topUp?}, error?: {key, code?}, reportsOutcome?}; locateOnce: {pluginId, precision}; paymentSettled (never answered): {pluginId, orderId}. |
+| `method` | `method` | `String` | yes | consent, captureDocument, pickFile, scanCode, locateOnce, collectSealed, viewProtected, reauthenticate, restoreSession, openFlow, or the closeFlow notice. |
+| `request` | `request` | `JsonObject` | yes | consent: {pluginId, pluginVersion, capability, params?}; captureDocument: {pluginId, side, accept, maxBytes}; pickFile: {pluginId, capability, accept, maxBytes}; scanCode: {pluginId}; locateOnce: {pluginId, precision}; collectSealed: {pluginId, kind, prompt}; viewProtected: {pluginId, fileId}; reauthenticate: {pluginId, action, challengeOperation, completeOperation, expectedRevision, purpose, challenge}; restoreSession: {pluginId, userId}, answer {restored: true} after restoring the same account or {cancelled: true}; openFlow: {flowId, pluginId, page, arguments: {flowId, input}, locale, conversationId: string or null, parentFlowId: string or null}; closeFlow (never answered): {flowId}. |
 
 ### PluginBundleEvent
 
@@ -2128,7 +2128,7 @@ Data-only plugin UI evaluation, authoritative types and bounds live in flare-im-
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
-| `payload` | `payload` | `JsonObject` | yes | Typed UI evaluation envelope defined by the shared UI protocol. presentPluginMessage, invokePluginAction and pluginDetail accept an optional messageId (server id or clientMsgId) of the message the card belongs to: the card resolves over the shared and local state layers stored on that message, and invoke stores a successful operation's data.sharedState and data.messageState on it. invokePluginAction also takes formValues and selection; pluginDetail also takes cursor and previous for the next page of a paged detail, and refresh with previous to re-read a shown sheet keeping the pages it had loaded. pluginPage takes {pluginId, page, platform, conversationId?, locale?, arguments?, filters?, cursor?, previous?, refresh?}; conversationId is host route context outside the business arguments and source DTO. Page results and page navigation host results retain this reserved top-level conversationId. invokePluginAction takes page {pluginId, page}, the same top-level conversationId, data and row {key, input} instead of message for a page action. Plugin data, arguments, filters and row input never select the invocation conversation; Core revalidates current membership. pluginFileUpload carries {page:{pluginId,page},inputId,platform,locale?,conversationId?,arguments?,data?,formValues?,fileName,contentType,bytes:[0..255],commandId}; one completed private file reference {fileId} is returned. File inputs declare exact accept MIME types, maxBytes<=5242880 and same-plugin upload prepare/complete/purpose. showWhen:{field,anyOf:[strings]} reads an earlier unconditional Select in the same collected action scope. Hidden inputs are not required or forwarded, conditional inputs do not fall back to defaults on submission, and hosts invalidate every dependent value/upload on any controller value change. |
+| `payload` | `payload` | `JsonObject` | yes | Typed UI evaluation envelope defined by the shared UI protocol. presentPluginMessage, invokePluginAction and pluginDetail accept an optional messageId (server id or clientMsgId) of the message the card belongs to: the card resolves over the shared and local state layers stored on that message, and invoke stores a successful operation's data.sharedState and data.messageState on it. invokePluginAction also takes formValues and selection; pluginDetail also takes cursor and previous for the next page of a paged detail, and refresh with previous to re-read a shown sheet keeping the pages it had loaded. pluginPage takes {pluginId, page, platform, conversationId?, locale?, arguments?, flowId?, filters?, cursor?, previous?, refresh?}; conversationId is host route context outside the business arguments and source DTO. Page results and page navigation host results retain this reserved top-level conversationId. invokePluginAction takes page {pluginId, page}, the same top-level conversationId, data and row {key, input} instead of message for a page action. For a flow entry, pass the host event flowId back with page reads and actions. Plugin data, arguments, filters and row input never select the invocation conversation; Core revalidates current membership. pluginFileUpload carries {page:{pluginId,page},inputId,platform,locale?,conversationId?,arguments?,data?,formValues?,fileName,contentType,bytes:[0..255],commandId}; one completed private file reference {fileId} is returned. File inputs declare exact accept MIME types, maxBytes<=5242880 and same-plugin upload prepare/complete/purpose. showWhen:{field,anyOf:[strings]} reads an earlier unconditional Select in the same collected action scope. Hidden inputs are not required or forwarded, conditional inputs do not fall back to defaults on submission, and hosts invalidate every dependent value/upload on any controller value change. |
 
 ### PluginCapabilityCompletion
 
@@ -2137,7 +2137,24 @@ The host's answer to a plugin.capability_request event.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `requestId` | `requestId` | `UInt64` | yes | The event's requestId. |
-| `result` | `result` | `JsonObject` | no | consent: {decision: once, always or deny} (only always is kept); captureDocument and pickFile: {file: {fileName, contentType, bytes: [0..255]}} (a document photo compressed, without EXIF); confirmPayment: {confirmation: {...}} (the proof the order's operation takes, at most 4 KiB); locateOnce: {location: {latitude, longitude, accuracyM?}}. Any of them may instead be {cancelled: true} (the viewer backed out) or {unavailable: true} (the host could not); absent counts as unavailable. |
+| `result` | `result` | `JsonObject` | no | consent: {decision: once, always or deny} (only always is kept); captureDocument and pickFile: {file: {fileName, contentType, bytes: [0..255]}} (a document photo compressed, without EXIF); locateOnce: {location: {latitude, longitude, accuracyM?}}; collectSealed: {secret: string}; viewProtected: {opened: true}; reauthenticate: {completion: JsonObject}, the input for the approved completion operation. openFlow: {cancelled: true} when the viewer closes the modal, or {unavailable: true} when the host cannot open it. Keep the request pending while the entry page is open. Do not answer closeFlow notices. Other requests may instead be {cancelled: true} (the viewer backed out) or {unavailable: true} (the host could not); absent counts as unavailable. |
+
+### PluginProtectedFileReadRequest
+
+
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `requestId` | `requestId` | `UInt64` | yes |  |
+
+### PluginProtectedFile
+
+
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `contentType` | `contentType` | `String` | yes |  |
+| `bytes` | `bytes` | `UInt32List` | yes | Each byte is 0–255. Maximum 4 MiB. Keep only in memory. |
 
 ### PluginHostProfile
 
@@ -2148,6 +2165,9 @@ The plugin UI a host can draw.
 | `platform` | `platform` | `String` | yes | web, tauri, android, ios, flutter or harmonyos. |
 | `kitVocabulary` | `kitVocabulary` | `JsonObject` | yes | The kit's PLUGIN_UI_VOCABULARY. |
 | `nativeAllowlist` | `nativeAllowlist` | `StringList` | no | Native capabilities this host grants plugin actions. |
+| `sealedKinds` | `sealedKinds` | `StringList` | no | Supported sealed panel kinds: pin and password. Defaults to empty. |
+| `protectedViewer` | `protectedViewer` | `Boolean` | no | The host can open protected materials in its native viewer. Defaults to false. |
+| `flowModalStack` | `flowModalStack` | `Boolean` | no | The host handles openFlow and closeFlow and preserves the modal stack. Defaults to false. |
 | `bundleRuntime` | `bundleRuntime` | `JsonObject` | no | {bridge, engine, engineMajor} when the host can open web bundles. |
 
 ## PluginCommand

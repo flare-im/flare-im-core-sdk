@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { CapabilitiesApi } from '../../api/modules/capabilities';
-import { PluginCapabilityCompletion, PluginCommandRequest, PluginHostProfile, PluginUiEvaluationRequest } from '../../model';
+import { PluginCapabilityCompletion, PluginCommandRequest, PluginHostProfile, PluginProtectedFile, PluginProtectedFileReadRequest, PluginUiEvaluationRequest } from '../../model';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, pluginCapabilityCompletionToMap, pluginCommandRequestToMap, pluginHostProfileToMap, pluginUiEvaluationRequestToMap, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
+import { conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, pluginCapabilityCompletionToMap, pluginCommandRequestToMap, pluginHostProfileToMap, pluginProtectedFileReadRequestToMap, pluginUiEvaluationRequestToMap, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
 
 export class DefaultCapabilitiesApi implements CapabilitiesApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -140,6 +140,10 @@ export class DefaultCapabilitiesApi implements CapabilitiesApi {
     await invokeVoid(this.bridge, NativeCallMap.pluginCapabilityComplete, pluginCapabilityCompletionToMap(request));
   }
 
+  async readPluginProtectedFile(request: PluginProtectedFileReadRequest): Promise<PluginProtectedFile> {
+    return await invokeMap(this.bridge, NativeCallMap.pluginProtectedFileRead, pluginProtectedFileReadRequestToMap(request)) as unknown as PluginProtectedFile;
+  }
+
   async pluginAccountEntries(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
     return await invokeMap(this.bridge, NativeCallMap.capabilityPluginAccountEntries, pluginUiEvaluationRequestToMap(request));
   }
@@ -162,9 +166,5 @@ export class DefaultCapabilitiesApi implements CapabilitiesApi {
 
   async dispatchCapability(request: Record<string, unknown>): Promise<Record<string, unknown>> {
     return await invokeMap(this.bridge, NativeCallMap.capabilityDispatch, request);
-  }
-
-  async pluginNativeInvoke(request: PluginUiEvaluationRequest): Promise<Record<string, unknown>> {
-    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginNativeInvoke, pluginUiEvaluationRequestToMap(request));
   }
 }

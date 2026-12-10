@@ -38,11 +38,11 @@ public interface CapabilitiesApi {
     func pluginBundlePrefetchWhenIdle(request: PluginUiEvaluationRequest): String
     func pluginCapabilityRequests(request: PluginUiEvaluationRequest): String
     func completePluginCapabilityRequest(request: PluginCapabilityCompletion): Unit
+    func readPluginProtectedFile(request: PluginProtectedFileReadRequest): PluginProtectedFile
     func pluginAccountEntries(request: PluginUiEvaluationRequest): String
     func pluginScanHandlers(request: PluginUiEvaluationRequest): String
     func invalidatePluginCatalog(requestJson: String): Unit
     func setPluginHostProfile(request: PluginHostProfile): Unit
     func listCapabilities(requestJson: String): String
     func dispatchCapability(requestJson: String): String
-    func pluginNativeInvoke(request: PluginUiEvaluationRequest): String
 }

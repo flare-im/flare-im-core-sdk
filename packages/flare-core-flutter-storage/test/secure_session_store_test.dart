@@ -14,10 +14,14 @@ void main() {
   late SharedPreferences prefs;
   late MobileCredentialStore store;
   String? fail;
+  bool loginKeychain = false;
+  bool stuck = false;
   Completer<void>? hold;
   setUp(() async {
     encrypted = {};
     fail = null;
+    loginKeychain = false;
+    stuck = false;
     hold = null;
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
@@ -41,7 +45,21 @@ void main() {
               encrypted[args['key'] as String] = args['value'] as String;
               return null;
             case 'delete':
-              encrypted.remove(args['key']);
+              // macOS login keychain: the plugin's synced-copy delete needs the
+              // data-protection keychain and reports -34018 unless the item
+              // was found and deleted in the login keychain.
+              if (loginKeychain && stuck) {
+                throw PlatformException(
+                  code: 'Unexpected security result code',
+                  details: -34018,
+                );
+              }
+              if (encrypted.remove(args['key']) == null && loginKeychain) {
+                throw PlatformException(
+                  code: 'Unexpected security result code',
+                  details: -34018,
+                );
+              }
               return null;
             default:
               throw StateError('unexpected vault operation');
@@ -156,5 +174,17 @@ void main() {
     expect(prefs.getBool('$key.blocked'), true);
     fail = null;
     expect(await store.read(), null);
+  });
+  test('clearing an empty login keychain is not an error', () async {
+    loginKeychain = true;
+    await store.clear();
+    expect(await store.read(), null);
+  });
+  test('a login keychain delete that leaves the item still fails', () async {
+    await store.write('credential');
+    loginKeychain = true;
+    stuck = true;
+    await expectLater(store.clear(), throwsA(isA<PlatformException>()));
+    expect(prefs.getBool('$key.blocked'), true);
   });
 }

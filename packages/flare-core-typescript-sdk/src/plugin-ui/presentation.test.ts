@@ -3,9 +3,9 @@ import { pluginViewExtras } from "./view";
 
 describe("resolved design-kit presentation", () => {
   const presentation = {
-    renderer: "payment.confirm",
+    renderer: "example.result",
     props: { amount: "999999999999999999.99", currency: "CNY" },
-    actions: { confirm: "pay" },
+    actions: { confirm: "submit" },
   };
 
   it("preserves exact display values and declared callback IDs", () => {

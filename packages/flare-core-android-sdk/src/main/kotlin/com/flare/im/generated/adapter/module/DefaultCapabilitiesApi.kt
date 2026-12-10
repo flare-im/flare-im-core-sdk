@@ -166,6 +166,10 @@ class DefaultCapabilitiesApi(
         invokeUnit(bridge, NativeCallMap.PLUGIN_CAPABILITY_COMPLETE, pluginCapabilityCompletionToMap(request))
     }
 
+    override suspend fun readPluginProtectedFile(request: PluginProtectedFileReadRequest): PluginProtectedFile {
+        return pluginProtectedFileFromJson(invokeMap(bridge, NativeCallMap.PLUGIN_PROTECTED_FILE_READ, pluginProtectedFileReadRequestToMap(request)))
+    }
+
     override suspend fun pluginAccountEntries(request: PluginUiEvaluationRequest): Map<String, Any?> {
         return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_ACCOUNT_ENTRIES, pluginUiEvaluationRequestToMap(request))
     }
@@ -188,9 +192,5 @@ class DefaultCapabilitiesApi(
 
     override suspend fun dispatchCapability(request: Map<String, Any?>): Map<String, Any?> {
         return invokeMap(bridge, NativeCallMap.CAPABILITY_DISPATCH, request)
-    }
-
-    override suspend fun pluginNativeInvoke(request: PluginUiEvaluationRequest): Map<String, Any?> {
-        return invokeMap(bridge, NativeCallMap.CAPABILITY_PLUGIN_NATIVE_INVOKE, pluginUiEvaluationRequestToMap(request))
     }
 }

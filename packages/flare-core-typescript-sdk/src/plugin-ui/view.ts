@@ -11,7 +11,9 @@ export type PluginUiTone = "neutral" | "info" | "success" | "warning" | "danger"
 export interface PluginUiAction {
   id: string;
   label: string;
-  target?: { kind: "operation"; operation: string } | { kind: "page"; page: string; pluginId?: string } | { kind: "native"; capability: string };
+  target?: { kind: "operation"; operation: string } | { kind: "page"; page: string; pluginId?: string }
+    | { kind: "native"; capability: string } | { kind: "flow"; pluginId?: string; flow: string; input?: unknown }
+    | { kind: "complete"; output?: unknown };
   input?: Record<string, string>;
   /** Ids of `inputs` the host collects first; their values go to `invokeAction` as `formValues`. */
   form?: string[];
@@ -245,14 +247,19 @@ export interface PluginCardPresentation extends PluginPresentation {
 }
 
 /** Outcome of a card action: the capability response, what a host target returned, or form problems. */
+export type PluginFlowResult = { status: "completed" | "cancelled" | "failed"; output?: unknown };
+
 export type PluginActionOutcome =
   /** `message`: the plugin's words for a refusal's code, when the page declares them; show it as the failure text. */
   | { kind: "operation"; response: { success?: boolean; data?: unknown; error?: unknown } & Record<string, unknown>; message?: string }
   | { kind: "host"; result: unknown }
+  | { kind: "flow" | "flowComplete"; result: PluginFlowResult }
   | { kind: "formErrors"; errors: PluginFormError[] }
   /** A host capability wrote into a page input (`into`): an uploaded document's `{fileId}`, a location fix. */
   | { kind: "input"; input: string; value: unknown }
-  /** A host capability did not run: the viewer refused consent, backed out, or the host could not. */
+  /** Query this command's business outcome before another submission. */
+  | { kind: "outcome_unknown"; commandId: string }
+  /** The viewer refused consent, backed out, or the host could not run the capability. */
   | { kind: "declined"; reason: "denied" | "cancelled" | "unavailable" };
 
 const FORM_ISSUES: ReadonlySet<string> = new Set<PluginFormIssue>([

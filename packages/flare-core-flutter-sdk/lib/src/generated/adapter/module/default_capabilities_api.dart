@@ -161,16 +161,6 @@ final class _DefaultCapabilitiesApi implements CapabilitiesApi {
   }
 
   @override
-  Future<Map<String, Object?>> pluginNativeInvoke(
-    PluginUiEvaluationRequest request,
-  ) {
-    return _bridge.invoke<Map<String, Object?>>(
-      NativeCallMap.capabilityPluginNativeInvoke,
-      pluginUiEvaluationRequestToMap(request),
-    );
-  }
-
-  @override
   Future<void> invalidatePluginCatalog(Map<String, Object?> request) {
     return _bridge.invoke<void>(
       NativeCallMap.capabilityPluginCatalogInvalidate,
@@ -374,6 +364,17 @@ final class _DefaultCapabilitiesApi implements CapabilitiesApi {
       NativeCallMap.pluginCapabilityComplete,
       pluginCapabilityCompletionToMap(request),
     );
+  }
+
+  @override
+  Future<PluginProtectedFile> readPluginProtectedFile(
+    PluginProtectedFileReadRequest request,
+  ) async {
+    final value = await _bridge.invoke<Map<String, Object?>>(
+      NativeCallMap.pluginProtectedFileRead,
+      {'requestId': request.requestId},
+    );
+    return pluginProtectedFileFromJson(value);
   }
 
   @override

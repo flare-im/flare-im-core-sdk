@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
 import type { CapabilitiesApi } from '../../api/modules/capabilities';
-import type { PluginCapabilityCompletion, PluginCommandRequest, PluginHostProfile, PluginUiEvaluationRequest } from '../../model';
+import type { PluginCapabilityCompletion, PluginCommandRequest, PluginHostProfile, PluginProtectedFile, PluginProtectedFileReadRequest, PluginUiEvaluationRequest } from '../../model';
 import { invokeMap, invokeVoid } from '../codec/NativeInvoke';
-import { pluginCapabilityCompletionToMap, pluginCommandRequestToMap, pluginHostProfileToMap, pluginUiEvaluationRequestToMap } from '../codec/WireCodec';
+import { pluginCapabilityCompletionToMap, pluginCommandRequestToMap, pluginHostProfileToMap, pluginProtectedFileFromJson, pluginProtectedFileReadRequestToMap, pluginUiEvaluationRequestToMap } from '../codec/WireCodec';
 
 export class DefaultCapabilitiesApi implements CapabilitiesApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -140,6 +140,11 @@ export class DefaultCapabilitiesApi implements CapabilitiesApi {
     await invokeVoid(this.bridge, NativeCallMap.pluginCapabilityComplete, pluginCapabilityCompletionToMap(request));
   }
 
+  async readPluginProtectedFile(request: PluginProtectedFileReadRequest): Promise<PluginProtectedFile> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.pluginProtectedFileRead, pluginProtectedFileReadRequestToMap(request));
+    return pluginProtectedFileFromJson(raw);
+  }
+
   async pluginAccountEntries(request: PluginUiEvaluationRequest): Promise<Record<string, Object>> {
     return await invokeMap(this.bridge, NativeCallMap.capabilityPluginAccountEntries, pluginUiEvaluationRequestToMap(request));
   }
@@ -162,9 +167,5 @@ export class DefaultCapabilitiesApi implements CapabilitiesApi {
 
   async dispatchCapability(request: Record<string, Object>): Promise<Record<string, Object>> {
     return await invokeMap(this.bridge, NativeCallMap.capabilityDispatch, request);
-  }
-
-  async pluginNativeInvoke(request: PluginUiEvaluationRequest): Promise<Record<string, Object>> {
-    return await invokeMap(this.bridge, NativeCallMap.capabilityPluginNativeInvoke, pluginUiEvaluationRequestToMap(request));
   }
 }

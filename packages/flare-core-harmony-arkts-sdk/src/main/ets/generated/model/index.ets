@@ -207,6 +207,8 @@ export * from './entity/notification_alert_preferences_read';
 export * from './entity/notification_settings_updated_event';
 export * from './command/plugin_ui_evaluation_request';
 export * from './entity/plugin_capability_completion';
+export * from './command/plugin_protected_file_read_request';
+export * from './entity/plugin_protected_file';
 export * from './entity/plugin_host_profile';
 export * from './command/plugin_command_request';
 export * from './entity/media_upload_purpose';

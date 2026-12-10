@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PluginUiSession, pluginManifestLocale, webClipboardBridge, type PluginUiPort, type PluginNativeContext } from "./index";
 const message = { pluginId: "example.poll", contributionId: "example.poll.card", schemaVersion: 1, summary: "Poll", payload: { packetId: "one", injected: "unused" } };
 function port(): PluginUiPort { return { catalog: async () => ({}), resolveMessage: async () => ({ available: true, title: "Poll", fields: [], actions: [{ id: "vote", label: "Vote" }] }), action: async () => ({ target: { kind: "operation", operation: "example.poll.vote" }, payload: { packetId: "one" } }),
@@ -325,39 +325,35 @@ describe("plugin UI card protocol v2", () => {
     expect(copied).toEqual(["答案"]);
   });
 });
-describe("plugin host capabilities through the engine", () => {
-  const order = { orderId: "o-1", amount: "12.50", currency: "CNY", payee: "Alice", title: "Transfer", expiresAtMs: 9e12, operation: "plugin.sample.payments.confirm" };
-  it("confirms a payment order an operation returned and answers with the transient operation's response", async () => {
-    const api = port(); const asked: unknown[] = [];
-    api.invokePageAction = async () => ({ kind: "operation", response: { success: true, data: { confirmation: order } }, confirmation: order });
-    api.capabilityInvoke = async (request) => { asked.push(request); return { kind: "operation", response: { success: true, data: { paid: true } } }; };
-    const session = new PluginUiSession(api, "web", () => "zh-CN");
-    const outcome = await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { conversationId: "c-1", userGesture: true });
-    expect(outcome).toEqual({ kind: "operation", response: { success: true, data: { paid: true } } });
-    expect(asked).toEqual([{ pluginId: "plugin.sample", capability: "paymentConfirmation", orderId: "o-1", platform: "web", locale: "zh-CN", conversationId: "c-1", userGesture: true }]);
-    // The confirmation's last answer keeps the plugin's words for a refusal.
-    api.capabilityInvoke = async () => ({ kind: "operation", response: { success: false, data: { errorCode: "LIMIT" } }, message: "超出单日限额" });
-    expect(await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { userGesture: true }))
-      .toEqual({ kind: "operation", response: { success: false, data: { errorCode: "LIMIT" } }, message: "超出单日限额" });
-    // Without the engine route the order is never reported as paid.
-    delete api.capabilityInvoke;
-    expect(await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { userGesture: true }))
-      .toEqual({ kind: "declined", reason: "unavailable" });
-  });
-  it("opens the pay action's continuation page once the engine confirmed the payment", async () => {
-    const api = port(); const opened: unknown[] = [];
-    api.invokePageAction = async () => ({ kind: "operation", response: { success: true, data: { confirmation: order } }, confirmation: order });
-    api.capabilityInvoke = async () => ({ kind: "host", target: { kind: "page", page: "plugin.sample.page.result" }, payload: { commandId: "cmd-1" } });
-    const session = new PluginUiSession(api, "web", () => "zh-CN", undefined, (target, args) => { opened.push([target, args]); });
-    const outcome = await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { conversationId: "c-1", userGesture: true });
-    expect(outcome.kind).toBe("host");
-    expect(opened).toEqual([[{ pluginId: "plugin.sample", page: "plugin.sample.page.result", conversationId: "c-1" }, { commandId: "cmd-1" }]]);
-    // A cancelled confirmation opens nothing.
-    api.capabilityInvoke = async () => ({ kind: "cancelled" });
-    expect(await session.invokePageAction("plugin.sample", "plugin.sample.page.confirm", "pay", { userGesture: true }))
-      .toEqual({ kind: "declined", reason: "cancelled" });
+it("returns the command identifier for a sealed page operation whose outcome is unknown", async () => {
+  const api = port();
+  api.invokePageAction = async () => ({ kind: "outcome_unknown", commandId: "attempt-1" });
+  const session = new PluginUiSession(api, "web");
+  expect(await session.invokePageAction("plugin.sample", "plugin.sample.page.entry", "submit", { userGesture: true }))
+    .toEqual({ kind: "outcome_unknown", commandId: "attempt-1" });
+});
+describe("declared flow continuation", () => {
+  it("opens the bound result page after completion and leaves unsuccessful flows on the source page", async () => {
+    const api = port();
+    const opened: unknown[] = [];
+    const session = new PluginUiSession(api, "web", () => "en", undefined,
+      (target, args) => { opened.push([target, args]); });
+    const next = { kind: "host", target: { kind: "page", pluginId: "plugin.sample", page: "plugin.sample.page.result" },
+      payload: { item: 7, receipt: "ok" }, conversationId: "c-1" };
+    const press = () => session.invokePageAction("plugin.sample", "plugin.sample.page.entry", "submit",
+      { conversationId: "c-1", userGesture: true });
+    api.invokePageAction = async () => ({ kind: "flow", result: { status: "completed", output: { value: "ok" } }, next });
+    expect(await press()).toEqual({ kind: "flow", result: { status: "completed", output: { value: "ok" } } });
+    expect(opened).toEqual([[{ pluginId: "plugin.sample", page: "plugin.sample.page.result", conversationId: "c-1" },
+      { item: 7, receipt: "ok" }]]);
+    for (const status of ["cancelled", "failed"]) {
+      api.invokePageAction = async () => ({ kind: "flow", result: { status }, next });
+      expect(await press()).toEqual({ kind: "flow", result: { status } });
+    }
     expect(opened).toHaveLength(1);
   });
+});
+describe("plugin host capabilities through the engine", () => {
   it("sends a native target with its params and into, with the page context, and writes the result into the input", async () => {
     const api = port(); const asked: Record<string, unknown>[] = [];
     api.invokePageAction = async () => ({ kind: "host", target: { kind: "native", capability: "documentCapture", params: { side: "front" }, into: "front" }, payload: {} });
@@ -399,11 +395,11 @@ describe("plugin host capabilities through the engine", () => {
 describe("trusted native plugin context", () => {
   it("uses the validated source ref and never a provider named in payload", async () => {
     const api=port();const seen:PluginNativeContext[]=[];
-    const target={kind:"host",target:{kind:"native",capability:"reauthenticate"},payload:{pluginId:"injected.other",page:"other",actionId:"other"}};
+    const target={kind:"host",target:{kind:"native",capability:"clipboardWrite"},payload:{pluginId:"injected.other",page:"other",actionId:"other"}};
     api.invokePageAction=async()=>target;
     api.invokeAction=async()=>target;
     api.action=async()=>({target:target.target,payload:target.payload});
-    const host=new PluginUiSession(api,"web",undefined,{capabilities:["reauthenticate"],invoke:async(_,__,context)=>{seen.push(context);return {success:true};}});
+    const host=new PluginUiSession(api,"web",undefined,{capabilities:["clipboardWrite"],invoke:async(_,__,context)=>{seen.push(context);return {success:true};}});
     await host.invokePageAction("example.provider","example.provider.page.security","setup",{userGesture:true,conversationId:"conv-1"});
     await host.invokeAction(message,"verify",{userGesture:true});
     await host.invoke(message,"legacy",true);
@@ -416,8 +412,8 @@ describe("trusted native plugin context", () => {
   });
   it("rejects a native completion after its trusted lease was cancelled", async () => {
     const api=port();let release!:(value:unknown)=>void;let lease:PluginNativeContext|undefined;
-    api.invokePageAction=async()=>({kind:"host",target:{kind:"native",capability:"reauthenticate"},payload:{}});
-    const host=new PluginUiSession(api,"web",undefined,{capabilities:["reauthenticate"],invoke:async(_,__,context)=>{lease=context;return await new Promise(resolve=>{release=resolve;});}});
+    api.invokePageAction=async()=>({kind:"host",target:{kind:"native",capability:"clipboardWrite"},payload:{}});
+    const host=new PluginUiSession(api,"web",undefined,{capabilities:["clipboardWrite"],invoke:async(_,__,context)=>{lease=context;return await new Promise(resolve=>{release=resolve;});}});
     const pending=host.invokePageAction("example.provider","example.provider.page.security","setup",{userGesture:true});
     await Promise.resolve();expect(lease?.isCurrent()).toBe(true);
     host.reset();expect(lease?.isCurrent()).toBe(false);release({success:true});
@@ -425,15 +421,17 @@ describe("trusted native plugin context", () => {
   });
 });
 
-describe("native transient form closure",()=>{
-  it("hands validated local form inputs out once without serializing them on context",async()=>{
-    const api=port();api.invokePageAction=async()=>({kind:"host",target:{kind:"native",capability:"reauthenticate"},payload:{purpose:"generic"}});
-    let captured:PluginNativeContext|undefined;
-    const session=new PluginUiSession(api,"web",undefined,{capabilities:["reauthenticate"],invoke:async(_,payload,context)=>{
-      captured=context;expect(payload).toEqual({purpose:"generic"});expect(JSON.stringify(context)).not.toContain("secret-input");
-      expect(context.takeTransientInputs()).toEqual({arbitraryField:"secret-input"});expect(context.takeTransientInputs()).toEqual({});return {success:true};
-    }});
-    await session.invokePageAction("example.provider","example.provider.page","verify",{userGesture:true,formValues:{arbitraryField:"secret-input"}});
-    expect(captured?.takeTransientInputs()).toEqual({});
+describe("engine-hosted action outcomes", () => {
+  it("keeps the form with the engine and decodes cancellation directly", async () => {
+    const api = port();
+    api.invokePageAction = vi.fn(async () => ({ kind: "cancelled" }));
+    const native = { capabilities: ["clipboardWrite"] as const, invoke: vi.fn() };
+    const session = new PluginUiSession(api, "web", undefined, native);
+    const formValues = { field: "private-form" };
+    await expect(session.invokePageAction("example.provider", "example.provider.page", "verify", {
+      userGesture: true, formValues,
+    })).resolves.toEqual({ kind: "declined", reason: "cancelled" });
+    expect(api.invokePageAction).toHaveBeenCalledWith(expect.objectContaining({ formValues }));
+    expect(native.invoke).not.toHaveBeenCalled();
   });
 });

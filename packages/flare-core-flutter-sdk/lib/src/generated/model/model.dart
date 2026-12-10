@@ -207,6 +207,8 @@ export 'entity/notification_alert_preferences_read.dart';
 export 'entity/notification_settings_updated_event.dart';
 export 'command/plugin_ui_evaluation_request.dart';
 export 'entity/plugin_capability_completion.dart';
+export 'command/plugin_protected_file_read_request.dart';
+export 'entity/plugin_protected_file.dart';
 export 'entity/plugin_host_profile.dart';
 export 'command/plugin_command_request.dart';
 export 'entity/media_upload_purpose.dart';

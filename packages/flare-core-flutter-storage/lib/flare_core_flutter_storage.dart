@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _macosUseLoginKeychain =
@@ -72,9 +73,22 @@ class MobileCredentialStore implements CredentialStore {
   Future<void> _erase() async {
     await _block(true);
     await _removeLegacy();
-    await storage.delete(key: key);
+    await _deleteVault();
     if (!await preferences.remove(_revision)) {
       throw StateError('Credential cleanup failed');
+    }
+  }
+
+  Future<void> _deleteVault() async {
+    try {
+      await storage.delete(key: key);
+    } on PlatformException catch (error) {
+      // The plugin also deletes the synced copy, which only the data-protection
+      // keychain holds: in the login keychain (ad hoc macOS builds) that half
+      // fails with errSecMissingEntitlement (-34018) even when nothing is left.
+      if (error.details != -34018 || await storage.read(key: key) != null) {
+        rethrow;
+      }
     }
   }
 

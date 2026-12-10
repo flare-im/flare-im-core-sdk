@@ -186,13 +186,13 @@ abstract final class SdkOperations {
   static const String capabilityPluginBundlePrefetchWhenIdle = 'capability.plugin_bundle_prefetch_when_idle';
   static const String capabilityPluginCapabilityRequests = 'capability.plugin_capability_requests';
   static const String pluginCapabilityComplete = 'plugin.capability_complete';
+  static const String pluginProtectedFileRead = 'plugin.protected_file_read';
   static const String capabilityPluginAccountEntries = 'capability.plugin_account_entries';
   static const String capabilityPluginScanHandlers = 'capability.plugin_scan_handlers';
   static const String capabilityPluginCatalogInvalidate = 'capability.plugin_catalog_invalidate';
   static const String pluginSetHostProfile = 'plugin.set_host_profile';
   static const String capabilityList = 'capability.list';
   static const String capabilityDispatch = 'capability.dispatch';
-  static const String capabilityPluginNativeInvoke = 'capability.plugin_native_invoke';
   static const String viewTimelineOpen = 'view.timeline.open';
   static const String viewTimelineLoadOlder = 'view.timeline.load_older';
   static const String viewTimelineLoadNewer = 'view.timeline.load_newer';
