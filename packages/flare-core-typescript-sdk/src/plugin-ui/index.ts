@@ -302,7 +302,7 @@ export class PluginUiSession {
     const generation = this.generation;
     const { messageId, conversationId, userGesture, formValues, selection } = options;
     const value = await this.port.invokeAction({ message, ...(messageId && validPluginMessageId(messageId) ? { messageId } : {}),
-      ...(conversationId ? { conversationId } : {}), platform: this.platform, actionId, userGesture,
+      ...(conversationId ? { conversationId } : {}), platform: this.platform, locale: this.locale(), actionId, userGesture,
       ...(formValues ? { formValues } : {}), ...(selection ? { selection } : {}) });
     if (generation !== this.generation) throw new Error("Plugin session changed");
     return this.actionOutcome(value, this.nativeContext(message.pluginId, actionId, generation, { contributionId: message.contributionId, conversationId }));

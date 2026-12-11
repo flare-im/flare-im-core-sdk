@@ -93,7 +93,7 @@ describe("plugin UI runtime adapter", () => {
     const host = new PluginUiSession(api, "tauri", () => "en-US");
     expect(await host.invokeAction(message, "vote", { messageId: "server-9", conversationId: "group-1", userGesture: true }))
       .toEqual({ kind: "operation", response: { success: true, data: { messageState: { version: 4, values: {} } } } });
-    expect(request).toEqual({ message, messageId: "server-9", conversationId: "group-1", platform: "tauri", actionId: "vote", userGesture: true });
+    expect(request).toEqual({ message, messageId: "server-9", conversationId: "group-1", platform: "tauri", locale: "en-US", actionId: "vote", userGesture: true });
     api.invokeAction = async () => ({ kind: "host", target: { kind: "page", page: "demo" }, payload: {} });
     await expect(host.invokeAction(message, "vote", { userGesture: true })).rejects.toThrow("Plugin target unavailable");
     const pages: unknown[] = [];
