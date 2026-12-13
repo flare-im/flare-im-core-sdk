@@ -246,7 +246,7 @@ func messagePreviewToMap(_ request: MessagePreview) -> [String: AnySendable] {
 func conversationToMap(_ request: Conversation) -> [String: AnySendable] {
     [
         "conversationId": wrapSendable(request.conversationId),
-        "conversationType": wrapSendable(request.conversationType),
+        "conversationType": wrapSendable(request.conversationType.rawValue),
         "businessType": wrapSendable(request.businessType),
         "channelId": wrapSendable(request.channelId),
         "membersCount": wrapSendable(request.membersCount),
@@ -296,7 +296,7 @@ func conversationListQueryToMap(_ request: ConversationListQuery) -> [String: An
         "mutedOnly": wrapSendable(request.mutedOnly),
         "hasDraftOnly": wrapSendable(request.hasDraftOnly),
         "hasMarkedMessages": wrapSendable(request.hasMarkedMessages),
-        "conversationTypes": wrapSendable(request.conversationTypes),
+        "conversationTypes": wrapSendable(request.conversationTypes.map(\.rawValue)),
         "cursor": wrapSendable(request.cursor),
         "limit": wrapSendable(request.limit),
     ]
@@ -321,7 +321,7 @@ func homeTimelineSnapshotToMap(_ request: HomeTimelineSnapshot) -> [String: AnyS
     [
         "conversations": AnySendable(request.conversations.map { conversationToMap($0).mapValues { $0.value } }),
         "totalUnread": wrapSendable(request.totalUnread),
-        "syncState": wrapSendable(request.syncState),
+        "syncState": wrapSendable(request.syncState.rawValue),
     ]
 }
 func conversationTimelineSnapshotToMap(_ request: ConversationTimelineSnapshot) -> [String: AnySendable] {
@@ -542,7 +542,7 @@ func mediaSourceToMap(_ request: MediaSource) -> [String: AnySendable] {
 }
 func messageContentToMap(_ request: MessageContent) -> [String: AnySendable] {
     [
-        "contentType": wrapSendable(request.contentType),
+        "contentType": wrapSendable(request.contentType.rawValue),
         "data": wrapSendable(plainJsonObject(request.data)),
     ]
 }
@@ -583,7 +583,7 @@ func messageSearchQueryToMap(_ request: MessageSearchQuery) -> [String: AnySenda
         "senderId": wrapSendable(request.senderId),
         "fromTime": wrapSendable(request.fromTime),
         "toTime": wrapSendable(request.toTime),
-        "kinds": wrapSendable(request.kinds),
+        "kinds": wrapSendable(request.kinds.map(\.rawValue)),
         "limit": wrapSendable(request.limit),
         "includeRecalled": wrapSendable(request.includeRecalled),
     ]
@@ -684,10 +684,10 @@ func forwardContentPayloadToMap(_ request: ForwardContentPayload) -> [String: An
 }
 func messageBuildCatalogEntryToMap(_ request: MessageBuildCatalogEntry) -> [String: AnySendable] {
     [
-        "op": wrapSendable(request.op),
+        "op": wrapSendable(request.op.rawValue),
         "method": wrapSendable(request.method),
         "requestType": wrapSendable(request.requestType),
-        "contentType": wrapSendable(request.contentType),
+        "contentType": wrapSendable(request.contentType.rawValue),
         "messageType": wrapSendable(request.messageType),
         "summary": wrapSendable(request.summary),
         "stability": wrapSendable(request.stability),
@@ -701,7 +701,7 @@ func listMessageBuildCatalogResponseToMap(_ request: ListMessageBuildCatalogResp
 func buildTypedMessageRequestToMap(_ request: BuildTypedMessageRequest) -> [String: AnySendable] {
     [
         "conversationId": wrapSendable(request.conversationId),
-        "op": wrapSendable(request.op),
+        "op": wrapSendable(request.op.rawValue),
         "data": wrapSendable(optionalPlainJsonObject(request.data)),
     ]
 }
@@ -901,7 +901,7 @@ func sdkErrorPayloadToMap(_ request: SdkErrorPayload) -> [String: AnySendable] {
 func sdkEventEnvelopeToMap(_ request: SdkEventEnvelope) -> [String: AnySendable] {
     [
         "eventId": wrapSendable(request.eventId),
-        "kind": wrapSendable(request.kind),
+        "kind": wrapSendable(request.kind.rawValue),
         "name": wrapSendable(request.name),
         "occurredAt": wrapSendable(request.occurredAt),
         "traceId": wrapSendable(request.traceId),
@@ -910,7 +910,7 @@ func sdkEventEnvelopeToMap(_ request: SdkEventEnvelope) -> [String: AnySendable]
 }
 func lifecycleEventToMap(_ request: LifecycleEvent) -> [String: AnySendable] {
     [
-        "name": wrapSendable(request.name),
+        "name": wrapSendable(request.name.rawValue),
         "operation": wrapSendable(request.operation),
         "userId": wrapSendable(request.userId),
         "sessionId": wrapSendable(request.sessionId),
@@ -941,7 +941,7 @@ func messageSendFailedEventToMap(_ request: MessageSendFailedEvent) -> [String: 
 }
 func messageMutationEventToMap(_ request: MessageMutationEvent) -> [String: AnySendable] {
     [
-        "name": wrapSendable(request.name),
+        "name": wrapSendable(request.name.rawValue),
         "conversationId": wrapSendable(request.conversationId),
         "messageId": wrapSendable(request.messageId),
         "serverMsgId": wrapSendable(request.serverMsgId),
@@ -974,7 +974,7 @@ func reactionChangedEventToMap(_ request: ReactionChangedEvent) -> [String: AnyS
 }
 func conversationEventToMap(_ request: ConversationEvent) -> [String: AnySendable] {
     [
-        "name": wrapSendable(request.name),
+        "name": wrapSendable(request.name.rawValue),
         "conversationId": wrapSendable(request.conversationId),
         "conversationIds": wrapSendable(request.conversationIds),
         "unreadCount": wrapSendable(request.unreadCount),
@@ -990,7 +990,7 @@ func presenceChangedEventToMap(_ request: PresenceChangedEvent) -> [String: AnyS
 }
 func progressEventToMap(_ request: ProgressEvent) -> [String: AnySendable] {
     [
-        "name": wrapSendable(request.name),
+        "name": wrapSendable(request.name.rawValue),
         "operation": wrapSendable(request.operation),
         "current": wrapSendable(request.current),
         "total": wrapSendable(request.total),
@@ -1000,7 +1000,7 @@ func progressEventToMap(_ request: ProgressEvent) -> [String: AnySendable] {
 }
 func syncEventToMap(_ request: SyncEvent) -> [String: AnySendable] {
     [
-        "name": wrapSendable(request.name),
+        "name": wrapSendable(request.name.rawValue),
         "trigger": wrapSendable(request.trigger),
         "phase": wrapSendable(request.phase),
         "task": wrapSendable(request.task),
