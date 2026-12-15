@@ -12,18 +12,27 @@ public class UpdateUserNotificationSettingsRequest {
     public let baseSettingsVersion: UInt64
     // wire: `clearQuietHours`. Remove the do-not-disturb hours. Rejected together with quietHours.
     public let clearQuietHours: Bool
+    // wire: `foregroundAlerts`. Optional. Enable or disable foreground alerts outside the focused conversation.
+    public let foregroundAlerts: ?Bool
     // wire: `multiDevice`. Optional. New multi-device policy.
     public let multiDevice: ?MultiDeviceAlertPolicy
     // wire: `preview`. Optional. New preview mode.
     public let preview: ?NotificationPreview
     // wire: `quietHours`. Optional. New do-not-disturb hours, replacing the old ones.
     public let quietHours: ?QuietHours
+    // wire: `sound`. Optional. Enable or disable the system default notification sound.
+    public let sound: ?Bool
+    // wire: `vibration`. Optional. Enable or disable vibration on devices that support it.
+    public let vibration: ?Bool
 
-    public init(baseSettingsVersion!: UInt64, clearQuietHours!: Bool, multiDevice!: ?MultiDeviceAlertPolicy, preview!: ?NotificationPreview, quietHours!: ?QuietHours) {
+    public init(baseSettingsVersion!: UInt64, clearQuietHours!: Bool, foregroundAlerts!: ?Bool, multiDevice!: ?MultiDeviceAlertPolicy, preview!: ?NotificationPreview, quietHours!: ?QuietHours, sound!: ?Bool, vibration!: ?Bool) {
         this.baseSettingsVersion = baseSettingsVersion
         this.clearQuietHours = clearQuietHours
+        this.foregroundAlerts = foregroundAlerts
         this.multiDevice = multiDevice
         this.preview = preview
         this.quietHours = quietHours
+        this.sound = sound
+        this.vibration = vibration
     }
 }

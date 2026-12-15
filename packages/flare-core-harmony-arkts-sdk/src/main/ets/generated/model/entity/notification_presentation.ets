@@ -24,4 +24,6 @@ export interface NotificationPresentation {
   threadId: string;
   /** wire: `title`. Title, already rendered in the app's language. */
   title: string;
+  /** wire: `vibrate`. Whether to vibrate. Silent replacements never vibrate. */
+  vibrate: boolean;
 }

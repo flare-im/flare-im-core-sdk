@@ -7,18 +7,27 @@ public struct UpdateUserNotificationSettingsRequest: Codable, Sendable {
     public let baseSettingsVersion: UInt64
     /// wire: `clearQuietHours`. Remove the do-not-disturb hours. Rejected together with quietHours.
     public let clearQuietHours: Bool
+    /// wire: `foregroundAlerts`. Enable or disable foreground alerts outside the focused conversation.
+    public let foregroundAlerts: Bool?
     /// wire: `multiDevice`. New multi-device policy.
     public let multiDevice: MultiDeviceAlertPolicy?
     /// wire: `preview`. New preview mode.
     public let preview: NotificationPreview?
     /// wire: `quietHours`. New do-not-disturb hours, replacing the old ones.
     public let quietHours: QuietHours?
+    /// wire: `sound`. Enable or disable the system default notification sound.
+    public let sound: Bool?
+    /// wire: `vibration`. Enable or disable vibration on devices that support it.
+    public let vibration: Bool?
 
-    public init(baseSettingsVersion: UInt64 = 0, clearQuietHours: Bool = false, multiDevice: MultiDeviceAlertPolicy? = nil, preview: NotificationPreview? = nil, quietHours: QuietHours? = nil) {
+    public init(baseSettingsVersion: UInt64 = 0, clearQuietHours: Bool = false, foregroundAlerts: Bool? = nil, multiDevice: MultiDeviceAlertPolicy? = nil, preview: NotificationPreview? = nil, quietHours: QuietHours? = nil, sound: Bool? = nil, vibration: Bool? = nil) {
         self.baseSettingsVersion = baseSettingsVersion
         self.clearQuietHours = clearQuietHours
+        self.foregroundAlerts = foregroundAlerts
         self.multiDevice = multiDevice
         self.preview = preview
         self.quietHours = quietHours
+        self.sound = sound
+        self.vibration = vibration
     }
 }

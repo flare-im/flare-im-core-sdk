@@ -471,10 +471,13 @@ export function quietHoursToMap(request: QuietHours): Record<string, unknown> {
 
 export function userNotificationSettingsToMap(request: UserNotificationSettings): Record<string, unknown> {
   return {
+  foregroundAlerts: request.foregroundAlerts,
   multiDevice: request.multiDevice,
   preview: request.preview,
   ...(request.quietHours !== undefined ? { quietHours: quietHoursToMap(request.quietHours) } : {}),
   settingsVersion: request.settingsVersion,
+  sound: request.sound,
+  vibration: request.vibration,
   };
 }
 
@@ -490,9 +493,12 @@ export function alertQuietHoursToMap(request: AlertQuietHours): Record<string, u
 
 export function notificationAlertPreferencesToMap(request: NotificationAlertPreferences): Record<string, unknown> {
   return {
+  foregroundAlerts: request.foregroundAlerts,
   multiDevice: request.multiDevice,
   preview: request.preview,
   quietHours: alertQuietHoursToMap(request.quietHours),
+  sound: request.sound,
+  vibration: request.vibration,
   };
 }
 
@@ -508,9 +514,12 @@ export function updateUserNotificationSettingsRequestToMap(request: UpdateUserNo
   return {
   baseSettingsVersion: request.baseSettingsVersion,
   clearQuietHours: request.clearQuietHours,
+  foregroundAlerts: request.foregroundAlerts,
   ...(request.multiDevice !== undefined ? { multiDevice: request.multiDevice } : {}),
   ...(request.preview !== undefined ? { preview: request.preview } : {}),
   ...(request.quietHours !== undefined ? { quietHours: quietHoursToMap(request.quietHours) } : {}),
+  sound: request.sound,
+  vibration: request.vibration,
   };
 }
 
@@ -611,6 +620,7 @@ export function notificationPresentationToMap(request: NotificationPresentation)
   surface: request.surface,
   threadId: request.threadId,
   title: request.title,
+  vibrate: request.vibrate,
   };
 }
 

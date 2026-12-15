@@ -746,6 +746,7 @@ void main() {
         'body': '3 conversations',
         'count': 3,
         'sound': false,
+        'vibrate': true,
         'channel': 'messages',
         'surface': 'system',
       });
@@ -759,6 +760,8 @@ void main() {
       expect(presented.single.conversationId, isEmpty,
           reason: 'the digest belongs to no conversation');
       expect(presented.single.surface, 'system');
+      expect(presented.single.sound, isFalse);
+      expect(presented.single.vibrate, isTrue);
       expect(cleared.single.collapseIds, ['c:1']);
       expect(cleared.single.all, isFalse);
       expect(badges.single.count, 7);

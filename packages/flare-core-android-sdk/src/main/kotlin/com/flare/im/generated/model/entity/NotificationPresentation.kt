@@ -25,4 +25,6 @@ data class NotificationPresentation(
     val threadId: String = "",
     /** wire: `title`. Title, already rendered in the app's language. */
     val title: String = "",
+    /** wire: `vibrate`. Whether to vibrate. Silent replacements never vibrate. */
+    val vibrate: Boolean = false,
 )

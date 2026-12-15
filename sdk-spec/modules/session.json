@@ -212,7 +212,7 @@
       "request": "HandleRemoteMessageRequest",
       "response": "RemoteMessageOutcome",
       "stability": "stable",
-      "description": "Headless entry for a remote push (APNs, FCM, Getui). Answers within 150 ms without waiting for the network: ignores payloads for another account or when logged out, deduplicates by collapse id and seq (a push for what the live link already alerted does not sound again), turns an alert the local read state covers into a clear, and maps disposition and alert class onto an action and an Android channel. With budgetMs above zero it also wakes the link for one incremental sync; the answer never waits for it. Web builds return OperationNotSupported."
+      "description": "Headless entry for a remote push (APNs, FCM, Getui). Answers within 150 ms without waiting for the network. Ignores payloads for another account or when logged out, deduplicates by collapse id and seq, turns locally read alerts into clears and maps disposition and alert class onto an action and an Android channel. Core publishes an allowed inApp presentation once via notification.present. Hosts post only system results and respect sound and vibrate independently. With budgetMs above zero it also wakes the link for one incremental sync. Web builds return OperationNotSupported."
     },
     {
       "name": "resolveNotificationTap",

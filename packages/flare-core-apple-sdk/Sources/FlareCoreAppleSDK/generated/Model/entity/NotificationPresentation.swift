@@ -25,8 +25,10 @@ public struct NotificationPresentation: Codable, Sendable {
     public let threadId: String
     /// wire: `title`. Title, already rendered in the app's language.
     public let title: String
+    /// wire: `vibrate`. Whether to vibrate. Silent replacements never vibrate.
+    public let vibrate: Bool
 
-    public init(body: String = "", channel: String = "", collapseId: String = "", conversationId: String = "", count: UInt32 = 0, messageId: String = "", seq: UInt64 = 0, sound: Bool = false, surface: String = "", threadId: String = "", title: String = "") {
+    public init(body: String = "", channel: String = "", collapseId: String = "", conversationId: String = "", count: UInt32 = 0, messageId: String = "", seq: UInt64 = 0, sound: Bool = false, surface: String = "", threadId: String = "", title: String = "", vibrate: Bool = false) {
         self.body = body
         self.channel = channel
         self.collapseId = collapseId
@@ -38,5 +40,6 @@ public struct NotificationPresentation: Codable, Sendable {
         self.surface = surface
         self.threadId = threadId
         self.title = title
+        self.vibrate = vibrate
     }
 }

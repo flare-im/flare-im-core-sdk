@@ -9,18 +9,27 @@ final class UpdateUserNotificationSettingsRequest {
   final int baseSettingsVersion;
   /// wire: `clearQuietHours`. Remove the do-not-disturb hours. Rejected together with quietHours.
   final bool clearQuietHours;
+  /// wire: `foregroundAlerts`. Enable or disable foreground alerts outside the focused conversation.
+  final bool? foregroundAlerts;
   /// wire: `multiDevice`. New multi-device policy.
   final MultiDeviceAlertPolicy? multiDevice;
   /// wire: `preview`. New preview mode.
   final NotificationPreview? preview;
   /// wire: `quietHours`. New do-not-disturb hours, replacing the old ones.
   final QuietHours? quietHours;
+  /// wire: `sound`. Enable or disable the system default notification sound.
+  final bool? sound;
+  /// wire: `vibration`. Enable or disable vibration on devices that support it.
+  final bool? vibration;
 
   const UpdateUserNotificationSettingsRequest({
     this.baseSettingsVersion = 0,
     this.clearQuietHours = false,
+    this.foregroundAlerts,
     this.multiDevice,
     this.preview,
     this.quietHours,
+    this.sound,
+    this.vibration,
   });
 }

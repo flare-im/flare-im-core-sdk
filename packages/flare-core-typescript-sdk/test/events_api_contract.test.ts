@@ -559,6 +559,7 @@ describe("DefaultEventsApi direct event callbacks", () => {
       body: "hi",
       count: 2,
       sound: true,
+      vibrate: false,
       channel: "mentions",
       surface: "system",
     });

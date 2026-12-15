@@ -748,6 +748,9 @@ Map<String, Object?> notificationAlertPreferencesToMap(
     },
     'preview': value.preview.name,
     'multiDevice': value.multiDevice.name,
+    'foregroundAlerts': value.foregroundAlerts,
+    'sound': value.sound,
+    'vibration': value.vibration,
   };
 }
 
@@ -757,6 +760,9 @@ NotificationAlertPreferences notificationAlertPreferencesFromJson(Object? value)
   final json = _requiredWireObject(value, context);
   final quiet = _requiredWireObject(json['quietHours'], '$context.quietHours');
   return NotificationAlertPreferences(
+    foregroundAlerts: _requiredBoolField(json, 'foregroundAlerts', context),
+    sound: _requiredBoolField(json, 'sound', context),
+    vibration: _requiredBoolField(json, 'vibration', context),
     quietHours: AlertQuietHours(
       allowMentions: _requiredBoolField(quiet, 'allowMentions', quietContext),
       enabled: _requiredBoolField(quiet, 'enabled', quietContext),

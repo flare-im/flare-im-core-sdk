@@ -26,6 +26,13 @@ distribution.
 - The server commits consumption before returning a single response. The uniqueness scope is application, conversation, server message and recipient across all devices. Replays, including concurrent attempts, never return the body again. The last open removes it. An unopened copy expires 24 hours after acceptance.
 - An open returns either `text` or `imageBase64` and the remaining display time in `remainingMs`. Text closes within 10 seconds, images on dismissal, both by the server deadline. A terminal response has `expired: true`, no body and zero remaining time. Close on background or account change. Never log, cache, export or forward an open result.
 - Invalid input, denied access or an unavailable route cannot release content. Do not retry an open automatically after timeout, cancellation or unknown completion. Refresh the history projection. An expired or purged record is final even if a previous active copy arrives later.
+
+## FFI v9 notification switches
+
+- The signed-in account's local notification projection includes `foregroundAlerts`, `sound` and `vibration`. Each defaults to true. The first suppresses in-app alerts when off. A focused conversation stays silent. Sound uses the system default and vibration is available only on capable hosts.
+- Send the complete value to `notification.change_alert_preferences`. Core patches only changed fields against the confirmed settings version. Explicit false disables a switch. A successful response reflects the saved value. On failure reread the local projection, and ignore superseded responses. No service proxy, cursor or new event is involved.
+- Both `notification.present` and remote presentation results carry independent `sound` and `vibrate` booleans. Silent replacements disable both. Hosts must respect OS settings and avoid logging the preview. Upgrade the runtime and platform packages together.
+
 ## FFI v8 notification reads
 
 - `notification.get_settings` and `notification.alert_preferences` return an optional value with its completed local freshness checkpoint.

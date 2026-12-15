@@ -32,6 +32,7 @@ function presentation(overrides: Partial<NotificationPresentation> = {}): Notifi
     body: "hi",
     count: 1,
     sound: true,
+    vibrate: true,
     channel: "messages",
     surface: "system",
     ...overrides,

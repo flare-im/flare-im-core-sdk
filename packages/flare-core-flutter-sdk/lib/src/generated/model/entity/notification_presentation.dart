@@ -24,6 +24,8 @@ final class NotificationPresentation {
   final String threadId;
   /// wire: `title`. Title, already rendered in the app's language.
   final String title;
+  /// wire: `vibrate`. Whether to vibrate. Silent replacements never vibrate.
+  final bool vibrate;
 
   const NotificationPresentation({
     this.body = '',
@@ -37,5 +39,6 @@ final class NotificationPresentation {
     this.surface = '',
     this.threadId = '',
     this.title = '',
+    this.vibrate = false,
   });
 }

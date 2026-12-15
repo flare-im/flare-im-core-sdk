@@ -26,8 +26,10 @@ public class NotificationPresentation {
     public let threadId: String
     // wire: `title`. Title, already rendered in the app's language.
     public let title: String
+    // wire: `vibrate`. Whether to vibrate. Silent replacements never vibrate.
+    public let vibrate: Bool
 
-    public init(body!: String, channel!: String, collapseId!: String, conversationId!: String, count!: UInt32, messageId!: String, seq!: UInt64, sound!: Bool, surface!: String, threadId!: String, title!: String) {
+    public init(body!: String, channel!: String, collapseId!: String, conversationId!: String, count!: UInt32, messageId!: String, seq!: UInt64, sound!: Bool, surface!: String, threadId!: String, title!: String, vibrate!: Bool) {
         this.body = body
         this.channel = channel
         this.collapseId = collapseId
@@ -39,5 +41,6 @@ public class NotificationPresentation {
         this.surface = surface
         this.threadId = threadId
         this.title = title
+        this.vibrate = vibrate
     }
 }

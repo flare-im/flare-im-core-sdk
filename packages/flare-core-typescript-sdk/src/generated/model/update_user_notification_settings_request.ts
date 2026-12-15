@@ -9,10 +9,16 @@ export interface UpdateUserNotificationSettingsRequest {
   baseSettingsVersion: number;
   /** wire: `clearQuietHours`. Remove the do-not-disturb hours. Rejected together with quietHours. */
   clearQuietHours: boolean;
+  /** wire: `foregroundAlerts`. Enable or disable foreground alerts outside the focused conversation. */
+  foregroundAlerts?: boolean;
   /** wire: `multiDevice`. New multi-device policy. */
   multiDevice?: MultiDeviceAlertPolicy;
   /** wire: `preview`. New preview mode. */
   preview?: NotificationPreview;
   /** wire: `quietHours`. New do-not-disturb hours, replacing the old ones. */
   quietHours?: QuietHours;
+  /** wire: `sound`. Enable or disable the system default notification sound. */
+  sound?: boolean;
+  /** wire: `vibration`. Enable or disable vibration on devices that support it. */
+  vibration?: boolean;
 }
