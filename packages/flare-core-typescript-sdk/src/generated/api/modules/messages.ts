@@ -4,7 +4,7 @@
  * Module API: `messages` — Message build, send, query and mutation.
  */
 import type { MessageSendCallback } from '../../callback';
-import type { ConfirmationRequest, CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageKey, MessageLookupResponse, MessageReadReceiptMembersRequest, MessageSearchQuery, ReadReceiptMembersPage, SendConfirmation, SendMessageRequest, SendMessageResponse } from '../../model';
+import type { ConfirmationRequest, CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageKey, MessageLookupResponse, MessageReadReceiptMembersRequest, MessageSearchQuery, OpenedMessage, ReadReceiptMembersPage, SendConfirmation, SendMessageRequest, SendMessageResponse } from '../../model';
 import type { DeleteMessageRequest, EditRichDocByMessageIdRequest, EditTextByMessageIdRequest, GetMessageRequest, MarkMessageReadAndBurnRequest, MessageDispatchRequest, MessageMutationRequest, ReactionMutationRequest, RecallMessageRequest, SetTypingRequest } from '../types';
 
 /** Message build, send, query and mutation. */
@@ -30,7 +30,7 @@ export interface MessagesApi {
   /** deleteMessageForEveryone maps to `flare_message_dispatch_json`, dispatch op `delete_for_everyone`. Operation: `message.delete_for_everyone`. */
   deleteMessageForEveryone(request: DeleteMessageRequest): Promise<void>;
   /** markMessageReadAndBurn maps to `flare_message_dispatch_json`, dispatch op `mark_read_and_burn`. Operation: `message.mark_read_and_burn`. */
-  markMessageReadAndBurn(request: MarkMessageReadAndBurnRequest): Promise<void>;
+  markMessageReadAndBurn(request: MarkMessageReadAndBurnRequest): Promise<OpenedMessage>;
   /** addReaction maps to `flare_message_dispatch_json`, dispatch op `add_reaction`. Operation: `message.add_reaction`. */
   addReaction(request: ReactionMutationRequest): Promise<void>;
   /** removeReaction maps to `flare_message_dispatch_json`, dispatch op `remove_reaction`. Operation: `message.remove_reaction`. */

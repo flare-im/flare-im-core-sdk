@@ -241,6 +241,8 @@ SDK 层消息类型：与 message.proto 的 Message 属性一致，content 为�
 | `quotePreview` | `quotePreview` | `String` | no |  |
 | `reactions` | `reactions` | `ReactionEntryList` | yes | 表情反应快照（由 ReactionEvent 驱动更新并持久化） |
 | `replyTo` | `replyTo` | `String` | no |  |
+| `retentionPolicy` | `retentionPolicy` | `String` | no | The only client-selectable policy is afterRead. The engine supplies its limits. |
+| `retentionState` | `retentionState` | `MessageRetentionState` | no | 保留/过期生命周期（服务端权威）。 |
 | `sender` | `sender` | `DisplayName` | yes | 发送者名：别名、群会话里的会话内昵称、资料名、发送时快照（`sender_name`），都没有时为 结构化的「无名」。读取时由核心投影，不落库；SDK 交出的消息都带它。 |
 | `senderAvatar` | `senderAvatar` | `String` | yes |  |
 | `senderDisplayName` | `senderDisplayName` | `String` | yes | 旧字段：身份缓存里发送者的资料名（是真名字时），否则为空，永不为 id。读发送者名用 `sender`。 |
@@ -1097,6 +1099,10 @@ Message models mirrored from flare-im-core-engine/src/domain/message/model/messa
 
 ### Enums
 
+- `MessageRetentionLifecycle`: Server retention lifecycle. Values: `unspecified`, `none`, `active`, `scheduled`, `expired`, `purged`
+
+- `ContentVisibility`: Server projection of content availability. Values: `unspecified`, `available`, `hidden`, `redacted`, `purged`
+
 - `SendConfirmationState`: Terminal outcome of a queued message. Values: `persisted`, `failed`
 
 - `MessageSendStage`: Stage reached by an outbound message. Values: `queued`, `accepted`, `persisted`, `failed`
@@ -1106,6 +1112,32 @@ Message models mirrored from flare-im-core-engine/src/domain/message/model/messa
 - `MessageReceiptStatus`: Receipt state the core SDK projects for a message: pending (built locally, not yet sending), sending (no server sequence yet, media uploading included), sent (the server has it), read (single chat: the peer read it; group: the read summary says all members read it), failed (retryable). There is no delivered state. Values: `pending`, `sending`, `sent`, `read`, `failed`
 
 - `ForwardRefusalScope`: Whether Core refused some of the picked messages (the rest could go) or all of them. Values: `some`, `all`
+
+### MessageRetentionState
+
+Viewer-specific retention projection. All timestamps are Unix milliseconds.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `lifecycle` | `lifecycle` | `MessageRetentionLifecycle` | yes | Retention lifecycle. |
+| `contentVisibility` | `contentVisibility` | `ContentVisibility` | yes | Visibility of the stored content. |
+| `firstTriggeredAt` | `firstTriggeredAt` | `Int64` | no | Time of the first authorized open. |
+| `expireAt` | `expireAt` | `Int64` | no | Server deadline. |
+| `expiredAt` | `expiredAt` | `Int64` | no | Time of expiry. |
+| `purgedAt` | `purgedAt` | `Int64` | no | Time of deletion. |
+
+### OpenedMessage
+
+Single-use result. Do not log, persist or cache the content.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `expired` | `expired` | `Boolean` | yes | No content may be displayed. |
+| `text` | `text` | `String` | no | Text for the current viewer. |
+| `imageBase64` | `imageBase64` | `String` | no | Inline JPEG or PNG bytes as standard base64. |
+| `firstTriggeredAt` | `firstTriggeredAt` | `Int64` | no | First authorized open in Unix milliseconds. |
+| `expireAt` | `expireAt` | `Int64` | no | Display deadline in Unix milliseconds. |
+| `remainingMs` | `remainingMs` | `Int64` | yes | Remaining display time at delivery in milliseconds. |
 
 ### ReadReceiptMembersPage
 

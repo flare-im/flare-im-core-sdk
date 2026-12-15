@@ -2,7 +2,7 @@ import Foundation
 
 /// GENERATED. Do not edit by hand.
 public enum SdkContract {
-    public static let ffiContractVersion = "flare-im-core-ffi/v8"
+    public static let ffiContractVersion = "flare-im-core-ffi/v9"
 }
 
 public enum SdkOperations {

@@ -615,6 +615,7 @@ Map<String, Object?> messageToWireMap(Message message) {
     'isRead': message.isRead,
     'isRecalled': message.isRecalled,
     'isEdited': message.isEdited,
+    if (message.retentionPolicy != null) 'retentionPolicy': message.retentionPolicy,
     'mentionUsers': message.mentionUsers,
     'mentionAll': message.mentionAll,
     'attributes': message.attributes,

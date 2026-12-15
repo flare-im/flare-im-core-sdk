@@ -65,8 +65,9 @@ public final class DefaultMessagesApi: MessagesApiProtocol {
         try await invokeVoid(bridge, descriptor: NativeCallMap.messageDeleteForEveryone, request: AnySendable(request))
     }
 
-    public func markMessageReadAndBurn(_ request: [String: AnySendable]) async throws -> Void {
-        try await invokeVoid(bridge, descriptor: NativeCallMap.messageMarkReadAndBurn, request: AnySendable(request))
+    public func markMessageReadAndBurn(_ request: [String: AnySendable]) async throws -> OpenedMessage {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.messageMarkReadAndBurn, request: unwrapRequest(AnySendable(request)))
+        return try openedMessageFromJson(raw)
     }
 
     public func addReaction(_ request: [String: AnySendable]) async throws -> Void {

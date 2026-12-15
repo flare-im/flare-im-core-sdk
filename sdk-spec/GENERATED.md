@@ -2,8 +2,8 @@
 
 > Generated from split sdk-spec files
 
-- API version: `8.0.0`
-- FFI contract: `flare-im-core-ffi/v8`
+- API version: `9.0.0`
+- FFI contract: `flare-im-core-ffi/v9`
 - Core source: `../flare-im-core-engine`
 
 ## Modules

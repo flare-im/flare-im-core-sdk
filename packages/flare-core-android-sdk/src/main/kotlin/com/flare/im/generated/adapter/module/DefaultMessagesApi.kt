@@ -48,7 +48,10 @@ class DefaultMessagesApi(
     }
 
     override suspend fun sendMessage(request: SendMessageRequest, callback: MessageSendCallback?): SendMessageResponse {
-        val wireRequest = sendMessageRequestToMap(request)
+        val wireRequest = sendMessageRequestToMap(request).toMutableMap()
+        request.message.retentionPolicy?.let { policy ->
+            wireRequest["message"] = messageToWireMap(request.message) + ("retentionPolicy" to policy)
+        }
         try {
             val ack = invokeSendAck(bridge, NativeCallMap.MESSAGE_SEND, wireRequest)
             callback?.onSuccess(MessageSendAckEvent(ack = ack))
@@ -90,8 +93,8 @@ class DefaultMessagesApi(
         invokeUnit(bridge, NativeCallMap.MESSAGE_DELETE_FOR_EVERYONE, request)
     }
 
-    override suspend fun markMessageReadAndBurn(request: Map<String, Any?>): Unit {
-        invokeUnit(bridge, NativeCallMap.MESSAGE_MARK_READ_AND_BURN, request)
+    override suspend fun markMessageReadAndBurn(request: Map<String, Any?>): OpenedMessage {
+        return openedMessageFromJson(invokeMap(bridge, NativeCallMap.MESSAGE_MARK_READ_AND_BURN, request))
     }
 
     override suspend fun addReaction(request: Map<String, Any?>): Unit {

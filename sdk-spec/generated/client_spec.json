@@ -1,5 +1,5 @@
 {
-  "apiVersion": "8.0.0",
+  "apiVersion": "9.0.0",
   "cAbi": {
     "callback": "extern C fn(context, error: *const FlareError, result_json: FlareString)",
     "codes": [
@@ -305,7 +305,7 @@
       "type": "view"
     }
   ],
-  "ffiContractVersion": "flare-im-core-ffi/v8",
+  "ffiContractVersion": "flare-im-core-ffi/v9",
   "ffiEntry": "../flare-im-core-engine/bindings/c",
   "generated": true,
   "include": {
@@ -2003,6 +2003,20 @@
               "required": false,
               "type": "String",
               "wireName": "replyTo"
+            },
+            {
+              "description": "The only client-selectable policy is afterRead. The engine supplies its limits.",
+              "name": "retentionPolicy",
+              "required": false,
+              "type": "String",
+              "wireName": "retentionPolicy"
+            },
+            {
+              "description": "保留/过期生命周期（服务端权威）。",
+              "name": "retentionState",
+              "required": false,
+              "type": "MessageRetentionState",
+              "wireName": "retentionState"
             },
             {
               "description": "发送者名：别名、群会话里的会话内昵称、资料名、发送时快照（`sender_name`），都没有时为 结构化的「无名」。读取时由核心投影，不落库；SDK 交出的消息都带它。",
@@ -4626,6 +4640,29 @@
       "description": "Message models mirrored from flare-im-core-engine/src/domain/message/model/message.rs and src/domain/content/model/message_elem/.",
       "enums": [
         {
+          "description": "Server retention lifecycle.",
+          "name": "MessageRetentionLifecycle",
+          "values": [
+            "unspecified",
+            "none",
+            "active",
+            "scheduled",
+            "expired",
+            "purged"
+          ]
+        },
+        {
+          "description": "Server projection of content availability.",
+          "name": "ContentVisibility",
+          "values": [
+            "unspecified",
+            "available",
+            "hidden",
+            "redacted",
+            "purged"
+          ]
+        },
+        {
           "description": "Terminal outcome of a queued message.",
           "name": "SendConfirmationState",
           "values": [
@@ -4691,6 +4728,102 @@
       ],
       "group": "messages",
       "models": [
+        {
+          "description": "Viewer-specific retention projection. All timestamps are Unix milliseconds.",
+          "fields": [
+            {
+              "description": "Retention lifecycle.",
+              "name": "lifecycle",
+              "required": true,
+              "type": "MessageRetentionLifecycle",
+              "wireName": "lifecycle"
+            },
+            {
+              "description": "Visibility of the stored content.",
+              "name": "contentVisibility",
+              "required": true,
+              "type": "ContentVisibility",
+              "wireName": "contentVisibility"
+            },
+            {
+              "description": "Time of the first authorized open.",
+              "name": "firstTriggeredAt",
+              "required": false,
+              "type": "Int64",
+              "wireName": "firstTriggeredAt"
+            },
+            {
+              "description": "Server deadline.",
+              "name": "expireAt",
+              "required": false,
+              "type": "Int64",
+              "wireName": "expireAt"
+            },
+            {
+              "description": "Time of expiry.",
+              "name": "expiredAt",
+              "required": false,
+              "type": "Int64",
+              "wireName": "expiredAt"
+            },
+            {
+              "description": "Time of deletion.",
+              "name": "purgedAt",
+              "required": false,
+              "type": "Int64",
+              "wireName": "purgedAt"
+            }
+          ],
+          "name": "MessageRetentionState"
+        },
+        {
+          "description": "Single-use result. Do not log, persist or cache the content.",
+          "fields": [
+            {
+              "description": "No content may be displayed.",
+              "name": "expired",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "expired"
+            },
+            {
+              "description": "Text for the current viewer.",
+              "name": "text",
+              "required": false,
+              "type": "String",
+              "wireName": "text"
+            },
+            {
+              "description": "Inline JPEG or PNG bytes as standard base64.",
+              "name": "imageBase64",
+              "required": false,
+              "type": "String",
+              "wireName": "imageBase64"
+            },
+            {
+              "description": "First authorized open in Unix milliseconds.",
+              "name": "firstTriggeredAt",
+              "required": false,
+              "type": "Int64",
+              "wireName": "firstTriggeredAt"
+            },
+            {
+              "description": "Display deadline in Unix milliseconds.",
+              "name": "expireAt",
+              "required": false,
+              "type": "Int64",
+              "wireName": "expireAt"
+            },
+            {
+              "description": "Remaining display time at delivery in milliseconds.",
+              "name": "remainingMs",
+              "required": true,
+              "type": "Int64",
+              "wireName": "remainingMs"
+            }
+          ],
+          "name": "OpenedMessage"
+        },
         {
           "description": "One page of reader identifiers in ascending order, with availability and optional summary and cursor.",
           "fields": [
@@ -10271,12 +10404,12 @@
             "callback": "FlareResultCallback",
             "handlePolicy": "client-handle",
             "requestEncoding": "json",
-            "responseEncoding": "unit",
-            "returnMode": "callback-unit"
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
           },
           "operation": "message.mark_read_and_burn",
           "request": "MarkMessageReadAndBurnRequest",
-          "response": "Unit",
+          "response": "OpenedMessage",
           "stability": "stable",
           "transport": "message-dispatch-json"
         },
@@ -12612,7 +12745,7 @@
   ],
   "name": "flare-im-core-sdk",
   "native": {
-    "contract": "flare-im-core-ffi/v8",
+    "contract": "flare-im-core-ffi/v9",
     "defaults": {
       "asyncReturn": "i32 immediate_submit_code",
       "callback": "FlareResultCallback",

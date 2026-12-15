@@ -23,6 +23,27 @@ void main() {
   });
 
   group('messageFromJson timeline contract', () {
+    test('C128 preserves terminal retention and sends policy without state',
+        () {
+      final message = messageFromJson(_completeMessage({
+        'retentionPolicy': 'afterRead',
+        'retentionState': {
+          'lifecycle': 'expired',
+          'contentVisibility': 'purged',
+          'expireAt': 10000,
+        },
+      }));
+      expect(message.retentionState?.lifecycle.name, 'expired');
+      expect(message.retentionState?.contentVisibility.name, 'purged');
+      expect(message.retentionState?.expireAt, 10000);
+      final draft =
+          messageFromJson(_completeMessage()).withRetentionPolicy('afterRead');
+      expect(messageToWireMap(draft)['retentionPolicy'], 'afterRead');
+      expect(messageToWireMap(message), isNot(contains('retentionState')));
+      expect(messageToWireMap(messageFromJson(_completeMessage())),
+          isNot(contains('retentionPolicy')));
+    });
+
     test('requires message identity and sequence fields', () {
       expect(
         () => messageFromJson(_completeMessage()..remove('clientMsgId')),

@@ -1,7 +1,7 @@
 {
   "name": "flare-im-core-sdk",
-  "apiVersion": "8.0.0",
-  "ffiContractVersion": "flare-im-core-ffi/v8",
+  "apiVersion": "9.0.0",
+  "ffiContractVersion": "flare-im-core-ffi/v9",
   "sourceOfTruth": "../flare-im-core-engine",
   "ffiEntry": "../flare-im-core-engine/bindings/c",
   "principles": [

@@ -26,7 +26,7 @@ abstract interface class MessagesApi {
   /// deleteMessageForEveryone maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `delete_for_everyone`. Operation: `message.delete_for_everyone`.
   Future<void> deleteMessageForEveryone(Map<String, Object?> request);
   /// markMessageReadAndBurn maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `mark_read_and_burn`. Operation: `message.mark_read_and_burn`.
-  Future<void> markMessageReadAndBurn(Map<String, Object?> request);
+  Future<OpenedMessage> markMessageReadAndBurn(Map<String, Object?> request);
   /// addReaction maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `add_reaction`. Operation: `message.add_reaction`.
   Future<void> addReaction(Map<String, Object?> request);
   /// removeReaction maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `remove_reaction`. Operation: `message.remove_reaction`.

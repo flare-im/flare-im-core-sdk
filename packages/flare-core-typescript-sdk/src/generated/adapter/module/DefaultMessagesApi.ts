@@ -3,9 +3,9 @@ import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { MessagesApi } from '../../api/modules/messages';
 import type { MessageSendCallback } from '../../callback';
 import type { DeleteMessageRequest, EditRichDocByMessageIdRequest, EditTextByMessageIdRequest, GetMessageRequest, MarkMessageReadAndBurnRequest, MessageDispatchRequest, MessageMutationRequest, ReactionMutationRequest, RecallMessageRequest, SetTypingRequest } from '../../api/types';
-import { ConfirmationRequest, CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageKey, MessageLookupResponse, MessageReadReceiptMembersRequest, MessageSearchQuery, ReadReceiptMembersPage, SendConfirmation, SendMessageRequest, SendMessageResponse } from '../../model';
+import { ConfirmationRequest, CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageKey, MessageLookupResponse, MessageReadReceiptMembersRequest, MessageSearchQuery, OpenedMessage, ReadReceiptMembersPage, SendConfirmation, SendMessageRequest, SendMessageResponse } from '../../model';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { confirmationRequestToMap, conversationFromJson, createTextMessageRequestToMap, forwardMessagesRequestToMap, listConversationsResponseFromJson, listMessagesRequestToMap, listMessagesResponseFromJson, listOfMaps, messageActionAvailabilityRequestToMap, messageFromJson, messageKeyToMap, messageLookupResponseFromJson, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, readReceiptMembersPageFromJson, sendAckFromJson, sendConfirmationFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
+import { confirmationRequestToMap, conversationFromJson, createTextMessageRequestToMap, forwardMessagesRequestToMap, listConversationsResponseFromJson, listMessagesRequestToMap, listMessagesResponseFromJson, listOfMaps, messageActionAvailabilityRequestToMap, messageFromJson, messageKeyToMap, messageLookupResponseFromJson, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, openedMessageFromJson, readReceiptMembersPageFromJson, sendAckFromJson, sendConfirmationFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
 
 export class DefaultMessagesApi implements MessagesApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -24,6 +24,9 @@ export class DefaultMessagesApi implements MessagesApi {
 
   async sendMessage(request: SendMessageRequest, callback?: MessageSendCallback): Promise<SendMessageResponse> {
     const wireRequest = sendMessageRequestToMap(request);
+    if (request.message.retentionPolicy !== undefined) {
+      (wireRequest.message as Record<string, unknown>).retentionPolicy = request.message.retentionPolicy;
+    }
     try {
       const ack = await invokeSendAck(this.bridge, NativeCallMap.messageSend, wireRequest);
       if (ack.success === false) {
@@ -86,8 +89,9 @@ export class DefaultMessagesApi implements MessagesApi {
     await invokeVoid(this.bridge, NativeCallMap.messageDeleteForEveryone, request);
   }
 
-  async markMessageReadAndBurn(request: MarkMessageReadAndBurnRequest): Promise<void> {
-    await invokeVoid(this.bridge, NativeCallMap.messageMarkReadAndBurn, request);
+  async markMessageReadAndBurn(request: MarkMessageReadAndBurnRequest): Promise<OpenedMessage> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageMarkReadAndBurn, request);
+    return openedMessageFromJson(raw);
   }
 
   async addReaction(request: ReactionMutationRequest): Promise<void> {

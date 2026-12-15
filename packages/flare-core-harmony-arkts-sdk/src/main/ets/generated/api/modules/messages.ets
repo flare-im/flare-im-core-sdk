@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { ConfirmationRequest, ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, CreateTextMessageRequest, ExtensionEvent, ForwardMessagesRequest, ForwardMessagesResponse, LifecycleEvent, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageCustomEvent, MessageKey, MessageLookupResponse, MessageMutationEvent, MessageReadReceiptMembersRequest, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSearchQuery, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadReceiptMembersPage, ReadSummariesChangedEvent, SendConfirmation, SendMessageRequest, SendMessageResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
+import { ConfirmationRequest, ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, CreateTextMessageRequest, ExtensionEvent, ForwardMessagesRequest, ForwardMessagesResponse, LifecycleEvent, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageCustomEvent, MessageKey, MessageLookupResponse, MessageMutationEvent, MessageReadReceiptMembersRequest, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSearchQuery, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, OpenedMessage, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadReceiptMembersPage, ReadSummariesChangedEvent, SendConfirmation, SendMessageRequest, SendMessageResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, ViewUpdate } from '../../model';
 import { EventCallback, EventSubscription, FlareImEventListener, MessageSendCallback } from '../../listener';
 
 /** Message build, send, query and mutation. */
@@ -14,7 +14,7 @@ export interface MessagesApi {
   deleteMessage(request: Record<string, Object>): Promise<void>;
   deleteMessageForSelf(request: Record<string, Object>): Promise<void>;
   deleteMessageForEveryone(request: Record<string, Object>): Promise<void>;
-  markMessageReadAndBurn(request: Record<string, Object>): Promise<void>;
+  markMessageReadAndBurn(request: Record<string, Object>): Promise<OpenedMessage>;
   addReaction(request: Record<string, Object>): Promise<void>;
   removeReaction(request: Record<string, Object>): Promise<void>;
   pinMessage(request: Record<string, Object>): Promise<void>;

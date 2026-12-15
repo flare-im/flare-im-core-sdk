@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-const String kFlareFfiContractVersion = 'flare-im-core-ffi/v8';
+const String kFlareFfiContractVersion = 'flare-im-core-ffi/v9';
 
 abstract final class SdkOperations {
   const SdkOperations._();

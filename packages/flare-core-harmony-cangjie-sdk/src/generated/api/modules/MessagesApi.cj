@@ -15,7 +15,7 @@ public interface MessagesApi {
     func deleteMessage(requestJson: String): Unit
     func deleteMessageForSelf(requestJson: String): Unit
     func deleteMessageForEveryone(requestJson: String): Unit
-    func markMessageReadAndBurn(requestJson: String): Unit
+    func markMessageReadAndBurn(requestJson: String): OpenedMessage
     func addReaction(requestJson: String): Unit
     func removeReaction(requestJson: String): Unit
     func pinMessage(requestJson: String): Unit

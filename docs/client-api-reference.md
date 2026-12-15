@@ -134,7 +134,7 @@ Message build, send, query and mutation.
 | `deleteMessage` | `DeleteMessageRequest` | `Unit` | `ffi-symbol` | `flare_message_delete` |
 | `deleteMessageForSelf` | `DeleteMessageRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `deleteMessageForEveryone` | `DeleteMessageRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
-| `markMessageReadAndBurn` | `MarkMessageReadAndBurnRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
+| `markMessageReadAndBurn` | `MarkMessageReadAndBurnRequest` | `OpenedMessage` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `addReaction` | `ReactionMutationRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `removeReaction` | `ReactionMutationRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |
 | `pinMessage` | `MessageMutationRequest` | `Unit` | `message-dispatch-json` | `flare_message_dispatch_json` |

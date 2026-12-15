@@ -48,7 +48,7 @@ interface MessagesApi {
     /** deleteMessageForEveryone maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `delete_for_everyone`. Operation: `message.delete_for_everyone`. */
     suspend fun deleteMessageForEveryone(request: Map<String, Any?>): Unit
     /** markMessageReadAndBurn maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `mark_read_and_burn`. Operation: `message.mark_read_and_burn`. */
-    suspend fun markMessageReadAndBurn(request: Map<String, Any?>): Unit
+    suspend fun markMessageReadAndBurn(request: Map<String, Any?>): OpenedMessage
     /** addReaction maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `add_reaction`. Operation: `message.add_reaction`. */
     suspend fun addReaction(request: Map<String, Any?>): Unit
     /** removeReaction maps to `flare_message_dispatch_json` via `message-dispatch-json`, dispatch op `remove_reaction`. Operation: `message.remove_reaction`. */

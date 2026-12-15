@@ -3,6 +3,7 @@ import 'display_name.dart';
 import 'message_content.dart';
 import 'message_local_state.dart';
 import 'message_receipt_view.dart';
+import 'message_retention_state.dart';
 import 'reaction_entry.dart';
 
 /// SDK 层消息类型：与 message.proto 的 Message 属性一致，content 为解码后的 Elem； 另保留 raw_content 与 proto 一致用于持久化/网络，并增加发送者展示字段。
@@ -47,6 +48,10 @@ final class Message {
   final List<ReactionEntry> reactions;
   /// wire: `replyTo`. 
   final String? replyTo;
+  /// wire: `retentionPolicy`. The only client-selectable policy is afterRead. The engine supplies its limits.
+  final String? retentionPolicy;
+  /// wire: `retentionState`. 保留/过期生命周期（服务端权威）。
+  final MessageRetentionState? retentionState;
   /// wire: `sender`. 发送者名：别名、群会话里的会话内昵称、资料名、发送时快照（`sender_name`），都没有时为 结构化的「无名」。读取时由核心投影，不落库；SDK 交出的消息都带它。
   final DisplayName sender;
   /// wire: `senderAvatar`. 
@@ -99,6 +104,8 @@ final class Message {
     this.quotePreview,
     this.reactions = const [],
     this.replyTo,
+    this.retentionPolicy,
+    this.retentionState,
     required this.sender,
     this.senderAvatar = '',
     this.senderDisplayName = '',
@@ -115,4 +122,43 @@ final class Message {
     this.timelineSortTs = 0,
     this.receipt,
   });
+  Message withRetentionPolicy(String policy) => Message(
+    attributes: attributes,
+    channelId: channelId,
+    clientCreatedAt: clientCreatedAt,
+    clientMsgId: clientMsgId,
+    content: content,
+    conversationId: conversationId,
+    conversationSeq: conversationSeq,
+    conversationType: conversationType,
+    createdAt: createdAt,
+    extensions: extensions,
+    isEdited: isEdited,
+    isRead: isRead,
+    isRecalled: isRecalled,
+    localState: localState,
+    mentionAll: mentionAll,
+    mentionUsers: mentionUsers,
+    messageType: messageType,
+    quotePreview: quotePreview,
+    reactions: reactions,
+    replyTo: replyTo,
+    retentionPolicy: policy,
+    retentionState: retentionState,
+    sender: sender,
+    senderAvatar: senderAvatar,
+    senderDisplayName: senderDisplayName,
+    senderId: senderId,
+    senderName: senderName,
+    serverId: serverId,
+    source: source,
+    status: status,
+    textPreview: textPreview,
+    threadId: threadId,
+    updatedAt: updatedAt,
+    version: version,
+    timelineKey: timelineKey,
+    timelineSortTs: timelineSortTs,
+    receipt: receipt,
+  );
 }

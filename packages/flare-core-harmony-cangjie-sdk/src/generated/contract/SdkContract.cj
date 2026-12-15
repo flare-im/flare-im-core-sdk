@@ -4,7 +4,7 @@ package flare_core_harmony_cangjie_sdk.contract
 // Constants generated from sdk-spec modules.
 
 public class SdkContract {
-    public static let ffiContractVersion: String = "flare-im-core-ffi/v8"
+    public static let ffiContractVersion: String = "flare-im-core-ffi/v9"
 }
 
 public class SdkOperations {

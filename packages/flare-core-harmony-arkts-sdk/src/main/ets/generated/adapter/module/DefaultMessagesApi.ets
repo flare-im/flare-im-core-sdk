@@ -2,9 +2,9 @@
 import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
 import type { MessagesApi } from '../../api/modules/messages';
 import type { MessageSendCallback } from '../../listener';
-import type { ConfirmationRequest, CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageKey, MessageLookupResponse, MessageReadReceiptMembersRequest, MessageSearchQuery, ReadReceiptMembersPage, SendConfirmation, SendMessageRequest, SendMessageResponse } from '../../model';
+import type { ConfirmationRequest, CreateTextMessageRequest, ForwardMessagesRequest, ForwardMessagesResponse, ListMessagesRequest, ListMessagesResponse, Message, MessageActionAvailability, MessageActionAvailabilityRequest, MessageKey, MessageLookupResponse, MessageReadReceiptMembersRequest, MessageSearchQuery, OpenedMessage, ReadReceiptMembersPage, SendConfirmation, SendMessageRequest, SendMessageResponse } from '../../model';
 import { invokeMap, invokeSendAck, invokeVoid, sdkErrorPayloadFromError } from '../codec/NativeInvoke';
-import { confirmationRequestToMap, createTextMessageRequestToMap, forwardMessagesRequestToMap, forwardMessagesResponseFromJson, listMessagesRequestToMap, listMessagesResponseFromJson, messageActionAvailabilityFromJson, messageActionAvailabilityRequestToMap, messageFromJson, messageKeyToMap, messageLookupResponseFromJson, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, readReceiptMembersPageFromJson, sendConfirmationFromJson, sendMessageRequestToMap } from '../codec/WireCodec';
+import { confirmationRequestToMap, createTextMessageRequestToMap, forwardMessagesRequestToMap, forwardMessagesResponseFromJson, listMessagesRequestToMap, listMessagesResponseFromJson, messageActionAvailabilityFromJson, messageActionAvailabilityRequestToMap, messageFromJson, messageKeyToMap, messageLookupResponseFromJson, messageReadReceiptMembersRequestToMap, messageSearchQueryToMap, openedMessageFromJson, readReceiptMembersPageFromJson, sendConfirmationFromJson, sendMessageRequestToMap } from '../codec/WireCodec';
 
 export class DefaultMessagesApi implements MessagesApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -24,6 +24,10 @@ export class DefaultMessagesApi implements MessagesApi {
 
   async sendMessage(request: SendMessageRequest, callback?: MessageSendCallback): Promise<SendMessageResponse> {
     const wireRequest = sendMessageRequestToMap(request);
+    if (request.message.retentionPolicy !== undefined) {
+      const message = wireRequest['message'] as Record<string, Object>;
+      message['retentionPolicy'] = request.message.retentionPolicy;
+    }
     try {
       const ack = await invokeSendAck(this.bridge, NativeCallMap.messageSend, wireRequest);
       callback?.onSuccess?.({ ack });
@@ -64,8 +68,9 @@ export class DefaultMessagesApi implements MessagesApi {
     await invokeVoid(this.bridge, NativeCallMap.messageDeleteForEveryone, request);
   }
 
-  async markMessageReadAndBurn(request: Record<string, Object>): Promise<void> {
-    await invokeVoid(this.bridge, NativeCallMap.messageMarkReadAndBurn, request);
+  async markMessageReadAndBurn(request: Record<string, Object>): Promise<OpenedMessage> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.messageMarkReadAndBurn, request);
+    return openedMessageFromJson(raw);
   }
 
   async addReaction(request: Record<string, Object>): Promise<void> {

@@ -138,7 +138,7 @@
       "cApi": "flare_message_dispatch_json",
       "dispatchOp": "mark_read_and_burn",
       "request": "MarkMessageReadAndBurnRequest",
-      "response": "Unit",
+      "response": "OpenedMessage",
       "stability": "stable"
     },
     {

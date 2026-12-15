@@ -33,7 +33,17 @@ public class DefaultMessagesApi <: MessagesApi {
     }
 
     public func sendMessage(request: SendMessageRequest, callback: ?MessageSendCallback): SendMessageResponse {
-        let raw = bridge.invoke(descriptor: NativeCallMap.messageSend, requestJson: wireEncodeRequest(sendMessageRequestToJson(request)))
+        let body = sendMessageRequestToJson(request)
+        let wireRequest = match (request.message.retentionPolicy) {
+            case Some(policy) =>
+                let envelope = jsonObjectFromRaw(body)
+                let message = jsonObjectFromRaw(jsonRawField(envelope, "message", "{}"))
+                jsonPutString(message, "retentionPolicy", policy)
+                jsonPutRaw(envelope, "message", message.toJsonString())
+                envelope.toJsonString()
+            case None => body
+        }
+        let raw = bridge.invoke(descriptor: NativeCallMap.messageSend, requestJson: wireEncodeRequest(wireRequest))
         let ack = sendMessageResponseFromJson(raw)
         match (callback) {
             case Some(cb) => cb.onSuccess(MessageSendAckEvent(ack: ack))
@@ -67,8 +77,9 @@ public class DefaultMessagesApi <: MessagesApi {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.messageDeleteForEveryone, requestJson: wireEncodeRequest(requestJson))
     }
 
-    public func markMessageReadAndBurn(requestJson: String): Unit {
-        let _ignored = bridge.invoke(descriptor: NativeCallMap.messageMarkReadAndBurn, requestJson: wireEncodeRequest(requestJson))
+    public func markMessageReadAndBurn(requestJson: String): OpenedMessage {
+        let raw = bridge.invoke(descriptor: NativeCallMap.messageMarkReadAndBurn, requestJson: wireEncodeRequest(requestJson))
+        return openedMessageFromJson(raw)
     }
 
     public func addReaction(requestJson: String): Unit {

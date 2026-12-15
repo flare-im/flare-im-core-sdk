@@ -1235,8 +1235,8 @@ abstract final class NativeCallMap {
       transport: "message-dispatch-json",
       cApi: "flare_message_dispatch_json",
       requestEncoding: "json",
-      responseEncoding: "unit",
-      returnMode: "callback-unit",
+      responseEncoding: "json-object",
+      returnMode: "callback",
       handlePolicy: "client-handle",
       dispatchOp: "mark_read_and_burn",
       callback: "FlareResultCallback");

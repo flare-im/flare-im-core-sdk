@@ -2,7 +2,7 @@ package com.flare.im.contract
 
 /** GENERATED. Do not edit by hand. */
 object SdkContract {
-    const val FFI_CONTRACT_VERSION: String = "flare-im-core-ffi/v8"
+    const val FFI_CONTRACT_VERSION: String = "flare-im-core-ffi/v9"
 }
 
 object SdkOperations {

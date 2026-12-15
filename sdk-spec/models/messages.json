@@ -3,6 +3,29 @@
   "description": "Message models mirrored from flare-im-core-engine/src/domain/message/model/message.rs and src/domain/content/model/message_elem/.",
   "enums": [
     {
+      "name": "MessageRetentionLifecycle",
+      "description": "Server retention lifecycle.",
+      "values": [
+        "unspecified",
+        "none",
+        "active",
+        "scheduled",
+        "expired",
+        "purged"
+      ]
+    },
+    {
+      "name": "ContentVisibility",
+      "description": "Server projection of content availability.",
+      "values": [
+        "unspecified",
+        "available",
+        "hidden",
+        "redacted",
+        "purged"
+      ]
+    },
+    {
       "name": "SendConfirmationState",
       "description": "Terminal outcome of a queued message.",
       "values": [
@@ -80,6 +103,102 @@
     }
   ],
   "models": [
+    {
+      "name": "MessageRetentionState",
+      "description": "Viewer-specific retention projection. All timestamps are Unix milliseconds.",
+      "fields": [
+        {
+          "name": "lifecycle",
+          "wireName": "lifecycle",
+          "type": "MessageRetentionLifecycle",
+          "required": true,
+          "description": "Retention lifecycle."
+        },
+        {
+          "name": "contentVisibility",
+          "wireName": "contentVisibility",
+          "type": "ContentVisibility",
+          "required": true,
+          "description": "Visibility of the stored content."
+        },
+        {
+          "name": "firstTriggeredAt",
+          "wireName": "firstTriggeredAt",
+          "type": "Int64",
+          "required": false,
+          "description": "Time of the first authorized open."
+        },
+        {
+          "name": "expireAt",
+          "wireName": "expireAt",
+          "type": "Int64",
+          "required": false,
+          "description": "Server deadline."
+        },
+        {
+          "name": "expiredAt",
+          "wireName": "expiredAt",
+          "type": "Int64",
+          "required": false,
+          "description": "Time of expiry."
+        },
+        {
+          "name": "purgedAt",
+          "wireName": "purgedAt",
+          "type": "Int64",
+          "required": false,
+          "description": "Time of deletion."
+        }
+      ]
+    },
+    {
+      "name": "OpenedMessage",
+      "description": "Single-use result. Do not log, persist or cache the content.",
+      "fields": [
+        {
+          "name": "expired",
+          "wireName": "expired",
+          "type": "Boolean",
+          "required": true,
+          "description": "No content may be displayed."
+        },
+        {
+          "name": "text",
+          "wireName": "text",
+          "type": "String",
+          "required": false,
+          "description": "Text for the current viewer."
+        },
+        {
+          "name": "imageBase64",
+          "wireName": "imageBase64",
+          "type": "String",
+          "required": false,
+          "description": "Inline JPEG or PNG bytes as standard base64."
+        },
+        {
+          "name": "firstTriggeredAt",
+          "wireName": "firstTriggeredAt",
+          "type": "Int64",
+          "required": false,
+          "description": "First authorized open in Unix milliseconds."
+        },
+        {
+          "name": "expireAt",
+          "wireName": "expireAt",
+          "type": "Int64",
+          "required": false,
+          "description": "Display deadline in Unix milliseconds."
+        },
+        {
+          "name": "remainingMs",
+          "wireName": "remainingMs",
+          "type": "Int64",
+          "required": true,
+          "description": "Remaining display time at delivery in milliseconds."
+        }
+      ]
+    },
     {
       "name": "ReadReceiptMembersPage",
       "description": "One page of reader identifiers in ascending order, with availability and optional summary and cursor.",
@@ -536,48 +655,6 @@
           "type": "Boolean",
           "required": true,
           "description": "Whether the message was edited."
-        },
-        {
-          "name": "burnEnabled",
-          "wireName": "burnEnabled",
-          "type": "Boolean",
-          "required": true,
-          "description": "Whether burn-after-read is enabled."
-        },
-        {
-          "name": "burnAfterReadSeconds",
-          "wireName": "burnAfterReadSeconds",
-          "type": "Int64",
-          "required": false,
-          "description": "Burn delay after first read."
-        },
-        {
-          "name": "burnStatus",
-          "wireName": "burnStatus",
-          "type": "Int32",
-          "required": true,
-          "description": "Core burn status integer."
-        },
-        {
-          "name": "firstReadAt",
-          "wireName": "firstReadAt",
-          "type": "Int64",
-          "required": false,
-          "description": "First read Unix seconds."
-        },
-        {
-          "name": "burnAt",
-          "wireName": "burnAt",
-          "type": "Int64",
-          "required": false,
-          "description": "Scheduled burn Unix seconds."
-        },
-        {
-          "name": "burnedAt",
-          "wireName": "burnedAt",
-          "type": "Int64",
-          "required": false,
-          "description": "Actual burn Unix seconds."
         },
         {
           "name": "mentionUsers",

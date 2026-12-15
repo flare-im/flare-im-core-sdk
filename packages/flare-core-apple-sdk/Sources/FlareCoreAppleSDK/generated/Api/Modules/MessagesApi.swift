@@ -13,7 +13,7 @@ public protocol MessagesApiProtocol: AnyObject {
     func deleteMessage(_ request: [String: AnySendable]) async throws -> Void
     func deleteMessageForSelf(_ request: [String: AnySendable]) async throws -> Void
     func deleteMessageForEveryone(_ request: [String: AnySendable]) async throws -> Void
-    func markMessageReadAndBurn(_ request: [String: AnySendable]) async throws -> Void
+    func markMessageReadAndBurn(_ request: [String: AnySendable]) async throws -> OpenedMessage
     func addReaction(_ request: [String: AnySendable]) async throws -> Void
     func removeReaction(_ request: [String: AnySendable]) async throws -> Void
     func pinMessage(_ request: [String: AnySendable]) async throws -> Void

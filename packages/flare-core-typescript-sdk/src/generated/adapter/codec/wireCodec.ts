@@ -41,6 +41,7 @@ import {
   ConnectionQuality,
   ConnectionStatus,
   ConnectionSyncStateEvent,
+  ContentVisibility,
   Conversation,
   ConversationEvent,
   ConversationEventName,
@@ -130,6 +131,8 @@ import {
   MessageReceiptView,
   MessageReceivedBatchEvent,
   MessageReceivedEvent,
+  MessageRetentionLifecycle,
+  MessageRetentionState,
   MessageSearchKind,
   MessageSearchQuery,
   MessageSendAckEvent,
@@ -159,6 +162,7 @@ import {
   OpenConversationListViewRequest,
   OpenConversationTimelineRequest,
   OpenTimelineViewRequest,
+  OpenedMessage,
   PluginBundleEvent,
   PluginCapabilityCompletion,
   PluginCapabilityRequestEvent,
@@ -1045,6 +1049,28 @@ export function conversationHistoryBackfillResponseToMap(request: ConversationHi
   oldestSeqAfter: request.oldestSeqAfter,
   hasMore: request.hasMore,
   completed: request.completed,
+  };
+}
+
+export function messageRetentionStateToMap(request: MessageRetentionState): Record<string, unknown> {
+  return {
+  lifecycle: request.lifecycle,
+  contentVisibility: request.contentVisibility,
+  ...(request.firstTriggeredAt !== undefined ? { firstTriggeredAt: request.firstTriggeredAt } : {}),
+  ...(request.expireAt !== undefined ? { expireAt: request.expireAt } : {}),
+  ...(request.expiredAt !== undefined ? { expiredAt: request.expiredAt } : {}),
+  ...(request.purgedAt !== undefined ? { purgedAt: request.purgedAt } : {}),
+  };
+}
+
+export function openedMessageToMap(request: OpenedMessage): Record<string, unknown> {
+  return {
+  expired: request.expired,
+  ...(request.text !== undefined ? { text: request.text } : {}),
+  ...(request.imageBase64 !== undefined ? { imageBase64: request.imageBase64 } : {}),
+  ...(request.firstTriggeredAt !== undefined ? { firstTriggeredAt: request.firstTriggeredAt } : {}),
+  ...(request.expireAt !== undefined ? { expireAt: request.expireAt } : {}),
+  remainingMs: request.remainingMs,
   };
 }
 
