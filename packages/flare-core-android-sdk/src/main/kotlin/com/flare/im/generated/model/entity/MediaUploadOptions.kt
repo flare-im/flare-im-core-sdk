@@ -7,6 +7,6 @@ data class MediaUploadOptions(
     val transferId: String? = null,
     /** wire: `chunkSize`. Optional positive part size, in bytes; absent preserves the existing default. */
     val chunkSize: Int? = null,
-    /** wire: `purpose`. Explicit avatar publication intent. General uploads stay private. Avatar returns stable unsigned url/cdnUrl after real image validation. */
+    /** wire: `purpose`. Only avatar publishes a stable public URL. For private image use the returned fileId. */
     val purpose: MediaUploadPurpose? = null,
 )

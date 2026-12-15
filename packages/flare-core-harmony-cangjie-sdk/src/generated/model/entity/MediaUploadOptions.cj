@@ -8,7 +8,7 @@ public class MediaUploadOptions {
     public let transferId: ?String
     // wire: `chunkSize`. Optional. Optional positive part size, in bytes; absent preserves the existing default.
     public let chunkSize: ?UInt32
-    // wire: `purpose`. Optional. Explicit avatar publication intent. General uploads stay private. Avatar returns stable unsigned url/cdnUrl after real image validation.
+    // wire: `purpose`. Optional. Only avatar publishes a stable public URL. For private image use the returned fileId.
     public let purpose: ?MediaUploadPurpose
 
     public init(transferId!: ?String, chunkSize!: ?UInt32, purpose!: ?MediaUploadPurpose) {

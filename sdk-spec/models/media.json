@@ -4,10 +4,11 @@
   "enums": [
     {
       "name": "MediaUploadPurpose",
-      "description": "general remains private; avatar explicitly publishes a validated image under the dedicated anonymous-read prefix.",
+      "description": "General is a private attachment. Avatar explicitly publishes a validated image. Image stores a validated private image outside attachment retention, accessible to the owner and explicitly authorized image resolvers.",
       "values": [
         "general",
-        "avatar"
+        "avatar",
+        "image"
       ]
     },
     {
@@ -434,7 +435,7 @@
           "wireName": "purpose",
           "type": "MediaUploadPurpose",
           "required": false,
-          "description": "Explicit avatar publication intent. General uploads stay private. Avatar returns stable unsigned url/cdnUrl after real image validation."
+          "description": "Only avatar publishes a stable public URL. For private image use the returned fileId."
         }
       ]
     },

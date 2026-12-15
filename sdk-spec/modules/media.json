@@ -11,7 +11,7 @@
       "request": "UploadFileRequest",
       "response": "MediaUploadResponse",
       "stability": "stable",
-      "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL."
+      "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private), image (validated private image, retain fileId only) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL."
     },
     {
       "name": "uploadImage",
@@ -21,7 +21,7 @@
       "request": "UploadFileRequest",
       "response": "MediaUploadResponse",
       "stability": "stable",
-      "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL."
+      "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private), image (validated private image, retain fileId only) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL."
     },
     {
       "name": "uploadVideo",
@@ -31,7 +31,7 @@
       "request": "UploadFileRequest",
       "response": "MediaUploadResponse",
       "stability": "stable",
-      "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL."
+      "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private), image (validated private image, retain fileId only) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL."
     },
     {
       "name": "uploadBytes",
@@ -41,7 +41,7 @@
       "request": "UploadBytesRequest",
       "response": "MediaUploadResponse",
       "stability": "stable",
-      "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL."
+      "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private), image (validated private image, retain fileId only) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL."
     },
     {
       "name": "deleteFile",

@@ -2220,7 +2220,7 @@ Typed optional publication intent for existing media upload request options; mir
 
 ### Enums
 
-- `MediaUploadPurpose`: general remains private; avatar explicitly publishes a validated image under the dedicated anonymous-read prefix. Values: `general`, `avatar`
+- `MediaUploadPurpose`: General is a private attachment. Avatar explicitly publishes a validated image. Image stores a validated private image outside attachment retention, accessible to the owner and explicitly authorized image resolvers. Values: `general`, `avatar`, `image`
 
 - `MediaSaveKind`: What one media save plan item is. Values: `image`, `video`, `audio`, `file`
 
@@ -2382,7 +2382,7 @@ Optional upload options. Omitted chunkSize defaults to 256 KiB; omitted purpose 
 |-------|-----------|------|----------|-------------|
 | `transferId` | `transferId` | `String` | no |  |
 | `chunkSize` | `chunkSize` | `UInt32` | no | Optional positive part size, in bytes; absent preserves the existing default. |
-| `purpose` | `purpose` | `MediaUploadPurpose` | no | Explicit avatar publication intent. General uploads stay private. Avatar returns stable unsigned url/cdnUrl after real image validation. |
+| `purpose` | `purpose` | `MediaUploadPurpose` | no | Only avatar publishes a stable public URL. For private image use the returned fileId. |
 
 ### SaveMessageMediaRequest
 

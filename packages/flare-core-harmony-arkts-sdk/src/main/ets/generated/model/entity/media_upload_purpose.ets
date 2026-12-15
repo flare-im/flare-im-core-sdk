@@ -1,6 +1,7 @@
 // GENERATED. Do not edit by hand.
-/** general remains private; avatar explicitly publishes a validated image under the dedicated anonymous-read prefix. */
+/** General is a private attachment. Avatar explicitly publishes a validated image. Image stores a validated private image outside attachment retention, accessible to the owner and explicitly authorized image resolvers. */
 export enum MediaUploadPurpose {
   General = "general",
   Avatar = "avatar",
+  Image = "image",
 }

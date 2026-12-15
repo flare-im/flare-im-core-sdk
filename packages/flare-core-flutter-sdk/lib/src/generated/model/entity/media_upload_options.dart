@@ -7,7 +7,7 @@ final class MediaUploadOptions {
   final String? transferId;
   /// wire: `chunkSize`. Optional positive part size, in bytes; absent preserves the existing default.
   final int? chunkSize;
-  /// wire: `purpose`. Explicit avatar publication intent. General uploads stay private. Avatar returns stable unsigned url/cdnUrl after real image validation.
+  /// wire: `purpose`. Only avatar publishes a stable public URL. For private image use the returned fileId.
   final MediaUploadPurpose? purpose;
 
   const MediaUploadOptions({

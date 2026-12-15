@@ -8081,11 +8081,12 @@
       "description": "Typed optional publication intent for existing media upload request options; mirrored from Engine UploadOptions/UploadPurpose. Request envelopes remain compatible JSON objects.",
       "enums": [
         {
-          "description": "general remains private; avatar explicitly publishes a validated image under the dedicated anonymous-read prefix.",
+          "description": "General is a private attachment. Avatar explicitly publishes a validated image. Image stores a validated private image outside attachment retention, accessible to the owner and explicitly authorized image resolvers.",
           "name": "MediaUploadPurpose",
           "values": [
             "general",
-            "avatar"
+            "avatar",
+            "image"
           ]
         },
         {
@@ -8508,7 +8509,7 @@
               "wireName": "chunkSize"
             },
             {
-              "description": "Explicit avatar publication intent. General uploads stay private. Avatar returns stable unsigned url/cdnUrl after real image validation.",
+              "description": "Only avatar publishes a stable public URL. For private image use the returned fileId.",
               "name": "purpose",
               "required": false,
               "type": "MediaUploadPurpose",
@@ -10709,7 +10710,7 @@
         },
         {
           "cApi": "flare_message_dispatch_json",
-          "description": "Returns {conversationId, serverMsgId, available, summary?, userIds, nextCursor?, hasMore}: one page of the members who read (state read) or have not yet read (state unread) one of the viewer's own messages in a group, user ids ascending; nextCursor while hasMore. available false (and no ids) for a conversation that is not a group or is above the large-group threshold. Core answers another sender's message the same as a message that is not in the conversation, recalled or deleted (NOT_FOUND), so the answer does not tell whether such a message exists. A summary in the page also refreshes that message's receipt.readSummary in open views.",
+          "description": "Returns {conversationId, serverMsgId, available, summary?, userIds, nextCursor?, hasMore} in ascending user ID order. Senders can request read or unread. An explicit server grant permits unread for another sender's visible group message. Missing, hidden, recalled, deleted and unauthorized messages return NOT_FOUND. Non-group conversations return available false. Pages default to 50 and allow up to 200 even above the batch summary threshold. Use nextCursor while hasMore for the same viewer, conversation, message and state.",
           "dispatchOp": "read_receipt_members",
           "name": "readReceiptMembers",
           "nativeBinding": {
@@ -11008,7 +11009,7 @@
       "methods": [
         {
           "cApi": "flare_media_upload_file",
-          "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL.",
+          "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private), image (validated private image, retain fileId only) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL.",
           "name": "uploadFile",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -11026,7 +11027,7 @@
         },
         {
           "cApi": "flare_media_upload_image",
-          "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL.",
+          "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private), image (validated private image, retain fileId only) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL.",
           "name": "uploadImage",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -11044,7 +11045,7 @@
         },
         {
           "cApi": "flare_media_upload_video",
-          "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL.",
+          "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private), image (validated private image, retain fileId only) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL.",
           "name": "uploadVideo",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -11062,7 +11063,7 @@
         },
         {
           "cApi": "flare_media_upload_bytes",
-          "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL.",
+          "description": "Existing request shape remains unchanged. Optional options follows MediaUploadOptions: purpose general (default/private), image (validated private image, retain fileId only) or avatar (validated public image with stable unsigned url/cdnUrl), and optional positive chunkSize. Avatar purpose is supported only for image inputs. options:{purpose:\"avatar\"} is valid without chunkSize. Persist the returned stable avatar URL, never a temporary getMediaUrl URL.",
           "name": "uploadBytes",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
