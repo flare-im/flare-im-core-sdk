@@ -5,6 +5,25 @@ import XCTest
 /// Projected names (`title`, `lastSender`, `sender`, participant `name`) and the typed reason of a failed send, read
 /// against the shared vectors in sdk-spec/golden.
 final class DisplayNameWireTests: XCTestCase {
+    func testRetentionSurvivesTimelineDecodeButViewerStateNeverShips() throws {
+        var json = try golden("responses/build_thread_reply_message.json")
+        XCTAssertNil(try messageFromJson(json).retentionState)
+        json["retentionPolicy"] = "afterRead"
+        json["retentionState"] = ["lifecycle": "expired", "contentVisibility": "purged", "expireAt": 10000]
+        let message = try messageFromJson(json)
+        XCTAssertEqual(message.retentionPolicy, "afterRead")
+        XCTAssertEqual(message.retentionState?.lifecycle, .expired)
+        XCTAssertEqual(message.retentionState?.contentVisibility, .purged)
+        XCTAssertEqual(message.retentionState?.expireAt, 10000)
+        let outgoing = messageToWireMap(message)
+        XCTAssertEqual(outgoing["retentionPolicy"]?.value as? String, "afterRead")
+        XCTAssertNil(outgoing["retentionState"])
+        json["retentionState"] = ["lifecycle": "unknown", "contentVisibility": "available"]
+        XCTAssertThrowsError(try messageFromJson(json))
+        json["retentionState"] = ["lifecycle": "active", "contentVisibility": "available", "expireAt": -1]
+        XCTAssertThrowsError(try messageFromJson(json))
+    }
+
     func testMediaCacheStatsDecodeTheSharedFixture() throws {
         var response = try golden("responses/media_cache_stats.json").mapValues(wrapSendable)
         let stats = try mediaCacheStatsFromJson(response)
