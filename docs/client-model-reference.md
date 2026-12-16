@@ -680,7 +680,7 @@ Payload of connection://status and the value of connection.getStatus. Hosts repl
 | `rttMs` | `rttMs` | `UInt32` | no | Latest heartbeat round trip (the handshake time before the first sample). |
 | `attempt` | `attempt` | `UInt32` | yes | Which round of the current recovery this is; zero once online. |
 | `nextRetryAt` | `nextRetryAt` | `Int64` | no | When the next round starts: Unix milliseconds on the device clock (not the server clock, not a delay). |
-| `reason` | `reason` | `String` | no | actionRequired: kicked, expired, upgradeRequired or appUnavailable. switching: drain or manual. Transport failure: transportUnavailable. |
+| `reason` | `reason` | `String` | no | actionRequired: kicked, expired, upgradeRequired or appUnavailable. switching: drain, manual or failure (an online link failed and a round started at once). reconnecting: transportUnavailable. serviceUnavailable (only when the server says so): overloaded or unavailable. |
 | `developmentMode` | `developmentMode` | `Boolean` | yes | Endpoints come from development-mode configuration: the Kit shows its development badge in every phase. |
 
 ### ServerClockResponse

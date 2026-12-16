@@ -3501,7 +3501,7 @@
               "wireName": "nextRetryAt"
             },
             {
-              "description": "actionRequired: kicked, expired, upgradeRequired or appUnavailable. switching: drain or manual. Transport failure: transportUnavailable.",
+              "description": "actionRequired: kicked, expired, upgradeRequired or appUnavailable. switching: drain, manual or failure (an online link failed and a round started at once). reconnecting: transportUnavailable. serviceUnavailable (only when the server says so): overloaded or unavailable.",
               "name": "reason",
               "required": false,
               "type": "String",
