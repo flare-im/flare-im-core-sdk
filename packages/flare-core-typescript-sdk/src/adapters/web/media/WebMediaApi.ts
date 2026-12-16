@@ -76,6 +76,9 @@ function unsupported(operation: string): never {
 /** One cached entry is at most this size (the native core's cache entry limit). */
 const CACHE_ENTRY_MAX_BYTES = 32 * 1024 * 1024;
 
+/** Cache fills that download at once, like the native core's. */
+const CACHE_FILLS_AT_ONCE = 4;
+
 /** Web download progress: the request may carry a callback (a JS function, not JSON). */
 export type WebDownloadProgress = (downloaded: number, total: number | undefined) => void;
 
@@ -111,6 +114,10 @@ export class WebMediaApi implements MediaApi {
 
   /** Addresses of the copies this page has shown, answered synchronously ([cachedDisplayUrl]). */
   private readonly shown = new BrowserMediaDisplayUrls();
+
+  /** Cache fills waiting to download. The newest goes first: a chat opens at its newest messages, which ask last. */
+  private readonly waitingFills: Array<() => void> = [];
+  private downloadingFills = 0;
 
   readonly cacheApiAvailable = isBrowserMediaCacheAvailable();
 
@@ -221,8 +228,9 @@ export class WebMediaApi implements MediaApi {
 
   /**
    * Keeps [fileId] in Cache Storage, downloading it once when it is not there (concurrent calls
-   * share the download), and answers the entry with `localPath` as the `blob:` address of the copy.
-   * A cached copy is answered without asking the network.
+   * share the download, four download at once, the newest waiting first), and answers the entry with
+   * `localPath` as the `blob:` address of the copy as soon as it can be shown. A copy this page holds
+   * or Cache Storage has is answered without asking the network.
    */
   async cacheRemoteMedia(request: CacheRemoteMediaRequest): Promise<MediaCacheEntry> {
     return this.cacheRemoteWithBrowserCache(request);
@@ -451,28 +459,16 @@ export class WebMediaApi implements MediaApi {
   }
 
   private async fillBrowserCache(fileId: string, request: CacheRemoteMediaRequest): Promise<MediaCacheEntry> {
-    let blob = await readBrowserMediaBlob(fileId);
+    let blob = this.shown.held(fileId)?.blob ?? (await readBrowserMediaBlob(fileId));
     if (!blob) {
-      const url = pickDisplayUrlFromResolved(await this.resolveMediaAccess(request));
-      if (!url) {
-        throw new FlareSdkException('generalError', 'empty media download url', 'media.cache_remote');
+      await this.fillTurn();
+      try {
+        blob = await this.download(request);
+      } finally {
+        this.endFillTurn();
       }
-      // One download, kept and shown: the page never fetches the signed URL a second time.
-      const response = await fetch(url, { mode: 'cors', credentials: 'omit' });
-      if (!response.ok) {
-        throw new FlareSdkException('generalError', `cache remote media failed: HTTP ${response.status}`, 'media.cache_remote');
-      }
-      // Presigned URLs are signed for GET only, so the size is checked on the response itself.
-      const declared = Number(response.headers.get('content-length'));
-      if (Number.isFinite(declared) && declared > CACHE_ENTRY_MAX_BYTES) {
-        await response.body?.cancel().catch(() => undefined);
-        throw new FlareSdkException('resourceExhausted', `media over ${CACHE_ENTRY_MAX_BYTES} bytes is not cached`, 'media.cache_remote');
-      }
-      blob = await response.blob();
-      if (blob.size > CACHE_ENTRY_MAX_BYTES) {
-        throw new FlareSdkException('resourceExhausted', `media over ${CACHE_ENTRY_MAX_BYTES} bytes is not cached`, 'media.cache_remote');
-      }
-      await cacheBrowserMediaBlob(fileId, blob);
+      // Shown at once; the same bytes go into Cache Storage meanwhile (writes there queue behind one another).
+      void cacheBrowserMediaBlob(fileId, blob).catch(() => undefined);
     }
     return {
       fileId,
@@ -481,5 +477,43 @@ export class WebMediaApi implements MediaApi {
       sizeBytes: blob.size,
       updatedAtMs: Date.now(),
     };
+  }
+
+  private async fillTurn(): Promise<void> {
+    if (this.downloadingFills < CACHE_FILLS_AT_ONCE) {
+      this.downloadingFills += 1;
+      return;
+    }
+    // A finished fill hands its turn over, so the count stays.
+    await new Promise<void>((start) => this.waitingFills.push(start));
+  }
+
+  private endFillTurn(): void {
+    const next = this.waitingFills.pop();
+    if (next) next();
+    else this.downloadingFills -= 1;
+  }
+
+  private async download(request: CacheRemoteMediaRequest): Promise<Blob> {
+    const url = pickDisplayUrlFromResolved(await this.resolveMediaAccess(request));
+    if (!url) {
+      throw new FlareSdkException('generalError', 'empty media download url', 'media.cache_remote');
+    }
+    // One download, kept and shown: the page never fetches the signed URL a second time.
+    const response = await fetch(url, { mode: 'cors', credentials: 'omit' });
+    if (!response.ok) {
+      throw new FlareSdkException('generalError', `cache remote media failed: HTTP ${response.status}`, 'media.cache_remote');
+    }
+    // Presigned URLs are signed for GET only, so the size is checked on the response itself.
+    const declared = Number(response.headers.get('content-length'));
+    if (Number.isFinite(declared) && declared > CACHE_ENTRY_MAX_BYTES) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new FlareSdkException('resourceExhausted', `media over ${CACHE_ENTRY_MAX_BYTES} bytes is not cached`, 'media.cache_remote');
+    }
+    const blob = await response.blob();
+    if (blob.size > CACHE_ENTRY_MAX_BYTES) {
+      throw new FlareSdkException('resourceExhausted', `media over ${CACHE_ENTRY_MAX_BYTES} bytes is not cached`, 'media.cache_remote');
+    }
+    return blob;
   }
 }

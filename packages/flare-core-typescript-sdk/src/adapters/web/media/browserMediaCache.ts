@@ -103,22 +103,26 @@ export async function cacheBrowserMediaBlob(fileId: string, blob: Blob): Promise
 }
 
 /**
- * The `blob:` addresses of pictures this page has shown, by fileId, most recently shown last: a
- * remount answers from here at once instead of reading Cache Storage again. Past [limit] entries the
- * oldest is dropped and its address revoked.
+ * The copies this page has shown, by fileId, most recently shown last: a remount answers from here at once instead
+ * of reading Cache Storage again. Past [limit] entries the oldest is dropped and its `blob:` address revoked.
  */
 export class BrowserMediaDisplayUrls {
-  private readonly urls = new Map<string, string>();
+  private readonly copies = new Map<string, { url: string; blob: Blob }>();
 
   constructor(private readonly limit = 300) {}
 
-  get(fileId: string): string | undefined {
-    const url = this.urls.get(fileId);
-    if (url !== undefined) {
-      this.urls.delete(fileId);
-      this.urls.set(fileId, url);
+  /** The copy of [fileId] this page holds, marked as the most recently shown. */
+  held(fileId: string): { url: string; blob: Blob } | undefined {
+    const copy = this.copies.get(fileId);
+    if (copy !== undefined) {
+      this.copies.delete(fileId);
+      this.copies.set(fileId, copy);
     }
-    return url;
+    return copy;
+  }
+
+  get(fileId: string): string | undefined {
+    return this.held(fileId)?.url;
   }
 
   /** The address that shows [blob] for [fileId]; an address already held is kept. */
@@ -126,22 +130,22 @@ export class BrowserMediaDisplayUrls {
     const held = this.get(fileId);
     if (held !== undefined) return held;
     const url = URL.createObjectURL(blob);
-    this.urls.set(fileId, url);
-    for (const [oldest, old] of this.urls) {
-      if (this.urls.size <= this.limit) break;
-      this.urls.delete(oldest);
-      revokeBrowserMediaBlobUrl(old);
+    this.copies.set(fileId, { url, blob });
+    for (const [oldest, old] of this.copies) {
+      if (this.copies.size <= this.limit) break;
+      this.copies.delete(oldest);
+      revokeBrowserMediaBlobUrl(old.url);
     }
     return url;
   }
 
   owns(url: string): boolean {
-    for (const held of this.urls.values()) if (held === url) return true;
+    for (const copy of this.copies.values()) if (copy.url === url) return true;
     return false;
   }
 
   clear(): void {
-    for (const url of this.urls.values()) revokeBrowserMediaBlobUrl(url);
-    this.urls.clear();
+    for (const copy of this.copies.values()) revokeBrowserMediaBlobUrl(copy.url);
+    this.copies.clear();
   }
 }

@@ -232,7 +232,7 @@ describe("WebMediaApi downloads", () => {
     expect(b.localPath).toBe("blob:saved");
     expect(a.sizeBytes).toBe(PNG.byteLength);
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-    expect(cache.entries.size).toBe(1);
+    await vi.waitFor(() => expect(cache.entries.size).toBe(1));
     expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
     // A remount answers at once, and a later fill reads neither the network nor a second blob.
     expect(api.cachedDisplayUrl("p1")).toBe("blob:saved");
@@ -249,8 +249,28 @@ describe("WebMediaApi downloads", () => {
     expect(api.cachedDisplayUrl("p1")).toBeUndefined();
   });
 
+  it("downloads four files at once and lets the newest waiting one go next", async () => {
+    const started: string[] = [];
+    const finish = new Map<string, () => void>();
+    vi.mocked(globalThis.fetch).mockImplementation((url) => {
+      const fileId = new URL(String(url)).pathname.split("/").pop()!;
+      started.push(fileId);
+      return new Promise((resolve) => finish.set(fileId, () => resolve(new Response(PNG, { status: 200 }))));
+    });
+    const api = WebMediaApi.fromInner(innerApi());
+    const fills = ["a", "b", "c", "d", "e", "f"].map((fileId) => api.cacheRemoteMedia({ fileId }));
+    await vi.waitFor(() => expect(started).toEqual(["a", "b", "c", "d"]));
+    finish.get("a")!();
+    await vi.waitFor(() => expect(started).toEqual(["a", "b", "c", "d", "f"]));
+    for (const fileId of ["b", "c", "d", "f"]) finish.get(fileId)!();
+    await vi.waitFor(() => expect(started).toHaveLength(6));
+    finish.get("e")!();
+    await expect(Promise.all(fills)).resolves.toHaveLength(6);
+  });
+
   it("answers a copy kept by an earlier page from Cache Storage without the network", async () => {
     await WebMediaApi.fromInner(innerApi()).cacheRemoteMedia({ fileId: "p2" });
+    await vi.waitFor(() => expect(cache.entries.size).toBe(1));
     vi.mocked(globalThis.fetch).mockClear();
     const inner = innerApi();
     const reloaded = WebMediaApi.fromInner(inner);

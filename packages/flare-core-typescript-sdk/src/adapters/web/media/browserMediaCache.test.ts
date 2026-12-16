@@ -99,6 +99,7 @@ describe("browserMediaCache", () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:2");
     expect(urls.get("b")).toBeUndefined();
     expect(urls.owns("blob:1") && urls.owns("blob:3")).toBe(true);
+    expect(urls.held("c")?.url).toBe("blob:3");
     urls.clear();
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(3);
     expect(urls.get("a")).toBeUndefined();
