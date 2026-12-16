@@ -9,54 +9,6 @@ export function isBrowserMediaCacheAvailable(): boolean {
   return typeof globalThis.caches !== 'undefined';
 }
 
-/**
- * Fetches [url] into the cache under [fileId]. With [maxBytes], a response declaring a larger
- * size is not cached (returns false).
- */
-export async function cacheBrowserMedia(fileId: string, url: string, maxBytes?: number): Promise<boolean> {
-  const fid = fileId.trim();
-  const target = url.trim();
-  if (!fid || !target || !isBrowserMediaCacheAvailable()) {
-    return false;
-  }
-  const cache = await caches.open(CACHE_NAME);
-  const response = await fetch(target, { mode: 'cors', credentials: 'omit' });
-  if (!response.ok) {
-    throw new Error(`cache remote media failed: HTTP ${response.status}`);
-  }
-  const declared = Number(response.headers.get('content-length'));
-  if (maxBytes !== undefined && Number.isFinite(declared) && declared > maxBytes) {
-    await response.body?.cancel().catch(() => undefined);
-    return false;
-  }
-  await cache.put(cacheKey(fid), response.clone());
-  return true;
-}
-
-export async function hasBrowserMedia(fileId: string): Promise<boolean> {
-  const fid = fileId.trim();
-  if (!fid || !isBrowserMediaCacheAvailable()) {
-    return false;
-  }
-  const cache = await caches.open(CACHE_NAME);
-  const hit = await cache.match(cacheKey(fid));
-  return hit !== undefined;
-}
-
-export async function openBrowserMediaBlobUrl(fileId: string): Promise<string | undefined> {
-  const fid = fileId.trim();
-  if (!fid || !isBrowserMediaCacheAvailable()) {
-    return undefined;
-  }
-  const cache = await caches.open(CACHE_NAME);
-  const hit = await cache.match(cacheKey(fid));
-  if (!hit) {
-    return undefined;
-  }
-  const blob = await hit.blob();
-  return URL.createObjectURL(blob);
-}
-
 export function revokeBrowserMediaBlobUrl(blobUrl: string): void {
   if (blobUrl.startsWith('blob:')) {
     URL.revokeObjectURL(blobUrl);
@@ -148,4 +100,48 @@ export async function cacheBrowserMediaBlob(fileId: string, blob: Blob): Promise
     }),
   );
   return true;
+}
+
+/**
+ * The `blob:` addresses of pictures this page has shown, by fileId, most recently shown last: a
+ * remount answers from here at once instead of reading Cache Storage again. Past [limit] entries the
+ * oldest is dropped and its address revoked.
+ */
+export class BrowserMediaDisplayUrls {
+  private readonly urls = new Map<string, string>();
+
+  constructor(private readonly limit = 300) {}
+
+  get(fileId: string): string | undefined {
+    const url = this.urls.get(fileId);
+    if (url !== undefined) {
+      this.urls.delete(fileId);
+      this.urls.set(fileId, url);
+    }
+    return url;
+  }
+
+  /** The address that shows [blob] for [fileId]; an address already held is kept. */
+  show(fileId: string, blob: Blob): string {
+    const held = this.get(fileId);
+    if (held !== undefined) return held;
+    const url = URL.createObjectURL(blob);
+    this.urls.set(fileId, url);
+    for (const [oldest, old] of this.urls) {
+      if (this.urls.size <= this.limit) break;
+      this.urls.delete(oldest);
+      revokeBrowserMediaBlobUrl(old);
+    }
+    return url;
+  }
+
+  owns(url: string): boolean {
+    for (const held of this.urls.values()) if (held === url) return true;
+    return false;
+  }
+
+  clear(): void {
+    for (const url of this.urls.values()) revokeBrowserMediaBlobUrl(url);
+    this.urls.clear();
+  }
 }

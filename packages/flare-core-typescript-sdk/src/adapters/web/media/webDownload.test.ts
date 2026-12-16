@@ -216,20 +216,49 @@ describe("WebMediaApi downloads", () => {
     await expect(api.cancelUserFileDownload({ downloadKey: "k4" })).resolves.toBe(false);
   });
 
-  it("never caches on a read; cacheRemoteMedia fetches a file once for concurrent calls", async () => {
-    const api = WebMediaApi.fromInner(innerApi());
+  it("never caches on a read; cacheRemoteMedia downloads a file once, keeps it and shows it from memory", async () => {
+    const inner = innerApi();
+    const api = WebMediaApi.fromInner(inner);
     await api.resolveMediaAccess({ fileId: "p1" });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(api.cachedDisplayUrl("p1")).toBeUndefined();
 
     const [a, b] = await Promise.all([
       api.cacheRemoteMedia({ fileId: "p1" }),
       api.cacheRemoteMedia({ fileId: "p1" }),
     ]);
-    expect(a.localPath).toBe("cache-api://p1");
-    expect(b.localPath).toBe("cache-api://p1");
+    expect(a.localPath).toBe("blob:saved");
+    expect(b.localPath).toBe("blob:saved");
+    expect(a.sizeBytes).toBe(PNG.byteLength);
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    expect(cache.entries.size).toBe(1);
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+    // A remount answers at once, and a later fill reads neither the network nor a second blob.
+    expect(api.cachedDisplayUrl("p1")).toBe("blob:saved");
     expect(await api.resolveDisplayUrl({ fileId: "p1" })).toBe("blob:saved");
+    await api.cacheRemoteMedia({ fileId: "p1", conversationId: "c1", messageSeq: 3 });
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    expect(inner.resolveMediaAccess).toHaveBeenCalledTimes(2);
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+    // The address it hands out stays valid until the cache is cleared.
+    api.revokeDisplayUrl("blob:saved");
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    await api.clearMediaCache();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:saved");
+    expect(api.cachedDisplayUrl("p1")).toBeUndefined();
+  });
+
+  it("answers a copy kept by an earlier page from Cache Storage without the network", async () => {
+    await WebMediaApi.fromInner(innerApi()).cacheRemoteMedia({ fileId: "p2" });
+    vi.mocked(globalThis.fetch).mockClear();
+    const inner = innerApi();
+    const reloaded = WebMediaApi.fromInner(inner);
+    expect(reloaded.cachedDisplayUrl("p2")).toBeUndefined();
+    expect((await reloaded.cacheRemoteMedia({ fileId: "p2" })).localPath).toBe("blob:saved");
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(inner.resolveMediaAccess).not.toHaveBeenCalled();
+    expect(reloaded.cachedDisplayUrl("p2")).toBe("blob:saved");
   });
 
   it("refuses to cache a file over 32 MiB", async () => {

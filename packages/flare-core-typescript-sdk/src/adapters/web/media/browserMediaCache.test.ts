@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  BrowserMediaDisplayUrls,
   browserMediaCacheStats,
-  cacheBrowserMedia,
+  cacheBrowserMediaBlob,
   clearBrowserMediaCache,
-  hasBrowserMedia,
   isBrowserMediaCacheAvailable,
-  openBrowserMediaBlobUrl,
+  readBrowserMediaBlob,
   revokeBrowserMediaBlobUrl,
 } from "./browserMediaCache";
 
@@ -66,23 +66,15 @@ describe("browserMediaCache", () => {
     expect(isBrowserMediaCacheAvailable()).toBe(true);
   });
 
-  it("caches remote media into cache-api keyed storage", async () => {
-    const ok = await cacheBrowserMedia("file-1", "https://cdn.example/file-1");
-    expect(ok).toBe(true);
-    expect(globalThis.fetch).toHaveBeenCalledWith("https://cdn.example/file-1", {
-      mode: "cors",
-      credentials: "omit",
-    });
-    expect(await hasBrowserMedia("file-1")).toBe(true);
-  });
-
-  it("opens blob url for cached media", async () => {
-    await cacheBrowserMedia("file-2", "https://cdn.example/file-2");
-    await expect(openBrowserMediaBlobUrl("file-2")).resolves.toBe("blob:mock-url");
+  it("keeps bytes under the file id and reads them back", async () => {
+    expect(await cacheBrowserMediaBlob("file-1", new Blob(["hello-bytes"], { type: "image/png" }))).toBe(true);
+    const blob = await readBrowserMediaBlob("file-1");
+    expect(await blob?.text()).toBe("hello-bytes");
+    expect(await readBrowserMediaBlob("file-2")).toBeUndefined();
   });
 
   it("returns cache stats for stored entries", async () => {
-    await cacheBrowserMedia("file-3", "https://cdn.example/file-3");
+    await cacheBrowserMediaBlob("file-3", new Blob(["a"]));
     const stats = await browserMediaCacheStats();
     expect(stats.entryCount).toBe(1);
     expect(stats.cacheApiAvailable).toBe(true);
@@ -90,9 +82,26 @@ describe("browserMediaCache", () => {
   });
 
   it("clears cache namespace", async () => {
-    await cacheBrowserMedia("file-4", "https://cdn.example/file-4");
+    await cacheBrowserMediaBlob("file-4", new Blob(["a"]));
     await clearBrowserMediaCache();
     expect(globalThis.caches.delete).toHaveBeenCalledWith("flare-im-media-v1");
+  });
+
+  it("holds one address per file and revokes the least recently shown past its limit", () => {
+    let n = 0;
+    URL.createObjectURL = vi.fn(() => `blob:${++n}`) as typeof URL.createObjectURL;
+    const urls = new BrowserMediaDisplayUrls(2);
+    expect(urls.show("a", new Blob(["a"]))).toBe("blob:1");
+    expect(urls.show("a", new Blob(["a"]))).toBe("blob:1");
+    urls.show("b", new Blob(["b"]));
+    expect(urls.get("a")).toBe("blob:1");
+    urls.show("c", new Blob(["c"]));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:2");
+    expect(urls.get("b")).toBeUndefined();
+    expect(urls.owns("blob:1") && urls.owns("blob:3")).toBe(true);
+    urls.clear();
+    expect(URL.revokeObjectURL).toHaveBeenCalledTimes(3);
+    expect(urls.get("a")).toBeUndefined();
   });
 
   it("revokes blob urls only", () => {

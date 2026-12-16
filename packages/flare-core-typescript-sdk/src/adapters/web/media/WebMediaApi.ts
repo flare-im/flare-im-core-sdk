@@ -41,12 +41,10 @@ import type {
 } from '../../../generated/api/types';
 import { FlareSdkException } from '../../../generated/bridge/flareSdkException';
 import {
+  BrowserMediaDisplayUrls,
   browserMediaCacheStats,
   clearBrowserMediaCache,
-  hasBrowserMedia,
   isBrowserMediaCacheAvailable,
-  openBrowserMediaBlobUrl,
-  cacheBrowserMedia,
   cacheBrowserMediaBlob,
   readBrowserMediaBlob,
   revokeBrowserMediaBlobUrl,
@@ -110,6 +108,9 @@ export class WebMediaApi implements MediaApi {
 
   /** `cacheRemoteMedia` calls in flight by fileId: concurrent calls for one file share one fetch. */
   private readonly caching = new Map<string, Promise<MediaCacheEntry>>();
+
+  /** Addresses of the copies this page has shown, answered synchronously ([cachedDisplayUrl]). */
+  private readonly shown = new BrowserMediaDisplayUrls();
 
   readonly cacheApiAvailable = isBrowserMediaCacheAvailable();
 
@@ -187,16 +188,24 @@ export class WebMediaApi implements MediaApi {
   }
 
   /**
+   * The address of this page's copy of [fileId] once [cacheRemoteMedia] has kept it, answered at
+   * once (a remount draws the picture in its first frame); undefined until then.
+   */
+  cachedDisplayUrl(fileId: string): string | undefined {
+    return this.shown.get(fileId.trim());
+  }
+
+  /**
    * A URL an `<img>`/`<video>` can load: the cached copy (`blob:`) when there is one, else the
-   * signed URL. Never caches: call [cacheRemoteMedia] (without awaiting it) to keep it for next time.
+   * signed URL. Never caches: [cacheRemoteMedia] keeps a file and answers its `blob:` address.
    * Release a `blob:` URL with [revokeDisplayUrl] when it is no longer shown.
    */
   async resolveDisplayUrl(request: ResolveMediaAccessRequest): Promise<string> {
     const fileId = String(request.fileId ?? '').trim();
-    if (fileId && (await hasBrowserMedia(fileId))) {
-      const blobUrl = await openBrowserMediaBlobUrl(fileId);
-      if (blobUrl) return blobUrl;
-    }
+    const shown = fileId ? this.shown.get(fileId) : undefined;
+    if (shown) return shown;
+    const cached = fileId ? await readBrowserMediaBlob(fileId) : undefined;
+    if (cached) return this.shown.show(fileId, cached);
     const resolved = await this.resolveMediaAccess(request);
     const url = pickDisplayUrlFromResolved(resolved);
     if (!url) {
@@ -205,10 +214,16 @@ export class WebMediaApi implements MediaApi {
     return url;
   }
 
+  /** Addresses [cachedDisplayUrl] still answers stay valid. */
   revokeDisplayUrl(url: string): void {
-    revokeBrowserMediaBlobUrl(url);
+    if (!this.shown.owns(url)) revokeBrowserMediaBlobUrl(url);
   }
 
+  /**
+   * Keeps [fileId] in Cache Storage, downloading it once when it is not there (concurrent calls
+   * share the download), and answers the entry with `localPath` as the `blob:` address of the copy.
+   * A cached copy is answered without asking the network.
+   */
   async cacheRemoteMedia(request: CacheRemoteMediaRequest): Promise<MediaCacheEntry> {
     return this.cacheRemoteWithBrowserCache(request);
   }
@@ -227,6 +242,7 @@ export class WebMediaApi implements MediaApi {
 
   async clearMediaCache(): Promise<void> {
     await clearBrowserMediaCache();
+    this.shown.clear();
   }
 
   async getUserDownloadSubfolder(): Promise<UserDownloadSubfolderResponse> {
@@ -435,27 +451,35 @@ export class WebMediaApi implements MediaApi {
   }
 
   private async fillBrowserCache(fileId: string, request: CacheRemoteMediaRequest): Promise<MediaCacheEntry> {
-    const entry = (): MediaCacheEntry => ({
+    let blob = await readBrowserMediaBlob(fileId);
+    if (!blob) {
+      const url = pickDisplayUrlFromResolved(await this.resolveMediaAccess(request));
+      if (!url) {
+        throw new FlareSdkException('generalError', 'empty media download url', 'media.cache_remote');
+      }
+      // One download, kept and shown: the page never fetches the signed URL a second time.
+      const response = await fetch(url, { mode: 'cors', credentials: 'omit' });
+      if (!response.ok) {
+        throw new FlareSdkException('generalError', `cache remote media failed: HTTP ${response.status}`, 'media.cache_remote');
+      }
+      // Presigned URLs are signed for GET only, so the size is checked on the response itself.
+      const declared = Number(response.headers.get('content-length'));
+      if (Number.isFinite(declared) && declared > CACHE_ENTRY_MAX_BYTES) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new FlareSdkException('resourceExhausted', `media over ${CACHE_ENTRY_MAX_BYTES} bytes is not cached`, 'media.cache_remote');
+      }
+      blob = await response.blob();
+      if (blob.size > CACHE_ENTRY_MAX_BYTES) {
+        throw new FlareSdkException('resourceExhausted', `media over ${CACHE_ENTRY_MAX_BYTES} bytes is not cached`, 'media.cache_remote');
+      }
+      await cacheBrowserMediaBlob(fileId, blob);
+    }
+    return {
       fileId,
-      localPath: `cache-api://${fileId}`,
-      mimeType: '',
-      sizeBytes: 0,
+      localPath: this.shown.show(fileId, blob),
+      mimeType: blob.type,
+      sizeBytes: blob.size,
       updatedAtMs: Date.now(),
-    });
-    // A message reference is authorized by the core before a cached copy is used.
-    const hints = request as Record<string, unknown>;
-    const bound = hints.conversationId !== undefined || hints.messageSeq !== undefined || hints.messageId !== undefined;
-    if (!bound && (await hasBrowserMedia(fileId))) return entry();
-    const resolved = await this.resolveMediaAccess(request);
-    if (await hasBrowserMedia(fileId)) return entry();
-    const url = pickDisplayUrlFromResolved(resolved);
-    if (!url) {
-      throw new FlareSdkException('generalError', 'empty media download url', 'media.cache_remote');
-    }
-    // Presigned URLs are signed for GET only, so the size is checked on the response itself.
-    if (!(await cacheBrowserMedia(fileId, url, CACHE_ENTRY_MAX_BYTES))) {
-      throw new FlareSdkException('resourceExhausted', `media over ${CACHE_ENTRY_MAX_BYTES} bytes is not cached`, 'media.cache_remote');
-    }
-    return entry();
+    };
   }
 }
