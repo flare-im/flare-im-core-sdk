@@ -11233,7 +11233,7 @@
         },
         {
           "cApi": "flare_media_dispatch_json",
-          "description": "Pure read, never writes the cache. Returns the local cached file when there is one, else a short-lived URL. Supports the same paired conversationId/messageSeq read reference as getMediaUrl: with it the gateway authorizes the exact visible attachment before a cache hit is used. To keep a remote result for next time, call cacheRemoteMedia without blocking display.",
+          "description": "Local first, never writes the cache. A file this device holds (cached, or one it uploaded) is returned at once without going online, with or without a reference; revocation reaches the cache through sync, which drops a recalled or deleted message's files. On a miss returns a short-lived URL, the same one again while most of its validity remains; the paired conversationId/messageSeq read reference of getMediaUrl makes the gateway authorize that attachment. To keep a remote result for next time, call cacheRemoteMedia without blocking display.",
           "dispatchOp": "resolve_access",
           "name": "resolveMediaAccess",
           "nativeBinding": {
@@ -11247,13 +11247,13 @@
           "operation": "media.resolve_access",
           "request": "ResolveMediaAccessRequest",
           "response": "MediaResolvedAccess",
-          "source": "remote",
+          "source": "local-revalidate",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },
         {
           "cApi": "flare_media_dispatch_json",
-          "description": "Command: downloads the file into the local media cache and returns the entry (a cache hit returns at once). Accepts the paired conversationId/messageSeq reference of resolveMediaAccess; with it the gateway authorizes the exact visible attachment before a cache hit or download. One download per file at a time (concurrent calls wait and share the result); one entry is at most 32 MiB, larger files fail with resourceExhausted and are not cached. Native uses the SDK TLS client; web stores into the browser Cache API.",
+          "description": "Command: downloads the file into the local media cache and returns the entry (a cache hit returns at once without going online). Accepts the paired conversationId/messageSeq reference of resolveMediaAccess; with it the gateway authorizes the exact visible attachment before a download. One download per file at a time (concurrent calls wait and share the result); one entry is at most 32 MiB, larger files fail with resourceExhausted and are not cached. Native uses the SDK TLS client; web stores into the browser Cache API.",
           "dispatchOp": "cache_remote",
           "name": "cacheRemoteMedia",
           "nativeBinding": {
