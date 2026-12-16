@@ -23,8 +23,10 @@ public struct MediaSourceInfo: Codable, Sendable {
     public let durationMs: Int32?
     /// wire: `localPath`. This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.
     public let localPath: String?
+    /// wire: `placeholderDataUrl`. The picture's blurhash decoded by the core into a tiny data:image/bmp;base64 picture (16 px on the long edge, shaped like width x height): draw it stretched and smoothed until the picture loads. Written by the core when it reads a message; absent without a blurhash. Never sent or accepted on input.
+    public let placeholderDataUrl: String?
 
-    public init(uuid: String? = nil, imageId: String? = nil, url: String? = nil, mimeType: String? = nil, size: UInt64? = nil, width: Int32? = nil, height: Int32? = nil, blurhash: String? = nil, durationMs: Int32? = nil, localPath: String? = nil) {
+    public init(uuid: String? = nil, imageId: String? = nil, url: String? = nil, mimeType: String? = nil, size: UInt64? = nil, width: Int32? = nil, height: Int32? = nil, blurhash: String? = nil, durationMs: Int32? = nil, localPath: String? = nil, placeholderDataUrl: String? = nil) {
         self.uuid = uuid
         self.imageId = imageId
         self.url = url
@@ -35,5 +37,6 @@ public struct MediaSourceInfo: Codable, Sendable {
         self.blurhash = blurhash
         self.durationMs = durationMs
         self.localPath = localPath
+        self.placeholderDataUrl = placeholderDataUrl
     }
 }

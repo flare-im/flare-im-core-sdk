@@ -33,6 +33,10 @@ public final class DefaultViewsApi: ViewsApiProtocol {
         return try viewOpenResponseFromJson(raw)
     }
 
+    public func prefetchGallery(_ request: PrefetchGalleryRequest) async throws -> Void {
+        try await invokeVoid(bridge, descriptor: NativeCallMap.viewTimelinePrefetchGallery, request: AnySendable(prefetchGalleryRequestToMap(request)))
+    }
+
     public func openConversationList(_ request: OpenConversationListViewRequest) async throws -> ViewOpenResponse {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.viewConversationListOpen, request: openConversationListViewRequestToMap(request))
         return try viewOpenResponseFromJson(raw)

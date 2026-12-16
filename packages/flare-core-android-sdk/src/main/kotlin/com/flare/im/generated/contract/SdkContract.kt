@@ -201,6 +201,7 @@ object SdkOperations {
     const val VIEW_TIMELINE_LOAD_NEWER: String = "view.timeline.load_newer"
     const val VIEW_TIMELINE_JUMP_TO_LATEST: String = "view.timeline.jump_to_latest"
     const val VIEW_TIMELINE_SNAPSHOT: String = "view.timeline.snapshot"
+    const val VIEW_TIMELINE_PREFETCH_GALLERY: String = "view.timeline.prefetch_gallery"
     const val VIEW_CONVERSATION_LIST_OPEN: String = "view.conversation_list.open"
     const val VIEW_CLOSE: String = "view.close"
     const val EVENT_SUBSCRIBE: String = "event.subscribe"

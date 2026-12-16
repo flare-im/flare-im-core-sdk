@@ -3,7 +3,7 @@
  *
  * Module API: `views` — Core observable message/conversation views.
  */
-import type { CloseViewRequest, CloseViewResponse, LoadNewerTimelineViewRequest, LoadOlderTimelineViewRequest, OpenConversationListViewRequest, OpenTimelineViewRequest, TimelineViewPageResponse, TimelineViewRequest, ViewOpenResponse } from '../../model';
+import type { CloseViewRequest, CloseViewResponse, LoadNewerTimelineViewRequest, LoadOlderTimelineViewRequest, OpenConversationListViewRequest, OpenTimelineViewRequest, PrefetchGalleryRequest, TimelineViewPageResponse, TimelineViewRequest, ViewOpenResponse } from '../../model';
 
 /** Core observable message/conversation views. */
 export interface ViewsApi {
@@ -17,6 +17,8 @@ export interface ViewsApi {
   jumpToLatestTimeline(request: TimelineViewRequest): Promise<TimelineViewPageResponse>;
   /** timelineSnapshot maps to `flare_sdk_invoke_json`. Operation: `view.timeline.snapshot`. */
   timelineSnapshot(request: TimelineViewRequest): Promise<ViewOpenResponse>;
+  /** prefetchGallery maps to `flare_sdk_invoke_json`. Operation: `view.timeline.prefetch_gallery`. */
+  prefetchGallery(request: PrefetchGalleryRequest): Promise<void>;
   /** openConversationList maps to `flare_sdk_invoke_json`. Operation: `view.conversation_list.open`. */
   openConversationList(request: OpenConversationListViewRequest): Promise<ViewOpenResponse>;
   /** close maps to `flare_sdk_invoke_json`. Operation: `view.close`. */

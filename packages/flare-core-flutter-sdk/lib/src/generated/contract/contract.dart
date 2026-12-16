@@ -198,6 +198,7 @@ abstract final class SdkOperations {
   static const String viewTimelineLoadNewer = 'view.timeline.load_newer';
   static const String viewTimelineJumpToLatest = 'view.timeline.jump_to_latest';
   static const String viewTimelineSnapshot = 'view.timeline.snapshot';
+  static const String viewTimelinePrefetchGallery = 'view.timeline.prefetch_gallery';
   static const String viewConversationListOpen = 'view.conversation_list.open';
   static const String viewClose = 'view.close';
   static const String eventSubscribe = 'event.subscribe';

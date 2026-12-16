@@ -54,6 +54,10 @@ class DefaultViewsApi(
         return viewOpenResponseFromJson(invokeMap(bridge, NativeCallMap.VIEW_TIMELINE_SNAPSHOT, timelineViewRequestToMap(request)))
     }
 
+    override suspend fun prefetchGallery(request: PrefetchGalleryRequest): Unit {
+        invokeUnit(bridge, NativeCallMap.VIEW_TIMELINE_PREFETCH_GALLERY, prefetchGalleryRequestToMap(request))
+    }
+
     override suspend fun openConversationList(request: OpenConversationListViewRequest): ViewOpenResponse {
         return viewOpenResponseFromJson(invokeMap(bridge, NativeCallMap.VIEW_CONVERSATION_LIST_OPEN, openConversationListViewRequestToMap(request)))
     }

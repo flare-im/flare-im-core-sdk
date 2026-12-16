@@ -49,6 +49,16 @@
       "stability": "stable"
     },
     {
+      "name": "prefetchGallery",
+      "operation": "view.timeline.prefetch_gallery",
+      "transport": "contract-invoke-json",
+      "cApi": "flare_sdk_invoke_json",
+      "request": "PrefetchGalleryRequest",
+      "response": "Unit",
+      "description": "Call when a gallery opens or pages to a picture: the core downloads that picture's original, then the originals of up to two picture messages on each side in the view, and revises their rows with localPath through view.updated. Returns at once.",
+      "stability": "stable"
+    },
+    {
       "name": "openConversationList",
       "operation": "view.conversation_list.open",
       "transport": "contract-invoke-json",

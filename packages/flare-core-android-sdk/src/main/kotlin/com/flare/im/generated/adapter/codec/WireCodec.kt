@@ -284,6 +284,11 @@ fun timelineViewRequestToMap(request: TimelineViewRequest): Map<String, Any?> = 
     put("viewId", request.viewId)
 }
 
+fun prefetchGalleryRequestToMap(request: PrefetchGalleryRequest): Map<String, Any?> = buildMap {
+    put("viewId", request.viewId)
+    put("messageId", request.messageId)
+}
+
 fun openConversationListViewRequestToMap(request: OpenConversationListViewRequest): Map<String, Any?> = buildMap {
     put("conversationLimit", request.conversationLimit)
 }
@@ -375,6 +380,7 @@ fun messageLocalStateToMap(request: MessageLocalState): Map<String, Any?> = buil
     put("failed", request.failed)
     put("isLocal", request.isLocal)
     put("pendingUploads", request.pendingUploads.map(::mediaSourceToMap))
+    put("sendOriginal", request.sendOriginal)
     put("sortTs", request.sortTs)
     put("uploadProgress", request.uploadProgress)
     put("uploading", request.uploading)
@@ -1292,6 +1298,7 @@ fun messageLocalStateFromJson(value: Any?): MessageLocalState? {
         isLocal = requiredBooleanField(json, "isLocal", "MessageLocalState"),
         pendingUploads = requiredListOfMaps(field(json, "pendingUploads"), "pendingUploads", "MessageLocalState")
             .map(::mediaSourceFromJson),
+        sendOriginal = field(json, "sendOriginal") == true,
         sending = requiredBooleanField(json, "sending", "MessageLocalState"),
         sortTs = intValue(field(json, "sortTs")),
         uploadProgress = requiredLongField(json, "uploadProgress", "MessageLocalState").toInt(),

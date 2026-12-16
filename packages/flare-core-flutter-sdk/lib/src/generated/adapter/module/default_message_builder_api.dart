@@ -99,6 +99,7 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
       'op': "create_image",
       'conversationId': request.conversationId,
       'source': mediaSourceToMap(request.source),
+      'sendOriginal': request.sendOriginal ?? false,
     });
 
   @override

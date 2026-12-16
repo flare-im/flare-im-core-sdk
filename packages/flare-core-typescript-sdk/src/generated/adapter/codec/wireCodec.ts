@@ -174,6 +174,7 @@ import {
   PluginProtectedFileReadRequest,
   PluginRealtimeEvent,
   PluginUiEvaluationRequest,
+  PrefetchGalleryRequest,
   PresenceChangedEvent,
   PresenceDisplay,
   PresenceFreshness,
@@ -428,6 +429,7 @@ export function messageLocalStateToMap(request: MessageLocalState): Record<strin
   failed: request.failed,
   isLocal: request.isLocal,
   pendingUploads: request.pendingUploads.map((item) => mediaSourceToMap(item)),
+  sendOriginal: request.sendOriginal,
   sending: request.sending,
   sortTs: request.sortTs,
   uploadProgress: request.uploadProgress,
@@ -959,6 +961,13 @@ export function timelineViewRequestToMap(request: TimelineViewRequest): Record<s
   };
 }
 
+export function prefetchGalleryRequestToMap(request: PrefetchGalleryRequest): Record<string, unknown> {
+  return {
+  viewId: request.viewId,
+  messageId: request.messageId,
+  };
+}
+
 export function closeViewRequestToMap(request: CloseViewRequest): Record<string, unknown> {
   return {
   viewId: request.viewId,
@@ -1272,6 +1281,7 @@ export function mediaSourceInfoToMap(request: MediaSourceInfo): Record<string, u
   ...(request.blurhash !== undefined ? { blurhash: request.blurhash } : {}),
   ...(request.durationMs !== undefined ? { durationMs: request.durationMs } : {}),
   ...(request.localPath !== undefined ? { localPath: request.localPath } : {}),
+  ...(request.placeholderDataUrl !== undefined ? { placeholderDataUrl: request.placeholderDataUrl } : {}),
   };
 }
 
@@ -1464,6 +1474,7 @@ export function buildImageMessageRequestToMap(request: BuildImageMessageRequest)
   conversationId: request.conversationId,
   source: mediaSourceToMap(request.source),
   ...(request.payload !== undefined ? { payload: imageContentPayloadToMap(request.payload) } : {}),
+  sendOriginal: request.sendOriginal,
   };
 }
 
@@ -2166,6 +2177,7 @@ export function messageLocalStateFromJson(value: unknown | undefined): MessageLo
     failed: boolValue(field(json, 'failed')),
     isLocal: boolValue(field(json, 'isLocal')),
     pendingUploads: requiredListOfMaps(field(json, 'pendingUploads'), 'pendingUploads', 'MessageLocalState').map(mediaSourceFromJson),
+    sendOriginal: field(json, 'sendOriginal') === true,
     uploading: boolValue(field(json, 'uploading')),
     uploadProgress: intValue(field(json, 'uploadProgress')),
     sortTs: intValue(field(json, 'sortTs')),

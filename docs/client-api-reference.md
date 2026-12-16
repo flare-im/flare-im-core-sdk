@@ -282,6 +282,7 @@ Core observable message/conversation views.
 | `loadNewerTimeline` | `LoadNewerTimelineViewRequest` | `TimelineViewPageResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `jumpToLatestTimeline` | `TimelineViewRequest` | `TimelineViewPageResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `timelineSnapshot` | `TimelineViewRequest` | `ViewOpenResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `prefetchGallery` | `PrefetchGalleryRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `openConversationList` | `OpenConversationListViewRequest` | `ViewOpenResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `close` | `CloseViewRequest` | `CloseViewResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 

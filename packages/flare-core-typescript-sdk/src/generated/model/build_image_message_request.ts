@@ -10,4 +10,6 @@ export interface BuildImageMessageRequest {
   source: MediaSource;
   /** wire: `payload`. Optional rich image payload for UI preview. */
   payload?: ImageContentPayload;
+  /** wire: `sendOriginal`. Send the picture as it was picked (「原图」). Without it message.send uploads a JPEG thumbnail (long edge 800) and the picture compressed to a long edge of at most 2560, and fills width, height and blurhash. */
+  sendOriginal?: boolean;
 }

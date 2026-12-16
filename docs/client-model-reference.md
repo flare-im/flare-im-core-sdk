@@ -211,6 +211,7 @@ MessageLocalState
 | `failed` | `failed` | `Boolean` | yes | 是否失败 |
 | `isLocal` | `isLocal` | `Boolean` | yes | 本地消息 |
 | `pendingUploads` | `pendingUploads` | `MediaSourceList` | yes | Local sources `send` still uploads before the message leaves; empty once uploaded. |
+| `sendOriginal` | `sendOriginal` | `Boolean` | yes | Pictures go up as they were picked (「原图」) instead of compressed. |
 | `sending` | `sending` | `Boolean` | yes | 是否发送中 |
 | `sortTs` | `sortTs` | `UInt64` | yes | 本地列表排序时间（毫秒），**不是**服务端会话 `conversation_seq`。 用途：待发/未 ACK 消息常保持 `conversation_seq == 0`，可用本字段稳定停留在本地时间线尾部。 已分配 `conversation_seq` 的服务端消息必须回到 seq 优先排序，避免设备时钟偏移污染权威顺序。 |
 | `uploadProgress` | `uploadProgress` | `UInt32` | yes | 本地媒体上传进度，范围 0..=100。 |
@@ -974,6 +975,15 @@ Request naming an open timeline view (jumpToLatestTimeline, timelineSnapshot).
 |-------|-----------|------|----------|-------------|
 | `viewId` | `viewId` | `String` | yes | Timeline view id returned from openTimeline. |
 
+### PrefetchGalleryRequest
+
+Request for prefetchGallery: a gallery opened on, or paged to, a picture message of an open timeline view.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `viewId` | `viewId` | `String` | yes | Timeline view id returned from openTimeline that the gallery was opened from. |
+| `messageId` | `messageId` | `String` | yes | Server or client id of the picture message the gallery shows; it must be a row of the view. |
+
 ### CloseViewRequest
 
 Request for closing an observable view.
@@ -1392,6 +1402,7 @@ Image/video/audio/file source descriptor (uuid, url, dimensions).
 | `blurhash` | `blurhash` | `String` | no | Blurhash placeholder for image previews. |
 | `durationMs` | `durationMs` | `Int32` | no | Duration for audio/video. |
 | `localPath` | `localPath` | `String` | no | This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input. |
+| `placeholderDataUrl` | `placeholderDataUrl` | `String` | no | The picture's blurhash decoded by the core into a tiny data:image/bmp;base64 picture (16 px on the long edge, shaped like width x height): draw it stretched and smoothed until the picture loads. Written by the core when it reads a message; absent without a blurhash. Never sent or accepted on input. |
 
 ### TextContentPayload
 
@@ -1634,6 +1645,7 @@ Build an image message.
 | `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
 | `source` | `source` | `MediaSource` | yes | Where the image comes from; a local source is uploaded by message.send. |
 | `payload` | `payload` | `ImageContentPayload` | no | Optional rich image payload for UI preview. |
+| `sendOriginal` | `sendOriginal` | `Boolean` | no | Send the picture as it was picked (「原图」). Without it message.send uploads a JPEG thumbnail (long edge 800) and the picture compressed to a long edge of at most 2560, and fills width, height and blurhash. |
 
 ### BuildImageGroupMessageRequest
 

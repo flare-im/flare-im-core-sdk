@@ -48,7 +48,8 @@
           "uploading": false,
           "uploadProgress": 0,
           "sortTs": 0,
-          "pendingUploads": []
+          "pendingUploads": [],
+          "sendOriginal": false
         },
         "receipt": {"status": "sent"}
       }

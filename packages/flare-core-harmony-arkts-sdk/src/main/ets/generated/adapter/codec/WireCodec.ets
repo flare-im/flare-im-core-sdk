@@ -51,6 +51,7 @@ import {
   NetworkChangeRequest,
   OpenConversationListViewRequest,
   OpenTimelineViewRequest,
+  PrefetchGalleryRequest,
   ReactionEntry,
   RuntimeHealthResponse,
   SendMessageRequest,
@@ -335,6 +336,13 @@ export function timelineViewRequestToMap(request: TimelineViewRequest): Record<s
   };
 }
 
+export function prefetchGalleryRequestToMap(request: PrefetchGalleryRequest): Record<string, Object> {
+  return {
+  viewId: request.viewId,
+  messageId: request.messageId,
+  };
+}
+
 export function openConversationListViewRequestToMap(request: OpenConversationListViewRequest): Record<string, Object> {
   return {
   conversationLimit: request.conversationLimit,
@@ -397,6 +405,7 @@ export function messageLocalStateToMap(request: MessageLocalState): Record<strin
   sending: request.sending,
   failed: request.failed,
   isLocal: request.isLocal,
+  sendOriginal: request.sendOriginal,
   sortTs: request.sortTs,
   uploadProgress: request.uploadProgress,
   uploading: request.uploading,
@@ -1134,6 +1143,7 @@ export function messageLocalStateFromJson(value: Object | undefined): MessageLoc
   return {
     failed: field(json, 'failed') === true,
     isLocal: field(json, 'isLocal') === true,
+    sendOriginal: field(json, 'sendOriginal') === true,
     sending: field(json, 'sending') === true,
     sortTs: intValue(field(json, 'sortTs')),
     uploadProgress: intValue(field(json, 'uploadProgress')),

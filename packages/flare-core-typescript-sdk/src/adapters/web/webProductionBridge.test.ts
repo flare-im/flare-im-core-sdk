@@ -85,6 +85,22 @@ describe("WebProductionBridge session recovery", () => {
     expect(runtime.setStorageHost).toHaveBeenCalledWith(host);
   });
 
+  it("gives the core the browser's picture codecs before the first call", async () => {
+    const runtime = {
+      invoke: vi.fn(async () => null),
+      setEventCallback: vi.fn(),
+      setStorageHost: vi.fn(),
+      setPictureTranscoder: vi.fn(async () => undefined),
+    };
+    const bridge = new WebProductionBridge({ loadRuntime: async () => ({ runtime: runtime as never }), createStorageHost: () => storageHostStub() as never });
+    await bridge.invoke({ operation: "sdk.login" } as never, {});
+    expect(runtime.setPictureTranscoder).toHaveBeenCalledTimes(1);
+    const [drawer] = runtime.setPictureTranscoder.mock.calls[0] as unknown as [(request: unknown) => Promise<unknown>];
+    // Node has no canvas: the drawer answers null and the core sends the picture as picked.
+    await expect(drawer({ bytes: new Uint8Array([0xff, 0xd8]), mimeType: "image/jpeg", sampleEdge: 32 })).resolves.toBeNull();
+    expect(runtime.invoke.mock.invocationCallOrder[0]).toBeGreaterThan(runtime.setPictureTranscoder.mock.invocationCallOrder[0]);
+  });
+
   it("does not turn an authoritative false into true from cached ready state", async () => {
     const runtime = { invoke: async (op: string) => op === "sdk.login" ? null : false };
     const bridge = new WebProductionBridge({ loadRuntime: async () => ({ runtime: runtime as never }), createStorageHost: () => storageHostStub() as never });

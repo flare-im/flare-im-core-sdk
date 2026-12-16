@@ -1,3 +1,4 @@
+// The WASM core writes pictures it sends to the same entries (engine `web_sent_cache.rs`): change both together.
 const CACHE_NAME = 'flare-im-media-v1';
 const KEY_PREFIX = 'https://flare-im.local/media/';
 

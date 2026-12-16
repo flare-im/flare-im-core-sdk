@@ -203,6 +203,7 @@ public class SdkOperations {
     public static let viewTimelineLoadNewer: String = "view.timeline.load_newer"
     public static let viewTimelineJumpToLatest: String = "view.timeline.jump_to_latest"
     public static let viewTimelineSnapshot: String = "view.timeline.snapshot"
+    public static let viewTimelinePrefetchGallery: String = "view.timeline.prefetch_gallery"
     public static let viewConversationListOpen: String = "view.conversation_list.open"
     public static let viewClose: String = "view.close"
     public static let eventSubscribe: String = "event.subscribe"

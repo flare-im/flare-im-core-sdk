@@ -13,6 +13,7 @@ import {
   createWasmIndexedDbStorageHost,
   type WasmStorageHostCallbacks,
 } from "./idbWasmStorageHost";
+import { drawPictureVariants, type PictureCanvasRequest, type PictureCanvasResult } from "./media/pictureCanvas";
 import { webAppInfoFromBuild, withWebAppInfo, type WebAppInfo } from "../../lifecycle/appInfo";
 
 /**
@@ -107,6 +108,8 @@ type WasmRuntimeWithHost = FlareWasmRuntime & {
   setEventCallback?: (cb: ((event: unknown) => void) | null) => void;
   /** Installs the persistence host; the runtime reads its methods by name and throws when one is missing. */
   setStorageHost?: (host: WasmStorageHostCallbacks) => void;
+  /** Installs the browser codecs the core sends pictures through (thumbnail, compression); policy stays in the core. */
+  setPictureTranscoder?: (drawer: (request: PictureCanvasRequest) => Promise<PictureCanvasResult | null>) => Promise<void>;
 };
 
 /** Browser production bridge: real WASM IMClient + WebSocket transport. */
@@ -155,6 +158,7 @@ export class WebProductionBridge implements NativeBridge {
     const runtime = loaded.runtime as WasmRuntimeWithHost;
     const host = await this.createStorageHost();
     runtime.setStorageHost?.(host);
+    await runtime.setPictureTranscoder?.((request) => drawPictureVariants(request));
     this.runtime = runtime;
     runtime.setEventCallback?.((raw: unknown) => {
       if (this.runtime === runtime) this.handleWasmEvent(raw);

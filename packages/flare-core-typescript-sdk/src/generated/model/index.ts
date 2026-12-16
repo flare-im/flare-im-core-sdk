@@ -110,6 +110,7 @@ export * from './open_conversation_list_view_request';
 export * from './load_older_timeline_view_request';
 export * from './load_newer_timeline_view_request';
 export * from './timeline_view_request';
+export * from './prefetch_gallery_request';
 export * from './close_view_request';
 export * from './timeline_view_snapshot';
 export * from './view_snapshot';

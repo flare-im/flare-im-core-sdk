@@ -115,6 +115,10 @@
       "reason": "Returns the current snapshot and revision of an open core observable timeline view through flare_sdk_invoke_json."
     },
     {
+      "id": "view.timeline.prefetch_gallery",
+      "reason": "Queues the originals of a gallery's picture and its neighbours in an open core observable timeline view through flare_sdk_invoke_json."
+    },
+    {
       "id": "view.conversation_list.open",
       "reason": "Opens a core observable conversation-list view through flare_sdk_invoke_json."
     },

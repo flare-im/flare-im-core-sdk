@@ -345,6 +345,13 @@
           "type": "MediaSourceList",
           "required": true,
           "description": "Local sources message.send still uploads before the message leaves; empty once uploaded. Hand the message back to send as it is so a failed upload is retried."
+        },
+        {
+          "name": "sendOriginal",
+          "wireName": "sendOriginal",
+          "type": "Boolean",
+          "required": false,
+          "description": "Pictures go up as they were picked (「原图」) instead of compressed with a thumbnail; set by building with sendOriginal and kept for a resend."
         }
       ]
     },

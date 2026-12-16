@@ -89,6 +89,7 @@ export 'command/open_conversation_list_view_request.dart';
 export 'command/load_older_timeline_view_request.dart';
 export 'command/load_newer_timeline_view_request.dart';
 export 'command/timeline_view_request.dart';
+export 'command/prefetch_gallery_request.dart';
 export 'command/close_view_request.dart';
 export 'entity/timeline_view_snapshot.dart';
 export 'entity/view_snapshot.dart';

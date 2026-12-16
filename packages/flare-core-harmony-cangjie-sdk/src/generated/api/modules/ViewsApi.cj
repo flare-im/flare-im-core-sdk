@@ -10,6 +10,7 @@ public interface ViewsApi {
     func loadNewerTimeline(request: LoadNewerTimelineViewRequest): TimelineViewPageResponse
     func jumpToLatestTimeline(request: TimelineViewRequest): TimelineViewPageResponse
     func timelineSnapshot(request: TimelineViewRequest): ViewOpenResponse
+    func prefetchGallery(request: PrefetchGalleryRequest): Unit
     func openConversationList(request: OpenConversationListViewRequest): ViewOpenResponse
     func close(request: CloseViewRequest): CloseViewResponse
 }

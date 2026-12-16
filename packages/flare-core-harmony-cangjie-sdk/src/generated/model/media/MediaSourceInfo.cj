@@ -24,8 +24,10 @@ public class MediaSourceInfo {
     public let durationMs: ?Int32
     // wire: `localPath`. Optional. This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.
     public let localPath: ?String
+    // wire: `placeholderDataUrl`. Optional. The picture's blurhash decoded by the core into a tiny data:image/bmp;base64 picture (16 px on the long edge, shaped like width x height): draw it stretched and smoothed until the picture loads. Written by the core when it reads a message; absent without a blurhash. Never sent or accepted on input.
+    public let placeholderDataUrl: ?String
 
-    public init(uuid!: ?String, imageId!: ?String, url!: ?String, mimeType!: ?String, size!: ?UInt64, width!: ?Int32, height!: ?Int32, blurhash!: ?String, durationMs!: ?Int32, localPath!: ?String) {
+    public init(uuid!: ?String, imageId!: ?String, url!: ?String, mimeType!: ?String, size!: ?UInt64, width!: ?Int32, height!: ?Int32, blurhash!: ?String, durationMs!: ?Int32, localPath!: ?String, placeholderDataUrl!: ?String) {
         this.uuid = uuid
         this.imageId = imageId
         this.url = url
@@ -36,5 +38,6 @@ public class MediaSourceInfo {
         this.blurhash = blurhash
         this.durationMs = durationMs
         this.localPath = localPath
+        this.placeholderDataUrl = placeholderDataUrl
     }
 }

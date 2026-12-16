@@ -13,10 +13,13 @@ public class BuildImageMessageRequest {
     public let source: MediaSource
     // wire: `payload`. Optional. Optional rich image payload for UI preview.
     public let payload: ?ImageContentPayload
+    // wire: `sendOriginal`. Optional. Send the picture as it was picked (「原图」). Without it message.send uploads a JPEG thumbnail (long edge 800) and the picture compressed to a long edge of at most 2560, and fills width, height and blurhash.
+    public let sendOriginal: ?Bool
 
-    public init(conversationId!: String, source!: MediaSource, payload!: ?ImageContentPayload) {
+    public init(conversationId!: String, source!: MediaSource, payload!: ?ImageContentPayload, sendOriginal!: ?Bool) {
         this.conversationId = conversationId
         this.source = source
         this.payload = payload
+        this.sendOriginal = sendOriginal
     }
 }

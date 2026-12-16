@@ -37,6 +37,10 @@ public class DefaultViewsApi <: ViewsApi {
         return viewOpenResponseFromJson(raw)
     }
 
+    public func prefetchGallery(request: PrefetchGalleryRequest): Unit {
+        let _ignored = bridge.invoke(descriptor: NativeCallMap.viewTimelinePrefetchGallery, requestJson: wireEncodeRequest(prefetchGalleryRequestToJson(request)))
+    }
+
     public func openConversationList(request: OpenConversationListViewRequest): ViewOpenResponse {
         let raw = bridge.invoke(descriptor: NativeCallMap.viewConversationListOpen, requestJson: wireEncodeRequest(openConversationListViewRequestToJson(request)))
         return viewOpenResponseFromJson(raw)

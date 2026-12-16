@@ -201,6 +201,7 @@ public enum SdkOperations {
     public static let viewTimelineLoadNewer = "view.timeline.load_newer"
     public static let viewTimelineJumpToLatest = "view.timeline.jump_to_latest"
     public static let viewTimelineSnapshot = "view.timeline.snapshot"
+    public static let viewTimelinePrefetchGallery = "view.timeline.prefetch_gallery"
     public static let viewConversationListOpen = "view.conversation_list.open"
     public static let viewClose = "view.close"
     public static let eventSubscribe = "event.subscribe"

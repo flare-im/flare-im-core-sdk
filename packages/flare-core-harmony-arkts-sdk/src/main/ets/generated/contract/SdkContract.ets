@@ -197,6 +197,7 @@ export const SdkOperations = {
   viewTimelineLoadNewer: 'view.timeline.load_newer',
   viewTimelineJumpToLatest: 'view.timeline.jump_to_latest',
   viewTimelineSnapshot: 'view.timeline.snapshot',
+  viewTimelinePrefetchGallery: 'view.timeline.prefetch_gallery',
   viewConversationListOpen: 'view.conversation_list.open',
   viewClose: 'view.close',
   eventSubscribe: 'event.subscribe',

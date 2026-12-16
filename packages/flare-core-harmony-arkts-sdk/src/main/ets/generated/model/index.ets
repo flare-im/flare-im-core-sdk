@@ -89,6 +89,7 @@ export * from './command/open_conversation_list_view_request';
 export * from './command/load_older_timeline_view_request';
 export * from './command/load_newer_timeline_view_request';
 export * from './command/timeline_view_request';
+export * from './command/prefetch_gallery_request';
 export * from './command/close_view_request';
 export * from './entity/timeline_view_snapshot';
 export * from './entity/view_snapshot';

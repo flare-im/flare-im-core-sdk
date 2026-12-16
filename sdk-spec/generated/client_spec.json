@@ -1833,6 +1833,13 @@
               "wireName": "pendingUploads"
             },
             {
+              "description": "Pictures go up as they were picked (「原图」) instead of compressed.",
+              "name": "sendOriginal",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "sendOriginal"
+            },
+            {
               "description": "是否发送中",
               "name": "sending",
               "required": true,
@@ -4302,6 +4309,26 @@
           "name": "TimelineViewRequest"
         },
         {
+          "description": "Request for prefetchGallery: a gallery opened on, or paged to, a picture message of an open timeline view.",
+          "fields": [
+            {
+              "description": "Timeline view id returned from openTimeline that the gallery was opened from.",
+              "name": "viewId",
+              "required": true,
+              "type": "String",
+              "wireName": "viewId"
+            },
+            {
+              "description": "Server or client id of the picture message the gallery shows; it must be a row of the view.",
+              "name": "messageId",
+              "required": true,
+              "type": "String",
+              "wireName": "messageId"
+            }
+          ],
+          "name": "PrefetchGalleryRequest"
+        },
+        {
           "description": "Request for closing an observable view.",
           "fields": [
             {
@@ -5661,6 +5688,13 @@
               "required": false,
               "type": "String",
               "wireName": "localPath"
+            },
+            {
+              "description": "The picture's blurhash decoded by the core into a tiny data:image/bmp;base64 picture (16 px on the long edge, shaped like width x height): draw it stretched and smoothed until the picture loads. Written by the core when it reads a message; absent without a blurhash. Never sent or accepted on input.",
+              "name": "placeholderDataUrl",
+              "required": false,
+              "type": "String",
+              "wireName": "placeholderDataUrl"
             }
           ],
           "name": "MediaSourceInfo"
@@ -6417,6 +6451,13 @@
               "required": false,
               "type": "ImageContentPayload",
               "wireName": "payload"
+            },
+            {
+              "description": "Send the picture as it was picked (「原图」). Without it message.send uploads a JPEG thumbnail (long edge 800) and the picture compressed to a long edge of at most 2560, and fills width, height and blurhash.",
+              "name": "sendOriginal",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "sendOriginal"
             }
           ],
           "name": "BuildImageMessageRequest"
@@ -12513,6 +12554,24 @@
         },
         {
           "cApi": "flare_sdk_invoke_json",
+          "description": "Call when a gallery opens or pages to a picture: the core downloads that picture's original, then the originals of up to two picture messages on each side in the view, and revises their rows with localPath through view.updated. Returns at once.",
+          "name": "prefetchGallery",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "unit",
+            "returnMode": "callback"
+          },
+          "operation": "view.timeline.prefetch_gallery",
+          "request": "PrefetchGalleryRequest",
+          "response": "Unit",
+          "stability": "stable",
+          "transport": "contract-invoke-json"
+        },
+        {
+          "cApi": "flare_sdk_invoke_json",
           "name": "openConversationList",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -12944,6 +13003,10 @@
       {
         "id": "view.timeline.snapshot",
         "reason": "Returns the current snapshot and revision of an open core observable timeline view through flare_sdk_invoke_json."
+      },
+      {
+        "id": "view.timeline.prefetch_gallery",
+        "reason": "Queues the originals of a gallery's picture and its neighbours in an open core observable timeline view through flare_sdk_invoke_json."
       },
       {
         "id": "view.conversation_list.open",

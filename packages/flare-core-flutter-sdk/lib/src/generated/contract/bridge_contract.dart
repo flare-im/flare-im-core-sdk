@@ -2686,6 +2686,19 @@ abstract final class NativeCallMap {
       handlePolicy: "client-handle",
       callback: "FlareResultCallback");
 
+  /// prefetchGallery maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `view.timeline.prefetch_gallery`.
+  static const viewTimelinePrefetchGallery = NativeCallDescriptor(
+      module: "views",
+      method: "prefetchGallery",
+      operation: "view.timeline.prefetch_gallery",
+      transport: "contract-invoke-json",
+      cApi: "flare_sdk_invoke_json",
+      requestEncoding: "json",
+      responseEncoding: "unit",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      callback: "FlareResultCallback");
+
   /// openConversationList maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `view.conversation_list.open`.
   static const viewConversationListOpen = NativeCallDescriptor(
       module: "views",

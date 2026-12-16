@@ -345,6 +345,12 @@ func timelineViewRequestToMap(_ request: TimelineViewRequest) -> [String: AnySen
         "viewId": wrapSendable(request.viewId),
     ]
 }
+func prefetchGalleryRequestToMap(_ request: PrefetchGalleryRequest) -> [String: AnySendable] {
+    [
+        "viewId": wrapSendable(request.viewId),
+        "messageId": wrapSendable(request.messageId),
+    ]
+}
 func openConversationListViewRequestToMap(_ request: OpenConversationListViewRequest) -> [String: AnySendable] {
     [
         "conversationLimit": wrapSendable(request.conversationLimit),
@@ -509,6 +515,7 @@ func messageLocalStateToMap(_ request: MessageLocalState) -> [String: AnySendabl
         "failed": wrapSendable(request.failed),
         "isLocal": wrapSendable(request.isLocal),
         "pendingUploads": AnySendable(request.pendingUploads.map { mediaSourceToMap($0).mapValues { $0.value } }),
+        "sendOriginal": wrapSendable(request.sendOriginal),
         "sortTs": wrapSendable(request.sortTs),
         "uploadProgress": wrapSendable(request.uploadProgress),
         "uploading": wrapSendable(request.uploading),
@@ -1865,6 +1872,7 @@ func messageLocalStateFromJson(_ value: Any?) throws -> MessageLocalState? {
         failed: try boolValue(json["failed"]),
         isLocal: try boolValue(json["isLocal"]),
         pendingUploads: try requiredListOfMaps(json["pendingUploads"], "pendingUploads", "MessageLocalState").map(mediaSourceFromJson),
+        sendOriginal: json["sendOriginal"] as? Bool ?? false,
         sending: try boolValue(json["sending"]),
         sortTs: try intValue(json["sortTs"]),
         uploadProgress: try requiredUInt32Field(json, "uploadProgress", "MessageLocalState"),

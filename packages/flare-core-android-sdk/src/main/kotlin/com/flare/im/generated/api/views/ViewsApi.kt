@@ -37,6 +37,8 @@ interface ViewsApi {
     suspend fun jumpToLatestTimeline(request: TimelineViewRequest): TimelineViewPageResponse
     /** timelineSnapshot maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `view.timeline.snapshot`. */
     suspend fun timelineSnapshot(request: TimelineViewRequest): ViewOpenResponse
+    /** prefetchGallery maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `view.timeline.prefetch_gallery`. */
+    suspend fun prefetchGallery(request: PrefetchGalleryRequest): Unit
     /** openConversationList maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `view.conversation_list.open`. */
     suspend fun openConversationList(request: OpenConversationListViewRequest): ViewOpenResponse
     /** close maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `view.close`. */
