@@ -750,18 +750,38 @@ void main() {
         'channel': 'messages',
         'surface': 'system',
       });
+      // A notice from the user's inbox carries the business's route.
+      bridge.emitEvent(EventCode.notificationPresent, {
+        'collapseId': 'c:notice',
+        'threadId': 'c:notice',
+        'conversationId': '',
+        'messageId': 'n-1',
+        'seq': 0,
+        'title': 'Notice',
+        'body': 'hi',
+        'count': 1,
+        'sound': true,
+        'vibrate': true,
+        'channel': 'messages',
+        'surface': 'system',
+        'route': 'app:requests',
+      });
       bridge.emitEvent(EventCode.notificationClear, {
         'collapseIds': ['c:1'],
         'all': false,
       });
       bridge.emitEvent(EventCode.notificationBadge, {'count': 7});
 
-      expect(presented.single.collapseId, 'c:1');
-      expect(presented.single.conversationId, isEmpty,
+      expect(presented, hasLength(2));
+      expect(presented.first.collapseId, 'c:1');
+      expect(presented.first.conversationId, isEmpty,
           reason: 'the digest belongs to no conversation');
-      expect(presented.single.surface, 'system');
-      expect(presented.single.sound, isFalse);
-      expect(presented.single.vibrate, isTrue);
+      expect(presented.first.surface, 'system');
+      expect(presented.first.sound, isFalse);
+      expect(presented.first.vibrate, isTrue);
+      expect(presented.first.route, isNull);
+      expect(presented.last.messageId, 'n-1');
+      expect(presented.last.route, 'app:requests');
       expect(cleared.single.collapseIds, ['c:1']);
       expect(cleared.single.all, isFalse);
       expect(badges.single.count, 7);

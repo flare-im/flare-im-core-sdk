@@ -1405,6 +1405,7 @@ func notificationPresentationFromJson(_ json: [String: Any]) throws -> Notificat
         conversationId: try requiredStringField(json, "conversationId", context),
         count: try requiredUInt32Field(json, "count", context),
         messageId: try requiredStringField(json, "messageId", context),
+        route: try optionalStringField(json, "route", context),
         seq: try requiredUInt64Field(json, "seq", context),
         sound: try requiredBoolField(json, "sound", context),
         surface: try requiredStringField(json, "surface", context),
@@ -1462,6 +1463,7 @@ func notificationTapResultFromJson(_ value: [String: AnySendable]) throws -> Not
     return NotificationTapResult(
         conversationId: try optionalStringField(json, "conversationId", context),
         messageId: try optionalStringField(json, "messageId", context),
+        route: try optionalStringField(json, "route", context),
         seq: try optionalUInt64Field(json, "seq", context)
     )
 }

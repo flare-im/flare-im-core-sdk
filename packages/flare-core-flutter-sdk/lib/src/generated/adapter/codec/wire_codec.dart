@@ -498,6 +498,7 @@ NotificationPresentation notificationPresentationFromJson(Object? value) {
     surface: requiredStringField(json, 'surface', context),
     threadId: requiredStringField(json, 'threadId', context),
     title: requiredStringField(json, 'title', context),
+    route: _optionalStringField(json, 'route', context),
   );
 }
 
@@ -567,6 +568,7 @@ NotificationTapResult notificationTapResultFromJson(Object? value) {
     conversationId: _optionalStringField(json, 'conversationId', context),
     messageId: _optionalStringField(json, 'messageId', context),
     seq: _optionalUnsignedField(json, 'seq', context),
+    route: _optionalStringField(json, 'route', context),
   );
 }
 
