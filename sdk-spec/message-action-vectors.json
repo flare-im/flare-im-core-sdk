@@ -222,7 +222,7 @@
         "canReact": true,
         "canRecall": false,
         "canReply": true,
-        "canResend": false,
+        "canResend": true,
         "canSave": false,
         "canUnpin": false
       },
@@ -239,6 +239,36 @@
         "status": 4
       },
       "label": "发送失败且断线"
+    },
+    {
+      "deliveryState": "failed",
+      "expected": {
+        "canCopy": false,
+        "canDelete": true,
+        "canEdit": false,
+        "canForward": true,
+        "canMultiSelect": true,
+        "canPin": true,
+        "canReact": true,
+        "canRecall": false,
+        "canReply": true,
+        "canResend": false,
+        "canSave": false,
+        "canUnpin": false
+      },
+      "input": {
+        "hasText": false,
+        "isConnected": false,
+        "isFailed": true,
+        "isPending": false,
+        "isPinned": false,
+        "isRead": false,
+        "isSelf": true,
+        "messageType": 19,
+        "multiSelectMode": false,
+        "status": 4
+      },
+      "label": "业务自定义发送失败且断线"
     },
     {
       "deliveryState": "sending",
