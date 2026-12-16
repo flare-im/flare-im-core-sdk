@@ -37,9 +37,13 @@ final class DefaultEventsApi implements EventsApi {
 
   @override
   Future<void> unsubscribeAll() {
-    _subscriptions.clear();
+    removeAllListeners();
     return _bridge.invoke<void>(NativeCallMap.eventUnsubscribeAll);
   }
+
+  /// Drops every local listener and keeps the native subscriptions, which the
+  /// bridge drops on dispose.
+  void removeAllListeners() => _subscriptions.clear();
 
   @override
   EventSubscription addEventListener(FlareImEventListener listener) {

@@ -12,6 +12,8 @@ export 'command/open_conversation_timeline_request.dart';
 export 'entity/home_timeline_snapshot.dart';
 export 'entity/conversation_timeline_snapshot.dart';
 export 'query/conversation_list_query.dart';
+export 'command/wake_request.dart';
+export 'entity/wake_result.dart';
 export 'common/enums/message_search_kind.dart';
 export 'entity/reaction_entry.dart';
 export 'entity/message_local_state.dart';

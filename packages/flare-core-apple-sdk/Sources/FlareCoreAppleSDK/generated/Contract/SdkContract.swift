@@ -38,6 +38,7 @@ public enum SdkOperations {
     public static let connectionServerClock = "connection.server_clock"
     public static let connectionNotifyNetworkChange = "connection.notify_network_change"
     public static let lifecycleSetAppState = "lifecycle.set_app_state"
+    public static let lifecycleWake = "lifecycle.wake"
     public static let conversationList = "conversation.list"
     public static let conversationListByQuery = "conversation.list_by_query"
     public static let conversationListIncludingArchived = "conversation.list_including_archived"

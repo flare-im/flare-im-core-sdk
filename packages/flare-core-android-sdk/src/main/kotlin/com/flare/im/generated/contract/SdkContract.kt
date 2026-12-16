@@ -38,6 +38,7 @@ object SdkOperations {
     const val CONNECTION_SERVER_CLOCK: String = "connection.server_clock"
     const val CONNECTION_NOTIFY_NETWORK_CHANGE: String = "connection.notify_network_change"
     const val LIFECYCLE_SET_APP_STATE: String = "lifecycle.set_app_state"
+    const val LIFECYCLE_WAKE: String = "lifecycle.wake"
     const val CONVERSATION_LIST: String = "conversation.list"
     const val CONVERSATION_LIST_BY_QUERY: String = "conversation.list_by_query"
     const val CONVERSATION_LIST_INCLUDING_ARCHIVED: String = "conversation.list_including_archived"

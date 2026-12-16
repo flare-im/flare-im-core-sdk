@@ -15,4 +15,8 @@ public class DefaultLifecycleApi <: LifecycleApi {
     public func setAppState(request: SetAppStateRequest): Unit {
         let _ignored = bridge.invoke(descriptor: NativeCallMap.lifecycleSetAppState, requestJson: wireEncodeRequest(setAppStateRequestToJson(request)))
     }
+
+    public func wake(request: WakeRequest): WakeResult {
+        throw Exception("FlareSdkException(code=capabilityUnavailable, operation=lifecycle.wake, message=wake is not available on HarmonyOS yet.)")
+    }
 }

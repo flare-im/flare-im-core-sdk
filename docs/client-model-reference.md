@@ -184,6 +184,27 @@ ConversationListQuery
 | `pinnedOnly` | `pinnedOnly` | `Boolean` | yes |  |
 | `unreadOnly` | `unreadOnly` | `Boolean` | yes |  |
 
+## Lifecycle
+
+Core-owned DTOs derived from Rust JsonSchema.
+
+### WakeRequest
+
+A short span of CPU time the platform got in the background (an Android alarm).
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `budgetMs` | `budgetMs` | `UInt32` | yes | How long the platform holds the device awake, in milliseconds; the engine uses at most 30000 of it. |
+
+### WakeResult
+
+What a wake found, and when the platform should wake the engine again.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `nextWakeInMs` | `nextWakeInMs` | `UInt64` | no | Milliseconds until the link's next heartbeat is due. Absent when the platform need not wake the engine: the app is in the foreground, the platform hands the link to the push channel in the background (iOS), or there is no usable session. |
+| `online` | `online` | `Boolean` | yes | The link is connected and synced when the answer is given. |
+
 ## Messages
 
 Core-owned message DTOs derived from Rust JsonSchema.

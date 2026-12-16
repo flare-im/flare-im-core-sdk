@@ -51,11 +51,12 @@ Connection status and manual network lifecycle.
 
 ## client.lifecycle
 
-Platform lifecycle signals the core needs (foreground and background).
+Platform lifecycle signals the core needs (foreground and background, background wakes).
 
 | Method | Request | Response | Transport | C API |
 |--------|---------|----------|-----------|-------|
 | `setAppState` | `SetAppStateRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `wake` | `WakeRequest` | `WakeResult` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 
 ## client.conversations
 

@@ -244,6 +244,8 @@ import {
   ViewOpenResponse,
   ViewSnapshot,
   ViewUpdate,
+  WakeRequest,
+  WakeResult,
 } from '../../model';
 import {
   boolValue, field, intValue, listOfMaps, mediaSourceFromJson, recordValue,
@@ -413,6 +415,19 @@ export function conversationListQueryToMap(request: ConversationListQuery): Reco
   mutedOnly: request.mutedOnly,
   pinnedOnly: request.pinnedOnly,
   unreadOnly: request.unreadOnly,
+  };
+}
+
+export function wakeRequestToMap(request: WakeRequest): Record<string, unknown> {
+  return {
+  budgetMs: request.budgetMs,
+  };
+}
+
+export function wakeResultToMap(request: WakeResult): Record<string, unknown> {
+  return {
+  ...(request.nextWakeInMs !== undefined ? { nextWakeInMs: request.nextWakeInMs } : {}),
+  online: request.online,
   };
 }
 

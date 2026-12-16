@@ -34,6 +34,7 @@ export const SdkOperations = {
   connectionServerClock: 'connection.server_clock',
   connectionNotifyNetworkChange: 'connection.notify_network_change',
   lifecycleSetAppState: 'lifecycle.set_app_state',
+  lifecycleWake: 'lifecycle.wake',
   conversationList: 'conversation.list',
   conversationListByQuery: 'conversation.list_by_query',
   conversationListIncludingArchived: 'conversation.list_including_archived',

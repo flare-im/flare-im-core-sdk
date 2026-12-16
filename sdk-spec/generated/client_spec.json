@@ -1753,6 +1753,57 @@
       "source": "../flare-im-core-engine/bindings/contract/generated/model_schemas"
     },
     {
+      "description": "Core-owned DTOs derived from Rust JsonSchema.",
+      "enums": [],
+      "group": "lifecycle",
+      "models": [
+        {
+          "description": "A short span of CPU time the platform got in the background (an Android alarm).",
+          "fields": [
+            {
+              "description": "How long the platform holds the device awake, in milliseconds; the engine uses at most 30000 of it.",
+              "name": "budgetMs",
+              "required": true,
+              "type": "UInt32",
+              "wireName": "budgetMs"
+            }
+          ],
+          "name": "WakeRequest",
+          "source": {
+            "file": "wake_request.schema.json",
+            "kind": "rust-json-schema",
+            "rustType": "WakeRequest"
+          }
+        },
+        {
+          "description": "What a wake found, and when the platform should wake the engine again.",
+          "fields": [
+            {
+              "description": "Milliseconds until the link's next heartbeat is due. Absent when the platform need not wake the engine: the app is in the foreground, the platform hands the link to the push channel in the background (iOS), or there is no usable session.",
+              "name": "nextWakeInMs",
+              "required": false,
+              "type": "UInt64",
+              "wireName": "nextWakeInMs"
+            },
+            {
+              "description": "The link is connected and synced when the answer is given.",
+              "name": "online",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "online"
+            }
+          ],
+          "name": "WakeResult",
+          "source": {
+            "file": "wake_result.schema.json",
+            "kind": "rust-json-schema",
+            "rustType": "WakeResult"
+          }
+        }
+      ],
+      "source": "../flare-im-core-engine/bindings/contract/generated/model_schemas"
+    },
+    {
       "description": "Core-owned message DTOs derived from Rust JsonSchema.",
       "enums": [
         {
@@ -9425,7 +9476,7 @@
       ]
     },
     {
-      "description": "Platform lifecycle signals the core needs (foreground and background).",
+      "description": "Platform lifecycle signals the core needs (foreground and background, background wakes).",
       "facade": "client.lifecycle",
       "key": "lifecycle",
       "methods": [
@@ -9444,6 +9495,24 @@
           "operation": "lifecycle.set_app_state",
           "request": "SetAppStateRequest",
           "response": "Unit",
+          "stability": "stable",
+          "transport": "contract-invoke-json"
+        },
+        {
+          "cApi": "flare_sdk_invoke_json",
+          "description": "A short span of background CPU time from a platform alarm (Android). Probes the link when its background heartbeat is due and waits for the answer, reconnects and syncs when the link is down, and sends nothing when the beat is not due yet. Answers within budgetMs (at most 30000) with whether the link is online and how long until the next beat is due; nextWakeInMs is absent in the foreground, on platforms that hand the background link to push (iOS) and without a usable session, so the platform stops the alarm. Unavailable on HarmonyOS.",
+          "name": "wake",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "lifecycle.wake",
+          "request": "WakeRequest",
+          "response": "WakeResult",
           "stability": "stable",
           "transport": "contract-invoke-json"
         }

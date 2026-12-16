@@ -12,6 +12,8 @@ export * from './command/open_conversation_timeline_request';
 export * from './entity/home_timeline_snapshot';
 export * from './entity/conversation_timeline_snapshot';
 export * from './query/conversation_list_query';
+export * from './command/wake_request';
+export * from './entity/wake_result';
 export * from './common/enums/message_search_kind';
 export * from './entity/reaction_entry';
 export * from './entity/message_local_state';

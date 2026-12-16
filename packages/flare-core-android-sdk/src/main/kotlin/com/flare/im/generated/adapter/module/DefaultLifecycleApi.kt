@@ -37,4 +37,8 @@ class DefaultLifecycleApi(
     override suspend fun setAppState(request: SetAppStateRequest): Unit {
         invokeUnit(bridge, NativeCallMap.LIFECYCLE_SET_APP_STATE, setAppStateRequestToMap(request))
     }
+
+    override suspend fun wake(request: WakeRequest): WakeResult {
+        return wakeResultFromJson(invokeMap(bridge, NativeCallMap.LIFECYCLE_WAKE, wakeRequestToMap(request)))
+    }
 }

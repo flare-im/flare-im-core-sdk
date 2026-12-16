@@ -7,7 +7,7 @@ typedef JsonObject = Map<String, Object?>;
 abstract interface class FlareImClient implements SessionApi {
   /// Connection status and manual network lifecycle.
   ConnectionApi get connection;
-  /// Platform lifecycle signals the core needs (foreground and background).
+  /// Platform lifecycle signals the core needs (foreground and background, background wakes).
   LifecycleApi get lifecycle;
   /// Conversation query and local conversation state.
   ConversationsApi get conversations;

@@ -13,6 +13,8 @@ import './ffi_types.dart';
 import '../flare_core_sdk.dart';
 import './native_library_loader.dart';
 
+part 'ffi_native_bindings.dart';
+
 typedef _NativeResultCallback = Void Function(
   Pointer<Void>,
   Pointer<NativeFlareError>,
@@ -55,25 +57,38 @@ const int _flareOk = 0;
 int _nextContextId = 1;
 
 /// Thin Dart bridge over the Flare Core C ABI.
+///
+/// With [attachedHandle] the bridge uses a handle the host platform created
+/// and owns (an Android service keeps it alive in the background): `sdk.create`
+/// returns that handle, `sdk.dispose` drops only this bridge's event
+/// subscriptions and token refresher and leaves the handle alive, and the
+/// process-wide `sdk.hard_reset` and `event.unsubscribe_all` fail with
+/// `unsupported_operation`.
 final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge {
   FfiNativeBridge({
     DynamicLibrary? library,
     String? libraryPath,
     int Function()? createHandle,
     Future<void> Function(NativeBridge, Map<String, Object?>)? initialize,
+    int? attachedHandle,
   })  : _createNativeHandle = createHandle,
         _initialize = initialize,
+        _attachedHandle = attachedHandle,
         _bindings = _NativeBindings(
           library ?? loadFlareNativeLibrary(libraryPath: libraryPath),
         );
 
   final int Function()? _createNativeHandle;
   final Future<void> Function(NativeBridge, Map<String, Object?>)? _initialize;
+  final int? _attachedHandle;
   final _NativeBindings _bindings;
   int _handle = 0;
   bool _released = false;
   bool _contractVersionChecked = false;
   int? _tokenRefreshContext;
+
+  /// This bridge's native event subscriptions and their callback contexts.
+  final _subscriptions = <int, int>{};
 
   @override
   Future<T> invoke<T>(NativeCallDescriptor descriptor,
@@ -135,6 +150,7 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
       case 'sdk.dispose':
         return _dispose();
       case 'sdk.hard_reset':
+        _rejectWhenAttached(descriptor.operation);
         _bindings.sdkHardReset();
         // A hard reset drops every handle's refresher in the core.
         _tokenRefreshers.clear();
@@ -226,8 +242,10 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
         _unsubscribe(asMap(request));
         return Future.value();
       case 'event.unsubscribe_all':
+        _rejectWhenAttached(descriptor.operation);
         _bindings.eventUnsubscribeAll();
         _eventSinks.clear();
+        _subscriptions.clear();
         return Future.value();
       case 'diagnostics.sdk_version':
         return Future.value({'version': _takeString(_bindings.sdkVersion())});
@@ -254,9 +272,22 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
     _contractVersionChecked = true;
   }
 
+  /// An attached bridge must not reach the other users of the process.
+  void _rejectWhenAttached(String operation) {
+    if (_attachedHandle == null) return;
+    throw FlareSdkException(
+      code: 'unsupported_operation',
+      message: '$operation acts on the whole process and is not available '
+          'on a bridge attached to a host-owned handle.',
+      operation: operation,
+    );
+  }
+
   Map<String, Object?> _createHandle() {
     if (_handle == 0 || _released) {
-      _handle = _createNativeHandle?.call() ?? _bindings.sdkCreate();
+      _handle = _attachedHandle ??
+          _createNativeHandle?.call() ??
+          _bindings.sdkCreate();
       _released = false;
     }
     if (_handle == 0) {
@@ -270,7 +301,17 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
   }
 
   Future<void> _dispose() async {
-    if (_handle != 0 && !_released) {
+    final live = _handle != 0 && !_released;
+    for (final MapEntry(key: subscription, value: context)
+        in _subscriptions.entries) {
+      if (live) _bindings.eventUnsubscribe(subscription);
+      _eventSinks.remove(context);
+    }
+    _subscriptions.clear();
+    if (live && _attachedHandle != null && _tokenRefreshContext != null) {
+      // The host keeps the handle: take this bridge's refresher off it.
+      await setConnectTokenRefresher(null);
+    } else if (live && _attachedHandle == null) {
       // Releasing the handle drops its refresher in the core as well.
       _bindings.sdkRelease(_handle);
     }
@@ -722,6 +763,7 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
         operation: 'event.subscribe',
       );
     }
+    _subscriptions[subscription] = contextId;
     return {'subscription': subscription, 'context': contextId};
   }
 
@@ -747,6 +789,7 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
         operation: 'event.subscribe_batch',
       );
     }
+    _subscriptions[subscription] = contextId;
     return {'subscription': subscription, 'context': contextId};
   }
 
@@ -754,6 +797,7 @@ final class FfiNativeBridge implements NativeBridge, ConnectTokenRefresherBridge
     final subscription = intField(request, 'subscription');
     final context = (request['context'] as num?)?.toInt();
     _bindings.eventUnsubscribe(subscription);
+    _subscriptions.remove(subscription);
     if (context != null) {
       _eventSinks.remove(context);
     }
@@ -1033,304 +1077,3 @@ Uint8List bytesField(Object? request, String key) {
 }
 
 int _reserveContextId() => _nextContextId++;
-
-typedef _Async0Fn = int Function(
-  int,
-  Pointer<Void>,
-  Pointer<NativeFunction<_NativeResultCallback>>,
-);
-typedef _AsyncStringFn = int Function(
-  int,
-  Pointer<Utf8>,
-  Pointer<Void>,
-  Pointer<NativeFunction<_NativeResultCallback>>,
-);
-typedef _Async2StringFn = int Function(
-  int,
-  Pointer<Utf8>,
-  Pointer<Utf8>,
-  Pointer<Void>,
-  Pointer<NativeFunction<_NativeResultCallback>>,
-);
-typedef _AsyncDispatchFn = int Function(
-  int,
-  Pointer<Utf8>,
-  Pointer<Utf8>,
-  Pointer<Void>,
-  Pointer<NativeFunction<_NativeResultCallback>>,
-);
-typedef _AsyncStringBoolFn = int Function(
-  int,
-  Pointer<Utf8>,
-  bool,
-  Pointer<Void>,
-  Pointer<NativeFunction<_NativeResultCallback>>,
-);
-
-final class _NativeBindings {
-  _NativeBindings(this.library) {
-    instance = this;
-  }
-
-  static _NativeBindings? instance;
-
-  final DynamicLibrary library;
-
-  late final int Function() sdkCreate = library
-      .lookupFunction<Uint64 Function(), int Function()>('flare_sdk_create');
-  late final void Function(int) sdkRelease =
-      library.lookupFunction<Void Function(Uint64), void Function(int)>(
-          'flare_sdk_release');
-  late final void Function() sdkHardReset = library
-      .lookupFunction<Void Function(), void Function()>('flare_sdk_hard_reset');
-  late final bool Function(int) sdkIsConnected =
-      library.lookupFunction<Bool Function(Uint64), bool Function(int)>(
-          'flare_sdk_is_connected');
-  late final bool Function(int) sdkSessionActive =
-      library.lookupFunction<Bool Function(Uint64), bool Function(int)>(
-          'flare_sdk_session_active');
-  late final int Function(
-          int,
-          Pointer<Void>,
-          Pointer<NativeFunction<_NativeTokenRefreshCallback>>,
-          Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>)
-      sdkSetConnectTokenRefresher = library.lookupFunction<
-              Int32 Function(
-                  Uint64,
-                  Pointer<Void>,
-                  Pointer<NativeFunction<_NativeTokenRefreshCallback>>,
-                  Pointer<Void>,
-                  Pointer<NativeFunction<_NativeResultCallback>>),
-              int Function(
-                  int,
-                  Pointer<Void>,
-                  Pointer<NativeFunction<_NativeTokenRefreshCallback>>,
-                  Pointer<Void>,
-                  Pointer<NativeFunction<_NativeResultCallback>>)>(
-          'flare_sdk_set_connect_token_refresher');
-  late final int Function(int, int, Pointer<Utf8>)
-      sdkCompleteConnectTokenRefresh = library.lookupFunction<
-              Int32 Function(Uint64, Uint64, Pointer<Utf8>),
-              int Function(int, int, Pointer<Utf8>)>(
-          'flare_sdk_complete_connect_token_refresh');
-  late final _AsyncDispatchFn sdkInvokeJson = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncDispatchFn>('flare_sdk_invoke_json');
-
-  late final _AsyncStringFn sdkInit = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncStringFn>('flare_sdk_init');
-  late final _Async0Fn sdkUninit = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async0Fn>('flare_sdk_uninit');
-  late final int Function(int, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
-          Pointer<Void>, Pointer<NativeFunction<_NativeResultCallback>>)
-      sdkLogin = library.lookupFunction<
-          Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
-              Pointer<Void>, Pointer<NativeFunction<_NativeResultCallback>>),
-          int Function(
-              int,
-              Pointer<Utf8>,
-              Pointer<Utf8>,
-              Pointer<Utf8>,
-              Pointer<Void>,
-              Pointer<
-                  NativeFunction<_NativeResultCallback>>)>('flare_sdk_login');
-  late final _Async2StringFn sdkPrepare = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async2StringFn>('flare_sdk_prepare');
-  late final _Async2StringFn sdkConnect = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async2StringFn>('flare_sdk_connect');
-  late final _Async2StringFn sdkUpdateAccessToken = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async2StringFn>('flare_sdk_update_access_token');
-  late final _Async0Fn sdkLogout = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async0Fn>('flare_sdk_logout');
-  late final _Async0Fn sdkCurrentUserId = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async0Fn>('flare_sdk_current_user_id');
-  late final _Async0Fn sdkDataRoot = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async0Fn>('flare_sdk_data_root');
-  late final _Async0Fn sdkDisconnect = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async0Fn>('flare_sdk_disconnect');
-  late final _AsyncDispatchFn mediaDispatch = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncDispatchFn>('flare_media_dispatch_json');
-  late final _Async2StringFn messageCreateText = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async2StringFn>('flare_message_create_text');
-  late final _AsyncStringFn messageSend = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncStringFn>('flare_message_send');
-  late final int Function(int, Pointer<Utf8>, int, int, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>) messageList =
-      library
-          .lookupFunction<
-                  Int32 Function(
-                      Uint64,
-                      Pointer<Utf8>,
-                      Uint64,
-                      Int32,
-                      Pointer<Void>,
-                      Pointer<NativeFunction<_NativeResultCallback>>),
-                  int Function(int, Pointer<Utf8>, int, int, Pointer<Void>,
-                      Pointer<NativeFunction<_NativeResultCallback>>)>(
-              'flare_message_list');
-  late final _Async2StringFn messageRecall = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async2StringFn>('flare_message_recall');
-  late final _Async2StringFn messageDelete = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async2StringFn>('flare_message_delete');
-  late final _AsyncStringFn messageBuild = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncStringFn>('flare_message_build_json');
-  late final _AsyncDispatchFn messageDispatch = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncDispatchFn>('flare_message_dispatch_json');
-  late final _AsyncDispatchFn capabilityDispatch = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncDispatchFn>('flare_capability_dispatch_json');
-  late final _AsyncStringFn syncConversation = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncStringFn>('flare_sdk_sync_conversation');
-  late final int Function(int, Pointer<Utf8>, int, int, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>) syncMessages =
-      library
-          .lookupFunction<
-                  Int32 Function(
-                      Uint64,
-                      Pointer<Utf8>,
-                      Uint64,
-                      Int32,
-                      Pointer<Void>,
-                      Pointer<NativeFunction<_NativeResultCallback>>),
-                  int Function(int, Pointer<Utf8>, int, int, Pointer<Void>,
-                      Pointer<NativeFunction<_NativeResultCallback>>)>(
-              'flare_sdk_sync_messages');
-  late final _AsyncStringFn presenceGet = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncStringFn>('flare_sdk_get_user_presence');
-  late final _AsyncStringFn presenceBatchGet = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncStringFn>('flare_sdk_batch_get_user_presence');
-  late final _AsyncStringFn presenceSubscribe = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncStringFn>('flare_sdk_subscribe_user_presence');
-
-  late final _Async2StringFn mediaUploadFile = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async2StringFn>('flare_media_upload_file');
-  late final _Async2StringFn mediaUploadImage = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async2StringFn>('flare_media_upload_image');
-  late final _Async2StringFn mediaUploadVideo = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Pointer<Utf8>, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _Async2StringFn>('flare_media_upload_video');
-  late final int Function(
-          int,
-          NativeFlareBytesView,
-          Pointer<Utf8>,
-          Pointer<Utf8>,
-          Pointer<Utf8>,
-          Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>) mediaUploadBytes =
-      library.lookupFunction<
-              Int32 Function(
-                  Uint64,
-                  NativeFlareBytesView,
-                  Pointer<Utf8>,
-                  Pointer<Utf8>,
-                  Pointer<Utf8>,
-                  Pointer<Void>,
-                  Pointer<NativeFunction<_NativeResultCallback>>),
-              int Function(
-                  int,
-                  NativeFlareBytesView,
-                  Pointer<Utf8>,
-                  Pointer<Utf8>,
-                  Pointer<Utf8>,
-                  Pointer<Void>,
-                  Pointer<NativeFunction<_NativeResultCallback>>)>(
-          'flare_media_upload_bytes');
-  late final _AsyncStringBoolFn mediaDeleteFile = library.lookupFunction<
-      Int32 Function(Uint64, Pointer<Utf8>, Bool, Pointer<Void>,
-          Pointer<NativeFunction<_NativeResultCallback>>),
-      _AsyncStringBoolFn>('flare_media_delete_file');
-  late final _AsyncStringFn mediaCancelUserFileDownload =
-      library.lookupFunction<
-          Int32 Function(Uint64, Pointer<Utf8>, Pointer<Void>,
-              Pointer<NativeFunction<_NativeResultCallback>>),
-          _AsyncStringFn>('flare_media_cancel_user_file_download');
-  late final _AsyncStringFn mediaDownloadFileToDownloads =
-      library.lookupFunction<
-          Int32 Function(Uint64, Pointer<Utf8>, Pointer<Void>,
-              Pointer<NativeFunction<_NativeResultCallback>>),
-          _AsyncStringFn>('flare_media_download_file_to_downloads');
-
-  late final int Function(
-          int, Pointer<Void>, Pointer<NativeFunction<_NativeEventCallback>>)
-      eventSubscribe = library.lookupFunction<
-              Uint64 Function(Uint64, Pointer<Void>,
-                  Pointer<NativeFunction<_NativeEventCallback>>),
-              int Function(int, Pointer<Void>,
-                  Pointer<NativeFunction<_NativeEventCallback>>)>(
-          'flare_event_subscribe');
-  late final int Function(int, Pointer<Void>,
-          Pointer<NativeFunction<_NativeEventBatchCallback>>)
-      eventSubscribeBatch = library.lookupFunction<
-              Uint64 Function(Uint64, Pointer<Void>,
-                  Pointer<NativeFunction<_NativeEventBatchCallback>>),
-              int Function(int, Pointer<Void>,
-                  Pointer<NativeFunction<_NativeEventBatchCallback>>)>(
-          'flare_event_subscribe_batch');
-  late final void Function(int) eventUnsubscribe =
-      library.lookupFunction<Void Function(Uint64), void Function(int)>(
-          'flare_event_unsubscribe');
-  late final void Function() eventUnsubscribeAll =
-      library.lookupFunction<Void Function(), void Function()>(
-          'flare_event_unsubscribe_all');
-
-  late final NativeFlareString Function() sdkVersion = library.lookupFunction<
-      NativeFlareString Function(),
-      NativeFlareString Function()>('flare_sdk_version');
-  late final NativeFlareString Function() sdkFfiContractVersion =
-      library.lookupFunction<NativeFlareString Function(),
-          NativeFlareString Function()>('flare_sdk_ffi_contract_version');
-  late final void Function(NativeFlareString) stringFree =
-      library.lookupFunction<Void Function(NativeFlareString),
-          void Function(NativeFlareString)>('flare_string_free');
-  late final void Function(Pointer<NativeFlareError>) errorHeapFree =
-      library.lookupFunction<Void Function(Pointer<NativeFlareError>),
-          void Function(Pointer<NativeFlareError>)>('flare_error_heap_free');
-}

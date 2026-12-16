@@ -44,6 +44,8 @@ export * from './open_conversation_timeline_request';
 export * from './home_timeline_snapshot';
 export * from './conversation_timeline_snapshot';
 export * from './conversation_list_query';
+export * from './wake_request';
+export * from './wake_result';
 export * from './reaction_entry';
 export * from './message_local_state';
 export * from './message';
