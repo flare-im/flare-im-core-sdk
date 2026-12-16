@@ -314,6 +314,7 @@ export function messagePreviewToMap(request: MessagePreview): Record<string, unk
 
 export function conversationToMap(request: Conversation): Record<string, unknown> {
   return {
+  ...(request.avatarLocalPath !== undefined ? { avatarLocalPath: request.avatarLocalPath } : {}),
   avatarUrl: request.avatarUrl,
   ...(request.badge !== undefined ? { badge: request.badge } : {}),
   businessType: request.businessType,
@@ -2500,6 +2501,7 @@ export function conversationFromJson(json: Record<string, unknown>): Conversatio
     displayName: requiredStringField(json, 'displayName', 'Conversation'),
     title: requiredDisplayNameField(json, 'title', 'Conversation'),
     avatarUrl: requiredStringField(json, 'avatarUrl', 'Conversation'),
+    avatarLocalPath: field(json, 'avatarLocalPath') as string | undefined,
     remark: field(json, 'remark') as string | undefined,
     description: field(json, 'description') as string | undefined,
     lastMessageId: field(json, 'lastMessageId') as string | undefined,

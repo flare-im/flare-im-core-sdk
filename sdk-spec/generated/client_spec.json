@@ -1200,6 +1200,13 @@
           "description": "SDK 层会话类型：内部统一使用，从 proto ConversationSummary 获取后即转换为此类型。 与 message.rs 的 IMMessage 一致：扁平字段、serde camelCase。",
           "fields": [
             {
+              "description": "This device's cached copy of `avatarUrl`, written by the core when it reads the conversation; absent until the file is cached. The core caches a stable public `avatarUrl` of this deployment while a conversation list view shows the row.",
+              "name": "avatarLocalPath",
+              "required": false,
+              "type": "String",
+              "wireName": "avatarLocalPath"
+            },
+            {
               "description": "",
               "name": "avatarUrl",
               "required": true,
@@ -11281,7 +11288,7 @@
         },
         {
           "cApi": "flare_media_dispatch_json",
-          "description": "Command: downloads the file into the local media cache and returns the entry (a cache hit returns at once without going online). Accepts the paired conversationId/messageSeq reference of resolveMediaAccess; with it the gateway authorizes the exact visible attachment before a download. One download per file at a time (concurrent calls wait and share the result); one entry is at most 32 MiB, larger files fail with resourceExhausted and are not cached. Native uses the SDK TLS client; web stores into the browser Cache API.",
+          "description": "Command: downloads the file into the local media cache and returns the entry (a cache hit returns at once without going online). Give exactly one of fileId or url. With fileId it accepts the paired conversationId/messageSeq reference of resolveMediaAccess; with it the gateway authorizes the exact visible attachment before a download. A url must be a stable public address on the origin of this deployment's media base, with no credentials, query or fragment (no signed or foreign address); it is cached under that address, takes no reference, and is native only (the browser's HTTP cache keeps such immutable files on web). One download per file at a time (concurrent calls wait and share the result); one entry is at most 32 MiB, larger files fail with resourceExhausted and are not cached. Native uses the SDK TLS client; web stores into the browser Cache API.",
           "dispatchOp": "cache_remote",
           "name": "cacheRemoteMedia",
           "nativeBinding": {

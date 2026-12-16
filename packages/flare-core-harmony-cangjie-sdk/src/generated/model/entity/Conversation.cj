@@ -6,6 +6,8 @@ import flare_core_harmony_cangjie_sdk.model.common.enums.ConversationType
 // Collection/map payloads are represented as raw JSON strings at the bridge boundary.
 // SDK 层会话类型：内部统一使用，从 proto ConversationSummary 获取后即转换为此类型。 与 message.rs 的 IMMessage 一致：扁平字段、serde camelCase。
 public class Conversation {
+    // wire: `avatarLocalPath`. Optional. This device's cached copy of `avatarUrl`, written by the core when it reads the conversation; absent until the file is cached. The core caches a stable public `avatarUrl` of this deployment while a conversation list view shows the row.
+    public let avatarLocalPath: ?String
     // wire: `avatarUrl`. 
     public let avatarUrl: String
     // wire: `badge`. Optional. 
@@ -91,7 +93,8 @@ public class Conversation {
     // wire: `visibleAfterSeq`. 当前用户的历史可见边界；seq <= visible_after_seq 的消息不可见，不参与冷启动回灌。
     public let visibleAfterSeq: UInt64
 
-    public init(avatarUrl!: String, badge!: ?String, businessType!: String, channelId!: String, conversationId!: String, conversationType!: ConversationType, createdAt!: UInt64, description!: ?String, displayName!: String, draft!: ?String, ext!: String, isArchived!: Bool, isMentionOnly!: ?Bool, isMuted!: Bool, isPinned!: Bool, lastMessage!: ?MessagePreview, lastMessageAt!: ?UInt64, lastMessageId!: ?String, lastMessagePreview!: ?String, lastReadSeq!: UInt64, lastSender!: ?DisplayName, lastSenderAvatarUrl!: String, lastSenderId!: ?String, lastSenderNickname!: String, maxSeq!: UInt64, memberPreview!: String, membersCount!: UInt32, mentionCount!: UInt32, mentionMe!: Bool, notifyAll!: Bool, participantVersion!: UInt64, participants!: String, peerReadSeq!: UInt64, remark!: ?String, role!: ?String, title!: DisplayName, unreadCount!: UInt32, unreadState!: ConversationUnreadState, updatedAt!: UInt64, updatedAtTs!: ?UInt64, version!: UInt64, visibleAfterSeq!: UInt64) {
+    public init(avatarLocalPath!: ?String, avatarUrl!: String, badge!: ?String, businessType!: String, channelId!: String, conversationId!: String, conversationType!: ConversationType, createdAt!: UInt64, description!: ?String, displayName!: String, draft!: ?String, ext!: String, isArchived!: Bool, isMentionOnly!: ?Bool, isMuted!: Bool, isPinned!: Bool, lastMessage!: ?MessagePreview, lastMessageAt!: ?UInt64, lastMessageId!: ?String, lastMessagePreview!: ?String, lastReadSeq!: UInt64, lastSender!: ?DisplayName, lastSenderAvatarUrl!: String, lastSenderId!: ?String, lastSenderNickname!: String, maxSeq!: UInt64, memberPreview!: String, membersCount!: UInt32, mentionCount!: UInt32, mentionMe!: Bool, notifyAll!: Bool, participantVersion!: UInt64, participants!: String, peerReadSeq!: UInt64, remark!: ?String, role!: ?String, title!: DisplayName, unreadCount!: UInt32, unreadState!: ConversationUnreadState, updatedAt!: UInt64, updatedAtTs!: ?UInt64, version!: UInt64, visibleAfterSeq!: UInt64) {
+        this.avatarLocalPath = avatarLocalPath
         this.avatarUrl = avatarUrl
         this.badge = badge
         this.businessType = businessType

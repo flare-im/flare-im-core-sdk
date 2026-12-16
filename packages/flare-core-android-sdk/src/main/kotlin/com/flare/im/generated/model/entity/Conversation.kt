@@ -5,6 +5,8 @@ import com.flare.im.model.common.enums.ConversationType
 /** GENERATED. Do not edit by hand. */
 /** SDK 层会话类型：内部统一使用，从 proto ConversationSummary 获取后即转换为此类型。 与 message.rs 的 IMMessage 一致：扁平字段、serde camelCase。 */
 data class Conversation(
+    /** wire: `avatarLocalPath`. This device's cached copy of `avatarUrl`, written by the core when it reads the conversation; absent until the file is cached. The core caches a stable public `avatarUrl` of this deployment while a conversation list view shows the row. */
+    val avatarLocalPath: String? = null,
     /** wire: `avatarUrl`.  */
     val avatarUrl: String = "",
     /** wire: `badge`.  */

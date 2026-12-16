@@ -73,6 +73,7 @@ SDK 层会话类型：内部统一使用，从 proto ConversationSummary 获取�
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
+| `avatarLocalPath` | `avatarLocalPath` | `String` | no | This device's cached copy of `avatarUrl`, written by the core when it reads the conversation; absent until the file is cached. The core caches a stable public `avatarUrl` of this deployment while a conversation list view shows the row. |
 | `avatarUrl` | `avatarUrl` | `String` | yes |  |
 | `badge` | `badge` | `String` | no |  |
 | `businessType` | `businessType` | `String` | yes |  |
