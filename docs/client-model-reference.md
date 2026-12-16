@@ -1390,6 +1390,7 @@ Image/video/audio/file source descriptor (uuid, url, dimensions).
 | `height` | `height` | `Int32` | no | Height in pixels. |
 | `blurhash` | `blurhash` | `String` | no | Blurhash placeholder for image previews. |
 | `durationMs` | `durationMs` | `Int32` | no | Duration for audio/video. |
+| `localPath` | `localPath` | `String` | no | This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input. |
 
 ### TextContentPayload
 
@@ -1441,6 +1442,7 @@ Video message payload.
 | `source` | `source` | `MediaSourceInfo` | no | Video source. |
 | `cover` | `cover` | `MediaSourceInfo` | no | Cover image. |
 | `description` | `description` | `String` | no | Caption. |
+| `localPath` | `localPath` | `String` | no | This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input. |
 
 ### AudioContentPayload
 
@@ -1451,6 +1453,7 @@ Audio message payload.
 | `audioId` | `audioId` | `String` | no | Uploaded audio id. |
 | `source` | `source` | `MediaSourceInfo` | no | Audio source. |
 | `durationMs` | `durationMs` | `Int32` | no | Duration. |
+| `localPath` | `localPath` | `String` | no | This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input. |
 
 ### FileContentPayload
 
@@ -1463,6 +1466,7 @@ File message payload.
 | `url` | `url` | `String` | no | Download URL. |
 | `mimeType` | `mimeType` | `String` | no | MIME type. |
 | `size` | `size` | `UInt64` | no | Byte size. |
+| `localPath` | `localPath` | `String` | no | This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input. |
 
 ### EmojiContentPayload
 

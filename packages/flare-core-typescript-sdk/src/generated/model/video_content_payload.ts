@@ -11,4 +11,6 @@ export interface VideoContentPayload {
   cover?: MediaSourceInfo;
   /** wire: `description`. Caption. */
   description?: string;
+  /** wire: `localPath`. This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input. */
+  localPath?: string;
 }

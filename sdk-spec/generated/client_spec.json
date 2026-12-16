@@ -5647,6 +5647,13 @@
               "required": false,
               "type": "Int32",
               "wireName": "durationMs"
+            },
+            {
+              "description": "This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.",
+              "name": "localPath",
+              "required": false,
+              "type": "String",
+              "wireName": "localPath"
             }
           ],
           "name": "MediaSourceInfo"
@@ -5789,6 +5796,13 @@
               "required": false,
               "type": "String",
               "wireName": "description"
+            },
+            {
+              "description": "This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.",
+              "name": "localPath",
+              "required": false,
+              "type": "String",
+              "wireName": "localPath"
             }
           ],
           "name": "VideoContentPayload"
@@ -5816,6 +5830,13 @@
               "required": false,
               "type": "Int32",
               "wireName": "durationMs"
+            },
+            {
+              "description": "This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.",
+              "name": "localPath",
+              "required": false,
+              "type": "String",
+              "wireName": "localPath"
             }
           ],
           "name": "AudioContentPayload"
@@ -5857,6 +5878,13 @@
               "required": false,
               "type": "UInt64",
               "wireName": "size"
+            },
+            {
+              "description": "This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.",
+              "name": "localPath",
+              "required": false,
+              "type": "String",
+              "wireName": "localPath"
             }
           ],
           "name": "FileContentPayload"

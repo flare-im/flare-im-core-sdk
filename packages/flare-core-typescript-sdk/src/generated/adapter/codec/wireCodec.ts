@@ -1270,6 +1270,7 @@ export function mediaSourceInfoToMap(request: MediaSourceInfo): Record<string, u
   ...(request.height !== undefined ? { height: request.height } : {}),
   ...(request.blurhash !== undefined ? { blurhash: request.blurhash } : {}),
   ...(request.durationMs !== undefined ? { durationMs: request.durationMs } : {}),
+  ...(request.localPath !== undefined ? { localPath: request.localPath } : {}),
   };
 }
 
@@ -1311,6 +1312,7 @@ export function videoContentPayloadToMap(request: VideoContentPayload): Record<s
   ...(request.source !== undefined ? { source: mediaSourceInfoToMap(request.source) } : {}),
   ...(request.cover !== undefined ? { cover: mediaSourceInfoToMap(request.cover) } : {}),
   ...(request.description !== undefined ? { description: request.description } : {}),
+  ...(request.localPath !== undefined ? { localPath: request.localPath } : {}),
   };
 }
 
@@ -1319,6 +1321,7 @@ export function audioContentPayloadToMap(request: AudioContentPayload): Record<s
   ...(request.audioId !== undefined ? { audioId: request.audioId } : {}),
   ...(request.source !== undefined ? { source: mediaSourceInfoToMap(request.source) } : {}),
   ...(request.durationMs !== undefined ? { durationMs: request.durationMs } : {}),
+  ...(request.localPath !== undefined ? { localPath: request.localPath } : {}),
   };
 }
 
@@ -1329,6 +1332,7 @@ export function fileContentPayloadToMap(request: FileContentPayload): Record<str
   ...(request.url !== undefined ? { url: request.url } : {}),
   ...(request.mimeType !== undefined ? { mimeType: request.mimeType } : {}),
   ...(request.size !== undefined ? { size: request.size } : {}),
+  ...(request.localPath !== undefined ? { localPath: request.localPath } : {}),
   };
 }
 

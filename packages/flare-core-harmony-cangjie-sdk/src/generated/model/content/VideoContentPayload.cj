@@ -14,11 +14,14 @@ public class VideoContentPayload {
     public let cover: ?MediaSourceInfo
     // wire: `description`. Optional. Caption.
     public let description: ?String
+    // wire: `localPath`. Optional. This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.
+    public let localPath: ?String
 
-    public init(videoId!: ?String, source!: ?MediaSourceInfo, cover!: ?MediaSourceInfo, description!: ?String) {
+    public init(videoId!: ?String, source!: ?MediaSourceInfo, cover!: ?MediaSourceInfo, description!: ?String, localPath!: ?String) {
         this.videoId = videoId
         this.source = source
         this.cover = cover
         this.description = description
+        this.localPath = localPath
     }
 }

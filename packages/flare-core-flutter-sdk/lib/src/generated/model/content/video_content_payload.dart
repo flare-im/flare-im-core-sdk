@@ -11,11 +11,14 @@ final class VideoContentPayload {
   final MediaSourceInfo? cover;
   /// wire: `description`. Caption.
   final String? description;
+  /// wire: `localPath`. This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.
+  final String? localPath;
 
   const VideoContentPayload({
     this.videoId,
     this.source,
     this.cover,
     this.description,
+    this.localPath,
   });
 }

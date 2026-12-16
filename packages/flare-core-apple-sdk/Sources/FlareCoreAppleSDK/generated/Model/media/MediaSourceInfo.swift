@@ -21,8 +21,10 @@ public struct MediaSourceInfo: Codable, Sendable {
     public let blurhash: String?
     /// wire: `durationMs`. Duration for audio/video.
     public let durationMs: Int32?
+    /// wire: `localPath`. This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.
+    public let localPath: String?
 
-    public init(uuid: String? = nil, imageId: String? = nil, url: String? = nil, mimeType: String? = nil, size: UInt64? = nil, width: Int32? = nil, height: Int32? = nil, blurhash: String? = nil, durationMs: Int32? = nil) {
+    public init(uuid: String? = nil, imageId: String? = nil, url: String? = nil, mimeType: String? = nil, size: UInt64? = nil, width: Int32? = nil, height: Int32? = nil, blurhash: String? = nil, durationMs: Int32? = nil, localPath: String? = nil) {
         self.uuid = uuid
         self.imageId = imageId
         self.url = url
@@ -32,5 +34,6 @@ public struct MediaSourceInfo: Codable, Sendable {
         self.height = height
         self.blurhash = blurhash
         self.durationMs = durationMs
+        self.localPath = localPath
     }
 }

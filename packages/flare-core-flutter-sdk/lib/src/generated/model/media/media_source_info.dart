@@ -20,6 +20,8 @@ final class MediaSourceInfo {
   final String? blurhash;
   /// wire: `durationMs`. Duration for audio/video.
   final int? durationMs;
+  /// wire: `localPath`. This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.
+  final String? localPath;
 
   const MediaSourceInfo({
     this.uuid,
@@ -31,5 +33,6 @@ final class MediaSourceInfo {
     this.height,
     this.blurhash,
     this.durationMs,
+    this.localPath,
   });
 }

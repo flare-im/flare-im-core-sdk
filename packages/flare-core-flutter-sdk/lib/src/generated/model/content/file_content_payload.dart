@@ -12,6 +12,8 @@ final class FileContentPayload {
   final String? mimeType;
   /// wire: `size`. Byte size.
   final int? size;
+  /// wire: `localPath`. This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input.
+  final String? localPath;
 
   const FileContentPayload({
     this.fileId,
@@ -19,5 +21,6 @@ final class FileContentPayload {
     this.url,
     this.mimeType,
     this.size,
+    this.localPath,
   });
 }

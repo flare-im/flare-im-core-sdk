@@ -68,6 +68,13 @@
           "type": "Int32",
           "required": false,
           "description": "Duration for audio/video."
+        },
+        {
+          "name": "localPath",
+          "wireName": "localPath",
+          "type": "String",
+          "required": false,
+          "description": "This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input."
         }
       ]
     },
@@ -210,6 +217,13 @@
           "type": "String",
           "required": false,
           "description": "Caption."
+        },
+        {
+          "name": "localPath",
+          "wireName": "localPath",
+          "type": "String",
+          "required": false,
+          "description": "This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input."
         }
       ]
     },
@@ -237,6 +251,13 @@
           "type": "Int32",
           "required": false,
           "description": "Duration."
+        },
+        {
+          "name": "localPath",
+          "wireName": "localPath",
+          "type": "String",
+          "required": false,
+          "description": "This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input."
         }
       ]
     },
@@ -278,6 +299,13 @@
           "type": "UInt64",
           "required": false,
           "description": "Byte size."
+        },
+        {
+          "name": "localPath",
+          "wireName": "localPath",
+          "type": "String",
+          "required": false,
+          "description": "This device's cached copy of the file, written by the core when it reads a message; absent until the file is cached. Never sent or accepted on input."
         }
       ]
     },
