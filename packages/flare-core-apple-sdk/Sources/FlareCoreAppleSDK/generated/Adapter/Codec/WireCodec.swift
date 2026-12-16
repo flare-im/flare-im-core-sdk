@@ -696,6 +696,8 @@ func buildTextMessageRequestToMap(_ request: BuildTextMessageRequest) -> [String
     [
         "conversationId": wrapSendable(request.conversationId),
         "text": wrapSendable(request.text),
+        "mentionUsers": wrapSendable(request.mentionUsers ?? []),
+        "mentionAll": wrapSendable(request.mentionAll ?? false),
     ]
 }
 func buildQuoteMessageRequestToMap(_ request: BuildQuoteMessageRequest) -> [String: AnySendable] {
@@ -705,6 +707,7 @@ func buildQuoteMessageRequestToMap(_ request: BuildQuoteMessageRequest) -> [Stri
         "text": wrapSendable(request.text),
         "quotedSenderId": wrapSendable(request.quotedSenderId),
         "quotedTextPreview": wrapSendable(request.quotedTextPreview),
+        "quotedContent": AnySendable(messageContentToWireMap(request.quotedContent).mapValues { $0.value }),
     ]
 }
 func buildThreadReplyMessageRequestToMap(_ request: BuildThreadReplyMessageRequest) -> [String: AnySendable] {
@@ -731,6 +734,7 @@ func buildImageMessageRequestToMap(_ request: BuildImageMessageRequest) -> [Stri
         "conversationId": wrapSendable(request.conversationId),
         "source": AnySendable(mediaSourceToMap(request.source).mapValues { $0.value }),
         "payload": wrapSendable(optionalPlainWireMap(request.payload, imageContentPayloadToMap)),
+        "sendOriginal": wrapSendable(request.sendOriginal ?? false),
     ]
 }
 func buildImageGroupMessageRequestToMap(_ request: BuildImageGroupMessageRequest) -> [String: AnySendable] {
@@ -789,6 +793,8 @@ func buildLinkCardMessageRequestToMap(_ request: BuildLinkCardMessageRequest) ->
         "url": wrapSendable(request.url),
         "title": wrapSendable(request.title),
         "description": wrapSendable(request.description),
+        "thumbnailUrl": wrapSendable(request.thumbnailUrl),
+        "siteName": wrapSendable(request.siteName),
     ]
 }
 func buildCardMessageRequestToMap(_ request: BuildCardMessageRequest) -> [String: AnySendable] {
