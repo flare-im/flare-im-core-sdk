@@ -93,6 +93,7 @@ function clickOf(data: unknown): FlareNotificationClickMessage | null {
     collapseId: typeof message.collapseId === "string" ? message.collapseId : "",
     conversationId: message.conversationId,
     ...(typeof message.messageId === "string" && message.messageId ? { messageId: message.messageId } : {}),
+    ...(typeof message.route === "string" && message.route ? { route: message.route } : {}),
   };
 }
 
@@ -146,6 +147,7 @@ export function browserNotificationPresenter(
       const clicked: NotificationTarget = {
         conversationId: click.conversationId,
         ...(click.messageId ? { messageId: click.messageId } : {}),
+        ...(click.route ? { route: click.route } : {}),
       };
       for (const listener of listeners) listener(clicked);
     });
@@ -168,7 +170,11 @@ export function browserNotificationPresenter(
       const settings: BrowserNotificationOptions = {
         body: presentation.title ? presentation.body : "",
         silent: !presentation.sound,
-        data: { conversationId: presentation.conversationId, messageId: presentation.messageId },
+        data: {
+          conversationId: presentation.conversationId,
+          messageId: presentation.messageId,
+          ...(presentation.route ? { route: presentation.route } : {}),
+        },
       };
       if (tag) {
         settings.tag = tag;

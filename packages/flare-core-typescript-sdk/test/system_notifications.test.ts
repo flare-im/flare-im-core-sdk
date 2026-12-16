@@ -132,13 +132,21 @@ describe("startSystemNotifications", () => {
 
     source.present(presentation());
     source.present(presentation({ collapseId: "d:digest", conversationId: "", messageId: "", seq: 0 }));
+    // A notice from the user's inbox has no conversation: its route says where the tap leads.
+    source.present(
+      presentation({ collapseId: "c:notice", conversationId: "", messageId: "n-1", seq: 0, route: "app:requests" }),
+    );
     presenter.activations.get("c:1")!();
     presenter.activations.get("d:digest")!();
-    await vi.waitFor(() => expect(opened).toHaveLength(1));
+    presenter.activations.get("c:notice")!();
+    await vi.waitFor(() => expect(opened).toHaveLength(2));
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(presenter.calls.filter((call) => call === "focus")).toHaveLength(2);
-    expect(opened).toEqual([{ conversationId: "conv-1", messageId: "m-9" }]);
+    expect(presenter.calls.filter((call) => call === "focus")).toHaveLength(3);
+    expect(opened).toEqual([
+      { conversationId: "conv-1", messageId: "m-9" },
+      { conversationId: "", messageId: "n-1", route: "app:requests" },
+    ]);
   });
 
   it("opens the conversation of a click the presenter hears on its own, until stopped", async () => {
@@ -427,15 +435,24 @@ describe("handleFlareNotificationClick", () => {
     const app = new WindowClient("https://chat.example/app/#/chat");
     const { scope, opened } = workerScope([other, app]);
     const { event, notification, work } = clickEvent("c:1", { conversationId: "conv-1", messageId: "m-9" });
+    const notice = clickEvent("c:notice", { conversationId: "", messageId: "n-1", route: "app:requests" });
 
     expect(handleFlareNotificationClick(event, { scope })).toBe(true);
-    await Promise.all(work);
+    expect(handleFlareNotificationClick(notice.event, { scope })).toBe(true);
+    await Promise.all([...work, ...notice.work]);
 
     expect(notification.close).toHaveBeenCalledOnce();
     expect(app.messages).toEqual([
       { type: FLARE_NOTIFICATION_CLICK, collapseId: "c:1", conversationId: "conv-1", messageId: "m-9" },
+      {
+        type: FLARE_NOTIFICATION_CLICK,
+        collapseId: "c:notice",
+        conversationId: "",
+        messageId: "n-1",
+        route: "app:requests",
+      },
     ]);
-    expect(app.focused).toBe(1);
+    expect(app.focused).toBe(2);
     expect(other.messages).toEqual([]);
     expect(opened).toEqual([]);
   });

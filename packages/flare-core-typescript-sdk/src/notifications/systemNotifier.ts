@@ -31,10 +31,15 @@ export interface NotificationEventSource {
 /** Whether the host may show notifications: `prompt` until the user decided, `unsupported` without the API. */
 export type NotificationPermissionState = "granted" | "denied" | "prompt" | "unsupported";
 
-/** What a click opens: the conversation and the newest message the notification stands for, when there is one. */
+/**
+ * What a click opens: the conversation and the newest message the notification stands for, when there is one, and the
+ * business's tap target (`route`) when it set one. `conversationId` is empty for the digest notification and for a
+ * personal notice from the user's inbox, which only its `route` places.
+ */
 export interface NotificationTarget {
   conversationId: string;
   messageId?: string;
+  route?: string;
 }
 
 /**
@@ -127,16 +132,16 @@ export function startSystemNotifications(
     }
   };
 
-  const open = async ({ conversationId, messageId }: NotificationTarget) => {
+  const open = async ({ conversationId, messageId, route }: NotificationTarget) => {
     if (stopped) return;
     try {
       await presenter.focus?.();
     } catch (error) {
       report(error);
     }
-    // The digest notification belongs to no conversation: bringing the app forward is all it does.
-    if (!conversationId) return;
-    options.onOpen?.({ conversationId, ...(messageId ? { messageId } : {}) });
+    // The digest notification has neither: bringing the app forward is all it does.
+    if (!conversationId && !route) return;
+    options.onOpen?.({ conversationId, ...(messageId ? { messageId } : {}), ...(route ? { route } : {}) });
   };
 
   const present = (presentation: NotificationPresentation) => {

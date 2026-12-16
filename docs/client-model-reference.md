@@ -473,7 +473,7 @@ One remote push the platform push module received.
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `budgetMs` | `budgetMs` | `UInt32` | no | Background execution time the platform holds for this push, in milliseconds. Above zero the engine also wakes the link for one incremental sync within it; the answer never waits for that. |
-| `payload` | `payload` | `StringMap` | yes | The push payload flattened to strings (snake_case keys): uid, app_id, conversation_id, message_id, seq, collapse_id, thread_id, disposition, alert_class, count, badge, title, body, sound. Keys the engine does not know are ignored. |
+| `payload` | `payload` | `StringMap` | yes | The push payload flattened to strings (snake_case keys): uid, app_id, conversation_id, message_id, seq, collapse_id, thread_id, disposition, alert_class, count, badge, title, body, sound, vibrate, route. Keys the engine does not know are ignored. |
 | `provider` | `provider` | `String` | yes | Push channel that delivered the message. |
 
 ### RemoteMessageOutcome
@@ -496,10 +496,11 @@ One notification to show (or to replace in place).
 |-------|-----------|------|----------|-------------|
 | `body` | `body` | `String` | yes | Body, already rendered in the app's language. |
 | `channel` | `channel` | `String` | yes | messages, quiet, mentions or urgent (Android channel flare.<channel>). |
-| `collapseId` | `collapseId` | `String` | yes | Notification identity: one per conversation. Used as the iOS notification identifier and the Android notification tag, so a later notification for the same conversation replaces it. |
-| `conversationId` | `conversationId` | `String` | yes | Conversation the notification belongs to; empty for the digest notification. |
+| `collapseId` | `collapseId` | `String` | yes | Notification identity: one per conversation (one per notice for the user's inbox). Used as the iOS notification identifier and the Android notification tag, so a later notification for the same conversation replaces it. |
+| `conversationId` | `conversationId` | `String` | yes | Conversation the notification belongs to; empty for the digest notification and for a personal notice from the user's inbox (its route says where a tap leads). |
 | `count` | `count` | `UInt32` | yes | Unread messages the notification stands for, at least 1. |
 | `messageId` | `messageId` | `String` | yes | Server id of the newest message it stands for; empty for a catch-up without a loaded message and for the digest notification. |
+| `route` | `route` | `String` | no | Where a tap leads, as the business set it (`OfflinePushInfo.payload`); opaque to the engine. Absent when the notification has none. |
 | `seq` | `seq` | `UInt64` | yes | Conversation seq of the newest message it stands for; 0 for the digest notification. |
 | `sound` | `sound` | `Boolean` | yes | Whether to play a sound; a silent replacement never sounds. |
 | `surface` | `surface` | `String` | yes | system (an OS notification) or inApp (a banner inside the running app). |
@@ -521,8 +522,9 @@ Where a tapped notification leads; every field is absent when the payload is not
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
-| `conversationId` | `conversationId` | `String` | no | Conversation to open. |
+| `conversationId` | `conversationId` | `String` | no | Conversation to open; absent for a personal notice from the user's inbox. |
 | `messageId` | `messageId` | `String` | no | Message to scroll to, when the payload named one. |
+| `route` | `route` | `String` | no | Where the business wants the tap to lead (the payload's route); opaque to the engine. |
 | `seq` | `seq` | `UInt64` | no | Conversation seq of that message. |
 
 ## Sync

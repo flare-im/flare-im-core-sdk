@@ -618,6 +618,7 @@ export function notificationPresentationToMap(request: NotificationPresentation)
   conversationId: request.conversationId,
   count: request.count,
   messageId: request.messageId,
+  ...(request.route !== undefined ? { route: request.route } : {}),
   seq: request.seq,
   sound: request.sound,
   surface: request.surface,
@@ -637,6 +638,7 @@ export function notificationTapResultToMap(request: NotificationTapResult): Reco
   return {
   ...(request.conversationId !== undefined ? { conversationId: request.conversationId } : {}),
   ...(request.messageId !== undefined ? { messageId: request.messageId } : {}),
+  ...(request.route !== undefined ? { route: request.route } : {}),
   ...(request.seq !== undefined ? { seq: request.seq } : {}),
   };
 }

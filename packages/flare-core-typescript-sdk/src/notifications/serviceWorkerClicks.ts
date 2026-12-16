@@ -24,9 +24,11 @@ export interface FlareNotificationClickMessage {
   readonly type: typeof FLARE_NOTIFICATION_CLICK;
   /** The notification's tag: the presentation's collapse id, empty when it had none. */
   readonly collapseId: string;
-  /** Empty for the digest notification, which belongs to no conversation. */
+  /** Empty for the digest notification and for a notice from the user's inbox, which belong to no conversation. */
   readonly conversationId: string;
   readonly messageId?: string;
+  /** The business's tap target, when the presentation had one. */
+  readonly route?: string;
 }
 
 /** The parts of a shown `Notification` the helper uses. */
@@ -70,13 +72,17 @@ export interface FlareNotificationClickOptions {
 
 /** The message for a click on `notification`; null when the presenter did not show it. */
 function clickMessageOf(notification: FlareWorkerNotification): FlareNotificationClickMessage | null {
-  const data = notification.data as { conversationId?: unknown; messageId?: unknown } | null | undefined;
+  const data = notification.data as
+    | { conversationId?: unknown; messageId?: unknown; route?: unknown }
+    | null
+    | undefined;
   if (!data || typeof data !== "object" || typeof data.conversationId !== "string") return null;
   return {
     type: FLARE_NOTIFICATION_CLICK,
     collapseId: notification.tag,
     conversationId: data.conversationId,
     ...(typeof data.messageId === "string" && data.messageId ? { messageId: data.messageId } : {}),
+    ...(typeof data.route === "string" && data.route ? { route: data.route } : {}),
   };
 }
 

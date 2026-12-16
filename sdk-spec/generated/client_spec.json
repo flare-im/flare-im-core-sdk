@@ -2863,7 +2863,7 @@
               "wireName": "budgetMs"
             },
             {
-              "description": "The push payload flattened to strings (snake_case keys): uid, app_id, conversation_id, message_id, seq, collapse_id, thread_id, disposition, alert_class, count, badge, title, body, sound. Keys the engine does not know are ignored.",
+              "description": "The push payload flattened to strings (snake_case keys): uid, app_id, conversation_id, message_id, seq, collapse_id, thread_id, disposition, alert_class, count, badge, title, body, sound, vibrate, route. Keys the engine does not know are ignored.",
               "name": "payload",
               "required": true,
               "type": "StringMap",
@@ -2948,14 +2948,14 @@
               "wireName": "channel"
             },
             {
-              "description": "Notification identity: one per conversation. Used as the iOS notification identifier and the Android notification tag, so a later notification for the same conversation replaces it.",
+              "description": "Notification identity: one per conversation (one per notice for the user's inbox). Used as the iOS notification identifier and the Android notification tag, so a later notification for the same conversation replaces it.",
               "name": "collapseId",
               "required": true,
               "type": "String",
               "wireName": "collapseId"
             },
             {
-              "description": "Conversation the notification belongs to; empty for the digest notification.",
+              "description": "Conversation the notification belongs to; empty for the digest notification and for a personal notice from the user's inbox (its route says where a tap leads).",
               "name": "conversationId",
               "required": true,
               "type": "String",
@@ -2974,6 +2974,13 @@
               "required": true,
               "type": "String",
               "wireName": "messageId"
+            },
+            {
+              "description": "Where a tap leads, as the business set it (`OfflinePushInfo.payload`); opaque to the engine. Absent when the notification has none.",
+              "name": "route",
+              "required": false,
+              "type": "String",
+              "wireName": "route"
             },
             {
               "description": "Conversation seq of the newest message it stands for; 0 for the digest notification.",
@@ -3047,7 +3054,7 @@
           "description": "Where a tapped notification leads; every field is absent when the payload is not for the current account.",
           "fields": [
             {
-              "description": "Conversation to open.",
+              "description": "Conversation to open; absent for a personal notice from the user's inbox.",
               "name": "conversationId",
               "required": false,
               "type": "String",
@@ -3059,6 +3066,13 @@
               "required": false,
               "type": "String",
               "wireName": "messageId"
+            },
+            {
+              "description": "Where the business wants the tap to lead (the payload's route); opaque to the engine.",
+              "name": "route",
+              "required": false,
+              "type": "String",
+              "wireName": "route"
             },
             {
               "description": "Conversation seq of that message.",
