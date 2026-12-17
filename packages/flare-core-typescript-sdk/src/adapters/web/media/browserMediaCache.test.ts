@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 
 import {
   BrowserMediaDisplayUrls,
@@ -9,6 +10,9 @@ import {
   readBrowserMediaBlob,
   revokeBrowserMediaBlobUrl,
 } from "./browserMediaCache";
+import { WebMediaApi } from "./WebMediaApi";
+import type { MediaApi } from "../../../generated/api/modules/media";
+import { recordSavedDownload, savedDownloadRecord } from "./browserDownload";
 
 type StoredEntry = {
   key: string;
@@ -20,7 +24,7 @@ class MockCache {
 
   async match(key: Request | string): Promise<Response | undefined> {
     const normalized = typeof key === "string" ? key : key.url;
-    return this.entries.get(normalized)?.response;
+    return this.entries.get(normalized)?.response.clone();
   }
 
   async put(key: string, response: Response): Promise<void> {
@@ -45,9 +49,11 @@ describe("browserMediaCache", () => {
 
   beforeEach(() => {
     cache = new MockCache();
+    vi.stubGlobal("indexedDB", new IDBFactory());
+    vi.stubGlobal("IDBKeyRange", IDBKeyRange);
     vi.stubGlobal("caches", {
       open: vi.fn(async () => cache),
-      delete: vi.fn(async () => true),
+      delete: vi.fn(async () => { cache.entries.clear(); return true; }),
     });
     vi.stubGlobal("fetch", vi.fn(async () => new Response("hello-bytes", { status: 200 })));
     URL.createObjectURL = vi.fn(() => "blob:mock-url") as typeof URL.createObjectURL;
@@ -60,6 +66,7 @@ describe("browserMediaCache", () => {
     URL.createObjectURL = originalCreateObjectUrl;
     URL.revokeObjectURL = originalRevokeObjectUrl;
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("reports cache availability when caches global exists", () => {
@@ -77,8 +84,54 @@ describe("browserMediaCache", () => {
     await cacheBrowserMediaBlob("file-3", new Blob(["a"]));
     const stats = await browserMediaCacheStats();
     expect(stats.entryCount).toBe(1);
+    expect(stats.maxBytes).toBe(1024 ** 3);
     expect(stats.cacheApiAvailable).toBe(true);
     expect(stats.effectiveRoot).toContain("flare-im-media-v1");
+  });
+
+  it("evicts the least recently read bytes under the browser budget, even across a reload", async () => {
+    vi.stubGlobal("navigator", { storage: { estimate: async () => ({ quota: 20, usage: 0 }) } });
+    const bytes = new Blob(["ab"]);
+    await Promise.all([cacheBrowserMediaBlob("a", bytes), cacheBrowserMediaBlob("b", bytes)]);
+    expect(await readBrowserMediaBlob("a")).toBeDefined();
+    expect(await browserMediaCacheStats()).toMatchObject({ totalBytes: 4, maxBytes: 4 });
+    vi.resetModules();
+    const reloaded = await import("./browserMediaCache");
+    await reloaded.cacheBrowserMediaBlob("c", bytes);
+    expect(await reloaded.readBrowserMediaBlob("a")).toBeDefined();
+    expect(await reloaded.readBrowserMediaBlob("b")).toBeUndefined();
+    expect(await reloaded.readBrowserMediaBlob("c")).toBeDefined();
+    expect(await reloaded.browserMediaCacheStats()).toMatchObject({ entryCount: 2, totalBytes: 4 });
+  });
+
+  it("indexes a headerless WASM upload once and enforces a reduced quota even if the next file cannot fit", async () => {
+    const key = "https://flare-im.local/media/sent";
+    await cache.put(key, new Response(new Uint8Array(6)));
+    const lookup = vi.spyOn(cache, "match");
+    vi.stubGlobal("navigator", { storage: { estimate: async () => { throw new Error("denied"); } } });
+    expect(await browserMediaCacheStats()).toMatchObject({ totalBytes: 6, maxBytes: 1024 ** 3 });
+    expect(await browserMediaCacheStats()).toMatchObject({ entryCount: 1, totalBytes: 6 });
+    expect(lookup).toHaveBeenCalledTimes(1);
+    vi.stubGlobal("navigator", { storage: { estimate: async () => ({ quota: 100, usage: 98 }) } });
+    expect(await cacheBrowserMediaBlob("huge", new Blob(["four"]))).toBe(false);
+    expect(cache.entries.size).toBe(0);
+  });
+
+  it("applies the configured limit immediately and clears media without erasing download records or the limit", async () => {
+    const api = WebMediaApi.fromInner({} as MediaApi);
+    await recordSavedDownload("a", { directory: "files", fileName: "a.png" });
+    await cacheBrowserMediaBlob("a", new Blob(["old"]));
+    await cacheBrowserMediaBlob("b", new Blob(["bb"]));
+    await api.setMediaCacheMaxBytes({ maxBytes: 2 });
+    expect(await api.getMediaCacheStats()).toMatchObject({ totalBytes: 2, maxBytes: 2, maxBytesIsDefault: false });
+    expect(await cacheBrowserMediaBlob("huge", new Blob(["big"]))).toBe(false);
+    expect(await readBrowserMediaBlob("b")).toBeDefined();
+    await api.clearMediaCache();
+    expect(await savedDownloadRecord("a")).toEqual({ directory: "files", fileName: "a.png" });
+    expect(await api.getMediaCacheStats()).toMatchObject({ totalBytes: 0, maxBytes: 2 });
+    await api.setMediaCacheMaxBytes({ maxBytes: 0 });
+    expect(await api.getMediaCacheStats()).toMatchObject({ maxBytes: 1024 ** 3, maxBytesIsDefault: true });
+    await expect(api.setMediaCacheMaxBytes({ maxBytes: -1 })).rejects.toMatchObject({ code: "invalidParameter" });
   });
 
   it("clears cache namespace", async () => {

@@ -42,12 +42,14 @@ import type {
 import { FlareSdkException } from '../../../generated/bridge/flareSdkException';
 import {
   BrowserMediaDisplayUrls,
+  beginBrowserMediaAccess,
   browserMediaCacheStats,
   clearBrowserMediaCache,
   isBrowserMediaCacheAvailable,
   cacheBrowserMediaBlob,
   readBrowserMediaBlob,
   revokeBrowserMediaBlobUrl,
+  setBrowserMediaCacheMaxBytes,
 } from './browserMediaCache';
 import {
   fetchBlob,
@@ -110,7 +112,7 @@ export class WebMediaApi implements MediaApi {
   private readonly downloads = new Map<string, AbortController>();
 
   /** `cacheRemoteMedia` calls in flight by fileId: concurrent calls for one file share one fetch. */
-  private readonly caching = new Map<string, Promise<MediaCacheEntry>>();
+  private readonly caching = new Map<string, { signal: AbortSignal; result: Promise<MediaCacheEntry> }>();
 
   /** Addresses of the copies this page has shown, answered synchronously ([cachedDisplayUrl]). */
   private readonly shown = new BrowserMediaDisplayUrls();
@@ -211,8 +213,16 @@ export class WebMediaApi implements MediaApi {
     const fileId = String(request.fileId ?? '').trim();
     const shown = fileId ? this.shown.get(fileId) : undefined;
     if (shown) return shown;
-    const cached = fileId ? await readBrowserMediaBlob(fileId) : undefined;
-    if (cached) return this.shown.show(fileId, cached);
+    if (fileId) {
+      const access = beginBrowserMediaAccess(fileId);
+      try {
+        const cached = await readBrowserMediaBlob(fileId, access.signal);
+        access.signal.throwIfAborted();
+        if (cached) return this.shown.show(fileId, cached);
+      } finally {
+        access.finish();
+      }
+    }
     const resolved = await this.resolveMediaAccess(request);
     const url = pickDisplayUrlFromResolved(resolved);
     if (!url) {
@@ -240,8 +250,13 @@ export class WebMediaApi implements MediaApi {
     return browserMediaCacheStats();
   }
 
-  async setMediaCacheMaxBytes(_request: SetMediaCacheMaxBytesRequest): Promise<void> {
-    unsupported('media.set_cache_max_bytes');
+  async setMediaCacheMaxBytes(request: SetMediaCacheMaxBytesRequest): Promise<void> {
+    if (!this.cacheApiAvailable || typeof indexedDB === 'undefined') unsupported('media.set_cache_max_bytes');
+    const bytes = request.maxBytes;
+    if (typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes < 0) {
+      throw new FlareSdkException('invalidParameter', 'maxBytes must be a non-negative integer', 'media.set_cache_max_bytes');
+    }
+    await setBrowserMediaCacheMaxBytes(bytes);
   }
 
   async setMediaCacheRoot(_request: SetMediaCacheRootRequest): Promise<void> {
@@ -250,7 +265,6 @@ export class WebMediaApi implements MediaApi {
 
   async clearMediaCache(): Promise<void> {
     await clearBrowserMediaCache();
-    this.shown.clear();
   }
 
   async getUserDownloadSubfolder(): Promise<UserDownloadSubfolderResponse> {
@@ -371,9 +385,10 @@ export class WebMediaApi implements MediaApi {
       typeof request.onProgress === 'function' ? (request.onProgress as WebDownloadProgress) : undefined;
 
     const controller = new AbortController();
+    const cacheAccess = fileId ? beginBrowserMediaAccess(fileId) : undefined;
     this.downloads.set(key, controller);
     try {
-      let blob = fileId ? await readBrowserMediaBlob(fileId) : undefined;
+      let blob = fileId ? await readBrowserMediaBlob(fileId, cacheAccess?.signal) : undefined;
       const fromCache = blob !== undefined;
       let url = sourceUrl;
       if (!blob) {
@@ -402,7 +417,7 @@ export class WebMediaApi implements MediaApi {
           saveThroughBrowser(url, wanted);
           return this.savedResult(key, '', wanted, 0, false, 'browser');
         }
-        if (fileId && blob.type.startsWith('image/') && blob.size <= CACHE_ENTRY_MAX_BYTES) {
+        if (fileId && !cacheAccess?.signal.aborted && blob.type.startsWith('image/') && blob.size <= CACHE_ENTRY_MAX_BYTES) {
           void cacheBrowserMediaBlob(fileId, blob).catch(() => undefined);
         }
       } else {
@@ -418,6 +433,7 @@ export class WebMediaApi implements MediaApi {
       saveThroughBrowser(blob, named);
       return this.savedResult(key, '', named, blob.size, fromCache, 'browser');
     } finally {
+      cacheAccess?.finish();
       this.downloads.delete(key);
     }
   }
@@ -452,18 +468,25 @@ export class WebMediaApi implements MediaApi {
       );
     }
     const pending = this.caching.get(fileId);
-    if (pending) return pending;
-    const run = this.fillBrowserCache(fileId, request).finally(() => this.caching.delete(fileId));
-    this.caching.set(fileId, run);
-    return run;
+    if (pending && !pending.signal.aborted) return pending.result;
+    const { signal, finish } = beginBrowserMediaAccess(fileId);
+    const result = this.fillBrowserCache(fileId, request, signal).finally(() => {
+      finish();
+      if (this.caching.get(fileId)?.signal === signal) this.caching.delete(fileId);
+    });
+    this.caching.set(fileId, { signal, result });
+    return result;
   }
 
-  private async fillBrowserCache(fileId: string, request: CacheRemoteMediaRequest): Promise<MediaCacheEntry> {
-    let blob = this.shown.held(fileId)?.blob ?? (await readBrowserMediaBlob(fileId));
+  private async fillBrowserCache(fileId: string, request: CacheRemoteMediaRequest, signal: AbortSignal): Promise<MediaCacheEntry> {
+    let blob = this.shown.held(fileId)?.blob ?? (await readBrowserMediaBlob(fileId, signal));
+    signal.throwIfAborted();
     if (!blob) {
       await this.fillTurn();
       try {
-        blob = await this.download(request);
+        signal.throwIfAborted();
+        blob = await this.download(request, signal);
+        signal.throwIfAborted();
       } finally {
         this.endFillTurn();
       }
@@ -494,13 +517,14 @@ export class WebMediaApi implements MediaApi {
     else this.downloadingFills -= 1;
   }
 
-  private async download(request: CacheRemoteMediaRequest): Promise<Blob> {
+  private async download(request: CacheRemoteMediaRequest, signal: AbortSignal): Promise<Blob> {
     const url = pickDisplayUrlFromResolved(await this.resolveMediaAccess(request));
+    signal.throwIfAborted();
     if (!url) {
       throw new FlareSdkException('generalError', 'empty media download url', 'media.cache_remote');
     }
     // One download, kept and shown: the page never fetches the signed URL a second time.
-    const response = await fetch(url, { mode: 'cors', credentials: 'omit' });
+    const response = await fetch(url, { mode: 'cors', credentials: 'omit', signal });
     if (!response.ok) {
       throw new FlareSdkException('generalError', `cache remote media failed: HTTP ${response.status}`, 'media.cache_remote');
     }

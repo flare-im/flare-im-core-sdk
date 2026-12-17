@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MediaApi } from "../../../generated/api/modules/media";
 import { sanitizeDownloadFileName, uniqueDownloadName, withExtensionFor, type DirectoryHandleLike } from "./browserDownload";
 import { WebMediaApi } from "./WebMediaApi";
+import { deleteBrowserMedia } from "./browserMediaCache";
 
 const pickedSave = vi.hoisted(() => ({
   result: undefined as { directory: string; fileName: string } | undefined,
@@ -68,7 +69,10 @@ describe("WebMediaApi downloads", () => {
     pickedSave.presence = "present";
     cache = new MockCache();
     anchors = [];
-    vi.stubGlobal("caches", { open: vi.fn(async () => cache), delete: vi.fn(async () => true) });
+    vi.stubGlobal("caches", {
+      open: vi.fn(async () => cache),
+      delete: vi.fn(async () => { cache.entries.clear(); return true; }),
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -247,6 +251,108 @@ describe("WebMediaApi downloads", () => {
     await api.clearMediaCache();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:saved");
     expect(api.cachedDisplayUrl("p1")).toBeUndefined();
+  });
+
+  it("revokes the recalled file's address before forgetting it and removes only its stored bytes", async () => {
+    const api = WebMediaApi.fromInner(innerApi());
+    vi.mocked(URL.createObjectURL).mockReturnValueOnce("blob:recalled");
+    await api.cacheRemoteMedia({ fileId: "a" });
+    await api.cacheRemoteMedia({ fileId: "b" });
+    await vi.waitFor(() => expect(cache.entries.size).toBe(2));
+    vi.mocked(URL.revokeObjectURL).mockImplementationOnce(() => {
+      expect(api.cachedDisplayUrl("a")).toBe("blob:recalled");
+    });
+
+    await deleteBrowserMedia(" a ");
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:recalled");
+    expect(api.cachedDisplayUrl("a")).toBeUndefined();
+    expect(api.cachedDisplayUrl("b")).toBe("blob:saved");
+    expect([...cache.entries.keys()]).toEqual(["https://flare-im.local/media/b"]);
+    expect(await api.getMediaCacheStats()).toMatchObject({ entryCount: 1, totalBytes: PNG.byteLength });
+  });
+
+  it.each(["recall", "clear"])("does not restore a late download after %s", async (action) => {
+    const api = WebMediaApi.fromInner(innerApi());
+    let finish!: (response: Response) => void;
+    vi.mocked(fetch).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const fill = api.cacheRemoteMedia({ fileId: "late" });
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    if (action === "recall") await deleteBrowserMedia("late");
+    else await api.clearMediaCache();
+    // A completed fetch can still deliver its body after cancellation.
+    finish(new Response(PNG));
+    await expect(fill).rejects.toMatchObject({ name: "AbortError" });
+    expect(api.cachedDisplayUrl("late")).toBeUndefined();
+    expect(await api.getMediaCacheStats()).toMatchObject({ totalBytes: 0, entryCount: 0 });
+    expect(cache.entries.size).toBe(0);
+    // A later, independently authorized request can keep this file again.
+    await expect(api.cacheRemoteMedia({ fileId: "late" })).resolves.toMatchObject({ localPath: "blob:saved" });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not reopen a cleared cache or show a copy from a pending read", async () => {
+    const api = WebMediaApi.fromInner(innerApi());
+    let finish!: () => void;
+    vi.spyOn(cache, "match").mockImplementationOnce(() => new Promise((resolve) => {
+      finish = () => resolve(new Response(PNG));
+    }));
+    const display = api.resolveDisplayUrl({ fileId: "reading" });
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    await api.clearMediaCache();
+    finish();
+    await expect(display).rejects.toMatchObject({ name: "AbortError" });
+    expect(api.cachedDisplayUrl("reading")).toBeUndefined();
+    expect(caches.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("orders removal after an already started storage write without delaying display", async () => {
+    const api = WebMediaApi.fromInner(innerApi());
+    let finish!: () => void;
+    const put = cache.put.bind(cache);
+    vi.spyOn(cache, "put").mockImplementationOnce((key, response) => new Promise((resolve) => {
+      finish = () => resolve(put(key, response));
+    }));
+    await expect(api.cacheRemoteMedia({ fileId: "writing" })).resolves.toMatchObject({ localPath: "blob:saved" });
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    const deleted = deleteBrowserMedia("writing");
+    expect(api.cachedDisplayUrl("writing")).toBeUndefined();
+    await Promise.resolve();
+    finish();
+    await deleted;
+    expect(cache.entries.size).toBe(0);
+  });
+
+  it("does not make another picture wait for an unrelated slow put", async () => {
+    const api = WebMediaApi.fromInner(innerApi());
+    let finish!: () => void;
+    const put = cache.put.bind(cache);
+    vi.spyOn(cache, "put").mockImplementationOnce((key, response) => new Promise((resolve) => {
+      finish = () => resolve(put(key, response));
+    }));
+    await api.cacheRemoteMedia({ fileId: "slow" });
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    const other = api.cacheRemoteMedia({ fileId: "other" });
+    try {
+      await vi.waitFor(() => expect(api.cachedDisplayUrl("other")).toBeDefined());
+    } finally {
+      finish();
+      await other;
+      await api.clearMediaCache();
+    }
+  });
+
+  it("counts a synchronous remount as use when deciding which persistent copy to evict", async () => {
+    vi.stubGlobal("navigator", { storage: { estimate: async () => ({ quota: 80 }) } });
+    const api = WebMediaApi.fromInner(innerApi());
+    await api.cacheRemoteMedia({ fileId: "first" });
+    await api.cacheRemoteMedia({ fileId: "second" });
+    expect(api.cachedDisplayUrl("first")).toBe("blob:saved");
+    await api.cacheRemoteMedia({ fileId: "third" });
+    expect(await api.getMediaCacheStats()).toMatchObject({ totalBytes: 16, entryCount: 2 });
+    expect([...cache.entries.keys()]).toEqual(["https://flare-im.local/media/first", "https://flare-im.local/media/third"]);
+    await api.clearMediaCache();
+    expect(cache.entries.size).toBe(0);
+    expect(await api.getMediaCacheStats()).toMatchObject({ totalBytes: 0, entryCount: 0 });
   });
 
   it("downloads four files at once and lets the newest waiting one go next", async () => {
