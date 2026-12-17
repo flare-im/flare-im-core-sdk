@@ -16,22 +16,24 @@
     {
       "name": "wake",
       "operation": "lifecycle.wake",
+      "unavailableOn": ["arkts", "cangjie"],
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "WakeRequest",
       "response": "WakeResult",
       "stability": "stable",
-      "description": "A short span of background CPU time from a platform alarm (Android). Probes the link when its background heartbeat is due and waits for the answer, reconnects and syncs when the link is down, and sends nothing when the beat is not due yet. Answers within budgetMs (at most 30000) with whether the link is online and how long until the next beat is due; nextWakeInMs is absent in the foreground, on platforms that hand the background link to push (iOS) and without a usable session, so the platform stops the alarm. Unavailable on HarmonyOS."
+      "description": "A short span of background CPU time from a platform alarm (Android). Probes the link when its background heartbeat is due and waits for the answer, reconnects and syncs when the link is down, and sends nothing when the beat is not due yet. Answers within budgetMs (at most 30000) with whether the link is online and how long until the next beat is due; nextWakeInMs is absent in the foreground, on platforms that hand the background link to push (iOS) and without a usable session, so the platform stops the alarm."
     },
     {
       "name": "reportReachFacts",
       "operation": "lifecycle.report_reach_facts",
+      "unavailableOn": ["arkts", "cangjie"],
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "ReachFacts",
       "response": "ReachPlan",
       "stability": "stable",
-      "description": "Reports what the platform knows about keeping the app reachable in the background (the user's resident-service switch, whether that service runs, the power saver) and answers the reach plan: who alerts the user to new messages in the background (push, the resident link, a periodic catch-up or nobody), whether to keep the resident service running and whether to schedule the periodic catch-up. Facts left out keep their last value. Local and immediate; callable before login, when push is never ready. The platform calls it at start, on foreground and background, when the service starts or stops, when the power saver changes and when the periodic task runs, and starts or stops the service and the task as planned without changing the user's switch. Platforms treat an unknown level as foreground. Unavailable on HarmonyOS."
+      "description": "Reports what the platform knows about keeping the app reachable in the background (the user's resident-service switch, whether that service runs, the power saver) and answers the reach plan: who alerts the user to new messages in the background (push, the resident link, a periodic catch-up or nobody), whether to keep the resident service running and whether to schedule the periodic catch-up. Facts left out keep their last value. Local and immediate; callable before login, when push is never ready. The platform calls it at start, on foreground and background, when the service starts or stops, when the power saver changes and when the periodic task runs, and starts or stops the service and the task as planned without changing the user's switch. Platforms treat an unknown level as foreground."
     }
   ]
 }

@@ -59,6 +59,9 @@ Platform lifecycle signals the core needs (foreground and background, background
 | `wake` | `WakeRequest` | `WakeResult` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `reportReachFacts` | `ReachFacts` | `ReachPlan` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 
+- `wake` returns `capabilityUnavailable` on `arkts`, `cangjie`.
+- `reportReachFacts` returns `capabilityUnavailable` on `arkts`, `cangjie`.
+
 ## client.conversations
 
 Conversation query and local conversation state.
@@ -171,6 +174,9 @@ Explicit sync operations.
 | `backfillConversationHistory` | `ConversationHistoryBackfillRequest` | `ConversationHistoryBackfillResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `syncConversation` | `SyncConversationRequest` | `Unit` | `ffi-symbol` | `flare_sdk_sync_conversation` |
 | `syncMessages` | `SyncMessagesRequest` | `Unit` | `ffi-symbol` | `flare_sdk_sync_messages` |
+
+- `bootstrapStartupHome` returns `capabilityUnavailable` on `arkts`, `cangjie`.
+- `backfillConversationHistory` returns `capabilityUnavailable` on `arkts`, `cangjie`.
 
 ## client.user
 
@@ -310,6 +316,8 @@ SDK version, FFI contract and background reach diagnostics.
 | `getDataRoot` | `Unit` | `DataRootResponse` | `ffi-symbol` | `flare_sdk_data_root` |
 | `getRuntimeHealth` | `Unit` | `RuntimeHealthResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `diagnoseReach` | `ReachDiagnosisRequest` | `ReachDiagnosis` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+
+- `diagnoseReach` returns `capabilityUnavailable` on `arkts`, `cangjie`.
 
 ## client.notification
 

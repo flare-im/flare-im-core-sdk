@@ -55,6 +55,10 @@ The migration path is to make `cargo xtask` build an expanded in-memory spec fro
 expanded spec directly. Files under `sdk-spec` should shrink over time as more
 contract data becomes derivable from L1.
 
+A method's optional `unavailableOn` list names HarmonyOS platform keys (`arkts`
+and `cangjie`) from `platforms/targets.json`. The listed adapters expose the
+method and report `capabilityUnavailable` without invoking the native bridge.
+
 ## Layout rules
 
 | Package | Contents |

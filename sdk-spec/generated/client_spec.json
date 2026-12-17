@@ -9754,7 +9754,7 @@
         },
         {
           "cApi": "flare_sdk_invoke_json",
-          "description": "A short span of background CPU time from a platform alarm (Android). Probes the link when its background heartbeat is due and waits for the answer, reconnects and syncs when the link is down, and sends nothing when the beat is not due yet. Answers within budgetMs (at most 30000) with whether the link is online and how long until the next beat is due; nextWakeInMs is absent in the foreground, on platforms that hand the background link to push (iOS) and without a usable session, so the platform stops the alarm. Unavailable on HarmonyOS.",
+          "description": "A short span of background CPU time from a platform alarm (Android). Probes the link when its background heartbeat is due and waits for the answer, reconnects and syncs when the link is down, and sends nothing when the beat is not due yet. Answers within budgetMs (at most 30000) with whether the link is online and how long until the next beat is due; nextWakeInMs is absent in the foreground, on platforms that hand the background link to push (iOS) and without a usable session, so the platform stops the alarm.",
           "name": "wake",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -9768,11 +9768,15 @@
           "request": "WakeRequest",
           "response": "WakeResult",
           "stability": "stable",
-          "transport": "contract-invoke-json"
+          "transport": "contract-invoke-json",
+          "unavailableOn": [
+            "arkts",
+            "cangjie"
+          ]
         },
         {
           "cApi": "flare_sdk_invoke_json",
-          "description": "Reports what the platform knows about keeping the app reachable in the background (the user's resident-service switch, whether that service runs, the power saver) and answers the reach plan: who alerts the user to new messages in the background (push, the resident link, a periodic catch-up or nobody), whether to keep the resident service running and whether to schedule the periodic catch-up. Facts left out keep their last value. Local and immediate; callable before login, when push is never ready. The platform calls it at start, on foreground and background, when the service starts or stops, when the power saver changes and when the periodic task runs, and starts or stops the service and the task as planned without changing the user's switch. Platforms treat an unknown level as foreground. Unavailable on HarmonyOS.",
+          "description": "Reports what the platform knows about keeping the app reachable in the background (the user's resident-service switch, whether that service runs, the power saver) and answers the reach plan: who alerts the user to new messages in the background (push, the resident link, a periodic catch-up or nobody), whether to keep the resident service running and whether to schedule the periodic catch-up. Facts left out keep their last value. Local and immediate; callable before login, when push is never ready. The platform calls it at start, on foreground and background, when the service starts or stops, when the power saver changes and when the periodic task runs, and starts or stops the service and the task as planned without changing the user's switch. Platforms treat an unknown level as foreground.",
           "name": "reportReachFacts",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -9786,7 +9790,11 @@
           "request": "ReachFacts",
           "response": "ReachPlan",
           "stability": "stable",
-          "transport": "contract-invoke-json"
+          "transport": "contract-invoke-json",
+          "unavailableOn": [
+            "arkts",
+            "cangjie"
+          ]
         }
       ]
     },
@@ -11367,7 +11375,11 @@
           "request": "StartupHomeSyncRequest",
           "response": "StartupHomeSyncResponse",
           "stability": "stable",
-          "transport": "contract-invoke-json"
+          "transport": "contract-invoke-json",
+          "unavailableOn": [
+            "arkts",
+            "cangjie"
+          ]
         },
         {
           "cApi": "flare_sdk_invoke_json",
@@ -11385,7 +11397,11 @@
           "request": "ConversationHistoryBackfillRequest",
           "response": "ConversationHistoryBackfillResponse",
           "stability": "stable",
-          "transport": "contract-invoke-json"
+          "transport": "contract-invoke-json",
+          "unavailableOn": [
+            "arkts",
+            "cangjie"
+          ]
         },
         {
           "cApi": "flare_sdk_sync_conversation",
@@ -13115,7 +13131,7 @@
         },
         {
           "cApi": "flare_sdk_invoke_json",
-          "description": "Checks how well the app can alert the user to new messages in the background and answers a sorted checklist (worst first), the reach level, three in-memory alert counters since the process started and a redacted JSON report for support. The platform sends the device facts only it can read (notification permission, battery exemption, background restriction, vendor auto-start page, standby bucket, last exit); a check whose fact is missing is left out. Strict: an unknown field or a value outside a field's set is invalid_params. Reads engine memory only, never the network; callable before login, when the push and link checks are absent. Rerun on open, on foreground and when permission or background state changes. Hosts skip a check whose id or status they do not know and draw no button for an unknown action; platforms treat an unknown level as foreground. Unavailable on HarmonyOS.",
+          "description": "Checks how well the app can alert the user to new messages in the background and answers a sorted checklist (worst first), the reach level, three in-memory alert counters since the process started and a redacted JSON report for support. The platform sends the device facts only it can read (notification permission, battery exemption, background restriction, vendor auto-start page, standby bucket, last exit); a check whose fact is missing is left out. Strict: an unknown field or a value outside a field's set is invalid_params. Reads engine memory only, never the network; callable before login, when the push and link checks are absent. Rerun on open, on foreground and when permission or background state changes. Hosts skip a check whose id or status they do not know and draw no button for an unknown action; platforms treat an unknown level as foreground.",
           "name": "diagnoseReach",
           "nativeBinding": {
             "asyncReturn": "i32 immediate_submit_code",
@@ -13130,7 +13146,11 @@
           "response": "ReachDiagnosis",
           "source": "local",
           "stability": "stable",
-          "transport": "contract-invoke-json"
+          "transport": "contract-invoke-json",
+          "unavailableOn": [
+            "arkts",
+            "cangjie"
+          ]
         }
       ]
     },

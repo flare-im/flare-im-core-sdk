@@ -46,13 +46,14 @@
     {
       "name": "diagnoseReach",
       "operation": "diagnostics.reach",
+      "unavailableOn": ["arkts", "cangjie"],
       "source": "local",
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "ReachDiagnosisRequest",
       "response": "ReachDiagnosis",
       "stability": "stable",
-      "description": "Checks how well the app can alert the user to new messages in the background and answers a sorted checklist (worst first), the reach level, three in-memory alert counters since the process started and a redacted JSON report for support. The platform sends the device facts only it can read (notification permission, battery exemption, background restriction, vendor auto-start page, standby bucket, last exit); a check whose fact is missing is left out. Strict: an unknown field or a value outside a field's set is invalid_params. Reads engine memory only, never the network; callable before login, when the push and link checks are absent. Rerun on open, on foreground and when permission or background state changes. Hosts skip a check whose id or status they do not know and draw no button for an unknown action; platforms treat an unknown level as foreground. Unavailable on HarmonyOS."
+      "description": "Checks how well the app can alert the user to new messages in the background and answers a sorted checklist (worst first), the reach level, three in-memory alert counters since the process started and a redacted JSON report for support. The platform sends the device facts only it can read (notification permission, battery exemption, background restriction, vendor auto-start page, standby bucket, last exit); a check whose fact is missing is left out. Strict: an unknown field or a value outside a field's set is invalid_params. Reads engine memory only, never the network; callable before login, when the push and link checks are absent. Rerun on open, on foreground and when permission or background state changes. Hosts skip a check whose id or status they do not know and draw no button for an unknown action; platforms treat an unknown level as foreground."
     }
   ]
 }

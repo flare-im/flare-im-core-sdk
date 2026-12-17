@@ -25,6 +25,7 @@
     {
       "name": "bootstrapStartupHome",
       "operation": "sync.bootstrap_startup_home",
+      "unavailableOn": ["arkts", "cangjie"],
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "StartupHomeSyncRequest",
@@ -35,6 +36,7 @@
     {
       "name": "backfillConversationHistory",
       "operation": "sync.conversation_history_backfill",
+      "unavailableOn": ["arkts", "cangjie"],
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "request": "ConversationHistoryBackfillRequest",
