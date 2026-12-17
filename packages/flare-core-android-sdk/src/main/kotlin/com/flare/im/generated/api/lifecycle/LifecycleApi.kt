@@ -25,10 +25,12 @@ import com.flare.im.model.query.*
 import com.flare.im.model.response.*
 
 /** GENERATED. Do not edit by hand. */
-/** Platform lifecycle signals the core needs (foreground and background, background wakes). */
+/** Platform lifecycle signals the core needs (foreground and background, background wakes, background reach). */
 interface LifecycleApi {
     /** setAppState maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `lifecycle.set_app_state`. */
     suspend fun setAppState(request: SetAppStateRequest): Unit
     /** wake maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `lifecycle.wake`. */
     suspend fun wake(request: WakeRequest): WakeResult
+    /** reportReachFacts maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `lifecycle.report_reach_facts`. */
+    suspend fun reportReachFacts(request: ReachFacts): ReachPlan
 }

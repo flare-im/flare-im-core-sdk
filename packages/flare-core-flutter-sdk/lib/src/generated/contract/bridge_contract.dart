@@ -474,6 +474,19 @@ abstract final class NativeCallMap {
       handlePolicy: "client-handle",
       callback: "FlareResultCallback");
 
+  /// reportReachFacts maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `lifecycle.report_reach_facts`.
+  static const lifecycleReportReachFacts = NativeCallDescriptor(
+      module: "lifecycle",
+      method: "reportReachFacts",
+      operation: "lifecycle.report_reach_facts",
+      transport: "contract-invoke-json",
+      cApi: "flare_sdk_invoke_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      callback: "FlareResultCallback");
+
   /// listConversations maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `conversation.list`.
   static const conversationList = NativeCallDescriptor(
       module: "conversations",

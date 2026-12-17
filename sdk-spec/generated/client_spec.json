@@ -1754,7 +1754,23 @@
     },
     {
       "description": "Core-owned DTOs derived from Rust JsonSchema.",
-      "enums": [],
+      "enums": [
+        {
+          "description": "Who alerts the user to a new message while the app is in the background. Platforms treat a value they do not know as `foreground`.",
+          "name": "ReachLevel",
+          "source": {
+            "file": "reach_level.schema.json",
+            "kind": "rust-json-schema",
+            "rustType": "ReachLevel"
+          },
+          "values": [
+            "push",
+            "link",
+            "periodic",
+            "foreground"
+          ]
+        }
+      ],
       "group": "lifecycle",
       "models": [
         {
@@ -1798,6 +1814,70 @@
             "file": "wake_result.schema.json",
             "kind": "rust-json-schema",
             "rustType": "WakeResult"
+          }
+        },
+        {
+          "description": "Facts the platform reports about keeping the app reachable in the background. A field left out keeps its last reported value; each starts as `false`.",
+          "fields": [
+            {
+              "description": "The system power saver is on.",
+              "name": "powerSaver",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "powerSaver"
+            },
+            {
+              "description": "The resident background service is running now.",
+              "name": "residentRunning",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "residentRunning"
+            },
+            {
+              "description": "The user's switch for the resident background service is on.",
+              "name": "residentSwitch",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "residentSwitch"
+            }
+          ],
+          "name": "ReachFacts",
+          "source": {
+            "file": "reach_facts.schema.json",
+            "kind": "rust-json-schema",
+            "rustType": "ReachFacts"
+          }
+        },
+        {
+          "description": "What the platform should do to keep the app reachable in the background.",
+          "fields": [
+            {
+              "description": "Keep the resident background service running (start it again if the system refused or killed it).",
+              "name": "backgroundLink",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "backgroundLink"
+            },
+            {
+              "description": "Who alerts the user to a new message in the background.",
+              "name": "level",
+              "required": true,
+              "type": "ReachLevel",
+              "wireName": "level"
+            },
+            {
+              "description": "Schedule the periodic background task that catches up.",
+              "name": "periodicCatchUp",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "periodicCatchUp"
+            }
+          ],
+          "name": "ReachPlan",
+          "source": {
+            "file": "reach_plan.schema.json",
+            "kind": "rust-json-schema",
+            "rustType": "ReachPlan"
           }
         }
       ],
@@ -9476,7 +9556,7 @@
       ]
     },
     {
-      "description": "Platform lifecycle signals the core needs (foreground and background, background wakes).",
+      "description": "Platform lifecycle signals the core needs (foreground and background, background wakes, background reach).",
       "facade": "client.lifecycle",
       "key": "lifecycle",
       "methods": [
@@ -9513,6 +9593,24 @@
           "operation": "lifecycle.wake",
           "request": "WakeRequest",
           "response": "WakeResult",
+          "stability": "stable",
+          "transport": "contract-invoke-json"
+        },
+        {
+          "cApi": "flare_sdk_invoke_json",
+          "description": "Reports what the platform knows about keeping the app reachable in the background (the user's resident-service switch, whether that service runs, the power saver) and answers the reach plan: who alerts the user to new messages in the background (push, the resident link, a periodic catch-up or nobody), whether to keep the resident service running and whether to schedule the periodic catch-up. Facts left out keep their last value. Local and immediate; callable before login, when push is never ready. The platform calls it at start, on foreground and background, when the service starts or stops, when the power saver changes and when the periodic task runs, and starts or stops the service and the task as planned without changing the user's switch. Platforms treat an unknown level as foreground. Unavailable on HarmonyOS.",
+          "name": "reportReachFacts",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "lifecycle.report_reach_facts",
+          "request": "ReachFacts",
+          "response": "ReachPlan",
           "stability": "stable",
           "transport": "contract-invoke-json"
         }

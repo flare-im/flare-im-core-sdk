@@ -19,4 +19,8 @@ public class DefaultLifecycleApi <: LifecycleApi {
     public func wake(request: WakeRequest): WakeResult {
         throw Exception("FlareSdkException(code=capabilityUnavailable, operation=lifecycle.wake, message=wake is not available on HarmonyOS yet.)")
     }
+
+    public func reportReachFacts(request: ReachFacts): ReachPlan {
+        throw Exception("FlareSdkException(code=capabilityUnavailable, operation=lifecycle.report_reach_facts, message=reportReachFacts is not available on HarmonyOS yet.)")
+    }
 }

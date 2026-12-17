@@ -188,6 +188,10 @@ ConversationListQuery
 
 Core-owned DTOs derived from Rust JsonSchema.
 
+### Enums
+
+- `ReachLevel`: Who alerts the user to a new message while the app is in the background. Platforms treat a value they do not know as `foreground`. Values: `push`, `link`, `periodic`, `foreground`
+
 ### WakeRequest
 
 A short span of CPU time the platform got in the background (an Android alarm).
@@ -204,6 +208,26 @@ What a wake found, and when the platform should wake the engine again.
 |-------|-----------|------|----------|-------------|
 | `nextWakeInMs` | `nextWakeInMs` | `UInt64` | no | Milliseconds until the link's next heartbeat is due. Absent when the platform need not wake the engine: the app is in the foreground, the platform hands the link to the push channel in the background (iOS), or there is no usable session. |
 | `online` | `online` | `Boolean` | yes | The link is connected and synced when the answer is given. |
+
+### ReachFacts
+
+Facts the platform reports about keeping the app reachable in the background. A field left out keeps its last reported value; each starts as `false`.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `powerSaver` | `powerSaver` | `Boolean` | no | The system power saver is on. |
+| `residentRunning` | `residentRunning` | `Boolean` | no | The resident background service is running now. |
+| `residentSwitch` | `residentSwitch` | `Boolean` | no | The user's switch for the resident background service is on. |
+
+### ReachPlan
+
+What the platform should do to keep the app reachable in the background.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `backgroundLink` | `backgroundLink` | `Boolean` | yes | Keep the resident background service running (start it again if the system refused or killed it). |
+| `level` | `level` | `ReachLevel` | yes | Who alerts the user to a new message in the background. |
+| `periodicCatchUp` | `periodicCatchUp` | `Boolean` | yes | Schedule the periodic background task that catches up. |
 
 ## Messages
 

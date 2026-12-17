@@ -36,6 +36,7 @@ abstract final class SdkOperations {
   static const String connectionNotifyNetworkChange = 'connection.notify_network_change';
   static const String lifecycleSetAppState = 'lifecycle.set_app_state';
   static const String lifecycleWake = 'lifecycle.wake';
+  static const String lifecycleReportReachFacts = 'lifecycle.report_reach_facts';
   static const String conversationList = 'conversation.list';
   static const String conversationListByQuery = 'conversation.list_by_query';
   static const String conversationListIncludingArchived = 'conversation.list_including_archived';

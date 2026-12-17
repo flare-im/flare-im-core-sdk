@@ -23,7 +23,7 @@ import type { NotificationApi } from './modules/notification';
 export interface FlareImClient extends SessionApi {
   /** Connection status and manual network lifecycle. */
   readonly connection: ConnectionApi;
-  /** Platform lifecycle signals the core needs (foreground and background, background wakes). */
+  /** Platform lifecycle signals the core needs (foreground and background, background wakes, background reach). */
   readonly lifecycle: LifecycleApi;
   /** Conversation query and local conversation state. */
   readonly conversations: ConversationsApi;

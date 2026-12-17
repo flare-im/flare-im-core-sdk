@@ -1,6 +1,7 @@
 /** GENERATED. Do not edit by hand. */
 export * from './conversation_type';
 export * from './timeline_sync_state';
+export * from './reach_level';
 export * from './message_search_kind';
 export * from './notification_preview';
 export * from './multi_device_alert_policy';
@@ -46,6 +47,8 @@ export * from './conversation_timeline_snapshot';
 export * from './conversation_list_query';
 export * from './wake_request';
 export * from './wake_result';
+export * from './reach_facts';
+export * from './reach_plan';
 export * from './reaction_entry';
 export * from './message_local_state';
 export * from './message';

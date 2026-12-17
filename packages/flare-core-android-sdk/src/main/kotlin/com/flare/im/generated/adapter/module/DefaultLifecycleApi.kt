@@ -41,4 +41,8 @@ class DefaultLifecycleApi(
     override suspend fun wake(request: WakeRequest): WakeResult {
         return wakeResultFromJson(invokeMap(bridge, NativeCallMap.LIFECYCLE_WAKE, wakeRequestToMap(request)))
     }
+
+    override suspend fun reportReachFacts(request: ReachFacts): ReachPlan {
+        return reachPlanFromJson(invokeMap(bridge, NativeCallMap.LIFECYCLE_REPORT_REACH_FACTS, reachFactsToMap(request)))
+    }
 }

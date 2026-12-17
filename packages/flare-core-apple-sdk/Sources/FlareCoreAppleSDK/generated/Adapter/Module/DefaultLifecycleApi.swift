@@ -16,4 +16,9 @@ public final class DefaultLifecycleApi: LifecycleApiProtocol {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.lifecycleWake, request: wakeRequestToMap(request))
         return try wakeResultFromJson(raw)
     }
+
+    public func reportReachFacts(_ request: ReachFacts) async throws -> ReachPlan {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.lifecycleReportReachFacts, request: reachFactsToMap(request))
+        return try reachPlanFromJson(raw)
+    }
 }

@@ -35,6 +35,7 @@ export const SdkOperations = {
   connectionNotifyNetworkChange: 'connection.notify_network_change',
   lifecycleSetAppState: 'lifecycle.set_app_state',
   lifecycleWake: 'lifecycle.wake',
+  lifecycleReportReachFacts: 'lifecycle.report_reach_facts',
   conversationList: 'conversation.list',
   conversationListByQuery: 'conversation.list_by_query',
   conversationListIncludingArchived: 'conversation.list_including_archived',

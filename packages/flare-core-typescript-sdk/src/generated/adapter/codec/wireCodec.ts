@@ -183,6 +183,9 @@ import {
   PushLifecycleStatus,
   PushTokenInput,
   QuietHours,
+  ReachFacts,
+  ReachLevel,
+  ReachPlan,
   ReactionChangedEvent,
   ReactionEntry,
   ReadReceiptEvent,
@@ -428,6 +431,22 @@ export function wakeResultToMap(request: WakeResult): Record<string, unknown> {
   return {
   ...(request.nextWakeInMs !== undefined ? { nextWakeInMs: request.nextWakeInMs } : {}),
   online: request.online,
+  };
+}
+
+export function reachFactsToMap(request: ReachFacts): Record<string, unknown> {
+  return {
+  powerSaver: request.powerSaver,
+  residentRunning: request.residentRunning,
+  residentSwitch: request.residentSwitch,
+  };
+}
+
+export function reachPlanToMap(request: ReachPlan): Record<string, unknown> {
+  return {
+  backgroundLink: request.backgroundLink,
+  level: request.level,
+  periodicCatchUp: request.periodicCatchUp,
   };
 }
 

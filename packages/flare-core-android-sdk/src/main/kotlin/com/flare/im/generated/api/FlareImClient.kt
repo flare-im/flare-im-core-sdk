@@ -22,7 +22,7 @@ import com.flare.im.api.notification.NotificationApi
 interface FlareImClient : SessionApi {
     /** Connection status and manual network lifecycle. */
     val connection: ConnectionApi
-    /** Platform lifecycle signals the core needs (foreground and background, background wakes). */
+    /** Platform lifecycle signals the core needs (foreground and background, background wakes, background reach). */
     val lifecycle: LifecycleApi
     /** Conversation query and local conversation state. */
     val conversations: ConversationsApi

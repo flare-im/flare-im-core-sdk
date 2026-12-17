@@ -140,6 +140,14 @@ func backgroundRefreshRequestToMap(_ request: BackgroundRefreshRequest) -> [Stri
 func wakeRequestToMap(_ request: WakeRequest) -> [String: AnySendable] {
     ["budgetMs": wrapSendable(request.budgetMs)]
 }
+/// Unset facts are left out: the engine keeps their last reported value.
+func reachFactsToMap(_ request: ReachFacts) -> [String: AnySendable] {
+    var map: [String: AnySendable] = [:]
+    if let value = request.residentSwitch { map["residentSwitch"] = wrapSendable(value) }
+    if let value = request.residentRunning { map["residentRunning"] = wrapSendable(value) }
+    if let value = request.powerSaver { map["powerSaver"] = wrapSendable(value) }
+    return map
+}
 /// Unset fields are left out: a nil inside the map would make JSONSerialization reject the whole
 /// request, and the core treats a missing field as its documented default.
 func setProtocolModeRequestToMap(_ request: SetProtocolModeRequest) -> [String: AnySendable] {
@@ -1466,6 +1474,17 @@ func wakeResultFromJson(_ value: [String: AnySendable]) throws -> WakeResult {
     return WakeResult(
         nextWakeInMs: try optionalUInt64Field(json, "nextWakeInMs", context),
         online: try requiredBoolField(json, "online", context)
+    )
+}
+
+/// A level this SDK does not know reads as foreground.
+func reachPlanFromJson(_ value: [String: AnySendable]) throws -> ReachPlan {
+    let context = "ReachPlan"
+    let json = plainMap(value)
+    return ReachPlan(
+        backgroundLink: try requiredBoolField(json, "backgroundLink", context),
+        level: (json["level"] as? String).flatMap(ReachLevel.init(rawValue:)) ?? .foreground,
+        periodicCatchUp: try requiredBoolField(json, "periodicCatchUp", context)
     )
 }
 

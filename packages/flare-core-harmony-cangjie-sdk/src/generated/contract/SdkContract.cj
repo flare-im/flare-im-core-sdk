@@ -41,6 +41,7 @@ public class SdkOperations {
     public static let connectionNotifyNetworkChange: String = "connection.notify_network_change"
     public static let lifecycleSetAppState: String = "lifecycle.set_app_state"
     public static let lifecycleWake: String = "lifecycle.wake"
+    public static let lifecycleReportReachFacts: String = "lifecycle.report_reach_facts"
     public static let conversationList: String = "conversation.list"
     public static let conversationListByQuery: String = "conversation.list_by_query"
     public static let conversationListIncludingArchived: String = "conversation.list_including_archived"

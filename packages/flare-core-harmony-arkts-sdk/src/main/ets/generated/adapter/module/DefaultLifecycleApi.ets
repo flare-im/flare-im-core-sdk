@@ -3,7 +3,7 @@ import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
 import { SdkErrorCodes } from '../../contract/SdkContract';
 import { FlareSdkException } from '../../bridge/FlareSdkException';
 import type { LifecycleApi } from '../../api/modules/lifecycle';
-import type { SetAppStateRequest, WakeRequest, WakeResult } from '../../model';
+import type { ReachFacts, ReachPlan, SetAppStateRequest, WakeRequest, WakeResult } from '../../model';
 import { invokeVoid } from '../codec/NativeInvoke';
 import { setAppStateRequestToMap } from '../codec/WireCodec';
 
@@ -19,6 +19,14 @@ export class DefaultLifecycleApi implements LifecycleApi {
       SdkErrorCodes.capabilityUnavailable,
       'wake is not available on HarmonyOS yet',
       "lifecycle.wake",
+    );
+  }
+
+  async reportReachFacts(request: ReachFacts): Promise<ReachPlan> {
+    throw new FlareSdkException(
+      SdkErrorCodes.capabilityUnavailable,
+      'reportReachFacts is not available on HarmonyOS yet',
+      "lifecycle.report_reach_facts",
     );
   }
 }
