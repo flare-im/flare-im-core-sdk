@@ -2,7 +2,7 @@ import {
   clearIndex, configuredLimit, mediaEntry, readIndex, saveLimit, touchIndex, updateIndex, type MediaEntry,
 } from './media-cache-index';
 
-// The WASM core writes pictures it sends to the same entries (engine `web_sent_cache.rs`): change both together.
+// Sent pictures and downloads go through the same cache and capacity controller.
 const CACHE_NAME = 'flare-im-media-v1';
 const KEY_PREFIX = 'https://flare-im.local/media/';
 
@@ -107,7 +107,7 @@ async function capacity(totalBytes: number, limit: number): Promise<number> {
   return limit;
 }
 
-/** Include entries written directly by WASM and discard metadata orphaned by browser eviction. */
+/** Reconcile existing cache entries and metadata orphaned by browser eviction. */
 async function inventory(cache: Cache) {
   const [keys, index, limit] = await Promise.all([cache.keys(), readIndex(), configuredLimit()]);
   const entries = new Map<string, MediaEntry>();

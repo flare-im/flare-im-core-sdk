@@ -1,4 +1,5 @@
 import { readAccountMessagePage } from "./idbMessagePage";
+import { mediaCacheHost, type MediaCacheHostCallbacks } from "./media/media-cache-host";
 
 const DB_NAME = "flare-core-web-app";
 const DB_VERSION = 10;
@@ -903,7 +904,7 @@ function cryptoSafeId(): string {
   return Math.random().toString(36).slice(2);
 }
 
-export type WasmStorageHostCallbacks = {
+export type WasmStorageHostCallbacks = Partial<MediaCacheHostCallbacks> & {
   /** Custom hosts may manage their own writers. The built-in host always acquires this lease. */
   acquireAccountWriter?: (payload: { userId: string }) => Promise<ReleaseAccountWriter | null>;
   loadSnapshot: (payload: LoadSnapshotPayload) => Promise<string>;
@@ -920,8 +921,9 @@ export type WasmStorageHostCallbacks = {
   deletePendingSend: (payload: DeletePayload) => Promise<void>;
 };
 
-export function createWasmIndexedDbStorageHost(): WasmStorageHostCallbacks {
+export function createWasmIndexedDbStorageHost(): WasmStorageHostCallbacks & MediaCacheHostCallbacks {
   return {
+    ...mediaCacheHost,
     acquireAccountWriter,
     loadSnapshot: wasmStorageLoadSnapshot,
     readMessages: wasmStorageReadMessages,

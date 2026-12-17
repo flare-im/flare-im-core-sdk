@@ -1,3 +1,4 @@
+import { createWasmIndexedDbStorageHost } from "../idbWasmStorageHost";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 
@@ -5,11 +6,13 @@ import {
   BrowserMediaDisplayUrls,
   browserMediaCacheStats,
   cacheBrowserMediaBlob,
+  setBrowserMediaCacheMaxBytes,
   clearBrowserMediaCache,
   isBrowserMediaCacheAvailable,
   readBrowserMediaBlob,
   revokeBrowserMediaBlobUrl,
 } from "./browserMediaCache";
+import { readIndex } from "./media-cache-index";
 import { WebMediaApi } from "./WebMediaApi";
 import type { MediaApi } from "../../../generated/api/modules/media";
 import { recordSavedDownload, savedDownloadRecord } from "./browserDownload";
@@ -104,7 +107,7 @@ describe("browserMediaCache", () => {
     expect(await reloaded.browserMediaCacheStats()).toMatchObject({ entryCount: 2, totalBytes: 4 });
   });
 
-  it("indexes a headerless WASM upload once and enforces a reduced quota even if the next file cannot fit", async () => {
+  it("indexes a headerless stored entry once and enforces a reduced quota even if the next file cannot fit", async () => {
     const key = "https://flare-im.local/media/sent";
     await cache.put(key, new Response(new Uint8Array(6)));
     const lookup = vi.spyOn(cache, "match");
@@ -132,6 +135,32 @@ describe("browserMediaCache", () => {
     await api.setMediaCacheMaxBytes({ maxBytes: 0 });
     expect(await api.getMediaCacheStats()).toMatchObject({ maxBytes: 1024 ** 3, maxBytesIsDefault: true });
     await expect(api.setMediaCacheMaxBytes({ maxBytes: -1 })).rejects.toMatchObject({ code: "invalidParameter" });
+  });
+
+  it("admits sent pictures through the same capacity controller", async () => {
+    await setBrowserMediaCacheMaxBytes(4);
+    const host = createWasmIndexedDbStorageHost();
+    await host.cacheSentPicture({ userId: "account-a", fileId: "first", bytes: new Uint8Array([1, 2, 3]), mimeType: "image/png" });
+    await host.cacheSentPicture({ userId: "account-a", fileId: "second", bytes: new Uint8Array([4, 5, 6]), mimeType: "image/png" });
+    expect(await readBrowserMediaBlob("first")).toBeUndefined();
+    const second = await readBrowserMediaBlob("second");
+    expect(second?.type).toBe("image/png");
+    expect(new Uint8Array(await second!.arrayBuffer())).toEqual(new Uint8Array([4, 5, 6]));
+    expect(await browserMediaCacheStats()).toMatchObject({ entryCount: 1, totalBytes: 3, maxBytes: 4 });
+    host.invalidateMediaCache({ userId: "account-a", fileId: "second" });
+    expect(await readBrowserMediaBlob("second")).toBeUndefined();
+    expect((await readIndex()).size).toBe(0);
+  });
+
+  it("diagnoses cleanup failures without throwing to the storage host caller", async () => {
+    const host = createWasmIndexedDbStorageHost();
+    await cacheBrowserMediaBlob("file", new Blob(["a"]));
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(cache, "delete").mockRejectedValueOnce(new Error("unavailable"));
+    expect(host.invalidateMediaCache({ userId: "account-a", fileId: "file" })).toBeUndefined();
+    await vi.waitFor(() => expect(warning).toHaveBeenCalledWith("Browser media cache invalidation failed", "Error"));
+    host.invalidateMediaCache({ userId: "account-a", fileId: "file" });
+    expect(await readBrowserMediaBlob("file")).toBeUndefined();
   });
 
   it("clears cache namespace", async () => {

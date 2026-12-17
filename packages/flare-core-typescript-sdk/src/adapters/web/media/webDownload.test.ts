@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MediaApi } from "../../../generated/api/modules/media";
 import { sanitizeDownloadFileName, uniqueDownloadName, withExtensionFor, type DirectoryHandleLike } from "./browserDownload";
 import { WebMediaApi } from "./WebMediaApi";
-import { deleteBrowserMedia } from "./browserMediaCache";
+import { createWasmIndexedDbStorageHost } from "../idbWasmStorageHost";
 
 const pickedSave = vi.hoisted(() => ({
   result: undefined as { directory: string; fileName: string } | undefined,
@@ -263,12 +263,12 @@ describe("WebMediaApi downloads", () => {
       expect(api.cachedDisplayUrl("a")).toBe("blob:recalled");
     });
 
-    await deleteBrowserMedia(" a ");
+    createWasmIndexedDbStorageHost().invalidateMediaCache({ userId: "account-a", fileId: " a " });
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:recalled");
     expect(api.cachedDisplayUrl("a")).toBeUndefined();
     expect(api.cachedDisplayUrl("b")).toBe("blob:saved");
-    expect([...cache.entries.keys()]).toEqual(["https://flare-im.local/media/b"]);
     expect(await api.getMediaCacheStats()).toMatchObject({ entryCount: 1, totalBytes: PNG.byteLength });
+    expect([...cache.entries.keys()]).toEqual(["https://flare-im.local/media/b"]);
   });
 
   it.each(["recall", "clear"])("does not restore a late download after %s", async (action) => {
@@ -277,7 +277,7 @@ describe("WebMediaApi downloads", () => {
     vi.mocked(fetch).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     const fill = api.cacheRemoteMedia({ fileId: "late" });
     await vi.waitFor(() => expect(finish).toBeDefined());
-    if (action === "recall") await deleteBrowserMedia("late");
+    if (action === "recall") createWasmIndexedDbStorageHost().invalidateMediaCache({ userId: "account-a", fileId: "late" });
     else await api.clearMediaCache();
     // A completed fetch can still deliver its body after cancellation.
     finish(new Response(PNG));
@@ -314,11 +314,11 @@ describe("WebMediaApi downloads", () => {
     }));
     await expect(api.cacheRemoteMedia({ fileId: "writing" })).resolves.toMatchObject({ localPath: "blob:saved" });
     await vi.waitFor(() => expect(finish).toBeDefined());
-    const deleted = deleteBrowserMedia("writing");
+    createWasmIndexedDbStorageHost().invalidateMediaCache({ userId: "account-a", fileId: "writing" });
     expect(api.cachedDisplayUrl("writing")).toBeUndefined();
     await Promise.resolve();
     finish();
-    await deleted;
+    expect(await api.getMediaCacheStats()).toMatchObject({ entryCount: 0 });
     expect(cache.entries.size).toBe(0);
   });
 
