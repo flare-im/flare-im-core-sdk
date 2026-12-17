@@ -37,6 +37,7 @@ export 'entity/notification_alert_save_result.dart';
 export 'command/update_user_notification_settings_request.dart';
 export 'command/set_notification_focus_request.dart';
 export 'command/set_background_presenter_request.dart';
+export 'command/set_badge_contribution_request.dart';
 export 'command/set_notification_snapshot_directory_request.dart';
 export 'command/background_refresh_request.dart';
 export 'entity/background_refresh_result.dart';

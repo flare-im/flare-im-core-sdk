@@ -11,6 +11,7 @@ public interface NotificationApi {
     func getAlertPreferences(): NotificationAlertPreferencesRead
     func changeAlertPreferences(request: NotificationAlertPreferences): NotificationAlertSaveResult
     func setBackgroundPresenter(request: SetBackgroundPresenterRequest): Unit
+    func setBadgeContribution(request: SetBadgeContributionRequest): Unit
     func setSnapshotDirectory(request: SetNotificationSnapshotDirectoryRequest): Unit
     func backgroundRefresh(request: BackgroundRefreshRequest): BackgroundRefreshResult
 }

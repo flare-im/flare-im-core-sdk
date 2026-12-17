@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { NotificationApi } from '../../api/modules/notification';
-import { BackgroundRefreshRequest, BackgroundRefreshResult, NotificationAlertPreferences, NotificationAlertPreferencesRead, NotificationAlertSaveResult, NotificationSettingsRead, SetBackgroundPresenterRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
+import { BackgroundRefreshRequest, BackgroundRefreshResult, NotificationAlertPreferences, NotificationAlertPreferencesRead, NotificationAlertSaveResult, NotificationSettingsRead, SetBackgroundPresenterRequest, SetBadgeContributionRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { backgroundRefreshRequestToMap, conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, notificationAlertPreferencesReadFromJson, notificationAlertPreferencesToMap, notificationSettingsReadFromJson, sendAckFromJson, sendMessageRequestToMap, setBackgroundPresenterRequestToMap, setNotificationFocusRequestToMap, setNotificationSnapshotDirectoryRequestToMap, updateUserNotificationSettingsRequestToMap } from '../codec/wireCodec';
+import { backgroundRefreshRequestToMap, conversationFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, notificationAlertPreferencesReadFromJson, notificationAlertPreferencesToMap, notificationSettingsReadFromJson, sendAckFromJson, sendMessageRequestToMap, setBackgroundPresenterRequestToMap, setBadgeContributionRequestToMap, setNotificationFocusRequestToMap, setNotificationSnapshotDirectoryRequestToMap, updateUserNotificationSettingsRequestToMap } from '../codec/wireCodec';
 
 export class DefaultNotificationApi implements NotificationApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -32,6 +32,10 @@ export class DefaultNotificationApi implements NotificationApi {
 
   async setBackgroundPresenter(request: SetBackgroundPresenterRequest): Promise<void> {
     await invokeVoid(this.bridge, NativeCallMap.notificationSetBackgroundPresenter, setBackgroundPresenterRequestToMap(request));
+  }
+
+  async setBadgeContribution(request: SetBadgeContributionRequest): Promise<void> {
+    await invokeVoid(this.bridge, NativeCallMap.notificationSetBadgeContribution, setBadgeContributionRequestToMap(request));
   }
 
   async setSnapshotDirectory(request: SetNotificationSnapshotDirectoryRequest): Promise<void> {

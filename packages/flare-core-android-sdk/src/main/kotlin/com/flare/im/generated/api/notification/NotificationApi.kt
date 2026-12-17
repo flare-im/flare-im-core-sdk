@@ -39,6 +39,8 @@ interface NotificationApi {
     suspend fun changeAlertPreferences(request: NotificationAlertPreferences): NotificationAlertSaveResult
     /** setBackgroundPresenter maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_background_presenter`. */
     suspend fun setBackgroundPresenter(request: SetBackgroundPresenterRequest): Unit
+    /** setBadgeContribution maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_badge_contribution`. */
+    suspend fun setBadgeContribution(request: SetBadgeContributionRequest): Unit
     /** setSnapshotDirectory maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_snapshot_directory`. */
     suspend fun setSnapshotDirectory(request: SetNotificationSnapshotDirectoryRequest): Unit
     /** backgroundRefresh maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.background_refresh`. */

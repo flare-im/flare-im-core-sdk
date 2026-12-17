@@ -2942,6 +2942,19 @@ abstract final class NativeCallMap {
       handlePolicy: "client-handle",
       callback: "FlareResultCallback");
 
+  /// setBadgeContribution maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_badge_contribution`.
+  static const notificationSetBadgeContribution = NativeCallDescriptor(
+      module: "notification",
+      method: "setBadgeContribution",
+      operation: "notification.set_badge_contribution",
+      transport: "contract-invoke-json",
+      cApi: "flare_sdk_invoke_json",
+      requestEncoding: "json",
+      responseEncoding: "unit",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      callback: "FlareResultCallback");
+
   /// setSnapshotDirectory maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_snapshot_directory`.
   static const notificationSetSnapshotDirectory = NativeCallDescriptor(
       module: "notification",

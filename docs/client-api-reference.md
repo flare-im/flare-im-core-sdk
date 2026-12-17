@@ -331,5 +331,6 @@ Notifications while the live link is up: which conversation is on screen, the us
 | `getAlertPreferences` | `Unit` | `NotificationAlertPreferencesRead` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `changeAlertPreferences` | `NotificationAlertPreferences` | `NotificationAlertSaveResult` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `setBackgroundPresenter` | `SetBackgroundPresenterRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `setBadgeContribution` | `SetBadgeContributionRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `setSnapshotDirectory` | `SetNotificationSnapshotDirectoryRequest` | `Unit` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 | `backgroundRefresh` | `BackgroundRefreshRequest` | `BackgroundRefreshResult` | `contract-invoke-json` | `flare_sdk_invoke_json` |

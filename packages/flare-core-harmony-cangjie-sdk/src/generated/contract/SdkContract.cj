@@ -223,6 +223,7 @@ public class SdkOperations {
     public static let notificationAlertPreferences: String = "notification.alert_preferences"
     public static let notificationChangeAlertPreferences: String = "notification.change_alert_preferences"
     public static let notificationSetBackgroundPresenter: String = "notification.set_background_presenter"
+    public static let notificationSetBadgeContribution: String = "notification.set_badge_contribution"
     public static let notificationSetSnapshotDirectory: String = "notification.set_snapshot_directory"
     public static let notificationBackgroundRefresh: String = "notification.background_refresh"
 }

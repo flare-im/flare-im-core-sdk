@@ -58,6 +58,10 @@ class DefaultNotificationApi(
         invokeUnit(bridge, NativeCallMap.NOTIFICATION_SET_BACKGROUND_PRESENTER, setBackgroundPresenterRequestToMap(request))
     }
 
+    override suspend fun setBadgeContribution(request: SetBadgeContributionRequest): Unit {
+        invokeUnit(bridge, NativeCallMap.NOTIFICATION_SET_BADGE_CONTRIBUTION, setBadgeContributionRequestToMap(request))
+    }
+
     override suspend fun setSnapshotDirectory(request: SetNotificationSnapshotDirectoryRequest): Unit {
         invokeUnit(bridge, NativeCallMap.NOTIFICATION_SET_SNAPSHOT_DIRECTORY, setNotificationSnapshotDirectoryRequestToMap(request))
     }

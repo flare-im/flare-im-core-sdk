@@ -213,6 +213,7 @@ import {
   ServerClockResponse,
   SetAppStateRequest,
   SetBackgroundPresenterRequest,
+  SetBadgeContributionRequest,
   SetConnectTokenRefresherRequest,
   SetHeartbeatNatTimeoutRequest,
   SetNotificationFocusRequest,
@@ -605,6 +606,13 @@ export function setNotificationFocusRequestToMap(request: SetNotificationFocusRe
 export function setBackgroundPresenterRequestToMap(request: SetBackgroundPresenterRequest): Record<string, unknown> {
   return {
   attached: request.attached,
+  };
+}
+
+export function setBadgeContributionRequestToMap(request: SetBadgeContributionRequest): Record<string, unknown> {
+  return {
+  count: request.count,
+  key: request.key,
   };
 }
 

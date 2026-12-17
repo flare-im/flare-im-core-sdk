@@ -217,6 +217,7 @@ export const SdkOperations = {
   notificationAlertPreferences: 'notification.alert_preferences',
   notificationChangeAlertPreferences: 'notification.change_alert_preferences',
   notificationSetBackgroundPresenter: 'notification.set_background_presenter',
+  notificationSetBadgeContribution: 'notification.set_badge_contribution',
   notificationSetSnapshotDirectory: 'notification.set_snapshot_directory',
   notificationBackgroundRefresh: 'notification.background_refresh',
 } as const;

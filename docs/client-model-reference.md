@@ -482,6 +482,15 @@ Whether the platform presents alerts itself while the app is in the background.
 |-------|-----------|------|----------|-------------|
 | `attached` | `attached` | `Boolean` | yes | The platform push module posts local notifications for the engine while the app is in the background. |
 
+### SetBadgeContributionRequest
+
+What business code adds to the app icon badge under an opaque key.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `count` | `count` | `UInt32` | yes | Items the key adds to the badge; 0 removes the key. |
+| `key` | `key` | `String` | yes | The caller's own key, 1 to 128 bytes; setting it again replaces its count. |
+
 ### SetNotificationSnapshotDirectoryRequest
 
 Where the engine keeps the notification snapshot an iOS notification service extension reads.

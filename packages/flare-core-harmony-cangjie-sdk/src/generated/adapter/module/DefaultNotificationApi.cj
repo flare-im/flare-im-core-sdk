@@ -37,6 +37,10 @@ public class DefaultNotificationApi <: NotificationApi {
         throw Exception("FlareSdkException(code=capabilityUnavailable, operation=notification.set_background_presenter, message=notification is not available on HarmonyOS yet.)")
     }
 
+    public func setBadgeContribution(request: SetBadgeContributionRequest): Unit {
+        throw Exception("FlareSdkException(code=capabilityUnavailable, operation=notification.set_badge_contribution, message=notification is not available on HarmonyOS yet.)")
+    }
+
     public func setSnapshotDirectory(request: SetNotificationSnapshotDirectoryRequest): Unit {
         throw Exception("FlareSdkException(code=capabilityUnavailable, operation=notification.set_snapshot_directory, message=notification is not available on HarmonyOS yet.)")
     }

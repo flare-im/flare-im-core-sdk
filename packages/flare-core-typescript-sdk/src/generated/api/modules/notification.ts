@@ -3,7 +3,7 @@
  *
  * Module API: `notification` — Notifications while the live link is up: which conversation is on screen, the user's notification settings, and whether the platform presents alerts in the background. The engine decides and renders every alert itself and hands it over as notification.present, notification.clear and notification.badge events.
  */
-import type { BackgroundRefreshRequest, BackgroundRefreshResult, NotificationAlertPreferences, NotificationAlertPreferencesRead, NotificationAlertSaveResult, NotificationSettingsRead, SetBackgroundPresenterRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
+import type { BackgroundRefreshRequest, BackgroundRefreshResult, NotificationAlertPreferences, NotificationAlertPreferencesRead, NotificationAlertSaveResult, NotificationSettingsRead, SetBackgroundPresenterRequest, SetBadgeContributionRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
 
 /** Notifications while the live link is up: which conversation is on screen, the user's notification settings, and whether the platform presents alerts in the background. The engine decides and renders every alert itself and hands it over as notification.present, notification.clear and notification.badge events. */
 export interface NotificationApi {
@@ -19,6 +19,8 @@ export interface NotificationApi {
   changeAlertPreferences(request: NotificationAlertPreferences): Promise<NotificationAlertSaveResult>;
   /** setBackgroundPresenter maps to `flare_sdk_invoke_json`. Operation: `notification.set_background_presenter`. */
   setBackgroundPresenter(request: SetBackgroundPresenterRequest): Promise<void>;
+  /** setBadgeContribution maps to `flare_sdk_invoke_json`. Operation: `notification.set_badge_contribution`. */
+  setBadgeContribution(request: SetBadgeContributionRequest): Promise<void>;
   /** setSnapshotDirectory maps to `flare_sdk_invoke_json`. Operation: `notification.set_snapshot_directory`. */
   setSnapshotDirectory(request: SetNotificationSnapshotDirectoryRequest): Promise<void>;
   /** backgroundRefresh maps to `flare_sdk_invoke_json`. Operation: `notification.background_refresh`. */

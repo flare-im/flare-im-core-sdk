@@ -36,6 +36,10 @@ public final class DefaultNotificationApi: NotificationApiProtocol {
         try await invokeVoid(bridge, descriptor: NativeCallMap.notificationSetBackgroundPresenter, request: AnySendable(setBackgroundPresenterRequestToMap(request)))
     }
 
+    public func setBadgeContribution(_ request: SetBadgeContributionRequest) async throws -> Void {
+        try await invokeVoid(bridge, descriptor: NativeCallMap.notificationSetBadgeContribution, request: AnySendable(setBadgeContributionRequestToMap(request)))
+    }
+
     public func setSnapshotDirectory(_ request: SetNotificationSnapshotDirectoryRequest) async throws -> Void {
         try await invokeVoid(bridge, descriptor: NativeCallMap.notificationSetSnapshotDirectory, request: AnySendable(setNotificationSnapshotDirectoryRequestToMap(request)))
     }

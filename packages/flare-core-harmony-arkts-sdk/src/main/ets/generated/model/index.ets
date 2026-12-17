@@ -37,6 +37,7 @@ export * from './entity/notification_alert_save_result';
 export * from './command/update_user_notification_settings_request';
 export * from './command/set_notification_focus_request';
 export * from './command/set_background_presenter_request';
+export * from './command/set_badge_contribution_request';
 export * from './command/set_notification_snapshot_directory_request';
 export * from './command/background_refresh_request';
 export * from './entity/background_refresh_result';

@@ -3,7 +3,7 @@ import { NativeBridge } from '../../contract/BridgeContract';
 import { SdkErrorCodes } from '../../contract/SdkContract';
 import { FlareSdkException } from '../../bridge/FlareSdkException';
 import type { NotificationApi } from '../../api/modules/notification';
-import type { BackgroundRefreshRequest, BackgroundRefreshResult, NotificationAlertPreferences, NotificationAlertPreferencesRead, NotificationAlertSaveResult, NotificationSettingsRead, SetBackgroundPresenterRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
+import type { BackgroundRefreshRequest, BackgroundRefreshResult, NotificationAlertPreferences, NotificationAlertPreferencesRead, NotificationAlertSaveResult, NotificationSettingsRead, SetBackgroundPresenterRequest, SetBadgeContributionRequest, SetNotificationFocusRequest, SetNotificationSnapshotDirectoryRequest, UpdateUserNotificationSettingsRequest, UserNotificationSettings } from '../../model';
 
 /** HarmonyOS has no notification presenter yet: these calls are not handed to the core. */
 export class DefaultNotificationApi implements NotificationApi {
@@ -54,6 +54,14 @@ export class DefaultNotificationApi implements NotificationApi {
       SdkErrorCodes.capabilityUnavailable,
       'notification is not available on HarmonyOS yet',
       "notification.set_background_presenter",
+    );
+  }
+
+  async setBadgeContribution(request: SetBadgeContributionRequest): Promise<void> {
+    throw new FlareSdkException(
+      SdkErrorCodes.capabilityUnavailable,
+      'notification is not available on HarmonyOS yet',
+      "notification.set_badge_contribution",
     );
   }
 

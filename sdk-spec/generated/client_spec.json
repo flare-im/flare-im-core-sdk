@@ -2933,6 +2933,31 @@
           }
         },
         {
+          "description": "What business code adds to the app icon badge under an opaque key.",
+          "fields": [
+            {
+              "description": "Items the key adds to the badge; 0 removes the key.",
+              "name": "count",
+              "required": true,
+              "type": "UInt32",
+              "wireName": "count"
+            },
+            {
+              "description": "The caller's own key, 1 to 128 bytes; setting it again replaces its count.",
+              "name": "key",
+              "required": true,
+              "type": "String",
+              "wireName": "key"
+            }
+          ],
+          "name": "SetBadgeContributionRequest",
+          "source": {
+            "file": "set_badge_contribution_request.schema.json",
+            "kind": "rust-json-schema",
+            "rustType": "SetBadgeContributionRequest"
+          }
+        },
+        {
           "description": "Where the engine keeps the notification snapshot an iOS notification service extension reads.",
           "fields": [
             {
@@ -13265,6 +13290,24 @@
           },
           "operation": "notification.set_background_presenter",
           "request": "SetBackgroundPresenterRequest",
+          "response": "Unit",
+          "stability": "stable",
+          "transport": "contract-invoke-json"
+        },
+        {
+          "cApi": "flare_sdk_invoke_json",
+          "description": "Adds count pending items to the app icon badge under key, the caller's own opaque key (1 to 128 bytes after trimming; at most 64 keys). Setting a key again replaces its count and 0 removes it. The engine adds every key's count to the unread total in notification.badge and in the badge base the device state reports to the server. The counts belong to the signed-in session: logout and account switch clear them. Fails with notConnected before login.",
+          "name": "setBadgeContribution",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "json",
+            "responseEncoding": "unit",
+            "returnMode": "callback"
+          },
+          "operation": "notification.set_badge_contribution",
+          "request": "SetBadgeContributionRequest",
           "response": "Unit",
           "stability": "stable",
           "transport": "contract-invoke-json"

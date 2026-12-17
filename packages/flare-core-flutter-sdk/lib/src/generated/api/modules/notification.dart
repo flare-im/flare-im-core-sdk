@@ -16,6 +16,8 @@ abstract interface class NotificationApi {
   Future<NotificationAlertSaveResult> changeAlertPreferences(NotificationAlertPreferences request);
   /// setBackgroundPresenter maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_background_presenter`.
   Future<void> setBackgroundPresenter(SetBackgroundPresenterRequest request);
+  /// setBadgeContribution maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_badge_contribution`.
+  Future<void> setBadgeContribution(SetBadgeContributionRequest request);
   /// setSnapshotDirectory maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_snapshot_directory`.
   Future<void> setSnapshotDirectory(SetNotificationSnapshotDirectoryRequest request);
   /// backgroundRefresh maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.background_refresh`.

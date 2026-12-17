@@ -66,6 +66,7 @@ export * from './notification_alert_save_result';
 export * from './update_user_notification_settings_request';
 export * from './set_notification_focus_request';
 export * from './set_background_presenter_request';
+export * from './set_badge_contribution_request';
 export * from './set_notification_snapshot_directory_request';
 export * from './background_refresh_request';
 export * from './background_refresh_result';

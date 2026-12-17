@@ -9,6 +9,7 @@ public protocol NotificationApiProtocol: AnyObject {
     func getAlertPreferences() async throws -> NotificationAlertPreferencesRead
     func changeAlertPreferences(_ request: NotificationAlertPreferences) async throws -> NotificationAlertSaveResult
     func setBackgroundPresenter(_ request: SetBackgroundPresenterRequest) async throws -> Void
+    func setBadgeContribution(_ request: SetBadgeContributionRequest) async throws -> Void
     func setSnapshotDirectory(_ request: SetNotificationSnapshotDirectoryRequest) async throws -> Void
     func backgroundRefresh(_ request: BackgroundRefreshRequest) async throws -> BackgroundRefreshResult
 }

@@ -24,7 +24,7 @@
 | `views` | `client.views` | `openTimeline`, `loadOlderTimeline`, `loadNewerTimeline`, `jumpToLatestTimeline`, `timelineSnapshot`, `prefetchGallery`, `openConversationList`, `close` |
 | `events` | `client.events` | `subscribeEvents`, `subscribeEventsBatch`, `unsubscribe`, `unsubscribeAll` |
 | `diagnostics` | `client.diagnostics` | `getSdkVersion`, `getFfiContractVersion`, `getDataRoot`, `getRuntimeHealth`, `diagnoseReach` |
-| `notification` | `client.notification` | `setFocus`, `getSettings`, `updateSettings`, `getAlertPreferences`, `changeAlertPreferences`, `setBackgroundPresenter`, `setSnapshotDirectory`, `backgroundRefresh` |
+| `notification` | `client.notification` | `setFocus`, `getSettings`, `updateSettings`, `getAlertPreferences`, `changeAlertPreferences`, `setBackgroundPresenter`, `setBadgeContribution`, `setSnapshotDirectory`, `backgroundRefresh` |
 
 ## Platforms
 
