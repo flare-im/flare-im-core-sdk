@@ -149,6 +149,35 @@ void main() {
       );
     });
 
+    test('preserves sparse album thumbnails through the model and resend codec',
+        () {
+      final images = [
+        {'imageId': 'full'},
+      ];
+      final thumbnails = [
+        {
+          'imageIndex': 0,
+          'thumbnail': {'imageId': 'thumb'},
+        },
+      ];
+      for (final hasThumbnail in [false, true]) {
+        final content = {
+          'contentType': 'image_group',
+          'images': images,
+          if (hasThumbnail) 'thumbnails': thumbnails,
+        };
+        final message = messageFromJson(_completeMessage({
+          'messageType': 16,
+          'content': content,
+        }));
+        expect(message.content?.contentType, MessageContentType.imageGroup);
+        expect(message.content?.data['images'], images);
+        expect(message.content?.data['thumbnails'],
+            hasThumbnail ? thumbnails : null);
+        expect(messageToWireMap(message)['content'], content);
+      }
+    });
+
     test('requires explicit canonical message contentType', () {
       expect(
         () => messageFromJson(_completeMessage({

@@ -318,6 +318,18 @@ describe("wireCodec message timeline contract", () => {
     expect(sendMessageRequestToMap({ message }).message).toMatchObject({ content });
   });
 
+  it("preserves sparse album thumbnails through the model and resend codec", () => {
+    const previous = { contentType: "image_group", images: [{ imageId: "full" }] };
+    const thumbnails = [{ imageIndex: 0, thumbnail: { imageId: "thumb" } }];
+    for (const content of [previous, { ...previous, thumbnails }]) {
+      const message = messageFromJson(completeMessage({ messageType: 16, content }));
+      expect(message.content?.contentType).toBe("image_group");
+      expect(message.content?.data.images).toEqual(previous.images);
+      expect(message.content?.data.thumbnails).toEqual("thumbnails" in content ? thumbnails : undefined);
+      expect(sendMessageRequestToMap({ message }).message).toMatchObject({ content });
+    }
+  });
+
   it("does not decode legacy numeric contentType values", () => {
     expect(() =>
       messageFromJson(completeMessage({
