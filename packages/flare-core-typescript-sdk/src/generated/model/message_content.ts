@@ -5,6 +5,6 @@ import type { MessageContentType } from './message_content_type';
 export interface MessageContent {
   /** wire: `contentType`. Content discriminator. */
   contentType: MessageContentType;
-  /** wire: `data`. Content payload object. */
+  /** wire: `data`. Content payload object. An image_group may have sparse thumbnails. Each entry has an imageIndex (zero-based in images) and a thumbnail with the picture metadata and its independent file id. */
   data: Record<string, unknown>;
 }

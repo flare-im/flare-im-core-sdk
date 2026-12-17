@@ -5,7 +5,7 @@ import '../common/enums/message_content_type.dart';
 final class MessageContent {
   /// wire: `contentType`. Content discriminator.
   final MessageContentType contentType;
-  /// wire: `data`. Content payload object.
+  /// wire: `data`. Content payload object. An image_group may have sparse thumbnails. Each entry has an imageIndex (zero-based in images) and a thumbnail with the picture metadata and its independent file id.
   final Map<String, Object?> data;
 
   const MessageContent({

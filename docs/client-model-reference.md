@@ -1289,7 +1289,7 @@ Decoded content envelope. Type-specific payload lives in `data` until per-conten
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
 | `contentType` | `contentType` | `MessageContentType` | yes | Content discriminator. |
-| `data` | `data` | `JsonObject` | yes | Content payload object. |
+| `data` | `data` | `JsonObject` | yes | Content payload object. An image_group may have sparse thumbnails. Each entry has an imageIndex (zero-based in images) and a thumbnail with the picture metadata and its independent file id. |
 
 ### MessageReadSummary
 

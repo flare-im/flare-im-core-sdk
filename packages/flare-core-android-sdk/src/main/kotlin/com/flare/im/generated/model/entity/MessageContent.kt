@@ -7,6 +7,6 @@ import com.flare.im.model.common.enums.MessageContentType
 data class MessageContent(
     /** wire: `contentType`. Content discriminator. */
     val contentType: MessageContentType,
-    /** wire: `data`. Content payload object. */
+    /** wire: `data`. Content payload object. An image_group may have sparse thumbnails. Each entry has an imageIndex (zero-based in images) and a thumbnail with the picture metadata and its independent file id. */
     val data: Map<String, Any?> = emptyMap(),
 )

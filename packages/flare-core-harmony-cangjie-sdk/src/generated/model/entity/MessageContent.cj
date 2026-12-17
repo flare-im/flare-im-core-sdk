@@ -8,7 +8,7 @@ import flare_core_harmony_cangjie_sdk.model.common.enums.MessageContentType
 public class MessageContent {
     // wire: `contentType`. Content discriminator.
     public let contentType: MessageContentType
-    // wire: `data`. Content payload object.
+    // wire: `data`. Content payload object. An image_group may have sparse thumbnails. Each entry has an imageIndex (zero-based in images) and a thumbnail with the picture metadata and its independent file id.
     public let data: String
 
     public init(contentType!: MessageContentType, data!: String) {

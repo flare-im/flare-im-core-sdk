@@ -5349,7 +5349,7 @@
               "wireName": "contentType"
             },
             {
-              "description": "Content payload object.",
+              "description": "Content payload object. An image_group may have sparse thumbnails. Each entry has an imageIndex (zero-based in images) and a thumbnail with the picture metadata and its independent file id.",
               "name": "data",
               "required": true,
               "type": "JsonObject",
