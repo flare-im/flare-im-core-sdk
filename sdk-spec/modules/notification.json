@@ -66,6 +66,16 @@
       "description": "Whether the platform push module posts local notifications for the engine while the app is in the background. Attached, a backgrounded phone keeps alerting from the live link (notification.present with surface system); detached, background alerts are left to the server's push. Desktop and web hosts alert by themselves and need not call it. Works before login."
     },
     {
+      "name": "setBadgeContribution",
+      "operation": "notification.set_badge_contribution",
+      "transport": "contract-invoke-json",
+      "cApi": "flare_sdk_invoke_json",
+      "request": "SetBadgeContributionRequest",
+      "response": "Unit",
+      "stability": "stable",
+      "description": "Adds count pending items to the app icon badge under key, the caller's own opaque key (1 to 128 bytes after trimming; at most 64 keys). Setting a key again replaces its count and 0 removes it. The engine adds every key's count to the unread total in notification.badge and in the badge base the device state reports to the server. The counts belong to the signed-in session: logout and account switch clear them. Fails with notConnected before login."
+    },
+    {
       "name": "setSnapshotDirectory",
       "operation": "notification.set_snapshot_directory",
       "transport": "contract-invoke-json",
