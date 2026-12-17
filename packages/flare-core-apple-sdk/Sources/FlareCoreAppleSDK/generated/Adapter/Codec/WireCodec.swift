@@ -764,6 +764,7 @@ func buildImageGroupMessageRequestToMap(_ request: BuildImageGroupMessageRequest
     [
         "conversationId": wrapSendable(request.conversationId),
         "payload": AnySendable(imageGroupContentPayloadToMap(request.payload).mapValues { $0.value }),
+        "sendOriginal": wrapSendable(request.sendOriginal ?? false),
     ]
 }
 func buildVideoMessageRequestToMap(_ request: BuildVideoMessageRequest) -> [String: AnySendable] {

@@ -17,6 +17,14 @@ final class BuilderRequestWireTests: XCTestCase {
         XCTAssertEqual(buildImageMessageRequestToMap(compressed)["sendOriginal"]?.value as? Bool, false)
     }
 
+    func testAnAlbumCarriesOneOriginalChoice() {
+        let payload = ImageGroupContentPayload(images: [ImageGroupItem(source: MediaSource(kind: .path, value: "/tmp/a.jpg"))])
+        for choice in [true, nil] as [Bool?] {
+            let request = BuildImageGroupMessageRequest(conversationId: "conv-1", payload: payload, sendOriginal: choice)
+            XCTAssertEqual(buildImageGroupMessageRequestToMap(request)["sendOriginal"]?.value as? Bool, choice ?? false)
+        }
+    }
+
     func testATextRequestCarriesMentions() {
         let request = BuildTextMessageRequest(conversationId: "conv-1", text: "hi", mentionUsers: ["u-2"], mentionAll: true)
         let wire = buildTextMessageRequestToMap(request)

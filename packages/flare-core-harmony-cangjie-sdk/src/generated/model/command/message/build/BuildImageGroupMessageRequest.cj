@@ -10,9 +10,12 @@ public class BuildImageGroupMessageRequest {
     public let conversationId: String
     // wire: `payload`. Image group payload.
     public let payload: ImageGroupContentPayload
+    // wire: `sendOriginal`. Optional. Keep the picked bytes for every local picture in this album. Defaults to false. On send, supported pictures get dimensions and a blurhash. Animations and undecodable files always keep their original bytes.
+    public let sendOriginal: ?Bool
 
-    public init(conversationId!: String, payload!: ImageGroupContentPayload) {
+    public init(conversationId!: String, payload!: ImageGroupContentPayload, sendOriginal!: ?Bool) {
         this.conversationId = conversationId
         this.payload = payload
+        this.sendOriginal = sendOriginal
     }
 }

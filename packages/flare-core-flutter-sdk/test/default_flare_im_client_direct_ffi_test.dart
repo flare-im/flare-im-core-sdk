@@ -161,6 +161,34 @@ void main() {
       expect(message.localState?.uploadProgress, 37);
     });
 
+    test('album items travel inside payload with the original choice', () async {
+      final bridge = _RecordingBridge();
+      final client = FlareCoreSdk.createClientWithBridge(bridge);
+      const source = MediaSource(kind: MediaSourceKind.path, value: '/one.png');
+      await client.messageBuilder.buildImageGroup(
+        const BuildImageGroupMessageRequest(
+          conversationId: 'c1',
+          payload: ImageGroupContentPayload(
+            title: 'album',
+            images: [ImageGroupItem(source: source)],
+          ),
+        ),
+      );
+      expect(bridge.lastRequest, {
+        'op': 'create_image_group',
+        'conversationId': 'c1',
+        'sendOriginal': false,
+        'payload': {
+          'title': 'album',
+          'images': [
+            {
+              'source': {'kind': 'path', 'value': '/one.png'},
+            },
+          ],
+        },
+      });
+    });
+
     test('messageBuilder.buildText sends default mention fields', () async {
       final bridge = _RecordingBridge();
       final client = FlareCoreSdk.createClientWithBridge(bridge);

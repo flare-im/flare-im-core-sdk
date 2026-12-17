@@ -321,6 +321,13 @@
           "type": "ImageGroupContentPayload",
           "required": true,
           "description": "Image group payload."
+        },
+        {
+          "name": "sendOriginal",
+          "wireName": "sendOriginal",
+          "type": "Boolean",
+          "required": false,
+          "description": "Keep the picked bytes for every local picture in this album. Defaults to false. On send, supported pictures get dimensions and a blurhash. Animations and undecodable files always keep their original bytes."
         }
       ]
     },

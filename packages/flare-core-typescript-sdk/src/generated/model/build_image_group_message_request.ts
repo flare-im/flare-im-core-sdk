@@ -7,4 +7,6 @@ export interface BuildImageGroupMessageRequest {
   conversationId: string;
   /** wire: `payload`. Image group payload. */
   payload: ImageGroupContentPayload;
+  /** wire: `sendOriginal`. Keep the picked bytes for every local picture in this album. Defaults to false. On send, supported pictures get dimensions and a blurhash. Animations and undecodable files always keep their original bytes. */
+  sendOriginal?: boolean;
 }

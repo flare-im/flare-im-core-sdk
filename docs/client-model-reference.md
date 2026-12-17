@@ -1745,6 +1745,7 @@ Build an image group message.
 |-------|-----------|------|----------|-------------|
 | `conversationId` | `conversationId` | `String` | yes | Target conversation id. |
 | `payload` | `payload` | `ImageGroupContentPayload` | yes | Image group payload. |
+| `sendOriginal` | `sendOriginal` | `Boolean` | no | Keep the picked bytes for every local picture in this album. Defaults to false. On send, supported pictures get dimensions and a blurhash. Animations and undecodable files always keep their original bytes. |
 
 ### BuildVideoMessageRequest
 

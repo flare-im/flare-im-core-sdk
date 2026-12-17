@@ -9,6 +9,7 @@ import {
   conversationFromJson,
   conversationListQueryToMap,
   buildCardMessageRequestToMap,
+  buildImageGroupMessageRequestToMap,
   buildTextMessageRequestToMap,
   buildThreadReplyMessageRequestToMap,
   buildTypedMessageRequestToMap,
@@ -28,6 +29,7 @@ import {
 import { NativeCallMap } from "../src/generated/contract/bridge_contract";
 import { MESSAGE_BUILD_CATALOG } from "../src/generated/model/message_build_catalog";
 import { ConversationType } from "../src/generated/model/conversation_type";
+import { MediaSourceKind } from "../src/generated/model/media_source_kind";
 import { MessageBuildOp } from "../src/generated/model/message_build_op";
 import { MessageContentType } from "../src/generated/model/message_content_type";
 import { MessageSearchKind } from "../src/generated/model/message_search_kind";
@@ -199,6 +201,15 @@ describe("wireCodec conversation enum contract", () => {
       }),
     ).toThrow("HomeTimelineSnapshot.conversations must be an array");
   });
+});
+
+it("keeps the album payload and original choice together on the wire", () => {
+  const request = {
+    conversationId: "c1",
+    payload: { images: [{ source: { kind: MediaSourceKind.Blob, value: "data:image/png;base64,AQ==" } }] },
+    sendOriginal: true,
+  };
+  expect(buildImageGroupMessageRequestToMap(request)).toEqual(request);
 });
 
 describe("wireCodec message timeline contract", () => {

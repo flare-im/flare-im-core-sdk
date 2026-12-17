@@ -6790,6 +6790,13 @@
               "required": true,
               "type": "ImageGroupContentPayload",
               "wireName": "payload"
+            },
+            {
+              "description": "Keep the picked bytes for every local picture in this album. Defaults to false. On send, supported pictures get dimensions and a blurhash. Animations and undecodable files always keep their original bytes.",
+              "name": "sendOriginal",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "sendOriginal"
             }
           ],
           "name": "BuildImageGroupMessageRequest"

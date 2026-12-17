@@ -106,15 +106,17 @@ final class DefaultMessageBuilderApi implements MessageBuilderApi {
   Future<Message> buildImageGroup(BuildImageGroupMessageRequest request) => _dispatchBuildMap({
       'op': "create_image_group",
       'conversationId': request.conversationId,
-      'images': request.payload.images
-          .map((item) => {
-        'source': mediaSourceToMap(item.source),
-        if (item.url != null) 'url': item.url!,
-        if (item.title != null) 'title': item.title!,
-        if (item.width != null) 'width': item.width!,
-        if (item.height != null) 'height': item.height!,
-      }).toList(growable: false),
-      if (request.payload.title != null) 'title': request.payload.title!,
+      'payload': {
+        'images': request.payload.images.map((item) => {
+          'source': mediaSourceToMap(item.source),
+          if (item.url != null) 'url': item.url!,
+          if (item.title != null) 'title': item.title!,
+          if (item.width != null) 'width': item.width!,
+          if (item.height != null) 'height': item.height!,
+        }).toList(growable: false),
+        if (request.payload.title != null) 'title': request.payload.title!,
+      },
+      'sendOriginal': request.sendOriginal ?? false,
     });
 
   @override
