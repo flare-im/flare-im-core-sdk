@@ -13,6 +13,7 @@ describe("plugin UI port", () => {
       platform: "web",
       userGesture: true,
       conversationId: "c1",
+      data: { journal: { commandId: "rendered-command" } },
     })).resolves.toEqual({ kind: "operation" });
     expect(invokePluginAction).toHaveBeenCalledWith({ payload: {
       page: { pluginId: "example.poll", page: "details" },
@@ -20,6 +21,7 @@ describe("plugin UI port", () => {
       platform: "web",
       userGesture: true,
       conversationId: "c1",
+      data: { journal: { commandId: "rendered-command" } },
     } });
   });
 
