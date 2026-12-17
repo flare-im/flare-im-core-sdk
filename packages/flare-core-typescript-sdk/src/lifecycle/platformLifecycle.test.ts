@@ -176,6 +176,69 @@ describe("PlatformLifecycle", () => {
   });
 });
 
+describe("PlatformLifecycle after the device slept", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const resume = { available: true, reason: "resume", interface: NetworkInterfaceKind.Wifi, fingerprintHint: "wifi" };
+  /** The wall clock moves `ms` at once, as across a sleep, then one 5 s tick runs. */
+  async function sleepFor(ms: number) {
+    vi.setSystemTime(Date.now() + ms);
+    await vi.advanceTimersByTimeAsync(5_000);
+  }
+
+  async function installed() {
+    vi.useFakeTimers();
+    const page = browser();
+    const { client, calls } = recordingClient();
+    const lifecycle = new PlatformLifecycle(client, page).install();
+    await vi.advanceTimersByTimeAsync(0);
+    calls.length = 0;
+    return { page, calls, lifecycle };
+  }
+
+  it("repeats the last network with reason resume after a 40 s jump while visible, past the dedupe", async () => {
+    const { calls } = await installed();
+
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(calls).toEqual([]);
+    await sleepFor(40_000);
+    expect(calls).toEqual([["network", resume]]);
+    await sleepFor(40_000);
+    expect(calls).toEqual([["network", resume], ["network", resume]]);
+  });
+
+  it("waits for 120 s while hidden, and counts a gap that began hidden as hidden", async () => {
+    const { page, calls } = await installed();
+    page.document.visibilityState = "hidden";
+    page.document.fire("visibilitychange");
+    await vi.advanceTimersByTimeAsync(5_000);
+    calls.length = 0;
+
+    await sleepFor(70_000);
+    expect(calls).toEqual([]);
+    await sleepFor(200_000);
+    expect(calls).toEqual([["network", resume]]);
+
+    // A hidden page's timers run once a minute: coming back to it is not a sleep.
+    page.document.visibilityState = "visible";
+    await sleepFor(55_000);
+    expect(calls).toEqual([["network", resume]]);
+  });
+
+  it("stops watching on dispose, and never starts without a network source", async () => {
+    const { calls, lifecycle } = await installed();
+    lifecycle.dispose();
+    expect(vi.getTimerCount()).toBe(0);
+    await sleepFor(200_000);
+    expect(calls).toEqual([]);
+
+    new PlatformLifecycle(recordingClient().client, { window: null, document: null, navigator: null }).install();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
 describe("client.init installs the platform lifecycle", () => {
   function stubBrowser() {
     const page = browser();

@@ -128,6 +128,87 @@ void main() {
     });
   });
 
+  group('after the computer slept', () {
+    const wifi = PlatformNetworkState(
+      available: true,
+      interface: NetworkInterfaceKind.wifi,
+      fingerprintHint: '192.168.1',
+    );
+
+    test('repeats the last network with reason resume, past the dedupe',
+        () async {
+      final source = _FakeSource();
+      final target = _Target();
+      final clock = _FakeClockWatch();
+      final lifecycle = PlatformLifecycle(
+        source: source,
+        notifyNetworkChange: target.notifyNetworkChange,
+        setAppState: target.setAppState,
+        operatingSystem: 'macos',
+        watchClock: clock.watch,
+      );
+
+      lifecycle.install();
+      // Nothing to repeat before the first reading.
+      clock.jump();
+      source.emitNetwork(wifi);
+      await _settle();
+      clock.jump();
+      clock.jump();
+      await _settle();
+      expect(target.networks.map((request) => request.reason),
+          ['initial', 'resume', 'resume']);
+      expect(target.networks.last.fingerprintHint, '192.168.1');
+      expect(target.networks.last.interface, NetworkInterfaceKind.wifi);
+
+      await lifecycle.dispose();
+      expect(clock.cancelled, isTrue);
+      clock.jump();
+      await _settle();
+      expect(target.networks, hasLength(3));
+    });
+
+    test('watches on Windows and Linux too, never on a phone', () {
+      for (final system in ['windows', 'linux', 'android', 'ios']) {
+        final clock = _FakeClockWatch();
+        PlatformLifecycle(
+          source: _FakeSource(),
+          notifyNetworkChange: _Target().notifyNetworkChange,
+          setAppState: _Target().setAppState,
+          operatingSystem: system,
+          watchClock: clock.watch,
+        ).install();
+        expect(clock.watching, system == 'windows' || system == 'linux',
+            reason: system);
+      }
+    });
+
+    test('watchClockJumps fires on a gap above 30 s and stops on cancel',
+        () async {
+      var now = DateTime(2026, 12, 17);
+      var jumps = 0;
+      final cancel = watchClockJumps(
+        () => jumps++,
+        now: () => now,
+        tick: const Duration(milliseconds: 1),
+      );
+      Future<void> ticks() => Future<void>.delayed(
+            const Duration(milliseconds: 20),
+          );
+
+      now = now.add(const Duration(seconds: 20));
+      await ticks();
+      expect(jumps, 0);
+      now = now.add(const Duration(seconds: 40));
+      await ticks();
+      expect(jumps, 1);
+      cancel();
+      now = now.add(const Duration(minutes: 5));
+      await ticks();
+      expect(jumps, 1);
+    });
+  });
+
   group('platformInitConfig', () {
     test('fills the language and the desktop target by key', () {
       final config = platformInitConfig(
@@ -334,6 +415,20 @@ final class _Target {
   Future<void> setAppState(SetAppStateRequest request) async {
     appStates.add(request.appState);
   }
+}
+
+final class _FakeClockWatch {
+  void Function()? _onJump;
+  bool cancelled = false;
+
+  bool get watching => _onJump != null;
+
+  void Function() watch(void Function() onJump) {
+    _onJump = onJump;
+    return () => cancelled = true;
+  }
+
+  void jump() => _onJump?.call();
 }
 
 final class _FakeSource implements PlatformLifecycleSource {

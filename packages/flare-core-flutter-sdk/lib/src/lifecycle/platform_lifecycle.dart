@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import '../generated/api/client.dart';
 import '../generated/model/command/network_change_request.dart';
@@ -199,6 +200,25 @@ Map<String, Object?> _stringKeyed(Object? value) => value is Map
     ? value.map((key, item) => MapEntry(key.toString(), item))
     : <String, Object?>{};
 
+/// Calls [onJump] when the computer has slept: every 5 s ([tick]) it reads the
+/// wall clock ([now]), and a gap above 30 s is one. The wall clock because the
+/// monotonic clocks stop while macOS and Linux sleep, so the link's heartbeat
+/// only notices a dead connection late. Returns the cancel.
+void Function() watchClockJumps(
+  void Function() onJump, {
+  DateTime Function() now = DateTime.now,
+  Duration tick = const Duration(seconds: 5),
+}) {
+  var last = now();
+  final timer = Timer.periodic(tick, (_) {
+    final current = now();
+    final jumped = current.difference(last) > const Duration(seconds: 30);
+    last = current;
+    if (jumped) onJump();
+  });
+  return timer.cancel;
+}
+
 /// Reports the platform's network and foreground state to the core.
 ///
 /// The client installs one after `init` succeeds when it has a platform
@@ -207,8 +227,12 @@ Map<String, Object?> _stringKeyed(Object? value) => value is Map
 /// their own. Each network
 /// change goes to `connection.notifyNetworkChange` and each foreground change
 /// to `lifecycle.setAppState`: the first reading after installing always,
-/// later ones only when they differ from the last report. The core's link
-/// supervisor alone decides what to do with them.
+/// later ones only when they differ from the last report. On macOS, Windows
+/// and Linux, where waking from sleep has no event here, it also watches the
+/// clock ([watchClockJumps]) and on a jump repeats the last network with
+/// reason `resume`. The core's link supervisor alone decides what to do with
+/// them. `operatingSystem` (default: the running one) and `watchClock` are
+/// for tests.
 final class PlatformLifecycle {
   PlatformLifecycle({
     required PlatformLifecycleSource source,
@@ -216,10 +240,18 @@ final class PlatformLifecycle {
         notifyNetworkChange,
     required Future<void> Function(SetAppStateRequest request) setAppState,
     void Function(Object error, StackTrace stackTrace)? onError,
+    String? operatingSystem,
+    void Function() Function(void Function() onJump) watchClock =
+        watchClockJumps,
   })  : _source = source,
         _notifyNetworkChange = notifyNetworkChange,
         _setAppState = setAppState,
-        _onError = onError;
+        _onError = onError,
+        // Phones report the return to the foreground instead.
+        _watchClock = const {'macos', 'windows', 'linux'}
+                .contains(operatingSystem ?? Platform.operatingSystem)
+            ? watchClock
+            : null;
 
   /// The lifecycle that drives [client].
   factory PlatformLifecycle.forClient(
@@ -239,9 +271,11 @@ final class PlatformLifecycle {
       _notifyNetworkChange;
   final Future<void> Function(SetAppStateRequest request) _setAppState;
   final void Function(Object error, StackTrace stackTrace)? _onError;
+  final void Function() Function(void Function() onJump)? _watchClock;
 
   StreamSubscription<PlatformNetworkState>? _networkSubscription;
   StreamSubscription<AppState>? _appStateSubscription;
+  void Function()? _cancelClock;
   PlatformNetworkState? _lastNetwork;
   AppState? _lastAppState;
   bool _installed = false;
@@ -261,6 +295,7 @@ final class PlatformLifecycle {
           (state) => unawaited(_reportAppState(state)),
           onError: _reportError,
         );
+    _cancelClock = _watchClock?.call(_reportResume);
   }
 
   /// Reports the foreground now, as if the source had said so.
@@ -273,6 +308,8 @@ final class PlatformLifecycle {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _cancelClock?.call();
+    _cancelClock = null;
     await Future.wait([
       if (_networkSubscription != null) _networkSubscription!.cancel(),
       if (_appStateSubscription != null) _appStateSubscription!.cancel(),
@@ -288,6 +325,15 @@ final class PlatformLifecycle {
     unawaited(_guard(() => _notifyNetworkChange(
           state.toRequest(reason: first ? 'initial' : 'changed'),
         )));
+  }
+
+  /// The computer woke: the same network again, past the dedupe, so the core
+  /// checks its link at once.
+  void _reportResume() {
+    final network = _lastNetwork;
+    if (_disposed || network == null) return;
+    unawaited(_guard(
+        () => _notifyNetworkChange(network.toRequest(reason: 'resume'))));
   }
 
   Future<void> _reportAppState(AppState state) async {

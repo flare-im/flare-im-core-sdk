@@ -36,6 +36,15 @@ The SDK operations are `connection.notify_network_change` and
   supervisor probes the current connection or switches as its state machine says;
   there is no reconnect loop outside it.
 - The call returns nothing.
+- Waking from sleep has no event in a browser, a Tauri webview or Flutter desktop, and
+  the monotonic clocks stop while macOS and Linux sleep, so the heartbeat would find a
+  dead connection late. The TypeScript lifecycle (with a network source) and the Dart
+  one (macOS, Windows, Linux) read the wall clock every 5 s; a gap above 30 s (120 s
+  while the page is hidden, or was at the previous reading) repeats the last network
+  report with reason `resume`, past the same-state dedupe, so the supervisor probes the
+  link at once. A wrong guess costs one probe. Hosts that report through their own
+  driver call the exported `watchClockJumps(onJump)` (TypeScript and Dart); Dart
+  managed access wraps `PlatformLifecycle` and gets it as is.
 
 Platform code should not duplicate reconnect loops. It should only translate OS
 reachability and lifecycle callbacks into these two calls.

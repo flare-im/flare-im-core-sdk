@@ -19,6 +19,9 @@ import type { SetAppStateRequest } from "../generated/model/set_app_state_reques
  * - other runtimes register their own when their adapter loads
  *   ({@link registerPlatformLifecycleSources}: React Native's `AppState`, uni-app's app and network
  *   events). A runtime with neither gets an inert binding. Installing never throws.
+ *
+ * Waking from sleep has no event in any of them, so with a network source it also watches the clock
+ * ({@link watchClockJumps}) and on a jump repeats the last network report with reason `resume`.
  */
 
 /** The two reports the platform lifecycle makes; the core client wires them to its own API. */
@@ -196,6 +199,41 @@ export function browserLifecycleSources(options: PlatformLifecycleOptions = {}):
   return { ...(appState ? { appState } : {}), ...(network ? { network } : {}) };
 }
 
+/** How often {@link watchClockJumps} reads the clock. */
+const CLOCK_TICK_MS = 5_000;
+/** A gap between two readings above this, while the page is visible, means the device slept. */
+const CLOCK_JUMP_VISIBLE_MS = 30_000;
+/** The same while the page is hidden: above the once-a-minute timers browsers give hidden pages. */
+const CLOCK_JUMP_HIDDEN_MS = 120_000;
+
+function documentHidden(): boolean {
+  return (globalValue("document") as LifecycleDocument | undefined)?.visibilityState === "hidden";
+}
+
+/**
+ * Calls `onJump` when the device has slept: every 5 s it reads `Date.now()`, and a gap above 30 s
+ * (120 s when `hidden()` said so at either reading) is one. `Date.now()` because the monotonic
+ * clocks stop while macOS and Linux sleep, so the link's heartbeat only notices a dead connection
+ * late. `hidden` defaults to the page's visibility. Returns the removal.
+ */
+export function watchClockJumps(onJump: () => void, hidden: () => boolean = documentHidden): () => void {
+  let last = Date.now();
+  let wasHidden = hidden();
+  const timer = setInterval(() => {
+    const now = Date.now();
+    const isHidden = hidden();
+    const limit = isHidden || wasHidden ? CLOCK_JUMP_HIDDEN_MS : CLOCK_JUMP_VISIBLE_MS;
+    const jumped = now - last > limit;
+    last = now;
+    wasHidden = isHidden;
+    if (jumped) onJump();
+  }, CLOCK_TICK_MS);
+  return () => clearInterval(timer);
+}
+
+const networkKey = (request: NetworkChangeRequest) =>
+  `${request.available}|${request.interface ?? ""}|${request.fingerprintHint ?? ""}`;
+
 /**
  * `new PlatformLifecycle(reports, options).install()`; the core client does this itself at init.
  */
@@ -203,7 +241,7 @@ export class PlatformLifecycle implements PlatformLifecycleBinding {
   private readonly sources: PlatformLifecycleSources;
   private readonly cleanups: Array<() => void> = [];
   private lastAppState: AppState | null = null;
-  private lastNetwork: string | null = null;
+  private lastNetwork: NetworkChangeRequest | null = null;
   private disposed = false;
 
   constructor(
@@ -222,6 +260,12 @@ export class PlatformLifecycle implements PlatformLifecycleBinding {
     const { appState, network } = this.sources;
     this.subscribe(() => appState?.subscribe((state) => void this.reportAppState(state)));
     this.subscribe(() => network?.subscribe((snapshot, reason) => void this.reportNetwork(snapshot, reason)));
+    if (network) {
+      this.subscribe(() => watchClockJumps(
+        () => void this.reportResume(),
+        () => appState?.current() === AppState.Background,
+      ));
+    }
     if (this.options.emitInitialState !== false && this.active) {
       void this.sync();
     }
@@ -295,9 +339,18 @@ export class PlatformLifecycle implements PlatformLifecycleBinding {
     const request: NetworkChangeRequest = { available: snapshot.available, reason };
     if (snapshot.interface !== undefined) request.interface = snapshot.interface;
     if (snapshot.fingerprintHint !== undefined) request.fingerprintHint = snapshot.fingerprintHint;
-    const key = `${request.available}|${request.interface ?? ""}|${request.fingerprintHint ?? ""}`;
-    if (key === this.lastNetwork) return;
-    this.lastNetwork = key;
+    if (this.lastNetwork && networkKey(request) === networkKey(this.lastNetwork)) return;
+    this.lastNetwork = request;
+    await this.sendNetwork(request);
+  }
+
+  /** The device woke: the same network again, past the dedupe, so the core checks its link at once. */
+  private async reportResume(): Promise<void> {
+    if (this.disposed || !this.lastNetwork) return;
+    await this.sendNetwork({ ...this.lastNetwork, reason: "resume" });
+  }
+
+  private async sendNetwork(request: NetworkChangeRequest): Promise<void> {
     try {
       await this.reports.notifyNetworkChange(request);
     } catch (error) {
