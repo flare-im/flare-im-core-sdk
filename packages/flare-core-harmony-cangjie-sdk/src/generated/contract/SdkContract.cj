@@ -216,6 +216,7 @@ public class SdkOperations {
     public static let diagnosticsFfiContractVersion: String = "diagnostics.ffi_contract_version"
     public static let diagnosticsDataRoot: String = "diagnostics.data_root"
     public static let diagnosticsRuntimeHealth: String = "diagnostics.runtime_health"
+    public static let diagnosticsReach: String = "diagnostics.reach"
     public static let notificationSetFocus: String = "notification.set_focus"
     public static let notificationGetSettings: String = "notification.get_settings"
     public static let notificationUpdateSettings: String = "notification.update_settings"

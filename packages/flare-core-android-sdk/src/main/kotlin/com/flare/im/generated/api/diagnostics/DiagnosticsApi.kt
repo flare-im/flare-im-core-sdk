@@ -25,7 +25,7 @@ import com.flare.im.model.query.*
 import com.flare.im.model.response.*
 
 /** GENERATED. Do not edit by hand. */
-/** SDK version and FFI contract diagnostics. */
+/** SDK version, FFI contract and background reach diagnostics. */
 interface DiagnosticsApi {
     /** getSdkVersion maps to `flare_sdk_version` via `ffi-symbol`. Operation: `diagnostics.sdk_version`. */
     suspend fun getSdkVersion(): SdkVersion
@@ -35,4 +35,6 @@ interface DiagnosticsApi {
     suspend fun getDataRoot(): DataRootResponse
     /** getRuntimeHealth maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `diagnostics.runtime_health`. */
     suspend fun getRuntimeHealth(): RuntimeHealthResponse
+    /** diagnoseReach maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `diagnostics.reach`. */
+    suspend fun diagnoseReach(request: ReachDiagnosisRequest): ReachDiagnosis
 }

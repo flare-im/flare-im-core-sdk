@@ -184,6 +184,49 @@ ConversationListQuery
 | `pinnedOnly` | `pinnedOnly` | `Boolean` | yes |  |
 | `unreadOnly` | `unreadOnly` | `Boolean` | yes |  |
 
+## Diagnostics
+
+Core-owned DTOs derived from Rust JsonSchema.
+
+### ReachDiagnosisRequest
+
+Device facts only the platform can read, sent with `diagnostics.reach`. Every field is optional: a check whose fact is missing is left out. Unknown fields and values outside a field's set are refused.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `autoStartSettings` | `autoStartSettings` | `Boolean` | no | The device has a vendor auto-start settings page (Android). |
+| `backgroundRestricted` | `backgroundRestricted` | `Boolean` | no | The system restricts the app in the background (Android). |
+| `batteryExempt` | `batteryExempt` | `Boolean` | no | The app is exempt from battery optimization (Android). |
+| `lastExit` | `lastExit` | `String` | no | Why the system last ended the app's process (Android): `userRequested` (a force stop or a swipe from recents), `lowMemory` or `other`. |
+| `lastExitAtMs` | `lastExitAtMs` | `UInt64` | no | When that happened, in Unix milliseconds. |
+| `notificationPermission` | `notificationPermission` | `String` | no | Whether the user allows notifications: `granted`, `denied`, `notDetermined` or `unsupported`. Desktop and web rely on it; on a phone the engine's own permission decides and this only tells a user never asked from one who refused. |
+| `standbyBucket` | `standbyBucket` | `String` | no | The app standby bucket (Android): `active`, `workingSet`, `frequent`, `rare` or `restricted`. |
+
+### ReachCheck
+
+One row of the reach diagnosis. Hosts and kits skip a row whose `id` or `status` they do not know, and draw no button for an `action` they do not know.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `action` | `action` | `String` | no | What the host can do about it: `requestNotificationPermission`, `openNotificationSettings`, `requestBatteryExemption`, `openBatterySettings`, `openAutoStartSettings`, `enableResidentLink` or `openConnectionDiagnostics`. |
+| `id` | `id` | `String` | yes | What was checked: `notifications`, `push`, `residentLink`, `batteryOptimization`, `standbyBucket`, `lastExit`, `autoStart` or `link`. |
+| `status` | `status` | `String` | yes | `ok`, `advice`, `warn` or `fail`. |
+| `value` | `value` | `String` | no | What was found. `push`: `ready`, `notEnabled`, `unavailable` or `pending`. `residentLink`: `running`, `pausedForPowerSaver`, `notNeeded`, `forbidden`, `off` or `notRunning`. `batteryOptimization`: `restricted`, `exempt` or `optimized`. `standbyBucket`: the bucket. `lastExit`: `userRequested` or `lowMemory`. `link`: the `connection://status` phase. Absent for `notifications` and `autoStart`. |
+
+### ReachDiagnosis
+
+How well the app can alert the user to new messages in the background, judged from what the engine and the platform know.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `catchUpAlerts` | `catchUpAlerts` | `UInt32` | yes | How many alerts background catch-up showed since the process started. |
+| `checks` | `checks` | `ReachCheckList` | yes | The checks, worst first (`fail`, `warn`, `advice`, `ok`), then in a fixed order. |
+| `lastAlertAtMs` | `lastAlertAtMs` | `UInt64` | no | When the engine last showed a system notification since the process started (Unix milliseconds). |
+| `lastRemotePushAtMs` | `lastRemotePushAtMs` | `UInt64` | no | When the platform last handed the engine a remote push since the process started (Unix milliseconds). |
+| `level` | `level` | `ReachLevel` | yes | Who alerts the user to a new message in the background. |
+| `report` | `report` | `String` | yes | A redacted report for support, as compact JSON (`schema` `flare.reach-diagnosis/v1`, at most 4 KiB): only enums, flags, counts, millisecond times and push channel names. The host copies it as is. |
+| `status` | `status` | `String` | yes | The worst status among the checks (`ok`, `advice`, `warn` or `fail`); `ok` when there is none. |
+
 ## Lifecycle
 
 Core-owned DTOs derived from Rust JsonSchema.

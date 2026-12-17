@@ -148,6 +148,18 @@ func reachFactsToMap(_ request: ReachFacts) -> [String: AnySendable] {
     if let value = request.powerSaver { map["powerSaver"] = wrapSendable(value) }
     return map
 }
+/// Facts the platform could not read are left out: the engine leaves out their checks.
+func reachDiagnosisRequestToMap(_ request: ReachDiagnosisRequest) -> [String: AnySendable] {
+    var map: [String: AnySendable] = [:]
+    if let value = request.notificationPermission { map["notificationPermission"] = wrapSendable(value) }
+    if let value = request.batteryExempt { map["batteryExempt"] = wrapSendable(value) }
+    if let value = request.backgroundRestricted { map["backgroundRestricted"] = wrapSendable(value) }
+    if let value = request.autoStartSettings { map["autoStartSettings"] = wrapSendable(value) }
+    if let value = request.standbyBucket { map["standbyBucket"] = wrapSendable(value) }
+    if let value = request.lastExit { map["lastExit"] = wrapSendable(value) }
+    if let value = request.lastExitAtMs { map["lastExitAtMs"] = wrapSendable(value) }
+    return map
+}
 /// Unset fields are left out: a nil inside the map would make JSONSerialization reject the whole
 /// request, and the core treats a missing field as its documented default.
 func setProtocolModeRequestToMap(_ request: SetProtocolModeRequest) -> [String: AnySendable] {
@@ -1477,17 +1489,6 @@ func wakeResultFromJson(_ value: [String: AnySendable]) throws -> WakeResult {
     )
 }
 
-/// A level this SDK does not know reads as foreground.
-func reachPlanFromJson(_ value: [String: AnySendable]) throws -> ReachPlan {
-    let context = "ReachPlan"
-    let json = plainMap(value)
-    return ReachPlan(
-        backgroundLink: try requiredBoolField(json, "backgroundLink", context),
-        level: (json["level"] as? String).flatMap(ReachLevel.init(rawValue:)) ?? .foreground,
-        periodicCatchUp: try requiredBoolField(json, "periodicCatchUp", context)
-    )
-}
-
 func notificationTapResultFromJson(_ value: [String: AnySendable]) throws -> NotificationTapResult {
     let context = "NotificationTapResult"
     let json = plainMap(value)
@@ -1624,6 +1625,40 @@ func runtimeHealthResponseFromJson(_ value: [String: AnySendable]) throws -> Run
     )
 }
 
+// MARK: - Background reach plan and diagnosis
+
+/// A level this SDK does not know reads as foreground.
+func reachPlanFromJson(_ value: [String: AnySendable]) throws -> ReachPlan {
+    let context = "ReachPlan"
+    let json = plainMap(value)
+    return ReachPlan(
+        backgroundLink: try requiredBoolField(json, "backgroundLink", context),
+        level: (json["level"] as? String).flatMap(ReachLevel.init(rawValue:)) ?? .foreground,
+        periodicCatchUp: try requiredBoolField(json, "periodicCatchUp", context)
+    )
+}
+
+/// Checks stay strings so a new id reaches old kits; a level this SDK does not know reads as foreground.
+func reachDiagnosisFromJson(_ value: [String: AnySendable]) throws -> ReachDiagnosis {
+    let context = "ReachDiagnosis"
+    let json = plainMap(value)
+    return ReachDiagnosis(
+        catchUpAlerts: try requiredUInt32Field(json, "catchUpAlerts", context),
+        checks: try listOfMaps(json["checks"]).map { check in
+            ReachCheck(
+                action: try optionalStringField(check, "action", "ReachCheck"),
+                id: try requiredStringField(check, "id", "ReachCheck"),
+                status: try requiredStringField(check, "status", "ReachCheck"),
+                value: try optionalStringField(check, "value", "ReachCheck")
+            )
+        },
+        lastAlertAtMs: try optionalUInt64Field(json, "lastAlertAtMs", context),
+        lastRemotePushAtMs: try optionalUInt64Field(json, "lastRemotePushAtMs", context),
+        level: (json["level"] as? String).flatMap(ReachLevel.init(rawValue:)) ?? .foreground,
+        report: try requiredStringField(json, "report", context),
+        status: try requiredStringField(json, "status", context)
+    )
+}
 func timelineFreshnessFromJson(_ value: Any?) throws -> TimelineFreshness {
     let json = value as? [String: Any] ?? [:]
     return TimelineFreshness(

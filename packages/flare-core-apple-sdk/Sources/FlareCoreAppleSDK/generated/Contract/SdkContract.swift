@@ -214,6 +214,7 @@ public enum SdkOperations {
     public static let diagnosticsFfiContractVersion = "diagnostics.ffi_contract_version"
     public static let diagnosticsDataRoot = "diagnostics.data_root"
     public static let diagnosticsRuntimeHealth = "diagnostics.runtime_health"
+    public static let diagnosticsReach = "diagnostics.reach"
     public static let notificationSetFocus = "notification.set_focus"
     public static let notificationGetSettings = "notification.get_settings"
     public static let notificationUpdateSettings = "notification.update_settings"

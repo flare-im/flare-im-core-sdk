@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { DiagnosticsApi } from '../../api/modules/diagnostics';
-import { DataRootResponse, FfiContractVersion, RuntimeHealthResponse, SdkVersion } from '../../model';
+import { DataRootResponse, FfiContractVersion, ReachDiagnosis, ReachDiagnosisRequest, RuntimeHealthResponse, SdkVersion } from '../../model';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { conversationFromJson, dataRootResponseFromJson, ffiContractVersionFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, sdkVersionFromJson, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
+import { conversationFromJson, dataRootResponseFromJson, ffiContractVersionFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, messageFromJson, reachDiagnosisRequestToMap, sdkVersionFromJson, sendAckFromJson, sendMessageRequestToMap } from '../codec/wireCodec';
 
 export class DefaultDiagnosticsApi implements DiagnosticsApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -25,5 +25,9 @@ export class DefaultDiagnosticsApi implements DiagnosticsApi {
 
   async getRuntimeHealth(): Promise<RuntimeHealthResponse> {
     return await invokeMap(this.bridge, NativeCallMap.diagnosticsRuntimeHealth) as unknown as RuntimeHealthResponse;
+  }
+
+  async diagnoseReach(request: ReachDiagnosisRequest): Promise<ReachDiagnosis> {
+    return await invokeMap(this.bridge, NativeCallMap.diagnosticsReach, reachDiagnosisRequestToMap(request)) as unknown as ReachDiagnosis;
   }
 }

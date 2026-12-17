@@ -1,8 +1,8 @@
 // GENERATED. Do not edit by hand.
-// Module API: `diagnostics` — SDK version and FFI contract diagnostics.
+// Module API: `diagnostics` — SDK version, FFI contract and background reach diagnostics.
 import '../../model/model.dart';
 
-/// SDK version and FFI contract diagnostics.
+/// SDK version, FFI contract and background reach diagnostics.
 abstract interface class DiagnosticsApi {
   /// getSdkVersion maps to `flare_sdk_version` via `ffi-symbol`. Operation: `diagnostics.sdk_version`.
   Future<SdkVersion> getSdkVersion();
@@ -12,4 +12,6 @@ abstract interface class DiagnosticsApi {
   Future<DataRootResponse> getDataRoot();
   /// getRuntimeHealth maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `diagnostics.runtime_health`.
   Future<RuntimeHealthResponse> getRuntimeHealth();
+  /// diagnoseReach maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `diagnostics.reach`.
+  Future<ReachDiagnosis> diagnoseReach(ReachDiagnosisRequest request);
 }

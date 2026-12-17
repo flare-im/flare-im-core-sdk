@@ -183,6 +183,9 @@ import {
   PushLifecycleStatus,
   PushTokenInput,
   QuietHours,
+  ReachCheck,
+  ReachDiagnosis,
+  ReachDiagnosisRequest,
   ReachFacts,
   ReachLevel,
   ReachPlan,
@@ -418,6 +421,39 @@ export function conversationListQueryToMap(request: ConversationListQuery): Reco
   mutedOnly: request.mutedOnly,
   pinnedOnly: request.pinnedOnly,
   unreadOnly: request.unreadOnly,
+  };
+}
+
+export function reachDiagnosisRequestToMap(request: ReachDiagnosisRequest): Record<string, unknown> {
+  return {
+  autoStartSettings: request.autoStartSettings,
+  backgroundRestricted: request.backgroundRestricted,
+  batteryExempt: request.batteryExempt,
+  ...(request.lastExit !== undefined ? { lastExit: request.lastExit } : {}),
+  ...(request.lastExitAtMs !== undefined ? { lastExitAtMs: request.lastExitAtMs } : {}),
+  ...(request.notificationPermission !== undefined ? { notificationPermission: request.notificationPermission } : {}),
+  ...(request.standbyBucket !== undefined ? { standbyBucket: request.standbyBucket } : {}),
+  };
+}
+
+export function reachCheckToMap(request: ReachCheck): Record<string, unknown> {
+  return {
+  ...(request.action !== undefined ? { action: request.action } : {}),
+  id: request.id,
+  status: request.status,
+  ...(request.value !== undefined ? { value: request.value } : {}),
+  };
+}
+
+export function reachDiagnosisToMap(request: ReachDiagnosis): Record<string, unknown> {
+  return {
+  catchUpAlerts: request.catchUpAlerts,
+  checks: request.checks.map((item) => reachCheckToMap(item)),
+  ...(request.lastAlertAtMs !== undefined ? { lastAlertAtMs: request.lastAlertAtMs } : {}),
+  ...(request.lastRemotePushAtMs !== undefined ? { lastRemotePushAtMs: request.lastRemotePushAtMs } : {}),
+  level: request.level,
+  report: request.report,
+  status: request.status,
   };
 }
 

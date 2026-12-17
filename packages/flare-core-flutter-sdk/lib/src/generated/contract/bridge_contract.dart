@@ -2851,6 +2851,19 @@ abstract final class NativeCallMap {
       handlePolicy: "client-handle",
       callback: "FlareResultCallback");
 
+  /// diagnoseReach maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `diagnostics.reach`.
+  static const diagnosticsReach = NativeCallDescriptor(
+      module: "diagnostics",
+      method: "diagnoseReach",
+      operation: "diagnostics.reach",
+      transport: "contract-invoke-json",
+      cApi: "flare_sdk_invoke_json",
+      requestEncoding: "json",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      callback: "FlareResultCallback");
+
   /// setFocus maps to `flare_sdk_invoke_json` via `contract-invoke-json`. Operation: `notification.set_focus`.
   static const notificationSetFocus = NativeCallDescriptor(
       module: "notification",

@@ -24,6 +24,20 @@ The drop counter is mirrored as `event.raw_subscriber_dropped_total` in the
 metrics snapshot, which lets dashboards correlate UI symptoms with event-bus
 backpressure.
 
+## Reach Diagnosis
+
+```ts
+await client.diagnostics.diagnoseReach({ notificationPermission: 'granted' })
+```
+
+`diagnostics.reach` answers a sorted checklist of how well the app can alert the user in the
+background (`checks`: `id`, `status`, optional `value` and `action`), the reach `level`, three
+in-memory counters since the process started (`lastAlertAtMs`, `lastRemotePushAtMs`,
+`catchUpAlerts`) and a redacted `report` (`flare.reach-diagnosis/v1` JSON, at most 4 KiB) that the
+host copies for support as is. The platform passes the device facts only it can read; the engine
+judges. It reads memory only and works before login. See the engine's
+`docs/native-push-lifecycle.md` for the checks.
+
 ## Metrics SPI
 
 Host applications can inject a `MetricsSink` when building `IMClient`. Core

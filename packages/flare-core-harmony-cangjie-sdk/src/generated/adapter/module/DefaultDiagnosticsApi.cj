@@ -31,4 +31,8 @@ public class DefaultDiagnosticsApi <: DiagnosticsApi {
         let raw = bridge.invoke(descriptor: NativeCallMap.diagnosticsRuntimeHealth, requestJson: wireEncodeRequest("{}"))
         return runtimeHealthResponseFromJson(raw)
     }
+
+    public func diagnoseReach(request: ReachDiagnosisRequest): ReachDiagnosis {
+        throw Exception("FlareSdkException(code=capabilityUnavailable, operation=diagnostics.reach, message=diagnoseReach is not available on HarmonyOS yet.)")
+    }
 }

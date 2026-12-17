@@ -1,0 +1,8 @@
+{
+  "notificationPermission": "notDetermined",
+  "batteryExempt": false,
+  "autoStartSettings": true,
+  "standbyBucket": "rare",
+  "lastExit": "userRequested",
+  "lastExitAtMs": 1765000000000
+}

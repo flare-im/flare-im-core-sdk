@@ -49,4 +49,8 @@ class DefaultDiagnosticsApi(
     override suspend fun getRuntimeHealth(): RuntimeHealthResponse {
         return runtimeHealthResponseFromJson(invokeMap(bridge, NativeCallMap.DIAGNOSTICS_RUNTIME_HEALTH))
     }
+
+    override suspend fun diagnoseReach(request: ReachDiagnosisRequest): ReachDiagnosis {
+        return reachDiagnosisFromJson(invokeMap(bridge, NativeCallMap.DIAGNOSTICS_REACH, reachDiagnosisRequestToMap(request)))
+    }
 }

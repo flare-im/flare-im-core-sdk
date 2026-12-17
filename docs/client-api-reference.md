@@ -301,7 +301,7 @@ Typed SDK event stream.
 
 ## client.diagnostics
 
-SDK version and FFI contract diagnostics.
+SDK version, FFI contract and background reach diagnostics.
 
 | Method | Request | Response | Transport | C API |
 |--------|---------|----------|-----------|-------|
@@ -309,6 +309,7 @@ SDK version and FFI contract diagnostics.
 | `getFfiContractVersion` | `Unit` | `FfiContractVersion` | `ffi-symbol` | `flare_sdk_ffi_contract_version` |
 | `getDataRoot` | `Unit` | `DataRootResponse` | `ffi-symbol` | `flare_sdk_data_root` |
 | `getRuntimeHealth` | `Unit` | `RuntimeHealthResponse` | `contract-invoke-json` | `flare_sdk_invoke_json` |
+| `diagnoseReach` | `ReachDiagnosisRequest` | `ReachDiagnosis` | `contract-invoke-json` | `flare_sdk_invoke_json` |
 
 ## client.notification
 

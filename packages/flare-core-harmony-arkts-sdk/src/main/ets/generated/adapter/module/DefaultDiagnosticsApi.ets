@@ -1,7 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
+import { SdkErrorCodes } from '../../contract/SdkContract';
+import { FlareSdkException } from '../../bridge/FlareSdkException';
 import type { DiagnosticsApi } from '../../api/modules/diagnostics';
-import type { DataRootResponse, FfiContractVersion, RuntimeHealthResponse, SdkVersion } from '../../model';
+import type { DataRootResponse, FfiContractVersion, ReachDiagnosis, ReachDiagnosisRequest, RuntimeHealthResponse, SdkVersion } from '../../model';
 import { invokeMap } from '../codec/NativeInvoke';
 import { dataRootResponseFromJson, ffiContractVersionFromJson, runtimeHealthResponseFromJson, sdkVersionFromJson } from '../codec/WireCodec';
 
@@ -26,5 +28,13 @@ export class DefaultDiagnosticsApi implements DiagnosticsApi {
   async getRuntimeHealth(): Promise<RuntimeHealthResponse> {
     const raw = await invokeMap(this.bridge, NativeCallMap.diagnosticsRuntimeHealth);
     return runtimeHealthResponseFromJson(raw);
+  }
+
+  async diagnoseReach(request: ReachDiagnosisRequest): Promise<ReachDiagnosis> {
+    throw new FlareSdkException(
+      SdkErrorCodes.capabilityUnavailable,
+      'diagnoseReach is not available on HarmonyOS yet',
+      "diagnostics.reach",
+    );
   }
 }

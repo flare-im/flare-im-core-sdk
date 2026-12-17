@@ -1,0 +1,50 @@
+{
+  "status": "warn",
+  "level": "periodic",
+  "checks": [
+    {
+      "id": "push",
+      "status": "warn",
+      "value": "unavailable"
+    },
+    {
+      "id": "residentLink",
+      "status": "warn",
+      "value": "off",
+      "action": "enableResidentLink"
+    },
+    {
+      "id": "standbyBucket",
+      "status": "warn",
+      "value": "rare"
+    },
+    {
+      "id": "lastExit",
+      "status": "warn",
+      "value": "userRequested",
+      "action": "openAutoStartSettings"
+    },
+    {
+      "id": "autoStart",
+      "status": "advice",
+      "action": "openAutoStartSettings"
+    },
+    {
+      "id": "notifications",
+      "status": "ok"
+    },
+    {
+      "id": "batteryOptimization",
+      "status": "ok",
+      "value": "optimized"
+    },
+    {
+      "id": "link",
+      "status": "ok",
+      "value": "online"
+    }
+  ],
+  "lastAlertAtMs": 1765000300000,
+  "catchUpAlerts": 2,
+  "report": "{\"schema\":\"flare.reach-diagnosis/v1\",\"status\":\"warn\"}"
+}

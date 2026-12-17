@@ -27,4 +27,9 @@ public final class DefaultDiagnosticsApi: DiagnosticsApiProtocol {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.diagnosticsRuntimeHealth, request: nil)
         return try runtimeHealthResponseFromJson(raw)
     }
+
+    public func diagnoseReach(_ request: ReachDiagnosisRequest) async throws -> ReachDiagnosis {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.diagnosticsReach, request: reachDiagnosisRequestToMap(request))
+        return try reachDiagnosisFromJson(raw)
+    }
 }

@@ -23,7 +23,7 @@
 | `capabilities` | `client.capabilities` | `preparePluginCommand`, `pendingPluginCommand`, `reconcilePluginCommand`, `submitPluginCommand`, `acknowledgePluginCommand`, `invokePluginAction`, `presentPluginMessage`, `pluginUiAction`, `resolvePluginMessage`, `pluginUiCatalog`, `pluginComposerActions`, `pluginDetail`, `pluginPage`, `pluginFileUpload`, `pluginCapabilityInvoke`, `pluginCapabilityConsents`, `revokePluginCapabilityConsent`, `pluginBundleOpen`, `pluginBundleBridge`, `pluginBundleHostResult`, `pluginBundleHostEvent`, `pluginBundleClose`, `pluginBundlePrefetch`, `pluginFileSessionOpen`, `pluginFileAction`, `pluginFilePicked`, `pluginFileSend`, `pluginFileSessionClose`, `pluginBundleOpenRequest`, `pluginBundleFellBack`, `pluginBundlePrefetchWhenIdle`, `pluginCapabilityRequests`, `completePluginCapabilityRequest`, `readPluginProtectedFile`, `pluginAccountEntries`, `pluginScanHandlers`, `invalidatePluginCatalog`, `setPluginHostProfile`, `listCapabilities`, `dispatchCapability` |
 | `views` | `client.views` | `openTimeline`, `loadOlderTimeline`, `loadNewerTimeline`, `jumpToLatestTimeline`, `timelineSnapshot`, `prefetchGallery`, `openConversationList`, `close` |
 | `events` | `client.events` | `subscribeEvents`, `subscribeEventsBatch`, `unsubscribe`, `unsubscribeAll` |
-| `diagnostics` | `client.diagnostics` | `getSdkVersion`, `getFfiContractVersion`, `getDataRoot`, `getRuntimeHealth` |
+| `diagnostics` | `client.diagnostics` | `getSdkVersion`, `getFfiContractVersion`, `getDataRoot`, `getRuntimeHealth`, `diagnoseReach` |
 | `notification` | `client.notification` | `setFocus`, `getSettings`, `updateSettings`, `getAlertPreferences`, `changeAlertPreferences`, `setBackgroundPresenter`, `setSnapshotDirectory`, `backgroundRefresh` |
 
 ## Platforms

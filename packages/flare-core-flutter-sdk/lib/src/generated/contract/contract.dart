@@ -211,6 +211,7 @@ abstract final class SdkOperations {
   static const String diagnosticsFfiContractVersion = 'diagnostics.ffi_contract_version';
   static const String diagnosticsDataRoot = 'diagnostics.data_root';
   static const String diagnosticsRuntimeHealth = 'diagnostics.runtime_health';
+  static const String diagnosticsReach = 'diagnostics.reach';
   static const String notificationSetFocus = 'notification.set_focus';
   static const String notificationGetSettings = 'notification.get_settings';
   static const String notificationUpdateSettings = 'notification.update_settings';

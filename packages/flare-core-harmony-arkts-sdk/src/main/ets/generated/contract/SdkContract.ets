@@ -210,6 +210,7 @@ export const SdkOperations = {
   diagnosticsFfiContractVersion: 'diagnostics.ffi_contract_version',
   diagnosticsDataRoot: 'diagnostics.data_root',
   diagnosticsRuntimeHealth: 'diagnostics.runtime_health',
+  diagnosticsReach: 'diagnostics.reach',
   notificationSetFocus: 'notification.set_focus',
   notificationGetSettings: 'notification.get_settings',
   notificationUpdateSettings: 'notification.update_settings',

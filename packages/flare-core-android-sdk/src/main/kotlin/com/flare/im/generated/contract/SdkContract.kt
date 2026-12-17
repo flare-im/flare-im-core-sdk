@@ -214,6 +214,7 @@ object SdkOperations {
     const val DIAGNOSTICS_FFI_CONTRACT_VERSION: String = "diagnostics.ffi_contract_version"
     const val DIAGNOSTICS_DATA_ROOT: String = "diagnostics.data_root"
     const val DIAGNOSTICS_RUNTIME_HEALTH: String = "diagnostics.runtime_health"
+    const val DIAGNOSTICS_REACH: String = "diagnostics.reach"
     const val NOTIFICATION_SET_FOCUS: String = "notification.set_focus"
     const val NOTIFICATION_GET_SETTINGS: String = "notification.get_settings"
     const val NOTIFICATION_UPDATE_SETTINGS: String = "notification.update_settings"
