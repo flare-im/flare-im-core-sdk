@@ -24,6 +24,7 @@ out/
 .nuxt/
 .output/
 .vite/
+.vitest/
 .turbo/
 *.tsbuildinfo
 
