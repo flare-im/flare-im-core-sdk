@@ -13,7 +13,21 @@ import {
   createWasmIndexedDbStorageHost,
   type WasmStorageHostCallbacks,
 } from "./idbWasmStorageHost";
-import { drawPictureVariants, type PictureCanvasRequest, type PictureCanvasResult } from "./media/pictureCanvas";
+import {
+  drawCopyPicturePng, drawPictureVariants,
+  type CopyPicturePngRequest, type PictureCanvasImage, type PictureCanvasRequest, type PictureCanvasResult,
+} from "./media/pictureCanvas";
+import type { CacheRemoteMediaRequest } from "../../generated/api/types";
+
+type CopyPictureSourceRequest = {
+  operation: "copySource";
+  fileId: string;
+  conversationId: string;
+  messageSeq: string;
+};
+type PictureHostRequest = PictureCanvasRequest | CopyPictureSourceRequest | CopyPicturePngRequest;
+type PictureHostResult = PictureCanvasResult | PictureCanvasImage | Uint8Array | null;
+type CopyPictureReader = (request: CacheRemoteMediaRequest) => Promise<Uint8Array>;
 import { webAppInfoFromBuild, withWebAppInfo, type WebAppInfo } from "../../lifecycle/appInfo";
 
 /**
@@ -68,6 +82,7 @@ export function invokeTimeoutMs(operation: string): number {
   if (operation === "capability.plugin_bundle_bridge") return 300_000;
   if (operation === "sdk.login") return 120_000;
   if (operation === "sdk.init") return 30_000;
+  if (operation === "flare.media.copyable_image") return 60_000;
   if (
     operation === "message.send"
     || operation === "message.send_no_oss"
@@ -109,7 +124,7 @@ type WasmRuntimeWithHost = FlareWasmRuntime & {
   /** Installs the persistence host; the runtime reads its methods by name and throws when one is missing. */
   setStorageHost?: (host: WasmStorageHostCallbacks) => void;
   /** Installs the browser codecs the core sends pictures through (thumbnail, compression); policy stays in the core. */
-  setPictureTranscoder?: (drawer: (request: PictureCanvasRequest) => Promise<PictureCanvasResult | null>) => Promise<void>;
+  setPictureTranscoder?: (drawer: (request: PictureHostRequest) => Promise<PictureHostResult>) => Promise<void>;
 };
 
 /** Browser production bridge: real WASM IMClient + WebSocket transport. */
@@ -119,6 +134,7 @@ export class WebProductionBridge implements NativeBridge {
   private runtimeDisposal: Promise<void> | null = null;
   private readonly stalled = new Set<FlareSdkException>();
   private eventsApi: EventEmitter | null = null;
+  private readCopyPicture?: CopyPictureReader;
   private lastPhase: BrowserConnectionPhase = "idle";
   private phaseRevision = 0;
   private bestEffortControlInFlight = new Set<string>();
@@ -135,6 +151,10 @@ export class WebProductionBridge implements NativeBridge {
 
   attachEventEmitter(api: EventEmitter): void {
     this.eventsApi = api;
+  }
+
+  attachCopyPictureReader(read: CopyPictureReader): void {
+    this.readCopyPicture = read;
   }
 
   private async ensureRuntime(): Promise<WasmRuntimeWithHost> {
@@ -158,7 +178,15 @@ export class WebProductionBridge implements NativeBridge {
     const runtime = loaded.runtime as WasmRuntimeWithHost;
     const host = await this.createStorageHost();
     runtime.setStorageHost?.(host);
-    await runtime.setPictureTranscoder?.((request) => drawPictureVariants(request));
+    await runtime.setPictureTranscoder?.(async (request) => {
+      if (!("operation" in request)) return drawPictureVariants(request);
+      if (request.operation === "copyPng") return drawCopyPicturePng(request);
+      if (this.readCopyPicture) {
+        const { fileId, conversationId, messageSeq } = request;
+        return this.readCopyPicture({ fileId, conversationId, messageSeq });
+      }
+      throw new FlareSdkException("operation.not_supported", "media cache host is unavailable", "flare.media.copyable_image");
+    });
     this.runtime = runtime;
     runtime.setEventCallback?.((raw: unknown) => {
       if (this.runtime === runtime) this.handleWasmEvent(raw);

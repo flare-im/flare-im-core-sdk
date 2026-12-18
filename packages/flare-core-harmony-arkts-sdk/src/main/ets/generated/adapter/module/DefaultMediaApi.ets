@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
 import type { MediaApi } from '../../api/modules/media';
-import type { DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
+import type { AttachmentPlan, CopyableImageRequest, CopyableImageResponse, DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, PlanAttachmentsRequest, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
 import { invokeBool, invokeMap, invokeVoid } from '../codec/NativeInvoke';
-import { deleteMediaFileResponseFromJson, mediaAccessUrlFromJson, mediaCacheEntryFromJson, mediaCacheStatsFromJson, mediaResolvedAccessFromJson, mediaSavePlanResponseFromJson, mediaSavedKeyRequestToMap, mediaSavedKeyResponseFromJson, mediaTransferCancellationFromJson, mediaTransferRequestToMap, mediaUploadRecoveryFromJson, mediaUploadRecoveryRequestToMap, mediaUploadResponseFromJson, saveMessageMediaRequestToMap, saveMessageMediaResponseFromJson, userDownloadDirectoryFromJson, userDownloadSavedPathResponseFromJson, userDownloadSubfolderResponseFromJson, userFileDownloadResultFromJson } from '../codec/WireCodec';
+import { attachmentPlanFromJson, copyableImageRequestToMap, copyableImageResponseFromJson, deleteMediaFileResponseFromJson, mediaAccessUrlFromJson, mediaCacheEntryFromJson, mediaCacheStatsFromJson, mediaResolvedAccessFromJson, mediaSavePlanResponseFromJson, mediaSavedKeyRequestToMap, mediaSavedKeyResponseFromJson, mediaTransferCancellationFromJson, mediaTransferRequestToMap, mediaUploadRecoveryFromJson, mediaUploadRecoveryRequestToMap, mediaUploadResponseFromJson, planAttachmentsRequestToMap, saveMessageMediaRequestToMap, saveMessageMediaResponseFromJson, userDownloadDirectoryFromJson, userDownloadSavedPathResponseFromJson, userDownloadSubfolderResponseFromJson, userFileDownloadResultFromJson } from '../codec/WireCodec';
 
 export class DefaultMediaApi implements MediaApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -106,6 +106,16 @@ export class DefaultMediaApi implements MediaApi {
   async downloadToUserDirectory(request: Record<string, Object>): Promise<UserFileDownloadResult> {
     const raw = await invokeMap(this.bridge, NativeCallMap.mediaDownloadToUserDirectory, request);
     return userFileDownloadResultFromJson(raw);
+  }
+
+  async planAttachments(request: PlanAttachmentsRequest): Promise<AttachmentPlan> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.flareMediaPlanAttachments, planAttachmentsRequestToMap(request));
+    return attachmentPlanFromJson(raw);
+  }
+
+  async copyableImage(request: CopyableImageRequest): Promise<CopyableImageResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.flareMediaCopyableImage, copyableImageRequestToMap(request));
+    return copyableImageResponseFromJson(raw);
   }
 
   async savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse> {

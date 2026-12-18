@@ -23,6 +23,13 @@ export interface PictureCanvasRequest {
   sampleEdge: number;
 }
 
+export interface CopyPicturePngRequest {
+  operation: "copyPng";
+  bytes: Uint8Array;
+  mimeType: string;
+  maxEdge?: number;
+}
+
 export interface PictureCanvasImage {
   bytes: Uint8Array;
   width: number;
@@ -52,7 +59,7 @@ interface Canvas2d {
 
 interface Canvas {
   getContext(kind: "2d"): Canvas2d | null;
-  convertToBlob(options: { type: string; quality: number }): Promise<Blob>;
+  convertToBlob(options: { type: string; quality?: number }): Promise<Blob>;
 }
 
 /** The browser calls this module uses; tests give their own. */
@@ -142,5 +149,29 @@ export async function drawPictureVariants(
     return null;
   } finally {
     bitmap.close();
+  }
+}
+
+/** A static PNG produced from the browser's default image (the first frame of GIF). */
+export async function drawCopyPicturePng(
+  request: CopyPicturePngRequest,
+  environment: PictureCanvasEnvironment | null = browserEnvironment(),
+): Promise<PictureCanvasImage | null> {
+  if (!environment) return null;
+  let bitmap: ImageBitmap | undefined;
+  try {
+    bitmap = await environment.decode(new Blob([request.bytes as BlobPart], { type: request.mimeType }));
+    const [width, height] = fitPicture(bitmap.width, bitmap.height, request.maxEdge ?? 0);
+    if (!width || !height) return null;
+    const canvas = environment.canvas(width, height);
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.drawImage(bitmap, 0, 0, width, height);
+    const png = await canvas.convertToBlob({ type: "image/png" });
+    return { bytes: new Uint8Array(await png.arrayBuffer()), width, height };
+  } catch {
+    return null;
+  } finally {
+    bitmap?.close();
   }
 }

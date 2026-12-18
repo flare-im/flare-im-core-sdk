@@ -46,6 +46,10 @@ abstract interface class MediaApi {
   Future<UserDownloadDirectory> setUserDownloadDirectory(Map<String, Object?> request);
   /// downloadToUserDirectory maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `download_to_user_directory`. Operation: `media.download_to_user_directory`.
   Future<UserFileDownloadResult> downloadToUserDirectory(Map<String, Object?> request);
+  /// planAttachments maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `flare.media.plan_attachments`. Operation: `flare.media.plan_attachments`.
+  Future<AttachmentPlan> planAttachments(PlanAttachmentsRequest request);
+  /// copyableImage maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `flare.media.copyable_image`. Operation: `flare.media.copyable_image`.
+  Future<CopyableImageResponse> copyableImage(CopyableImageRequest request);
   /// savePlan maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_plan`. Operation: `media.save_plan`.
   Future<MediaSavePlanResponse> savePlan(SaveMessageMediaRequest request);
   /// saveMessageMedia maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_message_media`. Operation: `media.save_message_media`.

@@ -147,6 +147,8 @@ abstract final class SdkOperations {
   static const String mediaUserDownloadGetDirectory = 'media.user_download_get_directory';
   static const String mediaUserDownloadSetDirectory = 'media.user_download_set_directory';
   static const String mediaDownloadToUserDirectory = 'media.download_to_user_directory';
+  static const String flareMediaPlanAttachments = 'flare.media.plan_attachments';
+  static const String flareMediaCopyableImage = 'flare.media.copyable_image';
   static const String mediaSavePlan = 'media.save_plan';
   static const String mediaSaveMessageMedia = 'media.save_message_media';
   static const String mediaSavedKey = 'media.saved_key';

@@ -8586,6 +8586,23 @@
           ]
         },
         {
+          "description": "How the host obtained a candidate.",
+          "name": "AttachmentSource",
+          "values": [
+            "paste",
+            "drop",
+            "selection"
+          ]
+        },
+        {
+          "description": "The media kind of a standalone attachment.",
+          "name": "AttachmentMessageKind",
+          "values": [
+            "video",
+            "file"
+          ]
+        },
+        {
           "description": "What one media save plan item is.",
           "name": "MediaSaveKind",
           "values": [
@@ -9013,6 +9030,188 @@
             }
           ],
           "name": "MediaUploadOptions"
+        },
+        {
+          "description": "One attachment in paste, drop or picker order.",
+          "fields": [
+            {
+              "description": "File name with no directory components.",
+              "name": "name",
+              "required": true,
+              "type": "String",
+              "wireName": "name"
+            },
+            {
+              "description": "Declared MIME; omitted, null and empty mean unknown.",
+              "name": "mimeType",
+              "required": false,
+              "type": "String",
+              "wireName": "mimeType"
+            },
+            {
+              "description": "Source size as a nonnegative safe JSON integer.",
+              "name": "sizeBytes",
+              "required": true,
+              "type": "UInt64",
+              "wireName": "sizeBytes"
+            },
+            {
+              "description": "Leading bytes only, as standard padded base64. Include enough of the prefix to reach the image dimensions, up to 1 MiB.",
+              "name": "headerBase64",
+              "required": true,
+              "type": "String",
+              "wireName": "headerBase64"
+            },
+            {
+              "description": "The host entry point that supplied the candidate.",
+              "name": "source",
+              "required": true,
+              "type": "AttachmentSource",
+              "wireName": "source"
+            }
+          ],
+          "name": "AttachmentCandidate"
+        },
+        {
+          "description": "Attachment planning input.",
+          "fields": [
+            {
+              "description": "Empty returns empty groups. Positions from the tenth onwards are rejected.",
+              "name": "candidates",
+              "required": true,
+              "type": "AttachmentCandidateList",
+              "wireName": "candidates"
+            }
+          ],
+          "name": "PlanAttachmentsRequest"
+        },
+        {
+          "description": "One standalone video or file.",
+          "fields": [
+            {
+              "description": "Zero-based candidate position.",
+              "name": "index",
+              "required": true,
+              "type": "UInt32",
+              "wireName": "index"
+            },
+            {
+              "description": "Whether to send the item as a video or a file.",
+              "name": "kind",
+              "required": true,
+              "type": "AttachmentMessageKind",
+              "wireName": "kind"
+            }
+          ],
+          "name": "AttachmentPlanMessage"
+        },
+        {
+          "description": "An attachment omitted from the plan.",
+          "fields": [
+            {
+              "description": "Zero-based candidate position.",
+              "name": "index",
+              "required": true,
+              "type": "UInt32",
+              "wireName": "index"
+            },
+            {
+              "description": "Stable code: flare.media.attachment_too_large, flare.media.attachment_too_many_pixels, flare.media.attachment_type_unsupported, flare.media.attachment_count_exceeded, flare.media.attachment_empty, flare.media.attachment_name_invalid, or flare.media.attachment_name_duplicate.",
+              "name": "reasonCode",
+              "required": true,
+              "type": "String",
+              "wireName": "reasonCode"
+            },
+            {
+              "description": "Maximum bytes, pixels or candidate count, in the unit implied by reasonCode.",
+              "name": "limit",
+              "required": false,
+              "type": "UInt32",
+              "wireName": "limit"
+            }
+          ],
+          "name": "AttachmentRejection"
+        },
+        {
+          "description": "Validation and grouping for one preview.",
+          "fields": [
+            {
+              "description": "Zero-based image positions in input order.",
+              "name": "album",
+              "required": true,
+              "type": "UInt32List",
+              "wireName": "album"
+            },
+            {
+              "description": "Standalone items in input order.",
+              "name": "messages",
+              "required": true,
+              "type": "AttachmentPlanMessageList",
+              "wireName": "messages"
+            },
+            {
+              "description": "Rejections in input order.",
+              "name": "rejected",
+              "required": true,
+              "type": "AttachmentRejectionList",
+              "wireName": "rejected"
+            }
+          ],
+          "name": "AttachmentPlan"
+        },
+        {
+          "description": "Selects one image from a locally visible message.",
+          "fields": [
+            {
+              "description": "Nonempty client or server ID, up to 128 UTF-8 bytes.",
+              "name": "messageId",
+              "required": true,
+              "type": "String",
+              "wireName": "messageId"
+            },
+            {
+              "description": "Zero-based album index; defaults to the first image.",
+              "name": "imageIndex",
+              "required": false,
+              "type": "UInt32",
+              "wireName": "imageIndex"
+            },
+            {
+              "description": "Defaults to false. When true, selects the quoted snapshot of a quote.",
+              "name": "quoted",
+              "required": false,
+              "type": "Boolean",
+              "wireName": "quoted"
+            }
+          ],
+          "name": "CopyableImageRequest"
+        },
+        {
+          "description": "One prepared PNG.",
+          "fields": [
+            {
+              "description": "Standard padded base64 encoding of a PNG. For animated GIF the PNG is its first frame.",
+              "name": "pngBase64",
+              "required": true,
+              "type": "String",
+              "wireName": "pngBase64"
+            },
+            {
+              "description": "PNG width in pixels.",
+              "name": "width",
+              "required": true,
+              "type": "UInt32",
+              "wireName": "width"
+            },
+            {
+              "description": "PNG height in pixels.",
+              "name": "height",
+              "required": true,
+              "type": "UInt32",
+              "wireName": "height"
+            }
+          ],
+          "name": "CopyableImageResponse"
         },
         {
           "description": "media.save_message_media request.",
@@ -11946,6 +12145,47 @@
           "request": "DownloadToUserDirectoryRequest",
           "response": "UserFileDownloadResult",
           "stability": "stable",
+          "transport": "media-dispatch-json"
+        },
+        {
+          "auth": "local",
+          "cApi": "flare_media_dispatch_json",
+          "description": "On a prepared Core account, plans host-picked local attachments without network, IO, mutation or events. Candidates are processed in input order. No pagination, idempotency key or separate cancellation; the same input gives the same result. Invalid JSON is rejected. Item rejections are non-retryable and reported in the result. All Core platforms use this planner. File names and headers are not logged.",
+          "dispatchOp": "flare.media.plan_attachments",
+          "name": "planAttachments",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "typed-ffi",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "flare.media.plan_attachments",
+          "request": "PlanAttachmentsRequest",
+          "response": "AttachmentPlan",
+          "source": "local",
+          "stability": "experimental",
+          "transport": "media-dispatch-json"
+        },
+        {
+          "auth": "gateway",
+          "cApi": "flare_media_dispatch_json",
+          "description": "On a prepared end-user Core account, resolves the image from the local synchronized message projection, then prepares a PNG. Cache misses await the existing authorized attachment download; remote reads require membership and never use a service proxy. A quoted source must be visible locally and still carry the selected file. Copy refusals carry PERMISSION_DENIED with a reason of flare.media.image_copy_after_read, flare.media.image_copy_recalled, flare.media.image_copy_deleted, flare.media.image_copy_expired, flare.media.image_copy_restricted, flare.media.image_copy_quote_unavailable or flare.media.image_copy_changed. Missing and unsupported images fail without bytes. The original is preferred; on decode failure or over-limit input the separately stored preview, when present, is encoded at a maximum long edge of 2560 pixels. No pagination, idempotency key, message writes or copy events. Retry transient download failures by calling again; cache fills are deduplicated. Session end cancels pending work and the media transfer timeouts apply. Only the invoking host receives bytes, with no clipboard side effects or sensitive logs. Unavailable host codecs return an error.",
+          "dispatchOp": "flare.media.copyable_image",
+          "name": "copyableImage",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "typed-ffi",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "flare.media.copyable_image",
+          "request": "CopyableImageRequest",
+          "response": "CopyableImageResponse",
+          "stability": "experimental",
           "transport": "media-dispatch-json"
         },
         {

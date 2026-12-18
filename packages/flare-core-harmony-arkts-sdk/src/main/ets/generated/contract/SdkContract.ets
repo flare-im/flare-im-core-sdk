@@ -146,6 +146,8 @@ export const SdkOperations = {
   mediaUserDownloadGetDirectory: 'media.user_download_get_directory',
   mediaUserDownloadSetDirectory: 'media.user_download_set_directory',
   mediaDownloadToUserDirectory: 'media.download_to_user_directory',
+  flareMediaPlanAttachments: 'flare.media.plan_attachments',
+  flareMediaCopyableImage: 'flare.media.copyable_image',
   mediaSavePlan: 'media.save_plan',
   mediaSaveMessageMedia: 'media.save_message_media',
   mediaSavedKey: 'media.saved_key',

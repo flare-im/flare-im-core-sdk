@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { drawPictureVariants, fitPicture, type PictureCanvasEnvironment } from "./pictureCanvas";
+import { drawCopyPicturePng, drawPictureVariants, fitPicture, type PictureCanvasEnvironment } from "./pictureCanvas";
 
 interface Drawn {
   width: number;
   height: number;
   filledWhite: boolean;
-  encoded?: { type: string; quality: number };
+  encoded?: { type: string; quality?: number };
 }
 
 /** A canvas that records what was drawn and answers pixels of one colour and alpha. */
@@ -39,7 +39,7 @@ function environment(width: number, height: number, alpha = 255, decodes = true)
       };
       return {
         getContext: () => context,
-        convertToBlob: async (options: { type: string; quality: number }) => {
+        convertToBlob: async (options: { type: string; quality?: number }) => {
           drawn.encoded = options;
           return new Blob([new Uint8Array(w * h > 1_000_000 ? 90 : 10)], { type: options.type });
         },
@@ -121,4 +121,14 @@ describe("drawPictureVariants", () => {
     expect(await drawPictureVariants({ ...photo, sampleEdge: 32 }, env)).toBeNull();
     expect(await drawPictureVariants({ ...photo, sampleEdge: 32 }, null)).toBeNull();
   });
+});
+
+it("writes a static PNG at the requested edge while preserving transparency", async () => {
+  const { env, canvases, closed } = environment(4096, 2048, 10);
+  const result = await drawCopyPicturePng({ ...photo, operation: "copyPng", maxEdge: 2560 }, env);
+  expect(result).toMatchObject({ width: 2560, height: 1280 });
+  expect(canvases).toEqual([{
+    width: 2560, height: 1280, filledWhite: false, encoded: { type: "image/png" },
+  }]);
+  expect(closed()).toBe(1);
 });

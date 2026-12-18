@@ -1980,6 +1980,34 @@ abstract final class NativeCallMap {
       dispatchOp: "download_to_user_directory",
       callback: "FlareResultCallback");
 
+  /// planAttachments maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `flare.media.plan_attachments`. Operation: `flare.media.plan_attachments`.
+  static const flareMediaPlanAttachments = NativeCallDescriptor(
+      module: "media",
+      method: "planAttachments",
+      operation: "flare.media.plan_attachments",
+      transport: "media-dispatch-json",
+      cApi: "flare_media_dispatch_json",
+      requestEncoding: "typed-ffi",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "flare.media.plan_attachments",
+      callback: "FlareResultCallback");
+
+  /// copyableImage maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `flare.media.copyable_image`. Operation: `flare.media.copyable_image`.
+  static const flareMediaCopyableImage = NativeCallDescriptor(
+      module: "media",
+      method: "copyableImage",
+      operation: "flare.media.copyable_image",
+      transport: "media-dispatch-json",
+      cApi: "flare_media_dispatch_json",
+      requestEncoding: "typed-ffi",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "flare.media.copyable_image",
+      callback: "FlareResultCallback");
+
   /// savePlan maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `save_plan`. Operation: `media.save_plan`.
   static const mediaSavePlan = NativeCallDescriptor(
       module: "media",

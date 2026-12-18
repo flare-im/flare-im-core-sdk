@@ -3,7 +3,7 @@
  *
  * Module API: `media` — Media access URL and local cache operations.
  */
-import type { DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
+import type { AttachmentPlan, CopyableImageRequest, CopyableImageResponse, DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, PlanAttachmentsRequest, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
 import type { CacheRemoteMediaRequest, CancelUserFileDownloadRequest, DeleteMediaFileRequest, DeleteUserDownloadRecordRequest, DownloadFileToDownloadsRequest, DownloadToUserDirectoryRequest, GetMediaUrlRequest, GetUserDownloadSavedPathRequest, ResolveAttachmentRequest, ResolveMediaAccessRequest, SetMediaCacheMaxBytesRequest, SetMediaCacheRootRequest, SetUserDownloadDirectoryRequest, SetUserDownloadSubfolderRequest, TempDownloadUrlRequest, UploadBytesRequest, UploadFileRequest } from '../types';
 
 /** Media access URL and local cache operations. */
@@ -52,6 +52,10 @@ export interface MediaApi {
   setUserDownloadDirectory(request: SetUserDownloadDirectoryRequest): Promise<UserDownloadDirectory>;
   /** downloadToUserDirectory maps to `flare_media_dispatch_json`, dispatch op `download_to_user_directory`. Operation: `media.download_to_user_directory`. */
   downloadToUserDirectory(request: DownloadToUserDirectoryRequest): Promise<UserFileDownloadResult>;
+  /** planAttachments maps to `flare_media_dispatch_json`, dispatch op `flare.media.plan_attachments`. Operation: `flare.media.plan_attachments`. */
+  planAttachments(request: PlanAttachmentsRequest): Promise<AttachmentPlan>;
+  /** copyableImage maps to `flare_media_dispatch_json`, dispatch op `flare.media.copyable_image`. Operation: `flare.media.copyable_image`. */
+  copyableImage(request: CopyableImageRequest): Promise<CopyableImageResponse>;
   /** savePlan maps to `flare_media_dispatch_json`, dispatch op `save_plan`. Operation: `media.save_plan`. */
   savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse>;
   /** saveMessageMedia maps to `flare_media_dispatch_json`, dispatch op `save_message_media`. Operation: `media.save_message_media`. */

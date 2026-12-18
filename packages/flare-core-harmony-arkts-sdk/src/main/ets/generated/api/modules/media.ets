@@ -1,5 +1,5 @@
 // GENERATED. Do not edit by hand.
-import { ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, DeleteMediaFileResponse, ExtensionEvent, LifecycleEvent, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, SaveMessageMediaRequest, SaveMessageMediaResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult, ViewUpdate } from '../../model';
+import { AttachmentPlan, ConnectionStatus, ConnectionSyncStateEvent, ConversationEvent, CopyableImageRequest, CopyableImageResponse, DeleteMediaFileResponse, ExtensionEvent, LifecycleEvent, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, MessageCustomEvent, MessageMutationEvent, MessageReceivedBatchEvent, MessageReceivedEvent, MessageSendAckEvent, MessageSendFailedEvent, NotificationBadgeEvent, NotificationClearEvent, NotificationPresentation, NotificationReceivedEvent, NotificationSettingsUpdatedEvent, PlanAttachmentsRequest, PluginBundleEvent, PluginCapabilityRequestEvent, PluginCatalogChangedEvent, PluginRealtimeEvent, PresenceChangedEvent, ProgressEvent, ReactionChangedEvent, ReadReceiptEvent, ReadSummariesChangedEvent, SaveMessageMediaRequest, SaveMessageMediaResponse, ServerClockResponse, SyncEvent, TypingAggregateEvent, TypingEvent, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult, ViewUpdate } from '../../model';
 
 /** Media access URL and local cache operations. */
 export interface MediaApi {
@@ -24,6 +24,8 @@ export interface MediaApi {
   getUserDownloadDirectory(): Promise<UserDownloadDirectory>;
   setUserDownloadDirectory(request: Record<string, Object>): Promise<UserDownloadDirectory>;
   downloadToUserDirectory(request: Record<string, Object>): Promise<UserFileDownloadResult>;
+  planAttachments(request: PlanAttachmentsRequest): Promise<AttachmentPlan>;
+  copyableImage(request: CopyableImageRequest): Promise<CopyableImageResponse>;
   savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse>;
   saveMessageMedia(request: SaveMessageMediaRequest): Promise<SaveMessageMediaResponse>;
   savedKey(request: MediaSavedKeyRequest): Promise<MediaSavedKeyResponse>;

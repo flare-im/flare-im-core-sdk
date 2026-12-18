@@ -112,6 +112,16 @@ public class DefaultMediaApi <: MediaApi {
         return userFileDownloadResultFromJson(raw)
     }
 
+    public func planAttachments(request: PlanAttachmentsRequest): AttachmentPlan {
+        let raw = bridge.invoke(descriptor: NativeCallMap.flareMediaPlanAttachments, requestJson: wireEncodeRequest(planAttachmentsRequestToJson(request)))
+        return attachmentPlanFromJson(raw)
+    }
+
+    public func copyableImage(request: CopyableImageRequest): CopyableImageResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.flareMediaCopyableImage, requestJson: wireEncodeRequest(copyableImageRequestToJson(request)))
+        return copyableImageResponseFromJson(raw)
+    }
+
     public func savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse {
         let raw = bridge.invoke(descriptor: NativeCallMap.mediaSavePlan, requestJson: wireEncodeRequest(saveMessageMediaRequestToJson(request)))
         return mediaSavePlanResponseFromJson(raw)

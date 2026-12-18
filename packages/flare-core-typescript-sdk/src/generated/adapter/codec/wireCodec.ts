@@ -5,6 +5,12 @@ import {
   AppCardActionPayload,
   AppCardContentPayload,
   AppState,
+  AttachmentCandidate,
+  AttachmentMessageKind,
+  AttachmentPlan,
+  AttachmentPlanMessage,
+  AttachmentRejection,
+  AttachmentSource,
   AudioContentPayload,
   BackgroundRefreshRequest,
   BackgroundRefreshResult,
@@ -57,6 +63,8 @@ import {
   ConversationType,
   ConversationUnreadState,
   ConversationVersion,
+  CopyableImageRequest,
+  CopyableImageResponse,
   CoreEndpoints,
   CreateClientResponse,
   CreateTextMessageRequest,
@@ -163,6 +171,7 @@ import {
   OpenConversationTimelineRequest,
   OpenTimelineViewRequest,
   OpenedMessage,
+  PlanAttachmentsRequest,
   PluginBundleEvent,
   PluginCapabilityCompletion,
   PluginCapabilityRequestEvent,
@@ -2134,6 +2143,61 @@ export function mediaUploadOptionsToMap(request: MediaUploadOptions): Record<str
   ...(request.transferId !== undefined ? { transferId: request.transferId } : {}),
   ...(request.chunkSize !== undefined ? { chunkSize: request.chunkSize } : {}),
   ...(request.purpose !== undefined ? { purpose: request.purpose } : {}),
+  };
+}
+
+export function attachmentCandidateToMap(request: AttachmentCandidate): Record<string, unknown> {
+  return {
+  name: request.name,
+  ...(request.mimeType !== undefined ? { mimeType: request.mimeType } : {}),
+  sizeBytes: request.sizeBytes,
+  headerBase64: request.headerBase64,
+  source: request.source,
+  };
+}
+
+export function planAttachmentsRequestToMap(request: PlanAttachmentsRequest): Record<string, unknown> {
+  return {
+  candidates: request.candidates.map((item) => attachmentCandidateToMap(item)),
+  };
+}
+
+export function attachmentPlanMessageToMap(request: AttachmentPlanMessage): Record<string, unknown> {
+  return {
+  index: request.index,
+  kind: request.kind,
+  };
+}
+
+export function attachmentRejectionToMap(request: AttachmentRejection): Record<string, unknown> {
+  return {
+  index: request.index,
+  reasonCode: request.reasonCode,
+  ...(request.limit !== undefined ? { limit: request.limit } : {}),
+  };
+}
+
+export function attachmentPlanToMap(request: AttachmentPlan): Record<string, unknown> {
+  return {
+  album: request.album,
+  messages: request.messages.map((item) => attachmentPlanMessageToMap(item)),
+  rejected: request.rejected.map((item) => attachmentRejectionToMap(item)),
+  };
+}
+
+export function copyableImageRequestToMap(request: CopyableImageRequest): Record<string, unknown> {
+  return {
+  messageId: request.messageId,
+  ...(request.imageIndex !== undefined ? { imageIndex: request.imageIndex } : {}),
+  quoted: request.quoted,
+  };
+}
+
+export function copyableImageResponseToMap(request: CopyableImageResponse): Record<string, unknown> {
+  return {
+  pngBase64: request.pngBase64,
+  width: request.width,
+  height: request.height,
   };
 }
 

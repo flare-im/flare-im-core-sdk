@@ -12,6 +12,23 @@
       ]
     },
     {
+      "name": "AttachmentSource",
+      "description": "How the host obtained a candidate.",
+      "values": [
+        "paste",
+        "drop",
+        "selection"
+      ]
+    },
+    {
+      "name": "AttachmentMessageKind",
+      "description": "The media kind of a standalone attachment.",
+      "values": [
+        "video",
+        "file"
+      ]
+    },
+    {
       "name": "MediaSaveKind",
       "description": "What one media save plan item is.",
       "values": [
@@ -436,6 +453,188 @@
           "type": "MediaUploadPurpose",
           "required": false,
           "description": "Only avatar publishes a stable public URL. For private image use the returned fileId."
+        }
+      ]
+    },
+    {
+      "name": "AttachmentCandidate",
+      "description": "One attachment in paste, drop or picker order.",
+      "fields": [
+        {
+          "name": "name",
+          "wireName": "name",
+          "type": "String",
+          "required": true,
+          "description": "File name with no directory components."
+        },
+        {
+          "name": "mimeType",
+          "wireName": "mimeType",
+          "type": "String",
+          "required": false,
+          "description": "Declared MIME; omitted, null and empty mean unknown."
+        },
+        {
+          "name": "sizeBytes",
+          "wireName": "sizeBytes",
+          "type": "UInt64",
+          "required": true,
+          "description": "Source size as a nonnegative safe JSON integer."
+        },
+        {
+          "name": "headerBase64",
+          "wireName": "headerBase64",
+          "type": "String",
+          "required": true,
+          "description": "Leading bytes only, as standard padded base64. Include enough of the prefix to reach the image dimensions, up to 1 MiB."
+        },
+        {
+          "name": "source",
+          "wireName": "source",
+          "type": "AttachmentSource",
+          "required": true,
+          "description": "The host entry point that supplied the candidate."
+        }
+      ]
+    },
+    {
+      "name": "PlanAttachmentsRequest",
+      "description": "Attachment planning input.",
+      "fields": [
+        {
+          "name": "candidates",
+          "wireName": "candidates",
+          "type": "AttachmentCandidateList",
+          "required": true,
+          "description": "Empty returns empty groups. Positions from the tenth onwards are rejected."
+        }
+      ]
+    },
+    {
+      "name": "AttachmentPlanMessage",
+      "description": "One standalone video or file.",
+      "fields": [
+        {
+          "name": "index",
+          "wireName": "index",
+          "type": "UInt32",
+          "required": true,
+          "description": "Zero-based candidate position."
+        },
+        {
+          "name": "kind",
+          "wireName": "kind",
+          "type": "AttachmentMessageKind",
+          "required": true,
+          "description": "Whether to send the item as a video or a file."
+        }
+      ]
+    },
+    {
+      "name": "AttachmentRejection",
+      "description": "An attachment omitted from the plan.",
+      "fields": [
+        {
+          "name": "index",
+          "wireName": "index",
+          "type": "UInt32",
+          "required": true,
+          "description": "Zero-based candidate position."
+        },
+        {
+          "name": "reasonCode",
+          "wireName": "reasonCode",
+          "type": "String",
+          "required": true,
+          "description": "Stable code: flare.media.attachment_too_large, flare.media.attachment_too_many_pixels, flare.media.attachment_type_unsupported, flare.media.attachment_count_exceeded, flare.media.attachment_empty, flare.media.attachment_name_invalid, or flare.media.attachment_name_duplicate."
+        },
+        {
+          "name": "limit",
+          "wireName": "limit",
+          "type": "UInt32",
+          "required": false,
+          "description": "Maximum bytes, pixels or candidate count, in the unit implied by reasonCode."
+        }
+      ]
+    },
+    {
+      "name": "AttachmentPlan",
+      "description": "Validation and grouping for one preview.",
+      "fields": [
+        {
+          "name": "album",
+          "wireName": "album",
+          "type": "UInt32List",
+          "required": true,
+          "description": "Zero-based image positions in input order."
+        },
+        {
+          "name": "messages",
+          "wireName": "messages",
+          "type": "AttachmentPlanMessageList",
+          "required": true,
+          "description": "Standalone items in input order."
+        },
+        {
+          "name": "rejected",
+          "wireName": "rejected",
+          "type": "AttachmentRejectionList",
+          "required": true,
+          "description": "Rejections in input order."
+        }
+      ]
+    },
+    {
+      "name": "CopyableImageRequest",
+      "description": "Selects one image from a locally visible message.",
+      "fields": [
+        {
+          "name": "messageId",
+          "wireName": "messageId",
+          "type": "String",
+          "required": true,
+          "description": "Nonempty client or server ID, up to 128 UTF-8 bytes."
+        },
+        {
+          "name": "imageIndex",
+          "wireName": "imageIndex",
+          "type": "UInt32",
+          "required": false,
+          "description": "Zero-based album index; defaults to the first image."
+        },
+        {
+          "name": "quoted",
+          "wireName": "quoted",
+          "type": "Boolean",
+          "required": false,
+          "description": "Defaults to false. When true, selects the quoted snapshot of a quote."
+        }
+      ]
+    },
+    {
+      "name": "CopyableImageResponse",
+      "description": "One prepared PNG.",
+      "fields": [
+        {
+          "name": "pngBase64",
+          "wireName": "pngBase64",
+          "type": "String",
+          "required": true,
+          "description": "Standard padded base64 encoding of a PNG. For animated GIF the PNG is its first frame."
+        },
+        {
+          "name": "width",
+          "wireName": "width",
+          "type": "UInt32",
+          "required": true,
+          "description": "PNG width in pixels."
+        },
+        {
+          "name": "height",
+          "wireName": "height",
+          "type": "UInt32",
+          "required": true,
+          "description": "PNG height in pixels."
         }
       ]
     },

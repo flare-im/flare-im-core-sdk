@@ -1,5 +1,9 @@
 import type { MediaApi } from '../../../generated/api/modules/media';
 import type {
+  AttachmentPlan,
+  CopyableImageRequest,
+  CopyableImageResponse,
+  PlanAttachmentsRequest,
   MediaSavePlanResponse,
   MediaSavedKeyRequest,
   MediaSavedKeyResponse,
@@ -145,6 +149,23 @@ export class WebMediaApi implements MediaApi {
 
   async deleteFile(request: DeleteMediaFileRequest): Promise<DeleteMediaFileResponse> {
     return this.inner.deleteFile(request);
+  }
+
+  async planAttachments(request: PlanAttachmentsRequest): Promise<AttachmentPlan> {
+    return this.inner.planAttachments(request);
+  }
+
+  async copyableImage(request: CopyableImageRequest): Promise<CopyableImageResponse> {
+    return this.inner.copyableImage(request);
+  }
+
+  async readCopyImage(request: CacheRemoteMediaRequest): Promise<Uint8Array> {
+    const entry = await this.cacheRemoteMedia(request);
+    const blob = this.shown.held(entry.fileId)?.blob;
+    if (!blob) {
+      throw new FlareSdkException("serviceUnavailable", "cached image was released", "flare.media.copyable_image");
+    }
+    return new Uint8Array(await blob.arrayBuffer());
   }
 
   async savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse> {

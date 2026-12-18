@@ -108,6 +108,16 @@ public final class DefaultMediaApi: MediaApiProtocol {
         return try userFileDownloadResultFromJson(raw)
     }
 
+    public func planAttachments(_ request: PlanAttachmentsRequest) async throws -> AttachmentPlan {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.flareMediaPlanAttachments, request: planAttachmentsRequestToMap(request))
+        return try attachmentPlanFromJson(raw)
+    }
+
+    public func copyableImage(_ request: CopyableImageRequest) async throws -> CopyableImageResponse {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.flareMediaCopyableImage, request: copyableImageRequestToMap(request))
+        return try copyableImageResponseFromJson(raw)
+    }
+
     public func savePlan(_ request: SaveMessageMediaRequest) async throws -> MediaSavePlanResponse {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.mediaSavePlan, request: saveMessageMediaRequestToMap(request))
         return try mediaSavePlanResponseFromJson(raw)

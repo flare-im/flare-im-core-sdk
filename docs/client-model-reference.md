@@ -2349,6 +2349,10 @@ Typed optional publication intent for existing media upload request options; mir
 
 - `MediaUploadPurpose`: General is a private attachment. Avatar explicitly publishes a validated image. Image stores a validated private image outside attachment retention, accessible to the owner and explicitly authorized image resolvers. Values: `general`, `avatar`, `image`
 
+- `AttachmentSource`: How the host obtained a candidate. Values: `paste`, `drop`, `selection`
+
+- `AttachmentMessageKind`: The media kind of a standalone attachment. Values: `video`, `file`
+
 - `MediaSaveKind`: What one media save plan item is. Values: `image`, `video`, `audio`, `file`
 
 - `MediaSourceKind`: How a media source names its file: an id already on the media service (uploaded, never uploaded again) or a local source that message.send uploads first (path, uri, blob). Values: `uploaded`, `path`, `uri`, `blob`
@@ -2510,6 +2514,75 @@ Optional upload options. Omitted chunkSize defaults to 256 KiB; omitted purpose 
 | `transferId` | `transferId` | `String` | no |  |
 | `chunkSize` | `chunkSize` | `UInt32` | no | Optional positive part size, in bytes; absent preserves the existing default. |
 | `purpose` | `purpose` | `MediaUploadPurpose` | no | Only avatar publishes a stable public URL. For private image use the returned fileId. |
+
+### AttachmentCandidate
+
+One attachment in paste, drop or picker order.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `name` | `name` | `String` | yes | File name with no directory components. |
+| `mimeType` | `mimeType` | `String` | no | Declared MIME; omitted, null and empty mean unknown. |
+| `sizeBytes` | `sizeBytes` | `UInt64` | yes | Source size as a nonnegative safe JSON integer. |
+| `headerBase64` | `headerBase64` | `String` | yes | Leading bytes only, as standard padded base64. Include enough of the prefix to reach the image dimensions, up to 1 MiB. |
+| `source` | `source` | `AttachmentSource` | yes | The host entry point that supplied the candidate. |
+
+### PlanAttachmentsRequest
+
+Attachment planning input.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `candidates` | `candidates` | `AttachmentCandidateList` | yes | Empty returns empty groups. Positions from the tenth onwards are rejected. |
+
+### AttachmentPlanMessage
+
+One standalone video or file.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `index` | `index` | `UInt32` | yes | Zero-based candidate position. |
+| `kind` | `kind` | `AttachmentMessageKind` | yes | Whether to send the item as a video or a file. |
+
+### AttachmentRejection
+
+An attachment omitted from the plan.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `index` | `index` | `UInt32` | yes | Zero-based candidate position. |
+| `reasonCode` | `reasonCode` | `String` | yes | Stable code: flare.media.attachment_too_large, flare.media.attachment_too_many_pixels, flare.media.attachment_type_unsupported, flare.media.attachment_count_exceeded, flare.media.attachment_empty, flare.media.attachment_name_invalid, or flare.media.attachment_name_duplicate. |
+| `limit` | `limit` | `UInt32` | no | Maximum bytes, pixels or candidate count, in the unit implied by reasonCode. |
+
+### AttachmentPlan
+
+Validation and grouping for one preview.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `album` | `album` | `UInt32List` | yes | Zero-based image positions in input order. |
+| `messages` | `messages` | `AttachmentPlanMessageList` | yes | Standalone items in input order. |
+| `rejected` | `rejected` | `AttachmentRejectionList` | yes | Rejections in input order. |
+
+### CopyableImageRequest
+
+Selects one image from a locally visible message.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `messageId` | `messageId` | `String` | yes | Nonempty client or server ID, up to 128 UTF-8 bytes. |
+| `imageIndex` | `imageIndex` | `UInt32` | no | Zero-based album index; defaults to the first image. |
+| `quoted` | `quoted` | `Boolean` | no | Defaults to false. When true, selects the quoted snapshot of a quote. |
+
+### CopyableImageResponse
+
+One prepared PNG.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `pngBase64` | `pngBase64` | `String` | yes | Standard padded base64 encoding of a PNG. For animated GIF the PNG is its first frame. |
+| `width` | `width` | `UInt32` | yes | PNG width in pixels. |
+| `height` | `height` | `UInt32` | yes | PNG height in pixels. |
 
 ### SaveMessageMediaRequest
 

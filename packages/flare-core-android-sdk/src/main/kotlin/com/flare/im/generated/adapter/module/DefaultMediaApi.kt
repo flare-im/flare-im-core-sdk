@@ -118,6 +118,14 @@ class DefaultMediaApi(
         return userFileDownloadResultFromJson(invokeMap(bridge, NativeCallMap.MEDIA_DOWNLOAD_TO_USER_DIRECTORY, request))
     }
 
+    override suspend fun planAttachments(request: PlanAttachmentsRequest): AttachmentPlan {
+        return attachmentPlanFromJson(invokeMap(bridge, NativeCallMap.FLARE_MEDIA_PLAN_ATTACHMENTS, planAttachmentsRequestToMap(request)))
+    }
+
+    override suspend fun copyableImage(request: CopyableImageRequest): CopyableImageResponse {
+        return copyableImageResponseFromJson(invokeMap(bridge, NativeCallMap.FLARE_MEDIA_COPYABLE_IMAGE, copyableImageRequestToMap(request)))
+    }
+
     override suspend fun savePlan(request: SaveMessageMediaRequest): MediaSavePlanResponse {
         return mediaSavePlanResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_SAVE_PLAN, saveMessageMediaRequestToMap(request)))
     }

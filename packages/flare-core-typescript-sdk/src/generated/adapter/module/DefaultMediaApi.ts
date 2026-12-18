@@ -1,11 +1,11 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/bridge_contract';
 import type { MediaApi } from '../../api/modules/media';
-import { DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
+import { AttachmentPlan, CopyableImageRequest, CopyableImageResponse, DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, PlanAttachmentsRequest, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
 import { FlareSdkException } from '../../bridge/flareSdkException';
 import { pickDisplayUrlFromResolved } from '../media/mediaAccess';
 import { invokeBool, invokeConversation, invokeConversationTimelineSnapshot, invokeHomeTimelineSnapshot, invokeList, invokeListConversations, invokeListMessages, invokeMap, invokeMessage, invokeSendAck, invokeVoid, sdkErrorPayloadFromError, withoutNullFields } from '../codec/nativeInvoke';
-import { conversationFromJson, deleteMediaFileResponseFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, mediaAccessUrlFromJson, mediaCacheEntryFromJson, mediaCacheStatsFromJson, mediaResolvedAccessFromJson, mediaSavedKeyRequestToMap, mediaTransferRequestToMap, mediaUploadRecoveryRequestToMap, mediaUploadResponseFromJson, messageFromJson, saveMessageMediaRequestToMap, sendAckFromJson, sendMessageRequestToMap, userDownloadDirectoryFromJson, userDownloadSavedPathResponseFromJson, userDownloadSubfolderResponseFromJson, userFileDownloadResultFromJson } from '../codec/wireCodec';
+import { conversationFromJson, copyableImageRequestToMap, deleteMediaFileResponseFromJson, listConversationsResponseFromJson, listMessagesResponseFromJson, listOfMaps, mediaAccessUrlFromJson, mediaCacheEntryFromJson, mediaCacheStatsFromJson, mediaResolvedAccessFromJson, mediaSavedKeyRequestToMap, mediaTransferRequestToMap, mediaUploadRecoveryRequestToMap, mediaUploadResponseFromJson, messageFromJson, planAttachmentsRequestToMap, saveMessageMediaRequestToMap, sendAckFromJson, sendMessageRequestToMap, userDownloadDirectoryFromJson, userDownloadSavedPathResponseFromJson, userDownloadSubfolderResponseFromJson, userFileDownloadResultFromJson } from '../codec/wireCodec';
 
 export class DefaultMediaApi implements MediaApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -108,6 +108,14 @@ export class DefaultMediaApi implements MediaApi {
   async downloadToUserDirectory(request: Record<string, unknown>): Promise<UserFileDownloadResult> {
     const raw = await invokeMap(this.bridge, NativeCallMap.mediaDownloadToUserDirectory, request);
     return userFileDownloadResultFromJson(raw);
+  }
+
+  async planAttachments(request: PlanAttachmentsRequest): Promise<AttachmentPlan> {
+    return await invokeMap(this.bridge, NativeCallMap.flareMediaPlanAttachments, planAttachmentsRequestToMap(request)) as unknown as AttachmentPlan;
+  }
+
+  async copyableImage(request: CopyableImageRequest): Promise<CopyableImageResponse> {
+    return await invokeMap(this.bridge, NativeCallMap.flareMediaCopyableImage, copyableImageRequestToMap(request)) as unknown as CopyableImageResponse;
   }
 
   async savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse> {

@@ -152,6 +152,8 @@ public class SdkOperations {
     public static let mediaUserDownloadGetDirectory: String = "media.user_download_get_directory"
     public static let mediaUserDownloadSetDirectory: String = "media.user_download_set_directory"
     public static let mediaDownloadToUserDirectory: String = "media.download_to_user_directory"
+    public static let flareMediaPlanAttachments: String = "flare.media.plan_attachments"
+    public static let flareMediaCopyableImage: String = "flare.media.copyable_image"
     public static let mediaSavePlan: String = "media.save_plan"
     public static let mediaSaveMessageMedia: String = "media.save_message_media"
     public static let mediaSavedKey: String = "media.saved_key"

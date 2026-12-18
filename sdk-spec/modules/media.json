@@ -229,6 +229,31 @@
       "stability": "stable"
     },
     {
+      "name": "planAttachments",
+      "description": "On a prepared Core account, plans host-picked local attachments without network, IO, mutation or events. Candidates are processed in input order. No pagination, idempotency key or separate cancellation; the same input gives the same result. Invalid JSON is rejected. Item rejections are non-retryable and reported in the result. All Core platforms use this planner. File names and headers are not logged.",
+      "operation": "flare.media.plan_attachments",
+      "source": "local",
+      "auth": "local",
+      "dispatchOp": "flare.media.plan_attachments",
+      "request": "PlanAttachmentsRequest",
+      "response": "AttachmentPlan",
+      "transport": "media-dispatch-json",
+      "cApi": "flare_media_dispatch_json",
+      "stability": "experimental"
+    },
+    {
+      "name": "copyableImage",
+      "description": "On a prepared end-user Core account, resolves the image from the local synchronized message projection, then prepares a PNG. Cache misses await the existing authorized attachment download; remote reads require membership and never use a service proxy. A quoted source must be visible locally and still carry the selected file. Copy refusals carry PERMISSION_DENIED with a reason of flare.media.image_copy_after_read, flare.media.image_copy_recalled, flare.media.image_copy_deleted, flare.media.image_copy_expired, flare.media.image_copy_restricted, flare.media.image_copy_quote_unavailable or flare.media.image_copy_changed. Missing and unsupported images fail without bytes. The original is preferred; on decode failure or over-limit input the separately stored preview, when present, is encoded at a maximum long edge of 2560 pixels. No pagination, idempotency key, message writes or copy events. Retry transient download failures by calling again; cache fills are deduplicated. Session end cancels pending work and the media transfer timeouts apply. Only the invoking host receives bytes, with no clipboard side effects or sensitive logs. Unavailable host codecs return an error.",
+      "operation": "flare.media.copyable_image",
+      "auth": "gateway",
+      "dispatchOp": "flare.media.copyable_image",
+      "request": "CopyableImageRequest",
+      "response": "CopyableImageResponse",
+      "transport": "media-dispatch-json",
+      "cApi": "flare_media_dispatch_json",
+      "stability": "experimental"
+    },
+    {
       "name": "savePlan",
       "description": "What saving one message's media takes, on every platform: each picture of an album (or the one imageIndex names), else its one picture, video, voice message or file, with the stored file id (else a checked http(s) address), the name to save under and the download key. Native hosts call saveMessageMedia instead; the browser downloads each item itself.",
       "operation": "media.save_plan",

@@ -150,6 +150,8 @@ public enum SdkOperations {
     public static let mediaUserDownloadGetDirectory = "media.user_download_get_directory"
     public static let mediaUserDownloadSetDirectory = "media.user_download_set_directory"
     public static let mediaDownloadToUserDirectory = "media.download_to_user_directory"
+    public static let flareMediaPlanAttachments = "flare.media.plan_attachments"
+    public static let flareMediaCopyableImage = "flare.media.copyable_image"
     public static let mediaSavePlan = "media.save_plan"
     public static let mediaSaveMessageMedia = "media.save_message_media"
     public static let mediaSavedKey = "media.saved_key"

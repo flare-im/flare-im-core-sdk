@@ -150,6 +150,8 @@ object SdkOperations {
     const val MEDIA_USER_DOWNLOAD_GET_DIRECTORY: String = "media.user_download_get_directory"
     const val MEDIA_USER_DOWNLOAD_SET_DIRECTORY: String = "media.user_download_set_directory"
     const val MEDIA_DOWNLOAD_TO_USER_DIRECTORY: String = "media.download_to_user_directory"
+    const val FLARE_MEDIA_PLAN_ATTACHMENTS: String = "flare.media.plan_attachments"
+    const val FLARE_MEDIA_COPYABLE_IMAGE: String = "flare.media.copyable_image"
     const val MEDIA_SAVE_PLAN: String = "media.save_plan"
     const val MEDIA_SAVE_MESSAGE_MEDIA: String = "media.save_message_media"
     const val MEDIA_SAVED_KEY: String = "media.saved_key"
