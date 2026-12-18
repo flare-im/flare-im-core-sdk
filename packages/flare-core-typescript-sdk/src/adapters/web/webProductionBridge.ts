@@ -8,6 +8,7 @@ import {
   nativeEventFromCode,
 } from "../../generated/adapter/module/DefaultEventsApi";
 import { FlareSdkException } from "../../generated/bridge/flareSdkException";
+import { DefaultMediaApi } from "../../generated/adapter/module/DefaultMediaApi";
 import type { FlareWasmRuntime } from "../../generated/bridge/wasmNativeBridge";
 import {
   createWasmIndexedDbStorageHost,
@@ -17,18 +18,27 @@ import {
   drawCopyPicturePng, drawPictureVariants,
   type CopyPicturePngRequest, type PictureCanvasImage, type PictureCanvasRequest, type PictureCanvasResult,
 } from "./media/pictureCanvas";
-import type { CacheRemoteMediaRequest } from "../../generated/api/types";
+import { cacheBrowserMediaBlob } from "./media/browserMediaCache";
+import { browserMediaScopeProviders } from "./media/browserMediaScopeProvider";
+import { BrowserMediaSession, copyImageOperation, copySessionUnavailable, type CopyPictureSourceRequest } from "./media/browserMediaSession";
+import { webAppInfoFromBuild, withWebAppInfo, type WebAppInfo } from "../../lifecycle/appInfo";
 
-type CopyPictureSourceRequest = {
-  operation: "copySource";
-  fileId: string;
-  conversationId: string;
-  messageSeq: string;
-};
 type PictureHostRequest = PictureCanvasRequest | CopyPictureSourceRequest | CopyPicturePngRequest;
 type PictureHostResult = PictureCanvasResult | PictureCanvasImage | Uint8Array | null;
-type CopyPictureReader = (request: CacheRemoteMediaRequest) => Promise<Uint8Array>;
-import { webAppInfoFromBuild, withWebAppInfo, type WebAppInfo } from "../../lifecycle/appInfo";
+
+const coreAccountOpenOperations = new Set(["sdk.prepare", "sdk.login"]);
+const coreAccountCloseOperations = new Set(["sdk.init", "sdk.logout", "sdk.uninit", "sdk.dispose", "sdk.hard_reset"]);
+const mediaInvalidationOperations = new Set(["message.recall", "message.delete", "message.delete_for_self", "message.delete_for_everyone"]);
+
+type MediaSessionTransition = {
+  readsAccount: boolean;
+  ambiguous: boolean;
+  userId?: string;
+  leased?: boolean;
+  released?: boolean;
+  partition?: string;
+  runtime?: WasmRuntimeWithHost;
+};
 
 /**
  * Loads the WASM core runtime. Injected by the host because asset resolution is
@@ -51,6 +61,8 @@ export interface WebProductionBridgeOptions {
   createStorageHost?: WasmStorageHostFactory;
   /** App identity for CONNECT; defaults to the build-time injected values. */
   appInfo?: WebAppInfo;
+  /** Classifies lifecycle operations supplied by an extension using this Core runtime. */
+  accountOperation?: (operation: string, request: unknown) => "open" | "close" | undefined;
 }
 
 type EventEmitter = { emit(event: unknown): void };
@@ -82,7 +94,7 @@ export function invokeTimeoutMs(operation: string): number {
   if (operation === "capability.plugin_bundle_bridge") return 300_000;
   if (operation === "sdk.login") return 120_000;
   if (operation === "sdk.init") return 30_000;
-  if (operation === "flare.media.copyable_image") return 60_000;
+  if (operation === copyImageOperation) return 60_000;
   if (
     operation === "message.send"
     || operation === "message.send_no_oss"
@@ -134,7 +146,10 @@ export class WebProductionBridge implements NativeBridge {
   private runtimeDisposal: Promise<void> | null = null;
   private readonly stalled = new Set<FlareSdkException>();
   private eventsApi: EventEmitter | null = null;
-  private readCopyPicture?: CopyPictureReader;
+  #mediaSession: BrowserMediaSession | undefined;
+  #preparedMedia: MediaSessionTransition | undefined;
+  readonly #mediaTransitions = new Set<MediaSessionTransition>();
+  readonly #activeCopies = new Map<BrowserMediaSession, number>();
   private lastPhase: BrowserConnectionPhase = "idle";
   private phaseRevision = 0;
   private bestEffortControlInFlight = new Set<string>();
@@ -142,19 +157,119 @@ export class WebProductionBridge implements NativeBridge {
   private readonly loadRuntime?: WasmRuntimeLoader;
   private readonly createStorageHost: WasmStorageHostFactory;
   private readonly appInfo: WebAppInfo;
+  private readonly accountOperation: WebProductionBridgeOptions["accountOperation"];
 
   constructor(options: WebProductionBridgeOptions = {}) {
     this.loadRuntime = options.loadRuntime;
     this.createStorageHost = options.createStorageHost ?? createWasmIndexedDbStorageHost;
     this.appInfo = options.appInfo ?? webAppInfoFromBuild();
+    this.accountOperation = options.accountOperation;
+    browserMediaScopeProviders.set(this, () => this.#mediaSession?.display);
   }
 
   attachEventEmitter(api: EventEmitter): void {
     this.eventsApi = api;
   }
 
-  attachCopyPictureReader(read: CopyPictureReader): void {
-    this.readCopyPicture = read;
+  #retireMediaSession(): void {
+    const previous = this.#mediaSession;
+    this.#mediaSession = undefined;
+    void previous?.retire().catch(() => {
+      console.warn("Browser media session cache cleanup failed");
+    });
+  }
+
+  #observeAccountPartition(transition: MediaSessionTransition | undefined, runtime: WasmRuntimeWithHost, partition: unknown): void {
+    if (!transition?.readsAccount || transition.ambiguous || transition.runtime !== runtime ||
+      !this.#mediaTransitions.has(transition) || typeof partition !== "string" || !partition.trim()) return;
+    if (transition.partition !== undefined && transition.partition !== partition) transition.ambiguous = true;
+    transition.partition = partition;
+  }
+
+  #rememberPreparedMedia(transition: MediaSessionTransition | undefined): void {
+    if (transition?.partition && transition.userId && !transition.ambiguous && !transition.released &&
+      this.runtime === transition.runtime) this.#preparedMedia = transition;
+  }
+
+  #restoreMediaSession(userId: unknown, runtime: WasmRuntimeWithHost, fresh?: MediaSessionTransition): void {
+    const prepared = this.#preparedMedia;
+    if (this.#mediaSession || this.runtime !== runtime || !prepared?.partition || prepared.runtime !== runtime ||
+      prepared.userId !== userId || prepared.released || (prepared !== fresh && !prepared.leased)) return;
+    this.#mediaSession = new BrowserMediaSession(prepared.partition);
+  }
+
+  async #readCurrentMediaUser(runtime: WasmRuntimeWithHost): Promise<string | undefined> {
+    const operation = "sdk.current_user_id";
+    try {
+      const current = await this.withRecovery(operation, cancellation =>
+        this.invokeRuntimeOperation(runtime, operation, undefined, cancellation));
+      const { userId } = asRecord(current);
+      return typeof userId === "string" && userId ? userId : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  #scopedStorageHost(runtime: WasmRuntimeWithHost, host: WasmStorageHostCallbacks): WasmStorageHostCallbacks {
+    const acquireAccountWriter = host.acquireAccountWriter?.bind(host);
+    const scoped: Partial<WasmStorageHostCallbacks> = {
+      ...(acquireAccountWriter && { acquireAccountWriter: async payload => {
+        const [transition] = this.#mediaTransitions;
+        const release = await acquireAccountWriter(payload);
+        if (!release || !transition?.readsAccount || transition.runtime !== runtime) return release;
+        this.#observeAccountPartition(transition, runtime, payload.userId);
+        transition.leased = true;
+        return async () => {
+          transition.released = true;
+          if (transition === this.#preparedMedia) {
+            this.#preparedMedia = undefined;
+            this.#retireMediaSession();
+          }
+          return release();
+        };
+      } }),
+      loadSnapshot: async payload => {
+        const [transition] = this.#mediaTransitions;
+        const snapshot = await host.loadSnapshot(payload);
+        this.#observeAccountPartition(transition, runtime, payload.userId);
+        return snapshot;
+      },
+      cacheSentPicture: async ({ userId, fileId, bytes, mimeType }) => {
+        const session = this.runtime === runtime ? this.#mediaSession : undefined;
+        if (session?.display.accountPartition !== userId) return;
+        await cacheBrowserMediaBlob(fileId, new Blob([bytes], { type: mimeType }), session.display).catch(() => {
+          console.warn("Caching a sent picture failed");
+        });
+      },
+      invalidateMediaCache: ({ userId, fileId }) => {
+        const session = this.runtime === runtime ? this.#mediaSession : undefined;
+        if (session?.display.accountPartition !== userId) return;
+        void session.invalidate(fileId).catch(() => {
+          console.warn("Browser media cache invalidation failed");
+        });
+      },
+    };
+    return new Proxy(host, {
+      get(target, property) {
+        if (Object.hasOwn(scoped, property)) return Reflect.get(scoped, property);
+        const member = Reflect.get(target, property);
+        return typeof member === "function" ? member.bind(target) : member;
+      },
+    });
+  }
+
+  async #readPicture(runtime: WasmRuntimeWithHost, request: PictureHostRequest): Promise<PictureHostResult> {
+    if (!("operation" in request)) return drawPictureVariants(request);
+    const session = this.#mediaSession;
+    if (!session || this.runtime !== runtime || !this.#activeCopies.has(session)) throw copySessionUnavailable();
+    if (request.operation === "copyPng") {
+      const result = await drawCopyPicturePng(request);
+      if (this.#mediaSession !== session) throw copySessionUnavailable();
+      return result;
+    }
+    if (request.operation !== "copySource") throw copySessionUnavailable();
+    const media = new DefaultMediaApi(this);
+    return session.readCopySource(request, args => media.resolveMediaAccess(args));
   }
 
   private async ensureRuntime(): Promise<WasmRuntimeWithHost> {
@@ -177,16 +292,8 @@ export class WebProductionBridge implements NativeBridge {
     const loaded = await this.loadRuntime();
     const runtime = loaded.runtime as WasmRuntimeWithHost;
     const host = await this.createStorageHost();
-    runtime.setStorageHost?.(host);
-    await runtime.setPictureTranscoder?.(async (request) => {
-      if (!("operation" in request)) return drawPictureVariants(request);
-      if (request.operation === "copyPng") return drawCopyPicturePng(request);
-      if (this.readCopyPicture) {
-        const { fileId, conversationId, messageSeq } = request;
-        return this.readCopyPicture({ fileId, conversationId, messageSeq });
-      }
-      throw new FlareSdkException("operation.not_supported", "media cache host is unavailable", "flare.media.copyable_image");
-    });
+    runtime.setStorageHost?.(this.#scopedStorageHost(runtime, host));
+    await runtime.setPictureTranscoder?.(request => this.#readPicture(runtime, request));
     this.runtime = runtime;
     runtime.setEventCallback?.((raw: unknown) => {
       if (this.runtime === runtime) this.handleWasmEvent(raw);
@@ -203,7 +310,7 @@ export class WebProductionBridge implements NativeBridge {
   }
 
   private handleWasmEvent(raw: unknown): void {
-    if (!this.eventsApi || typeof raw !== "object" || raw === null) {
+    if (typeof raw !== "object" || raw === null) {
       return;
     }
     const envelope = raw as WasmEventEnvelope;
@@ -215,7 +322,18 @@ export class WebProductionBridge implements NativeBridge {
       return;
     }
     this.captureConnectionState(mapped);
-    this.eventsApi.emit(mapped);
+    const event = asRecord(mapped);
+    if (event.type === "message" && (event.event === "recalled" || event.event === "deleted")) {
+      this.#discardMessageMedia(this.#mediaSession, event.serverMsgId ?? event.messageId);
+    }
+    this.eventsApi?.emit(mapped);
+  }
+
+  #discardMessageMedia(session: BrowserMediaSession | undefined, messageId: unknown): void {
+    if (!session || session !== this.#mediaSession || typeof messageId !== "string" || !messageId) return;
+    void session.invalidateMessage(messageId).catch(() => {
+      console.warn("Browser media cache invalidation failed");
+    });
   }
 
   private captureConnectionState(event: unknown): void {
@@ -396,10 +514,33 @@ export class WebProductionBridge implements NativeBridge {
 
   private async invokeOperation<T>(operation: string, request?: unknown): Promise<T> {
     let loginRevision: number | undefined;
+    const userId = asRecord(request).userId;
+    const extensionOperation = this.accountOperation?.(operation, request);
+    const opensAccount = coreAccountOpenOperations.has(operation) || extensionOperation === "open";
+    const closesAccount = coreAccountCloseOperations.has(operation) || extensionOperation === "close";
+    const priorAccount = this.#preparedMedia;
+    const transition: MediaSessionTransition | undefined = opensAccount || closesAccount ? {
+      readsAccount: opensAccount,
+      ambiguous: this.#mediaTransitions.size > 0,
+      userId: typeof userId === "string" ? userId : undefined,
+    } : undefined;
+    if (transition) {
+      this.#retireMediaSession();
+      if (closesAccount) this.#preparedMedia = undefined;
+      for (const other of this.#mediaTransitions) other.ambiguous = true;
+      this.#mediaTransitions.add(transition);
+    }
+    const copySession = operation === copyImageOperation ? this.#mediaSession : undefined;
+    const mutationSession = mediaInvalidationOperations.has(operation) ? this.#mediaSession : undefined;
     try {
       this.checkRuntimeAvailable(operation);
       const runtime = await this.ensureRuntime();
       this.checkRuntimeAvailable(operation);
+      if (transition) transition.runtime = runtime;
+      if (operation === copyImageOperation) {
+        if (!copySession || copySession !== this.#mediaSession) throw copySessionUnavailable();
+        return await this.#invokeCopy<T>(runtime, copySession, request);
+      }
       if (operation === "sdk.create") return { handle: 1 } as T;
       if (operation === "event.subscribe") {
         return { id: 1 } as T;
@@ -424,10 +565,33 @@ export class WebProductionBridge implements NativeBridge {
         loginRevision = this.phaseRevision;
       }
       const runtimeRequest = operation === "sdk.init" ? withWebAppInfo(request, this.appInfo) : request;
-      return await this.withRecovery(operation, cancellation =>
+      const result = await this.withRecovery<T>(operation, cancellation =>
         this.invokeRuntimeOperation<T>(runtime, operation, runtimeRequest, cancellation)
       );
+      if (mutationSession) this.#discardMessageMedia(mutationSession, asRecord(request).messageId);
+      if (extensionOperation === "open" && transition && !transition.ambiguous) {
+        transition.userId = await this.#readCurrentMediaUser(runtime);
+      }
+      if (transition?.readsAccount && !transition.ambiguous) {
+        this.#rememberPreparedMedia(transition);
+        this.#restoreMediaSession(transition.userId, runtime, transition);
+      } else if (operation === "sdk.connect" && !this.#mediaTransitions.size) {
+        this.#restoreMediaSession(userId, runtime);
+      }
+      return result;
     } catch (error) {
+      // Login can publish the account and then fail during transport start. A subsequent
+      // successful connect may adopt that same writer lease without opening IndexedDB again.
+      if (transition?.leased) this.#rememberPreparedMedia(transition);
+      else if (transition?.readsAccount && !transition.ambiguous && !transition.partition &&
+        this.#preparedMedia === priorAccount && priorAccount?.leased && !priorAccount.released &&
+        transition.runtime && this.runtime === transition.runtime) {
+        // Core may reject an invalid lifecycle request before replacing any account.
+        const current = await this.#readCurrentMediaUser(transition.runtime);
+        if (!transition.ambiguous && this.#preparedMedia === priorAccount && current === priorAccount.userId) {
+          this.#restoreMediaSession(current, transition.runtime);
+        }
+      }
       if (loginRevision === this.phaseRevision) this.updatePhase("idle");
       const structured = FlareSdkException.fromBindingError(error, operation);
       if (structured) throw structured;
@@ -437,6 +601,23 @@ export class WebProductionBridge implements NativeBridge {
         operation,
         { transport: "wasm-production" },
       );
+    } finally {
+      if (transition) this.#mediaTransitions.delete(transition);
+    }
+  }
+
+  async #invokeCopy<T>(runtime: WasmRuntimeWithHost, session: BrowserMediaSession, request: unknown): Promise<T> {
+    this.#activeCopies.set(session, (this.#activeCopies.get(session) ?? 0) + 1);
+    try {
+      const result = await this.withRecovery<T>(copyImageOperation, cancellation =>
+        this.invokeRuntimeOperation<T>(runtime, copyImageOperation, request, cancellation)
+      );
+      if (session !== this.#mediaSession) throw copySessionUnavailable();
+      return result;
+    } finally {
+      const remaining = (this.#activeCopies.get(session) ?? 1) - 1;
+      if (remaining) this.#activeCopies.set(session, remaining);
+      else this.#activeCopies.delete(session);
     }
   }
 

@@ -1,12 +1,11 @@
 import type { NativeBridge } from '../../generated/contract/bridge_contract';
 import { DefaultFlareImClient } from '../../generated/adapter/defaultFlareImClient';
 import type { DefaultEventsApi } from '../../generated/adapter/module/DefaultEventsApi';
-import type { WebProductionBridge } from './webProductionBridge';
 import { WebMediaApi } from './media/WebMediaApi';
+import { browserMediaScopeProviders } from './media/browserMediaScopeProvider';
 
 type EventAttachableBridge = NativeBridge & {
   attachEventEmitter?: (api: DefaultEventsApi) => void;
-  attachCopyPictureReader?: WebProductionBridge['attachCopyPictureReader'];
 };
 
 /** Web IM client: WASM/core transport with web-optimized media (gateway URL + Cache API). */
@@ -17,8 +16,9 @@ export class WebFlareImClient extends DefaultFlareImClient {
     super(bridge);
     (bridge as EventAttachableBridge).attachEventEmitter?.(this.events as DefaultEventsApi);
     const innerMedia = (this as DefaultFlareImClient).media;
-    const media = WebMediaApi.fromInner(innerMedia);
+    const mediaScope = browserMediaScopeProviders.get(bridge);
+    if (mediaScope) browserMediaScopeProviders.set(innerMedia, mediaScope);
+    const media = WebMediaApi.fromInner(innerMedia, messageId => this.messages.getMessage({ messageId }));
     Object.assign(this, { media });
-    (bridge as EventAttachableBridge).attachCopyPictureReader?.((request) => media.readCopyImage(request));
   }
 }

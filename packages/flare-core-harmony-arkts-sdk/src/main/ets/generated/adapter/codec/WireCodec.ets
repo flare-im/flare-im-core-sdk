@@ -2,6 +2,9 @@
 export * from './CoreResponses';
 export * from './WirePlugins';
 import {
+  AttachmentCandidate,
+  CopyableImageRequest,
+  PlanAttachmentsRequest,
   MessageKey,
   MessageLookupResponse,
   MediaUploadRecoveryRequest,
@@ -1598,6 +1601,26 @@ export function mediaUploadRecoveryRequestToMap(request: MediaUploadRecoveryRequ
 
 export function mediaTransferRequestToMap(request: MediaTransferRequest): Record<string, Object> {
   return {transferId: request.transferId};
+}
+
+export function planAttachmentsRequestToMap(request: PlanAttachmentsRequest): Record<string, Object> {
+  return {
+    candidates: request.candidates.map((candidate: AttachmentCandidate): Record<string, Object> => ({
+      name: candidate.name,
+      ...(candidate.mimeType !== undefined ? {mimeType: candidate.mimeType} : {}),
+      sizeBytes: candidate.sizeBytes,
+      headerBase64: candidate.headerBase64,
+      source: candidate.source,
+    })),
+  };
+}
+
+export function copyableImageRequestToMap(request: CopyableImageRequest): Record<string, Object> {
+  return {
+    messageId: request.messageId,
+    ...(request.imageIndex !== undefined ? {imageIndex: request.imageIndex} : {}),
+    ...(request.quoted !== undefined ? {quoted: request.quoted} : {}),
+  };
 }
 
 export function mediaUploadRecoveryFromJson(value: Object | undefined): MediaUploadRecovery {

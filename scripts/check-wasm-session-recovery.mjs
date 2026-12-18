@@ -43,11 +43,28 @@ try {
       const offlineSearch = await search(a);
       const coldSettings = await invoke(a, "notification.get_settings");
       const coldAlertPreferences = await invoke(a, "notification.alert_preferences");
+      const planOperation = "flare.media.plan_attachments";
+      const copyOperation = "flare.media.copyable_image";
+      const planRequest = { candidates: [] };
+      const copyRequest = { messageId: "missing" };
+      const readFailure = error => ({ ...fault(error), reason: error.reason });
+      const initialPlan = await invoke(a, planOperation, planRequest);
+      const initialCopy = await invoke(a, copyOperation, copyRequest).then(() => null, readFailure);
       // Registration is synchronous: cancel before the driver polls this query.
       const pending = search(a).then(() => null, fault);
       const cancelled = a.cancelPendingInvocations();
       const cancellationError = await pending;
       const recoveredSearch = await search(a);
+
+      // Both calls capture Alice's generation synchronously. The queued prepare
+      // runs first and retires Alice before either media invocation starts.
+      const changeAccount = invoke(a, "sdk.prepare", { userId: "carol" });
+      const queuedPlan = invoke(a, planOperation, planRequest).then(() => null, readFailure);
+      const queuedCopy = invoke(a, copyOperation, copyRequest).then(() => null, readFailure);
+      const [, stalePlan, staleCopy] = await Promise.all([changeAccount, queuedPlan, queuedCopy]);
+      const currentUser = await invoke(a, "sdk.current_user_id");
+      const freshPlan = await invoke(a, planOperation, planRequest);
+      const freshCopy = await invoke(a, copyOperation, copyRequest).then(() => null, readFailure);
       await a.dispose();
       const otherActive = await invoke(b, "sdk.session_active");
       const otherSearch = await search(b);
@@ -56,6 +73,7 @@ try {
       const afterLogout = await search(b).then(() => null, fault);
       await b.dispose();
       return { active, offlineSearch, coldSettings, coldAlertPreferences, cancelled, cancellationError, recoveredSearch,
+        initialPlan, initialCopy, stalePlan, staleCopy, currentUser, freshPlan, freshCopy,
         otherActive, otherSearch, loggedOut, afterLogout };
     }),
     new Promise((_, reject) => setTimeout(() => reject(new Error("WASM regression exceeded 30s")), 30_000).unref()),
@@ -72,11 +90,32 @@ try {
     operation: "message.search_by_query",
   });
   assert.deepEqual(result.recoveredSearch, emptySearch);
+  const emptyPlan = { album: [], messages: [], rejected: [] };
+  assert.deepEqual(result.initialPlan, emptyPlan);
+  assert.deepEqual(result.freshPlan, emptyPlan);
+  assert.deepEqual(result.currentUser, { userId: "carol" });
+  const missingImage = {
+    code: "MESSAGE_NOT_FOUND",
+    operation: "flare.media.copyable_image",
+    reason: "flare.media.image_copy_message_not_found",
+  };
+  assert.deepEqual(result.initialCopy, missingImage);
+  assert.deepEqual(result.freshCopy, missingImage);
+  for (const [operation, error] of [
+    ["flare.media.plan_attachments", result.stalePlan],
+    ["flare.media.copyable_image", result.staleCopy],
+  ]) {
+    assert.deepEqual(error, {
+      code: "NOT_CONNECTED",
+      operation,
+      reason: "Session changed before operation started",
+    });
+  }
   assert.equal(result.otherActive, true);
   assert.deepEqual(result.otherSearch, emptySearch);
   assert.equal(result.loggedOut, false);
   assert.equal(result.afterLogout?.code, "NOT_CONNECTED");
-  console.log("WASM browser regression passed: offline search, cold notification reads, cancellation, instance isolation, logout");
+  console.log("WASM browser regression passed: offline search, notification reads, cancellation, queued media account switch, instance isolation, logout");
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));

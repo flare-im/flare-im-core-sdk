@@ -71,7 +71,11 @@ describe("WebMediaApi downloads", () => {
     anchors = [];
     vi.stubGlobal("caches", {
       open: vi.fn(async () => cache),
-      delete: vi.fn(async () => { cache.entries.clear(); return true; }),
+      delete: vi.fn(async name => {
+        if (name !== "flare-im-media-v2") return false;
+        cache.entries.clear();
+        return true;
+      }),
     });
     vi.stubGlobal(
       "fetch",
@@ -268,7 +272,7 @@ describe("WebMediaApi downloads", () => {
     expect(api.cachedDisplayUrl("a")).toBeUndefined();
     expect(api.cachedDisplayUrl("b")).toBe("blob:saved");
     expect(await api.getMediaCacheStats()).toMatchObject({ entryCount: 1, totalBytes: PNG.byteLength });
-    expect([...cache.entries.keys()]).toEqual(["https://flare-im.local/media/b"]);
+    expect([...cache.entries.keys()]).toEqual(["https://flare-im.local/media/file/b"]);
   });
 
   it.each(["recall", "clear"])("does not restore a late download after %s", async (action) => {
@@ -349,7 +353,7 @@ describe("WebMediaApi downloads", () => {
     expect(api.cachedDisplayUrl("first")).toBe("blob:saved");
     await api.cacheRemoteMedia({ fileId: "third" });
     expect(await api.getMediaCacheStats()).toMatchObject({ totalBytes: 16, entryCount: 2 });
-    expect([...cache.entries.keys()]).toEqual(["https://flare-im.local/media/first", "https://flare-im.local/media/third"]);
+    expect([...cache.entries.keys()]).toEqual(["https://flare-im.local/media/file/first", "https://flare-im.local/media/file/third"]);
     await api.clearMediaCache();
     expect(cache.entries.size).toBe(0);
     expect(await api.getMediaCacheStats()).toMatchObject({ totalBytes: 0, entryCount: 0 });

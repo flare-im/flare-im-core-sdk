@@ -250,39 +250,59 @@ export function saveThroughBrowser(source: Blob | string, fileName: string): voi
   }
 }
 
-/** Fetches [url] as a blob, reporting progress and honouring [signal]. */
+export class BrowserDownloadLimitError extends RangeError {
+  constructor() {
+    super('attachment exceeds the browser buffer limit');
+  }
+}
+
+export class BrowserDownloadHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`download failed: HTTP ${status}`);
+  }
+}
+
+/** Fetches [url] as a blob, reporting progress and honouring [signal] and [limit]. */
 export async function fetchBlob(
   url: string,
   signal: AbortSignal,
   onProgress?: (downloaded: number, total: number | undefined) => void,
+  limit = 128 * 1024 ** 2,
 ): Promise<Blob> {
+  signal.throwIfAborted();
   const response = await fetch(url, { mode: 'cors', credentials: 'omit', signal });
+  signal.throwIfAborted();
   if (!response.ok) {
-    throw new Error(`download failed: HTTP ${response.status}`);
+    throw new BrowserDownloadHttpError(response.status);
   }
   const lengthHeader = Number(response.headers.get('content-length'));
   const total = Number.isFinite(lengthHeader) && lengthHeader > 0 ? lengthHeader : undefined;
   const type = response.headers.get('content-type') ?? '';
-  const limit = 128 * 1024 ** 2;
   if (total !== undefined && total > limit) {
     await response.body?.cancel().catch(() => undefined);
-    throw new RangeError('attachment exceeds the browser buffer limit');
+    throw new BrowserDownloadLimitError();
   }
   if (!response.body) {
     const blob = await response.blob();
+    signal.throwIfAborted();
+    if (blob.size > limit) throw new BrowserDownloadLimitError();
     onProgress?.(blob.size, total ?? blob.size);
     return blob;
   }
   const reader = response.body.getReader();
+  const abort = () => { void reader.cancel().catch(() => undefined); };
+  signal.addEventListener('abort', abort, { once: true });
   const chunks: BlobPart[] = [];
   let downloaded = 0;
   try {
     onProgress?.(0, total);
     for (;;) {
+      signal.throwIfAborted();
       const { done, value } = await reader.read();
+      signal.throwIfAborted();
       if (done) break;
       downloaded += value.byteLength;
-      if (downloaded > limit) throw new RangeError('attachment exceeds the browser buffer limit');
+      if (downloaded > limit) throw new BrowserDownloadLimitError();
       chunks.push(value);
       onProgress?.(downloaded, total);
     }
@@ -291,6 +311,7 @@ export async function fetchBlob(
     await reader.cancel().catch(() => undefined);
     throw error;
   } finally {
+    signal.removeEventListener('abort', abort);
     reader.releaseLock();
   }
 }

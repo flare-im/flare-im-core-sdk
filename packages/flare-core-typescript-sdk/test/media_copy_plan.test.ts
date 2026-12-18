@@ -1,6 +1,18 @@
 import { expect, it, vi } from "vitest";
 import type { NativeBridge } from "../src/generated/contract/bridge_contract";
-import { WebFlareImClient } from "../src/adapters/web/webFlareImClient";
+import * as web from "@flareim/core-sdk/web";
+import * as mediaExports from "../src/media";
+import { WebFlareImClient } from "@flareim/core-sdk/web";
+
+it("exposes copyableImage while keeping source readers inside the bridge", () => {
+  const bridge = new web.WebProductionBridge();
+  const client = new WebFlareImClient(bridge);
+  expect(client.media.copyableImage).toBeTypeOf("function");
+  expect(client.media).not.toHaveProperty("readCopyImage");
+  expect(bridge).not.toHaveProperty("attachCopyPictureReader");
+  expect(web).not.toHaveProperty("BrowserMediaSession");
+  expect(mediaExports).not.toHaveProperty("BrowserMediaSession");
+});
 
 it("plans attachments and prepares the selected quoted image through media dispatch", async () => {
   const candidate = { name: "image.png", sizeBytes: 128, headerBase64: "iVBORw==", source: "paste" } as const;

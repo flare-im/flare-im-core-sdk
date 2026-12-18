@@ -3,8 +3,54 @@ import {
 } from './media-cache-index';
 
 // Sent pictures and downloads go through the same cache and capacity controller.
-const CACHE_NAME = 'flare-im-media-v1';
+const CACHE_NAME = 'flare-im-media-v2';
+const unscopedCacheName = 'flare-im-media-v1';
 const KEY_PREFIX = 'https://flare-im.local/media/';
+const unscopedKeyPrefix = `${KEY_PREFIX}file/`;
+
+export class BrowserMediaScope {
+  readonly prefix: string;
+  readonly #controller = new AbortController();
+  readonly signal = this.#controller.signal;
+  readonly #messageFiles = new Map<string, Set<string>>();
+
+  constructor(readonly accountPartition: string) {
+    this.prefix = `${KEY_PREFIX}session/${encodeURIComponent(accountPartition)}/${crypto.randomUUID()}/`;
+  }
+
+  rememberMessageFile(messageId: string, fileId: string): void {
+    if (!messageId || !fileId || this.signal.aborted) return;
+    const files = this.#messageFiles.get(messageId) ?? new Set<string>();
+    files.add(fileId);
+    this.#messageFiles.set(messageId, files);
+  }
+
+  takeMessageFiles(messageId: string): string[] {
+    const files = this.#messageFiles.get(messageId);
+    this.#messageFiles.delete(messageId);
+    return [...(files ?? [])];
+  }
+
+  retire(): Promise<void> {
+    this.#controller.abort();
+    this.#messageFiles.clear();
+    return deleteMediaWhere(key => key.startsWith(this.prefix));
+  }
+}
+
+const legacyCleanup = new WeakMap<CacheStorage, Promise<boolean>>();
+
+async function openMediaCache(): Promise<Cache> {
+  const storage = globalThis.caches;
+  if (!legacyCleanup.has(storage)) {
+    legacyCleanup.set(storage, storage.delete(unscopedCacheName).catch(() => {
+      legacyCleanup.delete(storage);
+      return false;
+    }));
+  }
+  await legacyCleanup.get(storage);
+  return storage.open(CACHE_NAME);
+}
 
 // Cache Storage has no transaction spanning a put and a later delete. Order mutations
 // across tabs with Web Locks when available, and always preserve this page's order.
@@ -28,8 +74,8 @@ function updateCache<T>(run: () => Promise<T>, fileId?: string): Promise<T> {
   return result;
 }
 
-function cacheKey(fileId: string): string {
-  return `${KEY_PREFIX}${encodeURIComponent(fileId.trim())}`;
+function cacheKey(fileId: string, scope?: BrowserMediaScope): string {
+  return `${scope?.prefix ?? unscopedKeyPrefix}${encodeURIComponent(fileId.trim())}`;
 }
 
 export function isBrowserMediaCacheAvailable(): boolean {
@@ -47,42 +93,49 @@ const displays = new Set<WeakRef<BrowserMediaDisplayUrls>>();
 const active = new Map<AbortController, string>();
 
 /** A read or download may outlive removal, even if the fetch itself can be aborted. */
-export function beginBrowserMediaAccess(fileId: string) {
+export function beginBrowserMediaAccess(fileId: string, scope?: BrowserMediaScope) {
   const controller = new AbortController();
-  active.set(controller, fileId);
-  return { signal: controller.signal, finish: () => active.delete(controller) };
+  active.set(controller, cacheKey(fileId, scope));
+  const signal = scope ? AbortSignal.any([scope.signal, controller.signal]) : controller.signal;
+  return { signal, finish: () => active.delete(controller) };
 }
 
-function invalidateDisplays(fileId?: string): void {
-  for (const [controller, id] of active) {
-    if (!fileId || id === fileId) controller.abort();
+function invalidateDisplays(matches: (key: string) => boolean): void {
+  for (const [controller, key] of active) {
+    if (matches(key)) controller.abort();
   }
   for (const ref of displays) {
     const display = ref.deref();
     if (!display) displays.delete(ref);
-    else if (fileId) display.delete(fileId);
-    else display.clear();
+    else display.invalidate(matches);
   }
 }
 
-export async function deleteBrowserMedia(fileId: string): Promise<void> {
+export async function deleteBrowserMedia(fileId: string, scope?: BrowserMediaScope): Promise<void> {
   const fid = fileId.trim();
   if (!fid) return;
-  invalidateDisplays(fid);
+  const key = cacheKey(fid, scope);
+  await deleteMediaWhere(candidate => candidate === key, key);
+}
+
+async function deleteMediaWhere(matches: (key: string) => boolean, exactKey?: string): Promise<void> {
+  invalidateDisplays(matches);
   if (!isBrowserMediaCacheAvailable()) return;
   await updateCache(async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.delete(cacheKey(fid));
-    await updateIndex([], [cacheKey(fid)]);
-  }, fid);
+    const cache = await openMediaCache();
+    const keys = exactKey ? [exactKey] : (await cache.keys()).map(request => request.url).filter(matches);
+    for (const key of keys) await cache.delete(key);
+    await updateIndex([], keys);
+  }, exactKey);
 }
 
 export async function clearBrowserMediaCache(): Promise<void> {
-  invalidateDisplays();
+  invalidateDisplays(() => true);
   if (!isBrowserMediaCacheAvailable()) {
     return;
   }
   const result = updateCache(async () => {
+    await caches.delete(unscopedCacheName);
     await caches.delete(CACHE_NAME);
     await clearIndex();
   });
@@ -152,7 +205,7 @@ async function trim(cache: Cache, state: Awaited<ReturnType<typeof inventory>>, 
 export function setBrowserMediaCacheMaxBytes(bytes: number): Promise<void> {
   return updateCache(async () => {
     await saveLimit(bytes);
-    const cache = await caches.open(CACHE_NAME);
+    const cache = await openMediaCache();
     await trim(cache, await inventory(cache));
   });
 }
@@ -178,7 +231,7 @@ export async function browserMediaCacheStats(): Promise<{
     };
   }
   return updateCache(async () => {
-    const cache = await caches.open(CACHE_NAME);
+    const cache = await openMediaCache();
     const state = await inventory(cache);
     await trim(cache, state);
     return {
@@ -193,56 +246,66 @@ export async function browserMediaCacheStats(): Promise<{
   });
 }
 
-function recordUse(fileId: string, fromDisk: boolean): void {
+function recordUse(key: string, fromDisk: boolean): void {
   // A failed metadata write must not prevent display of bytes already in hand.
   void updateCache(async () => {
-    if (await touchIndex(cacheKey(fileId)) || !fromDisk) return;
-    const cache = await caches.open(CACHE_NAME);
+    if (await touchIndex(key) || !fromDisk) return;
+    const cache = await openMediaCache();
     const state = await inventory(cache);
     await trim(cache, state);
   }).catch(() => undefined);
 }
 
 /** The cached bytes for [fileId], if any. */
-export async function readBrowserMediaBlob(fileId: string, signal?: AbortSignal): Promise<Blob | undefined> {
+export async function readBrowserMediaBlob(fileId: string, signal?: AbortSignal, scope?: BrowserMediaScope): Promise<Blob | undefined> {
   const fid = fileId.trim();
   if (!fid || !isBrowserMediaCacheAvailable()) {
     return undefined;
   }
-  await Promise.all([clearing, pending.get(fid)]);
+  const key = cacheKey(fid, scope);
+  await Promise.all([clearing, pending.get(key)]);
   if (signal?.aborted) return undefined;
-  const cache = await caches.open(CACHE_NAME);
-  const hit = await cache.match(cacheKey(fid));
+  const cache = await openMediaCache();
+  const hit = await cache.match(key);
   if (!hit) return undefined;
   const blob = await hit.blob();
-  if (!signal?.aborted) recordUse(fid, true);
+  if (signal?.aborted) return undefined;
+  recordUse(key, true);
   return blob;
 }
 
 /** Stores bytes already in hand (a download that just finished) under [fileId]. */
-export async function cacheBrowserMediaBlob(fileId: string, blob: Blob): Promise<boolean> {
+export async function cacheBrowserMediaBlob(fileId: string, blob: Blob, scope?: BrowserMediaScope, signal = scope?.signal): Promise<boolean> {
   const fid = fileId.trim();
   if (!fid || !isBrowserMediaCacheAvailable()) {
     return false;
   }
+  const key = cacheKey(fid, scope);
   return updateCache(async () => {
-    const cache = await caches.open(CACHE_NAME);
+    if (signal?.aborted) return false;
+    const cache = await openMediaCache();
     const state = await inventory(cache);
     if (blob.size > state.maxBytes) {
       await trim(cache, state);
       return false;
     }
-    const entry = mediaEntry(cacheKey(fid), blob.size);
+    const entry = mediaEntry(key, blob.size);
     await trim(cache, state, entry);
+    if (signal?.aborted) return false;
     await cache.put(entry.key, new Response(blob, {
       headers: {
         'content-type': blob.type || 'application/octet-stream',
         'content-length': String(blob.size),
       },
     }));
+    if (signal?.aborted) {
+      await cache.delete(key);
+      await updateIndex([], [key]);
+      return false;
+    }
     await updateIndex([entry], []);
     return true;
-  }, fid);
+  }, key);
 }
 
 /**
@@ -257,29 +320,31 @@ export class BrowserMediaDisplayUrls {
   }
 
   /** The copy of [fileId] this page holds, marked as the most recently shown. */
-  held(fileId: string): { url: string; blob: Blob } | undefined {
-    const copy = this.copies.get(fileId);
+  held(fileId: string, scope?: BrowserMediaScope): { url: string; blob: Blob } | undefined {
+    const key = cacheKey(fileId, scope);
+    const copy = this.copies.get(key);
     if (copy !== undefined) {
-      this.copies.delete(fileId);
-      this.copies.set(fileId, copy);
-      recordUse(fileId, false);
+      this.copies.delete(key);
+      this.copies.set(key, copy);
+      recordUse(key, false);
     }
     return copy;
   }
 
-  get(fileId: string): string | undefined {
-    return this.held(fileId)?.url;
+  get(fileId: string, scope?: BrowserMediaScope): string | undefined {
+    return this.held(fileId, scope)?.url;
   }
 
   /** The address that shows [blob] for [fileId]; an address already held is kept. */
-  show(fileId: string, blob: Blob): string {
-    const held = this.get(fileId);
+  show(fileId: string, blob: Blob, scope?: BrowserMediaScope): string {
+    scope?.signal.throwIfAborted();
+    const held = this.get(fileId, scope);
     if (held !== undefined) return held;
     const url = URL.createObjectURL(blob);
-    this.copies.set(fileId, { url, blob });
+    this.copies.set(cacheKey(fileId, scope), { url, blob });
     for (const oldest of this.copies.keys()) {
       if (this.copies.size <= this.limit) break;
-      this.delete(oldest);
+      this.deleteKey(oldest);
     }
     return url;
   }
@@ -289,15 +354,18 @@ export class BrowserMediaDisplayUrls {
     return false;
   }
 
-  delete(fileId: string): void {
-    const copy = this.copies.get(fileId);
+  private deleteKey(key: string): void {
+    const copy = this.copies.get(key);
     if (!copy) return;
     revokeBrowserMediaBlobUrl(copy.url);
-    this.copies.delete(fileId);
+    this.copies.delete(key);
   }
 
   clear(): void {
-    for (const copy of this.copies.values()) revokeBrowserMediaBlobUrl(copy.url);
-    this.copies.clear();
+    this.invalidate(() => true);
+  }
+
+  invalidate(matches: (key: string) => boolean): void {
+    for (const key of this.copies.keys()) if (matches(key)) this.deleteKey(key);
   }
 }

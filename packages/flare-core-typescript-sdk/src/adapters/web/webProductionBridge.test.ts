@@ -78,11 +78,21 @@ describe("WebProductionBridge session recovery", () => {
 
   it("installs the storage host as one object whose methods the runtime reads by name", async () => {
     const host = storageHostStub();
-    const runtime = { invoke: vi.fn(async () => null), setEventCallback: vi.fn(), setStorageHost: vi.fn() };
+    const saveMessage = vi.spyOn(host, "saveMessage");
+    const runtime = {
+      invoke: vi.fn(async () => null),
+      setEventCallback: vi.fn(),
+      setStorageHost: vi.fn<(storage: typeof host) => void>(),
+    };
     const bridge = new WebProductionBridge({ loadRuntime: async () => ({ runtime: runtime as never }), createStorageHost: () => host as never });
     await bridge.invoke({ operation: "sdk.login" } as never, {});
     expect(runtime.setStorageHost).toHaveBeenCalledTimes(1);
-    expect(runtime.setStorageHost).toHaveBeenCalledWith(host);
+    const [installed] = runtime.setStorageHost.mock.calls[0];
+    expect(installed.loadSnapshot).toBeTypeOf("function");
+    expect(Reflect.get(installed, "cacheSentPicture")).toBeTypeOf("function");
+    expect(Reflect.get(installed, "invalidateMediaCache")).toBeTypeOf("function");
+    await installed.saveMessage();
+    expect(saveMessage.mock.contexts).toEqual([host]);
   });
 
   it("gives the core the browser's picture codecs before the first call", async () => {

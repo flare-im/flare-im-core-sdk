@@ -5,6 +5,7 @@ import type { Message, MessageLookupResponse } from "../generated/model";
 import type { MediaSource } from "../generated/model/media_source";
 import { MediaSourceKind } from "../generated/model/media_source_kind";
 import { WebMediaApi } from "../adapters/web/media/WebMediaApi";
+import { withBrowserMediaMessageReference } from "../adapters/web/media/webMediaHelpers";
 
 import type { MediaUploadOptions } from "../generated/model/media_upload_options";
 export type { MediaUploadOptions } from "../generated/model/media_upload_options";
@@ -272,14 +273,8 @@ export type CoreMediaInvoke = (op: string, params: Record<string, unknown>) => P
  * supply the same authorization reference for previews and downloads as native clients.
  */
 export function browserMediaFor(invoke: CoreMediaInvoke): WebMediaApi {
-  async function withMessageReference(request: Record<string, unknown>): Promise<Record<string, unknown>> {
-    if (request.conversationId !== undefined || request.messageSeq !== undefined || !request.messageId) return request;
-    const { message } = await invoke("message.get", { messageId: request.messageId }) as MessageLookupResponse;
-    const conversationId = message?.conversationId;
-    const messageSeq = message?.conversationSeq;
-    if (typeof conversationId !== "string" || !conversationId || typeof messageSeq !== "number" || !Number.isSafeInteger(messageSeq) || messageSeq <= 0) return request;
-    return { ...request, conversationId, messageSeq };
-  }
+  const withMessageReference = (request: Record<string, unknown>) =>
+    withBrowserMediaMessageReference(request, async messageId => await invoke("message.get", { messageId }) as MessageLookupResponse);
   const inner = {
     // get_url accepts message authorization; temp_download_url only authorizes the uploader.
     getTempDownloadUrl: async (request: Record<string, unknown>) => invoke("media.get_url", await withMessageReference(request)),
