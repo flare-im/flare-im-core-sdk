@@ -342,6 +342,28 @@ describe("browserMediaCache", () => {
     await client.logout();
   });
 
+  it("authorizes a preview for its own message even if the same file was copied", async () => {
+    const { client, runtime, copyFields } = coreFixture("deploy-a/app-a/account-a");
+    await client.prepare({ userId: "account-a" });
+    const fetch = vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response("original bytes"));
+    await client.media.copyableImage(copyTarget);
+    await expect(client.media.copyableImage(copyTarget)).resolves.toHaveProperty("pngBase64");
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    copyFields({ preview: true, messageSeq: "9007199254740994" });
+    const invoke = runtime.invoke.getMockImplementation()!;
+    runtime.invoke.mockImplementation(async (operation, payload) => {
+      if (operation === "media.resolve_access") {
+        expect(JSON.parse(payload)).toMatchObject({ fileId: "picture", messageSeq: "9007199254740994" });
+        throw new FlareSdkException("permissionDenied", "attachment denied for this message", operation);
+      }
+      return invoke(operation, payload);
+    });
+    await expect(client.media.copyableImage(copyTarget)).rejects.toMatchObject({ code: "permissionDenied" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await client.logout();
+  });
+
   it("keeps same-origin deployments, applications and accounts independent", async () => {
     const fixtures = [
       ["deploy-a/app-a/account-a", "deploy-a/app-a/account-a"],

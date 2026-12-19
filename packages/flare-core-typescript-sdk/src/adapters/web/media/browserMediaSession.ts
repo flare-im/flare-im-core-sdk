@@ -15,6 +15,7 @@ export type CopyPictureSourceRequest = {
   fileId: string;
   conversationId: string;
   messageSeq: string;
+  preview?: boolean;
 };
 
 export function copySessionUnavailable(): FlareSdkException {
@@ -54,7 +55,7 @@ export class BrowserMediaSession {
     request: CopyPictureSourceRequest,
     resolve: MediaApi["resolveMediaAccess"],
   ): Promise<Uint8Array> {
-    const { accountPartition, sessionGeneration, fileId, conversationId, messageSeq } = request;
+    const { accountPartition, sessionGeneration, fileId, conversationId, messageSeq, preview = false } = request;
     if (this.#copy.signal.aborted || accountPartition !== this.#copy.accountPartition ||
       !decimal(sessionGeneration) || !decimal(messageSeq) || messageSeq === "0" ||
       typeof fileId !== "string" || !fileId.trim() || typeof conversationId !== "string" || !conversationId.trim()) {
@@ -62,10 +63,10 @@ export class BrowserMediaSession {
     }
     this.#coreGeneration ??= sessionGeneration;
     if (this.#coreGeneration !== sessionGeneration) throw copySessionUnavailable();
-    const key = JSON.stringify([fileId, conversationId, messageSeq]);
+    const key = JSON.stringify([fileId, conversationId, messageSeq, preview]);
     let result = this.#pending.get(key);
     if (!result) {
-      result = this.#readBytes(fileId, () => resolve({ fileId, conversationId, messageSeq }))
+      result = this.#readBytes(fileId, () => resolve({ fileId, conversationId, messageSeq }), !preview)
         .finally(() => this.#pending.delete(key));
       this.#pending.set(key, result);
     }
@@ -74,15 +75,18 @@ export class BrowserMediaSession {
     return bytes.slice();
   }
 
-  async #readBytes(fileId: string, resolve: () => ReturnType<MediaApi["resolveMediaAccess"]>): Promise<Uint8Array> {
+  async #readBytes(
+    fileId: string, resolve: () => ReturnType<MediaApi["resolveMediaAccess"]>, reusable: boolean,
+  ): Promise<Uint8Array> {
     const { signal, finish } = beginBrowserMediaAccess(fileId, this.#copy);
     try {
-      let blob = await readBrowserMediaBlob(fileId, signal, this.#copy);
+      // A preview must be authorized for this message even when the same file was copied elsewhere.
+      let blob = reusable ? await readBrowserMediaBlob(fileId, signal, this.#copy) : undefined;
       signal.throwIfAborted();
       if (!blob) {
         blob = await downloadBrowserMedia(resolve, signal, copyImageOperation, COPY_SOURCE_MAX_BYTES);
         // A cache write must use the captured scope even if a new session is already open.
-        if (blob.size <= CACHE_ENTRY_MAX_BYTES) {
+        if (reusable && blob.size <= CACHE_ENTRY_MAX_BYTES) {
           void cacheBrowserMediaBlob(fileId, blob, this.#copy, signal).catch(() => undefined);
         }
       }
