@@ -61,6 +61,8 @@ export interface WebProductionBridgeOptions {
   createStorageHost?: WasmStorageHostFactory;
   /** App identity for CONNECT; defaults to the build-time injected values. */
   appInfo?: WebAppInfo;
+  /** Optional per-operation invoke timeout overrides in milliseconds (positive finite numbers). */
+  operationTimeouts?: Readonly<Record<string, number>>;
   /** Classifies lifecycle operations supplied by an extension using this Core runtime. */
   accountOperation?: (operation: string, request: unknown) => "open" | "close" | undefined;
 }
@@ -90,7 +92,16 @@ function isBackgroundBulkOperation(operation: string): boolean {
 
 const RUNTIME_SETTLE_GRACE_MS = 5_000;
 
-export function invokeTimeoutMs(operation: string): number {
+export function invokeTimeoutMs(
+  operation: string,
+  operationTimeouts?: Readonly<Record<string, number>>,
+): number {
+  if (operationTimeouts && Object.prototype.hasOwnProperty.call(operationTimeouts, operation)) {
+    const override = operationTimeouts[operation];
+    if (typeof override === "number" && Number.isFinite(override) && override > 0) {
+      return override;
+    }
+  }
   if (operation === "capability.plugin_bundle_bridge") return 300_000;
   if (operation === "sdk.login") return 120_000;
   if (operation === "sdk.init") return 30_000;
@@ -157,12 +168,14 @@ export class WebProductionBridge implements NativeBridge {
   private readonly loadRuntime?: WasmRuntimeLoader;
   private readonly createStorageHost: WasmStorageHostFactory;
   private readonly appInfo: WebAppInfo;
+  private readonly operationTimeouts?: Readonly<Record<string, number>>;
   private readonly accountOperation: WebProductionBridgeOptions["accountOperation"];
 
   constructor(options: WebProductionBridgeOptions = {}) {
     this.loadRuntime = options.loadRuntime;
     this.createStorageHost = options.createStorageHost ?? createWasmIndexedDbStorageHost;
     this.appInfo = options.appInfo ?? webAppInfoFromBuild();
+    this.operationTimeouts = options.operationTimeouts ? { ...options.operationTimeouts } : undefined;
     this.accountOperation = options.accountOperation;
     browserMediaScopeProviders.set(this, () => this.#mediaSession?.display);
   }
@@ -379,7 +392,7 @@ export class WebProductionBridge implements NativeBridge {
   }
 
   private async withInvokeTimeout<T>(operation: string, task: Promise<T>): Promise<T> {
-    const timeoutMs = invokeTimeoutMs(operation);
+    const timeoutMs = invokeTimeoutMs(operation, this.operationTimeouts);
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([

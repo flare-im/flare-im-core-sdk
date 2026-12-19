@@ -13,10 +13,36 @@ describe("invokeTimeoutMs 发送路径超时", () => {
   });
 
   it("其它操作超时不受影响", () => {
+    expect(invokeTimeoutMs("sdk.init")).toBe(30_000);
     expect(invokeTimeoutMs("message.typing")).toBe(1_500);
     expect(invokeTimeoutMs("conversation.update_draft")).toBe(5_000);
     expect(invokeTimeoutMs("sync.messages")).toBe(8_000);
     expect(invokeTimeoutMs("conversation.list")).toBe(12_000); // default 不变
+    expect(invokeTimeoutMs("ext.app.init")).toBe(12_000); // 未配置时走默认 12s
+  });
+
+  it("按 operationTimeouts 通用扩展表覆盖指定操作超时，未命中与非法值回退默认", () => {
+    const overrides = {
+      "ext.app.init": 30_000,
+      "ext.zero": 0,
+      "ext.negative": -5_000,
+      "ext.nan": Number.NaN,
+      "ext.inf": Number.POSITIVE_INFINITY,
+      "ext.neg_inf": Number.NEGATIVE_INFINITY,
+      "sdk.init": 0,
+    };
+    expect(invokeTimeoutMs("ext.app.init", overrides)).toBe(30_000);
+    // 未命中操作保持默认不变
+    expect(invokeTimeoutMs("conversation.list", overrides)).toBe(12_000);
+    expect(invokeTimeoutMs("message.typing", overrides)).toBe(1_500);
+    // 非正数与非有限数忽略并回退各自默认超时
+    expect(invokeTimeoutMs("ext.zero", overrides)).toBe(12_000);
+    expect(invokeTimeoutMs("ext.negative", overrides)).toBe(12_000);
+    expect(invokeTimeoutMs("ext.nan", overrides)).toBe(12_000);
+    expect(invokeTimeoutMs("ext.inf", overrides)).toBe(12_000);
+    expect(invokeTimeoutMs("ext.neg_inf", overrides)).toBe(12_000);
+    expect(invokeTimeoutMs("sdk.init", overrides)).toBe(30_000);
+    expect(invokeTimeoutMs("toString", overrides)).toBe(12_000);
   });
 });
 
@@ -139,5 +165,52 @@ describe("WebProductionBridge session recovery", () => {
       await vi.advanceTimersByTimeAsync(1);
       await expect(bridge.invoke({ operation: "message.search_by_query" } as never)).resolves.toEqual({ messages: [] });
     } finally { log.mockRestore(); vi.useRealTimers(); }
+  });
+
+  it("applies WebProductionBridgeOptions.operationTimeouts to matching operations without altering defaults", async () => {
+    vi.useFakeTimers();
+    let finishExtInit!: (value: object) => void;
+    const runtime = {
+      invoke: vi.fn(async (op: string, _request: string, cancellation: Promise<void>) => {
+        if (op === "ext.app.init") {
+          return new Promise<object>((resolve, reject) => {
+            finishExtInit = resolve;
+            void cancellation.then(() => reject(new Error("cancelled")));
+          });
+        }
+        if (op === "ext.other.read") {
+          await cancellation;
+          throw new Error("cancelled");
+        }
+        return {};
+      }),
+      cancelPendingInvocations: vi.fn(),
+      dispose: vi.fn(),
+      setEventCallback: vi.fn(),
+      setStorageHost: vi.fn(),
+    };
+    const bridge = new WebProductionBridge({
+      loadRuntime: async () => ({ runtime: runtime as never }),
+      createStorageHost: () => storageHostStub() as never,
+      operationTimeouts: {
+        "ext.app.init": 30_000,
+        "ext.other.read": -1,
+      },
+    });
+    try {
+      const slowInit = bridge.invoke({ operation: "ext.app.init" } as never, {});
+      const unmatched = bridge.invoke({ operation: "ext.other.read" } as never, {}).catch((e: { code?: string }) => e.code);
+
+      // Past default 12s: unmatched (invalid override -> fallback 12s) times out, configured ext.app.init stays alive.
+      await vi.advanceTimersByTimeAsync(12_001);
+      expect(await unmatched).toBe("wasm.invoke_timeout");
+
+      // Resolves at 15s (within 30s override).
+      await vi.advanceTimersByTimeAsync(3_000);
+      finishExtInit({ ready: true });
+      await expect(slowInit).resolves.toEqual({ ready: true });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
