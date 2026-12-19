@@ -11,15 +11,13 @@ data class UpdateUserNotificationSettingsRequest(
     val baseSettingsVersion: Long = 0L,
     /** wire: `clearQuietHours`. Remove the do-not-disturb hours. Rejected together with quietHours. */
     val clearQuietHours: Boolean = false,
-    /** wire: `foregroundAlerts`. Enable or disable foreground alerts outside the focused conversation. */
-    val foregroundAlerts: Boolean? = null,
     /** wire: `multiDevice`. New multi-device policy. */
     val multiDevice: MultiDeviceAlertPolicy? = null,
     /** wire: `preview`. New preview mode. */
     val preview: NotificationPreview? = null,
     /** wire: `quietHours`. New do-not-disturb hours, replacing the old ones. */
     val quietHours: QuietHours? = null,
-    /** wire: `sound`. Enable or disable the system default notification sound. */
+    /** wire: `sound`. Enable or disable the notification alert sound. */
     val sound: Boolean? = null,
     /** wire: `vibration`. Enable or disable vibration on devices that support it. */
     val vibration: Boolean? = null,

@@ -7,12 +7,11 @@ import { browserNotificationPresenter } from "./browserPresenter";
  *
  * The engine decides every alert itself (mute, quiet hours, the conversation on screen, one notification per
  * conversation, the ring budget) and renders its text; it hands each one over as `notification.present`. Desktop and
- * web alert by themselves, so the notifier shows the presentations whose surface is `system` as OS notifications and
- * takes them down on `notification.clear`. Presentations with surface `inApp` belong to the in-app banner of the
- * design kit, not to the notifier.
+ * web alert by themselves, so the notifier shows every presentation as an OS notification and takes it down on
+ * `notification.clear`.
  *
  * Free of the wasm runtime and of every bridge: the core client's `client.events` is an event source as it is, and
- * SDKs with their own runtime (the IM SDK's `notification` module) hand in theirs.
+ * SDKs with their own runtime hand in theirs.
  */
 
 /** A listener registration: the core client's `EventSubscription`, or a plain removal function. */
@@ -76,6 +75,8 @@ export interface SystemNotificationsOptions {
   onOpen?: (target: NotificationTarget) => void;
   /** Defaults to the browser's `Notification` ({@link browserNotificationPresenter}). */
   presenter?: NotificationPresenter;
+  /** Plays the unified alert tone when using the default browser presenter and `sound` is true. */
+  playSound?: () => void | Promise<void>;
   /** A presenter or event source failure; nothing is thrown. */
   onError?: (error: unknown) => void;
 }
@@ -115,7 +116,7 @@ export function startSystemNotifications(
   };
   let presenter: NotificationPresenter;
   try {
-    presenter = options.presenter ?? browserNotificationPresenter();
+    presenter = options.presenter ?? browserNotificationPresenter({ playSound: options.playSound });
   } catch (error) {
     report(error);
     presenter = inertPresenter;
@@ -145,7 +146,7 @@ export function startSystemNotifications(
   };
 
   const present = (presentation: NotificationPresentation) => {
-    if (stopped || presentation.surface !== "system") return;
+    if (stopped) return;
     if (!presentation.title && !presentation.body) return;
     run(() => presenter.show(presentation, () => void open(presentation).catch(report)));
   };

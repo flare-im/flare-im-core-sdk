@@ -11,7 +11,7 @@
       "request": "SetNotificationFocusRequest",
       "response": "Unit",
       "stability": "stable",
-      "description": "Reports the conversation on screen (absent when none is open). Messages of the focused conversation do not alert while the app is in the foreground; focusing a conversation restarts the count of its in-app banner. Works before login and never waits for the network."
+      "description": "Reports the conversation on screen (absent when none is open). Messages of the focused conversation do not alert while the app is in the foreground; focusing a conversation resets its notification rate-limit slot. Works before login and never waits for the network."
     },
     {
       "name": "getSettings",
@@ -40,7 +40,7 @@
       "request": "Unit",
       "response": "NotificationAlertPreferencesRead",
       "source": "local",
-      "description": "The account's local alert preferences and synchronization checkpoint. Foreground alerts outside the focused conversation, system sound and vibration are independent and default to enabled. The value is empty until settings have been synchronized. While a save is running the value reflects the pending edits. Subscribe to notification.settings_updated to reread after synchronization.",
+      "description": "The account's local alert preferences and synchronization checkpoint. Sound (unified alert tone) and vibration are independent and default to enabled. The value is empty until settings have been synchronized. While a save is running the value reflects the pending edits. Subscribe to notification.settings_updated to reread after synchronization.",
       "transport": "contract-invoke-json",
       "cApi": "flare_sdk_invoke_json",
       "stability": "experimental"
@@ -63,7 +63,7 @@
       "request": "SetBackgroundPresenterRequest",
       "response": "Unit",
       "stability": "stable",
-      "description": "Whether the platform push module posts local notifications for the engine while the app is in the background. Attached, a backgrounded phone keeps alerting from the live link (notification.present with surface system); detached, background alerts are left to the server's push. Desktop and web hosts alert by themselves and need not call it. Works before login."
+      "description": "Whether the platform push module posts local notifications for the engine while the app is in the background. Attached, a backgrounded phone keeps alerting from the live link via notification.present; detached, background alerts are left to the server's push. Desktop and web hosts alert by themselves and need not call it. Works before login."
     },
     {
       "name": "setBadgeContribution",

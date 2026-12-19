@@ -56,7 +56,7 @@ import { SdkOperations, SdkEvents } from "@flareim/core-sdk/contract";
 ## 系统通知（桌面与 Web）
 
 提示与否、怎么提示都由引擎决定（免打扰、勿扰时段、正在看的会话、一个会话一条通知、响铃预算），文案也由它渲染。桌面
-与 Web 自己出系统通知：把引擎的 `notification.present` 里 surface 为 `system` 的显示成系统通知，收到
+与 Web 自己出系统通知：把引擎的每一条 `notification.present` 都显示成系统通知，收到
 `notification.clear` 时撤掉。一次调用即可：
 
 ```ts
@@ -73,13 +73,13 @@ await notifications.requestPermission();   // "granted" | "denied" | "prompt" | 
 notifications.stop();
 ```
 
-- 默认展示方是浏览器的通知：tag 取合并键，同一会话的新通知替换旧的；引擎给了 `sound` 才再次响铃；点击时
+- 默认展示方是浏览器的通知：tag 取合并键，同一会话的新通知替换旧的；浏览器通知一律使用 `silent: true` 且不传
+  `renotify`，引擎给了 `sound` 时由宿主的 `playSound` 回调播放一次统一提示音（带 300 ms 防叠音护栏）；点击时
   关掉它、把窗口拉到前面并调 `onOpen`（摘要通知不属于任何会话，只拉到前面）。
 - 页面受 Service Worker 控制时，经它的注册（`showNotification`）显示，Android Chrome 只认这一种；否则用
   `Notification` 构造函数。`registration` 选项（或 `null`）可以改掉这个选择。这样显示的通知把点击报给 worker，所以
   应用的 `sw.ts` 要转交（见下）。此时 `closeAll()` 撤掉这个注册下的所有通知，之前的页面显示的也一起撤。
-- 没授权时什么都不显示，也不报错；`permission()` 读当前权限。
-- surface 为 `inApp` 的归应用内横幅（设计库），通知器不管。
+- 没授权时什么都不显示也不发声，也不报错；`permission()` 读当前权限。
 - 事件源是任何带 `onNotificationPresent`、`onNotificationClear` 的对象，返回订阅、退订函数或它们的 Promise 都行：
   `client.events` 直接可用，IM SDK 的 `notification` 模块也可以。
 - 应用照样用 `client.notification.setFocus({ conversationId })` 报正在看的会话；桌面与 Web 不调 `setBackgroundPresenter`。

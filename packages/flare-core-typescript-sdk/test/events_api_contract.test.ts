@@ -539,7 +539,7 @@ describe("DefaultEventsApi direct event callbacks", () => {
     const listened: string[] = [];
 
     events.onNotificationPresent((event) => {
-      seen.push(`present:${event.collapseId}:${event.conversationId}:${event.surface}:${event.sound}:${event.route ?? "-"}`);
+      seen.push(`present:${event.collapseId}:${event.conversationId}:${event.sound}:${event.vibrate}:${event.route ?? "-"}`);
     });
     events.onNotificationClear((event) => seen.push(`clear:${event.collapseIds.join(",")}:${event.all}`));
     events.onNotificationBadge((event) => seen.push(`badge:${event.count}`));
@@ -561,7 +561,6 @@ describe("DefaultEventsApi direct event callbacks", () => {
       sound: true,
       vibrate: false,
       channel: "mentions",
-      surface: "system",
     });
     // A notice from the user's inbox: no conversation, a route the business set.
     events.emitNativeEvent(webEventType("im://notification_present"), {
@@ -576,7 +575,6 @@ describe("DefaultEventsApi direct event callbacks", () => {
       sound: true,
       vibrate: true,
       channel: "messages",
-      surface: "system",
       route: "app:requests",
     });
     events.emitNativeEvent(webEventType("im://notification_clear"), {
@@ -587,8 +585,8 @@ describe("DefaultEventsApi direct event callbacks", () => {
     events.emitNativeEvent(webEventType("im://notification_badge"), { count: 7 });
 
     expect(seen).toEqual([
-      "present:c:0123456789abcdef0123456789abcdef:conv-1:system:true:-",
-      "present:c:notice::system:true:app:requests",
+      "present:c:0123456789abcdef0123456789abcdef:conv-1:true:false:-",
+      "present:c:notice::true:true:app:requests",
       "clear:c:0123456789abcdef0123456789abcdef:false",
       "clear::true",
       "badge:7",

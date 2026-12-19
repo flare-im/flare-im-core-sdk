@@ -776,7 +776,6 @@ void main() {
         'sound': false,
         'vibrate': true,
         'channel': 'messages',
-        'surface': 'system',
       });
       // A notice from the user's inbox carries the business's route.
       bridge.emitEvent(EventCode.notificationPresent, {
@@ -791,7 +790,6 @@ void main() {
         'sound': true,
         'vibrate': true,
         'channel': 'messages',
-        'surface': 'system',
         'route': 'app:requests',
       });
       bridge.emitEvent(EventCode.notificationClear, {
@@ -804,7 +802,6 @@ void main() {
       expect(presented.first.collapseId, 'c:1');
       expect(presented.first.conversationId, isEmpty,
           reason: 'the digest belongs to no conversation');
-      expect(presented.first.surface, 'system');
       expect(presented.first.sound, isFalse);
       expect(presented.first.vibrate, isTrue);
       expect(presented.first.route, isNull);

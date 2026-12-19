@@ -408,12 +408,11 @@ The user's notification settings, shared by all of the user's devices.
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
-| `foregroundAlerts` | `foregroundAlerts` | `Boolean` | yes | Show foreground alerts outside the focused conversation. |
 | `multiDevice` | `multiDevice` | `MultiDeviceAlertPolicy` | yes | What a phone does while another device of the user is in use. |
 | `preview` | `preview` | `NotificationPreview` | yes | How much a notification shows. |
 | `quietHours` | `quietHours` | `QuietHours` | no | Do-not-disturb hours; absent when the user has none. |
 | `settingsVersion` | `settingsVersion` | `UInt64` | yes | Version of the settings; 0 when the user never changed them. Pass it back as baseSettingsVersion so a concurrent change elsewhere is not overwritten. |
-| `sound` | `sound` | `Boolean` | yes | Allow the system default notification sound. |
+| `sound` | `sound` | `Boolean` | yes | Allow the notification alert sound. |
 | `vibration` | `vibration` | `Boolean` | yes | Allow vibration on devices that support it. |
 
 ### AlertQuietHours
@@ -434,11 +433,10 @@ The user's notification settings, shared by all of the user's devices.
 
 | Field | Wire name | Type | Required | Description |
 |-------|-----------|------|----------|-------------|
-| `foregroundAlerts` | `foregroundAlerts` | `Boolean` | yes | Show foreground alerts outside the focused conversation. |
 | `multiDevice` | `multiDevice` | `MultiDeviceAlertPolicy` | yes |  |
 | `preview` | `preview` | `NotificationPreview` | yes |  |
 | `quietHours` | `quietHours` | `AlertQuietHours` | yes |  |
-| `sound` | `sound` | `Boolean` | yes | Allow the system default notification sound. |
+| `sound` | `sound` | `Boolean` | yes | Allow the notification alert sound. |
 | `vibration` | `vibration` | `Boolean` | yes | Allow vibration on devices that support it. |
 
 ### NotificationAlertSaveResult
@@ -459,11 +457,10 @@ A partial update of the user's notification settings: items left out keep their 
 |-------|-----------|------|----------|-------------|
 | `baseSettingsVersion` | `baseSettingsVersion` | `UInt64` | yes | The settingsVersion the change is based on; 0 skips the check. When the stored settings changed in the meantime the whole update is rejected: read them again and retry. |
 | `clearQuietHours` | `clearQuietHours` | `Boolean` | yes | Remove the do-not-disturb hours. Rejected together with quietHours. |
-| `foregroundAlerts` | `foregroundAlerts` | `Boolean` | no | Enable or disable foreground alerts outside the focused conversation. |
 | `multiDevice` | `multiDevice` | `MultiDeviceAlertPolicy` | no | New multi-device policy. |
 | `preview` | `preview` | `NotificationPreview` | no | New preview mode. |
 | `quietHours` | `quietHours` | `QuietHours` | no | New do-not-disturb hours, replacing the old ones. |
-| `sound` | `sound` | `Boolean` | no | Enable or disable the system default notification sound. |
+| `sound` | `sound` | `Boolean` | no | Enable or disable the notification alert sound. |
 | `vibration` | `vibration` | `Boolean` | no | Enable or disable vibration on devices that support it. |
 
 ### SetNotificationFocusRequest
@@ -600,7 +597,6 @@ One notification to show (or to replace in place).
 | `route` | `route` | `String` | no | Where a tap leads, as the business set it (`OfflinePushInfo.payload`); opaque to the engine. Absent when the notification has none. |
 | `seq` | `seq` | `UInt64` | yes | Conversation seq of the newest message it stands for; 0 for the digest notification. |
 | `sound` | `sound` | `Boolean` | yes | Whether to play a sound; a silent replacement never sounds. |
-| `surface` | `surface` | `String` | yes | system (an OS notification) or inApp (a banner inside the running app). |
 | `threadId` | `threadId` | `String` | yes | Grouping key in the notification centre. |
 | `title` | `title` | `String` | yes | Title, already rendered in the app's language. |
 | `vibrate` | `vibrate` | `Boolean` | yes | Whether to vibrate. Silent replacements never vibrate. |

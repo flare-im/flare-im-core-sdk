@@ -29,7 +29,7 @@ distribution.
 
 ## FFI v9 notification switches
 
-- The signed-in account's local notification projection includes `foregroundAlerts`, `sound` and `vibration`. Each defaults to true. The first suppresses in-app alerts when off. A focused conversation stays silent. Sound uses the system default and vibration is available only on capable hosts.
+- The signed-in account's local notification projection includes `sound` and `vibration`. Each defaults to true. A focused conversation stays silent; unfocused foreground and background alerts all use system notifications with the unified alert tone, and vibration is available only on capable hosts.
 - Send the complete value to `notification.change_alert_preferences`. Core patches only changed fields against the confirmed settings version. Explicit false disables a switch. A successful response reflects the saved value. On failure reread the local projection, and ignore superseded responses. No service proxy, cursor or new event is involved.
 - Both `notification.present` and remote presentation results carry independent `sound` and `vibrate` booleans. Silent replacements disable both. Hosts must respect OS settings and avoid logging the preview. Upgrade the runtime and platform packages together.
 

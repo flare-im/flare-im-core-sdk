@@ -63,8 +63,8 @@ protocol contract, media, lifecycle and system notifications respectively.
 ## System notifications (desktop and web)
 
 The engine decides every alert itself (mute, quiet hours, the conversation on screen, one notification per
-conversation, the ring budget) and renders its text. Desktop and web alert by themselves, so they show the engine's
-`notification.present` with surface `system` as OS notifications, and take them down on `notification.clear`. One call
+conversation, the ring budget) and renders its text. Desktop and web alert by themselves, so they show every
+`notification.present` as an OS notification, and take them down on `notification.clear`. One call
 does it:
 
 ```ts
@@ -82,14 +82,15 @@ notifications.stop();
 ```
 
 - The default presenter is the browser's notifications: the tag is the collapse id, so a newer notification for the
-  conversation replaces the shown one; it rings again only when the engine set `sound`; a click closes it, focuses the
-  window and calls `onOpen` (the digest notification has no conversation and only focuses).
+  conversation replaces the shown one; every browser notification uses `silent: true` without `renotify`, and when the
+  engine sets `sound`, the host `playSound` callback plays the unified alert tone once (with a 300 ms concurrency
+  guard); a click closes it, focuses the window and calls `onOpen` (the digest notification has no conversation and
+  only focuses).
 - While a Service Worker controls the page, the presenter shows through its registration (`showNotification`), the
   only way Android Chrome takes, and through the `Notification` constructor otherwise; the `registration` option (or
   `null`) overrides that. Those notifications report their clicks to the worker, so the app's `sw.ts` hands them on
   (see below). `closeAll()` then takes down every notification of the registration, those an earlier page showed too.
-- Nothing shows before the permission is granted, and nothing fails without it. `permission()` reads it.
-- Presentations with surface `inApp` are the in-app banner's (the design kit), not the notifier's.
+- Nothing shows and no sound plays before the permission is granted, and nothing fails without it. `permission()` reads it.
 - The event source is anything with `onNotificationPresent` and `onNotificationClear` returning a subscription, a
   removal function or a promise of one: `client.events` as it is, or the IM SDK's `notification` module.
 - The app still reports the conversation on screen with `client.notification.setFocus({ conversationId })`; desktop
@@ -128,7 +129,7 @@ const idOf = (collapseId: string) => {
 const tauriPresenter: NotificationPresenter = {
   permission: async () => ((await isPermissionGranted()) ? "granted" : "prompt"),
   requestPermission: async () => ((await requestPermission()) === "granted" ? "granted" : "denied"),
-  show: (n) => sendNotification({ id: idOf(n.collapseId), title: n.title, body: n.body, group: n.threadId, silent: !n.sound }),
+  show: (n) => sendNotification({ id: idOf(n.collapseId), title: n.title, body: n.body, group: n.threadId, silent: true }),
   close: (collapseIds) => removeActive(collapseIds.filter((c) => ids.has(c)).map((c) => ({ id: ids.get(c)! }))),
   closeAll: async () => removeActive([...ids.values()].map((id) => ({ id }))),
   focus: async () => { await getCurrentWindow().show(); await getCurrentWindow().setFocus(); },

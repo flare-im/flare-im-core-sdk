@@ -20,8 +20,6 @@ export interface NotificationPresentation {
   seq: number;
   /** wire: `sound`. Whether to play a sound; a silent replacement never sounds. */
   sound: boolean;
-  /** wire: `surface`. system (an OS notification) or inApp (a banner inside the running app). */
-  surface: string;
   /** wire: `threadId`. Grouping key in the notification centre. */
   threadId: string;
   /** wire: `title`. Title, already rendered in the app's language. */

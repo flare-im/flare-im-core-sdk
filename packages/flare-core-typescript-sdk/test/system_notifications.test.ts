@@ -34,7 +34,6 @@ function presentation(overrides: Partial<NotificationPresentation> = {}): Notifi
     sound: true,
     vibrate: true,
     channel: "messages",
-    surface: "system",
     ...overrides,
   } as NotificationPresentation;
 }
@@ -110,18 +109,18 @@ class ClickRecorder extends Recorder {
 }
 
 describe("startSystemNotifications", () => {
-  it("shows system presentations, leaves in-app ones to the banner and takes them down on clear", () => {
+  it("shows every non-empty presentation as a system notification and takes them down on clear", () => {
     const source = new Source();
     const presenter = new Recorder();
     startSystemNotifications(source, { presenter });
 
     source.present(presentation());
-    source.present(presentation({ collapseId: "c:2", surface: "inApp" }));
+    source.present(presentation({ collapseId: "c:2", sound: false }));
     source.present(presentation({ collapseId: "c:3", title: "", body: "" }));
     source.clear({ collapseIds: ["c:1"], all: false } as NotificationClearEvent);
     source.clear({ collapseIds: [], all: true } as NotificationClearEvent);
 
-    expect(presenter.calls).toEqual(["show:c:1:true", "close:c:1", "closeAll"]);
+    expect(presenter.calls).toEqual(["show:c:1:true", "show:c:2:false", "close:c:1", "closeAll"]);
   });
 
   it("brings the window forward and opens the conversation on a click", async () => {
@@ -247,26 +246,48 @@ describe("browserNotificationPresenter", () => {
     return { api: FakeNotification, created };
   }
 
-  it("tags by collapse id, renotifies only with a sound and closes by collapse id", () => {
+  it("tags by collapse id, always uses silent without renotify, plays sound once with 300ms guard and closes by collapse id", () => {
     const { api, created } = fakeNotificationApi("granted");
-    const presenter = browserNotificationPresenter({ notification: api, window: null, icon: "/icon.png" });
+    let nowMs = 1_000;
+    const playSound = vi.fn();
+    const presenter = browserNotificationPresenter({
+      notification: api,
+      window: null,
+      icon: "/icon.png",
+      playSound,
+      now: () => nowMs,
+    });
 
     presenter.show(presentation(), () => undefined);
+    // Silent update never plays sound and keeps silent: true without renotify.
+    nowMs = 1_500;
     presenter.show(presentation({ sound: false, body: "two new" }), () => undefined);
+    // Loud notification within 300 ms of another loud play is suppressed by the concurrency guard.
+    nowMs = 1_600;
     presenter.show(presentation({ collapseId: "c:2", conversationId: "conv-2" }), () => undefined);
+    nowMs = 1_750;
+    presenter.show(presentation({ collapseId: "c:3", conversationId: "conv-3" }), () => undefined);
+    // At >= 300 ms elapsed since the last sound play (1_600), sound plays again.
+    nowMs = 1_900;
+    presenter.show(presentation({ collapseId: "c:4", conversationId: "conv-4" }), () => undefined);
 
-    expect(created.map(({ title, options }) => [title, options.tag, options.renotify, options.silent])).toEqual([
-      ["Ann", "c:1", true, false],
+    expect(created.map(({ title, options }) => [title, options.tag, "renotify" in options, options.silent])).toEqual([
       ["Ann", "c:1", false, true],
-      ["Ann", "c:2", true, false],
+      ["Ann", "c:1", false, true],
+      ["Ann", "c:2", false, true],
+      ["Ann", "c:3", false, true],
+      ["Ann", "c:4", false, true],
     ]);
     expect(created[0]!.options.icon).toBe("/icon.png");
     expect(created[1]!.options.body).toBe("two new");
+    expect(playSound).toHaveBeenCalledTimes(3);
 
     presenter.close(["c:1"]);
-    expect(created.map(({ closed }) => closed)).toEqual([false, true, false]);
+    expect(created.map(({ closed }) => closed)).toEqual([false, true, false, false, false]);
     presenter.closeAll();
     expect(created[2]!.closed).toBe(true);
+    expect(created[3]!.closed).toBe(true);
+    expect(created[4]!.closed).toBe(true);
   });
 
   it("closes the clicked notification, activates and focuses the window", async () => {
@@ -284,20 +305,90 @@ describe("browserNotificationPresenter", () => {
     expect(focus).toHaveBeenCalledOnce();
   });
 
-  it("shows nothing without the permission and asks only while undecided", async () => {
+  it("blocks overlapping async sound playback while a previous playSound promise is still in flight", async () => {
+    const { api } = fakeNotificationApi("granted");
+    let nowMs = 1_000;
+    let release!: () => void;
+    const playSound = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const presenter = browserNotificationPresenter({
+      notification: api,
+      window: null,
+      playSound,
+      now: () => nowMs,
+    });
+
+    presenter.show(presentation({ collapseId: "c:1" }), () => undefined);
+    // Even after 500 ms, while the previous play promise is still pending, do not overlap.
+    nowMs = 1_500;
+    presenter.show(presentation({ collapseId: "c:2" }), () => undefined);
+    expect(playSound).toHaveBeenCalledTimes(1);
+
+    release();
+    await Promise.resolve();
+    await Promise.resolve();
+    nowMs = 1_800;
+    presenter.show(presentation({ collapseId: "c:3" }), () => undefined);
+    expect(playSound).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows nothing and plays no sound when permission is denied or prompt", async () => {
+    const playDenied = vi.fn();
+    const denied = fakeNotificationApi("denied");
+    const deniedPresenter = browserNotificationPresenter({
+      notification: denied.api,
+      window: null,
+      playSound: playDenied,
+    });
+    expect(deniedPresenter.permission()).toBe("denied");
+    deniedPresenter.show(presentation({ sound: true }), () => undefined);
+    expect(denied.created).toHaveLength(0);
+    expect(playDenied).not.toHaveBeenCalled();
+
+    const playPrompt = vi.fn();
     const { api, created } = fakeNotificationApi("default");
-    const presenter = browserNotificationPresenter({ notification: api, window: null });
+    const presenter = browserNotificationPresenter({
+      notification: api,
+      window: null,
+      playSound: playPrompt,
+    });
 
     expect(presenter.permission()).toBe("prompt");
-    presenter.show(presentation(), () => undefined);
+    presenter.show(presentation({ sound: true }), () => undefined);
     expect(created).toHaveLength(0);
+    expect(playPrompt).not.toHaveBeenCalled();
     expect(await presenter.requestPermission()).toBe("granted");
     expect(await presenter.requestPermission()).toBe("granted");
     expect(api.requestPermission).toHaveBeenCalledOnce();
 
-    const none = browserNotificationPresenter({ notification: null, window: null });
+    const none = browserNotificationPresenter({ notification: null, window: null, playSound: playPrompt });
     expect(none.permission()).toBe("unsupported");
     expect(await none.requestPermission()).toBe("unsupported");
+    none.show(presentation({ sound: true }), () => undefined);
+    expect(playPrompt).not.toHaveBeenCalled();
+  });
+
+  it("does not play sound when creating the browser notification fails", () => {
+    const playSound = vi.fn();
+    class FailingNotification {
+      static permission = "granted";
+      static requestPermission = vi.fn(async () => "granted");
+      constructor() {
+        throw new Error("notification blocked");
+      }
+    }
+    const presenter = browserNotificationPresenter({
+      notification: FailingNotification as unknown as any,
+      window: null,
+      playSound,
+    });
+
+    expect(() => presenter.show(presentation({ sound: true }), () => undefined)).toThrow("notification blocked");
+    expect(playSound).not.toHaveBeenCalled();
   });
 
   /** A Service Worker controlling the page: its registration's notifications and the messages it posts. */
@@ -325,28 +416,35 @@ describe("browserNotificationPresenter", () => {
     return { shown, container, post };
   }
 
-  it("shows through the worker while one controls the page and closes by tag", async () => {
+  it("shows through the worker while one controls the page with silent: true, no renotify, host sound and closes by tag", async () => {
     const { api, created } = fakeNotificationApi("granted");
     const worker = fakeWorker();
+    let nowMs = 1_000;
+    const playSound = vi.fn();
     const presenter = browserNotificationPresenter({
       notification: api,
       serviceWorker: worker.container,
       window: null,
       icon: "/icon.png",
+      playSound,
+      now: () => nowMs,
     });
 
     await presenter.show(presentation(), () => undefined);
+    nowMs = 1_500;
     await presenter.show(presentation({ sound: false, body: "two new" }), () => undefined);
+    nowMs = 2_000;
     await presenter.show(presentation({ collapseId: "c:2", conversationId: "conv-2" }), () => undefined);
 
     expect(created).toHaveLength(0);
-    expect(worker.shown.map(({ title, options }) => [title, options.tag, options.renotify, options.silent])).toEqual([
-      ["Ann", "c:1", true, false],
+    expect(worker.shown.map(({ title, options }) => [title, options.tag, "renotify" in options, options.silent])).toEqual([
       ["Ann", "c:1", false, true],
-      ["Ann", "c:2", true, false],
+      ["Ann", "c:1", false, true],
+      ["Ann", "c:2", false, true],
     ]);
     expect(worker.shown[0]!.options.data).toEqual({ conversationId: "conv-1", messageId: "m-9" });
     expect(worker.shown[0]!.options.icon).toBe("/icon.png");
+    expect(playSound).toHaveBeenCalledTimes(2);
 
     await presenter.close(["c:1"]);
     expect(worker.shown.map(({ closed }) => closed)).toEqual([true, true, false]);

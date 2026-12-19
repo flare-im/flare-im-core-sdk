@@ -21,8 +21,6 @@ data class NotificationPresentation(
     val seq: Long = 0L,
     /** wire: `sound`. Whether to play a sound; a silent replacement never sounds. */
     val sound: Boolean = false,
-    /** wire: `surface`. system (an OS notification) or inApp (a banner inside the running app). */
-    val surface: String = "",
     /** wire: `threadId`. Grouping key in the notification centre. */
     val threadId: String = "",
     /** wire: `title`. Title, already rendered in the app's language. */

@@ -1417,7 +1417,6 @@ func updateUserNotificationSettingsRequestToMap(_ request: UpdateUserNotificatio
     if let quietHours = request.quietHours { map["quietHours"] = wrapSendable(plainJsonObject(quietHoursToMap(quietHours))) }
     if let preview = request.preview { map["preview"] = wrapSendable(preview.rawValue) }
     if let multiDevice = request.multiDevice { map["multiDevice"] = wrapSendable(multiDevice.rawValue) }
-    if let foregroundAlerts = request.foregroundAlerts { map["foregroundAlerts"] = wrapSendable(foregroundAlerts) }
     if let sound = request.sound { map["sound"] = wrapSendable(sound) }
     if let vibration = request.vibration { map["vibration"] = wrapSendable(vibration) }
     return map
@@ -1435,7 +1434,6 @@ func notificationPresentationFromJson(_ json: [String: Any]) throws -> Notificat
         route: try optionalStringField(json, "route", context),
         seq: try requiredUInt64Field(json, "seq", context),
         sound: try requiredBoolField(json, "sound", context),
-        surface: try requiredStringField(json, "surface", context),
         threadId: try requiredStringField(json, "threadId", context),
         title: try requiredStringField(json, "title", context),
         vibrate: try requiredBoolField(json, "vibrate", context)
@@ -1456,7 +1454,6 @@ func userNotificationSettingsFromJson(_ value: [String: AnySendable]) throws -> 
         throw wireFieldError(context, "multiDevice", "delay, immediate or badgeOnly")
     }
     return UserNotificationSettings(
-        foregroundAlerts: try requiredBoolField(json, "foregroundAlerts", context),
         multiDevice: multiDevice,
         preview: preview,
         quietHours: quietHours,
@@ -2712,7 +2709,6 @@ func notificationAlertPreferencesToMap(_ value: NotificationAlertPreferences) ->
         "quietHours": wrapSendable(plainJsonObject(quietHours)),
         "preview": wrapSendable(value.preview.rawValue),
         "multiDevice": wrapSendable(value.multiDevice.rawValue),
-        "foregroundAlerts": wrapSendable(value.foregroundAlerts),
         "sound": wrapSendable(value.sound),
         "vibration": wrapSendable(value.vibration),
     ]
@@ -2733,7 +2729,6 @@ private func notificationAlertPreferencesFromWire(_ value: Any?) throws -> Notif
         throw wireFieldError(context, "multiDevice", "delay, immediate or badgeOnly")
     }
     return NotificationAlertPreferences(
-        foregroundAlerts: try requiredBoolField(json, "foregroundAlerts", context),
         multiDevice: multiDevice,
         preview: preview,
         quietHours: AlertQuietHours(

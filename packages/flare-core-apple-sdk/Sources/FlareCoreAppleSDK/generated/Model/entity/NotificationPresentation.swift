@@ -21,8 +21,6 @@ public struct NotificationPresentation: Codable, Sendable {
     public let seq: UInt64
     /// wire: `sound`. Whether to play a sound; a silent replacement never sounds.
     public let sound: Bool
-    /// wire: `surface`. system (an OS notification) or inApp (a banner inside the running app).
-    public let surface: String
     /// wire: `threadId`. Grouping key in the notification centre.
     public let threadId: String
     /// wire: `title`. Title, already rendered in the app's language.
@@ -30,7 +28,7 @@ public struct NotificationPresentation: Codable, Sendable {
     /// wire: `vibrate`. Whether to vibrate. Silent replacements never vibrate.
     public let vibrate: Bool
 
-    public init(body: String = "", channel: String = "", collapseId: String = "", conversationId: String = "", count: UInt32 = 0, messageId: String = "", route: String? = nil, seq: UInt64 = 0, sound: Bool = false, surface: String = "", threadId: String = "", title: String = "", vibrate: Bool = false) {
+    public init(body: String = "", channel: String = "", collapseId: String = "", conversationId: String = "", count: UInt32 = 0, messageId: String = "", route: String? = nil, seq: UInt64 = 0, sound: Bool = false, threadId: String = "", title: String = "", vibrate: Bool = false) {
         self.body = body
         self.channel = channel
         self.collapseId = collapseId
@@ -40,7 +38,6 @@ public struct NotificationPresentation: Codable, Sendable {
         self.route = route
         self.seq = seq
         self.sound = sound
-        self.surface = surface
         self.threadId = threadId
         self.title = title
         self.vibrate = vibrate

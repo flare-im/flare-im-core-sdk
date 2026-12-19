@@ -20,8 +20,6 @@ final class NotificationPresentation {
   final int seq;
   /// wire: `sound`. Whether to play a sound; a silent replacement never sounds.
   final bool sound;
-  /// wire: `surface`. system (an OS notification) or inApp (a banner inside the running app).
-  final String surface;
   /// wire: `threadId`. Grouping key in the notification centre.
   final String threadId;
   /// wire: `title`. Title, already rendered in the app's language.
@@ -39,7 +37,6 @@ final class NotificationPresentation {
     this.route,
     this.seq = 0,
     this.sound = false,
-    this.surface = '',
     this.threadId = '',
     this.title = '',
     this.vibrate = false,

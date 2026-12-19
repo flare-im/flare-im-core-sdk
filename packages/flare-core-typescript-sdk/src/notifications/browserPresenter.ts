@@ -6,8 +6,6 @@ import type { NotificationPermissionState, NotificationPresenter, NotificationTa
 export interface BrowserNotificationOptions {
   body?: string;
   tag?: string;
-  /** Ring and show again although a notification with the same tag is shown (needs a tag). */
-  renotify?: boolean;
   silent?: boolean;
   icon?: string;
   data?: unknown;
@@ -55,6 +53,15 @@ export interface BrowserNotificationPresenterOptions {
   window?: { focus(): void } | null;
   /** Icon shown with every notification (an app icon URL). */
   icon?: string;
+  /**
+   * Plays the unified alert tone once when a notification with `sound: true` is shown.
+   * Called only after permission is `granted` and the browser notification succeeds, guarded against overlapping playback.
+   */
+  playSound?: () => void | Promise<void>;
+  /** Minimum interval in milliseconds between sound plays; defaults to 300. */
+  soundGuardMs?: number;
+  /** Monotonic/epoch clock in milliseconds used by the sound concurrency guard; defaults to `Date.now`. */
+  now?: () => number;
 }
 
 function globalNotification(): BrowserNotificationApi | null {
@@ -100,12 +107,12 @@ function clickOf(data: unknown): FlareNotificationClickMessage | null {
 /**
  * The browser's notifications (web pages and webviews that have them). While a Service Worker controls the page they
  * go through its registration (`showNotification`), the only way Android Chrome takes; otherwise through the
- * `Notification` constructor. One notification per conversation: the tag is the collapse id, so a newer notification
- * for the conversation replaces the shown one, and it rings again only when the engine asked for a sound. A click
- * closes it, brings the window to the front and opens the conversation; a click on a worker's notification reaches the
- * page through the worker (`handleFlareNotificationClick` in the app's `sw.ts`), also for one an earlier page showed.
- * Nothing shows before the user granted the permission; runtimes without the API (React Native, some mobile browsers)
- * show nothing either.
+ * `Notification` constructor. Every browser notification is created with `silent: true` and without `renotify` (which
+ * browsers reject alongside `silent: true`); when `presentation.sound` is true, the host plays the unified alert tone
+ * once after the notification succeeds, with a 300 ms concurrency guard so rapid alerts never overlap. A click closes
+ * it, brings the window to the front and opens the conversation; a click on a worker's notification reaches the page
+ * through the worker (`handleFlareNotificationClick` in the app's `sw.ts`), also for one an earlier page showed.
+ * Nothing shows and no sound plays unless permission is `granted`; runtimes without the API show nothing either.
  */
 export function browserNotificationPresenter(
   options: BrowserNotificationPresenterOptions = {},
@@ -113,6 +120,8 @@ export function browserNotificationPresenter(
   const api = options.notification === undefined ? globalNotification() : options.notification;
   const target = options.window === undefined ? globalWindow() : options.window;
   const container = options.serviceWorker === undefined ? globalServiceWorker() : options.serviceWorker;
+  const soundGuardMs = Math.max(0, options.soundGuardMs ?? 300);
+  const clock = options.now ?? Date.now;
   /** What the constructor showed, by tag. */
   const shown = new Map<string, BrowserNotificationInstance>();
   /** The `activate` of what the worker showed, by tag. */
@@ -120,6 +129,27 @@ export function browserNotificationPresenter(
   /** Who hears the worker's clicks on notifications this page did not show. */
   const listeners = new Set<(target: NotificationTarget) => void>();
   let queue: Promise<unknown> = Promise.resolve();
+  let lastSoundAt = Number.NEGATIVE_INFINITY;
+  let soundInFlight = false;
+
+  const triggerSound = () => {
+    const play = options.playSound;
+    if (!play) return;
+    const nowMs = clock();
+    if (soundInFlight || (soundGuardMs > 0 && nowMs - lastSoundAt < soundGuardMs)) return;
+    lastSoundAt = nowMs;
+    try {
+      const result = play();
+      if (result instanceof Promise) {
+        soundInFlight = true;
+        void result.catch(() => undefined).finally(() => {
+          soundInFlight = false;
+        });
+      }
+    } catch {
+      // Blocked autoplay or transient audio errors degrade silently without failing the notification.
+    }
+  };
 
   /** The registration that shows notifications now: the given one, or the page's while a worker controls it. */
   const worker = (): BrowserNotificationRegistration | Promise<BrowserNotificationRegistration> | null => {
@@ -169,38 +199,51 @@ export function browserNotificationPresenter(
       const tag = presentation.collapseId;
       const settings: BrowserNotificationOptions = {
         body: presentation.title ? presentation.body : "",
-        silent: !presentation.sound,
+        // Browser notifications stay silent and omit `renotify`; the host plays the unified tone when sound is true.
+        silent: true,
         data: {
           conversationId: presentation.conversationId,
           messageId: presentation.messageId,
           ...(presentation.route ? { route: presentation.route } : {}),
         },
       };
-      if (tag) {
-        settings.tag = tag;
-        // A silent replacement only updates the text; renotify together with silent is rejected by browsers.
-        settings.renotify = presentation.sound;
-      }
+      if (tag) settings.tag = tag;
       if (options.icon) settings.icon = options.icon;
 
       const registration = worker();
       if (registration) {
         // The worker hears the click and posts it back here.
         if (tag) activations.set(tag, activate);
-        return inOrder(async () => (await registration).showNotification(title, settings));
+        return inOrder(async () => {
+          const showing = await registration;
+          if (tag && presentation.sound) {
+            for (const existing of await showing.getNotifications({ tag })) existing.close();
+          }
+          await showing.showNotification(title, settings);
+          if (presentation.sound) triggerSound();
+        });
       }
 
+      if (tag && presentation.sound) {
+        const previous = shown.get(tag);
+        if (previous) {
+          shown.delete(tag);
+          previous.close();
+        }
+      }
       const notification = new api(title, settings);
       notification.onclick = () => {
         notification.close();
         activate();
       };
-      if (!tag) return;
-      shown.set(tag, notification);
-      notification.onclose = () => {
-        // A replacement closes the older one; only forget the tag when it is still the shown one.
-        if (shown.get(tag) === notification) shown.delete(tag);
-      };
+      if (tag) {
+        shown.set(tag, notification);
+        notification.onclose = () => {
+          // A replacement closes the older one; only forget the tag when it is still the shown one.
+          if (shown.get(tag) === notification) shown.delete(tag);
+        };
+      }
+      if (presentation.sound) triggerSound();
     },
 
     close(collapseIds: readonly string[]) {

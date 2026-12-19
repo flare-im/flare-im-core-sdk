@@ -22,8 +22,6 @@ public class NotificationPresentation {
     public let seq: UInt64
     // wire: `sound`. Whether to play a sound; a silent replacement never sounds.
     public let sound: Bool
-    // wire: `surface`. system (an OS notification) or inApp (a banner inside the running app).
-    public let surface: String
     // wire: `threadId`. Grouping key in the notification centre.
     public let threadId: String
     // wire: `title`. Title, already rendered in the app's language.
@@ -31,7 +29,7 @@ public class NotificationPresentation {
     // wire: `vibrate`. Whether to vibrate. Silent replacements never vibrate.
     public let vibrate: Bool
 
-    public init(body!: String, channel!: String, collapseId!: String, conversationId!: String, count!: UInt32, messageId!: String, route!: ?String, seq!: UInt64, sound!: Bool, surface!: String, threadId!: String, title!: String, vibrate!: Bool) {
+    public init(body!: String, channel!: String, collapseId!: String, conversationId!: String, count!: UInt32, messageId!: String, route!: ?String, seq!: UInt64, sound!: Bool, threadId!: String, title!: String, vibrate!: Bool) {
         this.body = body
         this.channel = channel
         this.collapseId = collapseId
@@ -41,7 +39,6 @@ public class NotificationPresentation {
         this.route = route
         this.seq = seq
         this.sound = sound
-        this.surface = surface
         this.threadId = threadId
         this.title = title
         this.vibrate = vibrate

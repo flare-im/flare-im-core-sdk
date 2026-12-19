@@ -5,8 +5,6 @@ import { QuietHours } from './quiet_hours';
 
 /** The user's notification settings, shared by all of the user's devices. */
 export interface UserNotificationSettings {
-  /** wire: `foregroundAlerts`. Show foreground alerts outside the focused conversation. */
-  foregroundAlerts: boolean;
   /** wire: `multiDevice`. What a phone does while another device of the user is in use. */
   multiDevice: MultiDeviceAlertPolicy;
   /** wire: `preview`. How much a notification shows. */
@@ -15,7 +13,7 @@ export interface UserNotificationSettings {
   quietHours?: QuietHours;
   /** wire: `settingsVersion`. Version of the settings; 0 when the user never changed them. Pass it back as baseSettingsVersion so a concurrent change elsewhere is not overwritten. */
   settingsVersion: number;
-  /** wire: `sound`. Allow the system default notification sound. */
+  /** wire: `sound`. Allow the notification alert sound. */
   sound: boolean;
   /** wire: `vibration`. Allow vibration on devices that support it. */
   vibration: boolean;
