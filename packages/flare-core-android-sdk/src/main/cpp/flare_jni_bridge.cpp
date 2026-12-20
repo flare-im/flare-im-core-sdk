@@ -164,35 +164,52 @@ void *context_from_id(jlong context_id) {
 }  // namespace
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void * /*reserved*/) {
-    g_vm = vm;
     JNIEnv *env = nullptr;
-    if (vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
+    if (vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK || env == nullptr) {
         return JNI_ERR;
     }
     jclass local_bridge = env->FindClass("com/flare/im/bridge/JniNativeBridge");
     if (local_bridge == nullptr) {
         return JNI_ERR;
     }
-    g_bridge_class = static_cast<jclass>(env->NewGlobalRef(local_bridge));
-    env->DeleteLocalRef(local_bridge);
-    g_complete_result = env->GetStaticMethodID(
-        g_bridge_class,
+    jmethodID complete_result = env->GetStaticMethodID(
+        local_bridge,
         "completeResult",
         "(JILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V"
     );
-    g_emit_event = env->GetStaticMethodID(
-        g_bridge_class,
+    if (complete_result == nullptr) {
+        env->DeleteLocalRef(local_bridge);
+        return JNI_ERR;
+    }
+    jmethodID emit_event = env->GetStaticMethodID(
+        local_bridge,
         "emitEvent",
         "(JILjava/lang/String;)V"
     );
-    g_request_connect_token = env->GetStaticMethodID(
-        g_bridge_class,
+    if (emit_event == nullptr) {
+        env->DeleteLocalRef(local_bridge);
+        return JNI_ERR;
+    }
+    jmethodID request_connect_token = env->GetStaticMethodID(
+        local_bridge,
         "requestConnectToken",
         "(JJ)V"
     );
-    if (g_complete_result == nullptr || g_emit_event == nullptr || g_request_connect_token == nullptr) {
+    if (request_connect_token == nullptr) {
+        env->DeleteLocalRef(local_bridge);
         return JNI_ERR;
     }
+    jclass bridge_class = static_cast<jclass>(env->NewGlobalRef(local_bridge));
+    env->DeleteLocalRef(local_bridge);
+    if (bridge_class == nullptr) {
+        return JNI_ERR;
+    }
+
+    g_vm = vm;
+    g_bridge_class = bridge_class;
+    g_complete_result = complete_result;
+    g_emit_event = emit_event;
+    g_request_connect_token = request_connect_token;
     return JNI_VERSION_1_6;
 }
 

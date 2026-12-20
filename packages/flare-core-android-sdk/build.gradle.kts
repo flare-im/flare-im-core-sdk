@@ -26,6 +26,7 @@ android {
 
     defaultConfig {
         minSdk = 23
+        consumerProguardFiles("consumer-rules.pro")
 
         ndk {
             val supported = listOf("armeabi-v7a", "arm64-v8a", "x86_64")
