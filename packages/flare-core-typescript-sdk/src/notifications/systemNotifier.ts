@@ -38,6 +38,7 @@ export type NotificationPermissionState = "granted" | "denied" | "prompt" | "uns
 export interface NotificationTarget {
   conversationId: string;
   messageId?: string;
+  seq?: number;
   route?: string;
 }
 
@@ -133,7 +134,7 @@ export function startSystemNotifications(
     }
   };
 
-  const open = async ({ conversationId, messageId, route }: NotificationTarget) => {
+  const open = async ({ conversationId, messageId, seq, route }: NotificationTarget) => {
     if (stopped) return;
     try {
       await presenter.focus?.();
@@ -142,7 +143,12 @@ export function startSystemNotifications(
     }
     // The digest notification has neither: bringing the app forward is all it does.
     if (!conversationId && !route) return;
-    options.onOpen?.({ conversationId, ...(messageId ? { messageId } : {}), ...(route ? { route } : {}) });
+    options.onOpen?.({
+      conversationId,
+      ...(messageId ? { messageId } : {}),
+      ...(typeof seq === "number" && Number.isInteger(seq) && seq > 0 ? { seq } : {}),
+      ...(route ? { route } : {}),
+    });
   };
 
   const present = (presentation: NotificationPresentation) => {

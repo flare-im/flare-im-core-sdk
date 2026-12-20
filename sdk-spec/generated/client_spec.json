@@ -4540,7 +4540,7 @@
               "wireName": "messageId"
             },
             {
-              "description": "Conversation seq of the target, used when the message is not stored locally. With neither the open fails with sdk.view.anchor_not_found.",
+              "description": "Conversation seq of the target, used when the message is not stored locally. When messageId is uncached and seq is omitted, the view opens at the latest window and locates the message once sync delivers it.",
               "name": "seq",
               "required": false,
               "type": "UInt64",

@@ -95,11 +95,16 @@ function permissionState(api: BrowserNotificationApi | null): NotificationPermis
 function clickOf(data: unknown): FlareNotificationClickMessage | null {
   const message = data as Partial<FlareNotificationClickMessage> | null | undefined;
   if (!message || message.type !== FLARE_NOTIFICATION_CLICK || typeof message.conversationId !== "string") return null;
+  const seq =
+    typeof message.seq === "number" && Number.isInteger(message.seq) && message.seq > 0
+      ? message.seq
+      : undefined;
   return {
     type: FLARE_NOTIFICATION_CLICK,
     collapseId: typeof message.collapseId === "string" ? message.collapseId : "",
     conversationId: message.conversationId,
     ...(typeof message.messageId === "string" && message.messageId ? { messageId: message.messageId } : {}),
+    ...(seq !== undefined ? { seq } : {}),
     ...(typeof message.route === "string" && message.route ? { route: message.route } : {}),
   };
 }
@@ -177,6 +182,7 @@ export function browserNotificationPresenter(
       const clicked: NotificationTarget = {
         conversationId: click.conversationId,
         ...(click.messageId ? { messageId: click.messageId } : {}),
+        ...(click.seq !== undefined && click.seq > 0 ? { seq: click.seq } : {}),
         ...(click.route ? { route: click.route } : {}),
       };
       for (const listener of listeners) listener(clicked);
@@ -204,6 +210,7 @@ export function browserNotificationPresenter(
         data: {
           conversationId: presentation.conversationId,
           messageId: presentation.messageId,
+          ...(presentation.seq > 0 ? { seq: presentation.seq } : {}),
           ...(presentation.route ? { route: presentation.route } : {}),
         },
       };

@@ -143,7 +143,7 @@ describe("startSystemNotifications", () => {
 
     expect(presenter.calls.filter((call) => call === "focus")).toHaveLength(3);
     expect(opened).toEqual([
-      { conversationId: "conv-1", messageId: "m-9" },
+      { conversationId: "conv-1", messageId: "m-9", seq: 42 },
       { conversationId: "", messageId: "n-1", route: "app:requests" },
     ]);
   });
@@ -442,7 +442,7 @@ describe("browserNotificationPresenter", () => {
       ["Ann", "c:1", false, true],
       ["Ann", "c:2", false, true],
     ]);
-    expect(worker.shown[0]!.options.data).toEqual({ conversationId: "conv-1", messageId: "m-9" });
+    expect(worker.shown[0]!.options.data).toEqual({ conversationId: "conv-1", messageId: "m-9", seq: 42 });
     expect(worker.shown[0]!.options.icon).toBe("/icon.png");
     expect(playSound).toHaveBeenCalledTimes(2);
 
@@ -532,7 +532,7 @@ describe("handleFlareNotificationClick", () => {
     const other = new WindowClient("https://chat.example/admin/");
     const app = new WindowClient("https://chat.example/app/#/chat");
     const { scope, opened } = workerScope([other, app]);
-    const { event, notification, work } = clickEvent("c:1", { conversationId: "conv-1", messageId: "m-9" });
+    const { event, notification, work } = clickEvent("c:1", { conversationId: "conv-1", messageId: "m-9", seq: 42 });
     const notice = clickEvent("c:notice", { conversationId: "", messageId: "n-1", route: "app:requests" });
 
     expect(handleFlareNotificationClick(event, { scope })).toBe(true);
@@ -541,7 +541,7 @@ describe("handleFlareNotificationClick", () => {
 
     expect(notification.close).toHaveBeenCalledOnce();
     expect(app.messages).toEqual([
-      { type: FLARE_NOTIFICATION_CLICK, collapseId: "c:1", conversationId: "conv-1", messageId: "m-9" },
+      { type: FLARE_NOTIFICATION_CLICK, collapseId: "c:1", conversationId: "conv-1", messageId: "m-9", seq: 42 },
       {
         type: FLARE_NOTIFICATION_CLICK,
         collapseId: "c:notice",

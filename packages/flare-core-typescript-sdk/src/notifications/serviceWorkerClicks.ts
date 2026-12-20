@@ -27,6 +27,7 @@ export interface FlareNotificationClickMessage {
   /** Empty for the digest notification and for a notice from the user's inbox, which belong to no conversation. */
   readonly conversationId: string;
   readonly messageId?: string;
+  readonly seq?: number;
   /** The business's tap target, when the presentation had one. */
   readonly route?: string;
 }
@@ -73,15 +74,20 @@ export interface FlareNotificationClickOptions {
 /** The message for a click on `notification`; null when the presenter did not show it. */
 function clickMessageOf(notification: FlareWorkerNotification): FlareNotificationClickMessage | null {
   const data = notification.data as
-    | { conversationId?: unknown; messageId?: unknown; route?: unknown }
+    | { conversationId?: unknown; messageId?: unknown; seq?: unknown; route?: unknown }
     | null
     | undefined;
   if (!data || typeof data !== "object" || typeof data.conversationId !== "string") return null;
+  const seq =
+    typeof data.seq === "number" && Number.isInteger(data.seq) && data.seq > 0
+      ? data.seq
+      : undefined;
   return {
     type: FLARE_NOTIFICATION_CLICK,
     collapseId: notification.tag,
     conversationId: data.conversationId,
     ...(typeof data.messageId === "string" && data.messageId ? { messageId: data.messageId } : {}),
+    ...(seq !== undefined ? { seq } : {}),
     ...(typeof data.route === "string" && data.route ? { route: data.route } : {}),
   };
 }

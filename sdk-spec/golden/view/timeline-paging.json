@@ -337,7 +337,7 @@
     ]
   },
   "anchors": {
-    "description": "Opening around a message (view.timeline.open with anchor {messageId, seq}). The target seq is the local message's seq when messageId is found locally, else the given seq; with neither the open fails with sdk.view.anchor_not_found. Half a page is shown on each side of the target (the target counts on the older side). When the range holding the target covers half a page on each side, the window is read locally with no request; otherwise exactly two requests run together: a backfill {before: seq + 1} and a newer page {after: seq}, half a page each. anchorKey is the target row's key.",
+    "description": "Opening around a message (view.timeline.open with anchor {messageId, seq}). The target seq is the local message's seq when messageId is found locally, else the given seq; when messageId is not stored locally and seq is omitted, the view gracefully opens at the latest window and locates the message once sync delivers it. Half a page is shown on each side of the target (the target counts on the older side). When the range holding the target covers half a page on each side, the window is read locally with no request; otherwise exactly two requests run together: a backfill {before: seq + 1} and a newer page {after: seq}, half a page each. anchorKey is the target row's key.",
     "cases": [
       {
         "name": "a target outside the proven ranges takes exactly two requests",
@@ -426,8 +426,8 @@
         ]
       },
       {
-        "name": "an anchor nothing can place is an error",
-        "boundaryCase": "The message id is not in the local store and no seq was given: opening fails with sdk.view.anchor_not_found and no request is made.",
+        "name": "an uncached messageId without seq opens the latest window gracefully",
+        "boundaryCase": "The message id is not in the local store and no seq was given: opening falls back gracefully to the latest window without sdk.view.anchor_not_found and triggers foreground sync to locate it once synced.",
         "pageSize": 40,
         "conversation": { "maxSeq": 100, "visibleAfterSeq": 0 },
         "server": { "visibleMessages": [[1, 100]] },
@@ -436,7 +436,14 @@
           {
             "do": "openAround",
             "messageId": "s7",
-            "expect": { "error": true, "errorReason": "sdk.view.anchor_not_found", "requests": [] }
+            "expect": {
+              "window": [[61, 100]],
+              "hasOlder": true,
+              "hasNewer": false,
+              "attachedToLatest": true,
+              "anchorKey": null,
+              "requests": []
+            }
           }
         ]
       }
