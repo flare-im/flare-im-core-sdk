@@ -47,6 +47,12 @@ interface MediaApi {
     suspend fun resolveMediaAccess(request: Map<String, Any?>): MediaResolvedAccess
     /** cacheRemoteMedia maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `cache_remote`. Operation: `media.cache_remote`. */
     suspend fun cacheRemoteMedia(request: Map<String, Any?>): MediaCacheEntry
+    /** watchCache maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `watch_cache`. Operation: `media.watch_cache`. */
+    suspend fun watchCache(request: WatchMediaCacheRequest): MediaCacheWatchSnapshot
+    /** waitCacheCommit maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `wait_cache_commit`. Operation: `media.wait_cache_commit`. */
+    suspend fun waitCacheCommit(request: WaitMediaCacheCommitRequest): MediaCacheCommitWait
+    /** closeCacheWatch maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `close_cache_watch`. Operation: `media.close_cache_watch`. */
+    suspend fun closeCacheWatch(request: CloseMediaCacheWatchRequest): CloseMediaCacheWatchResponse
     /** getMediaCacheStats maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `cache_stats`. Operation: `media.cache_stats`. */
     suspend fun getMediaCacheStats(): MediaCacheStats
     /** setMediaCacheMaxBytes maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `set_cache_max_bytes`. Operation: `media.set_cache_max_bytes`. */

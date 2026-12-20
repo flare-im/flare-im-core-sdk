@@ -183,6 +183,120 @@
       ]
     },
     {
+      "name": "WatchMediaCacheRequest",
+      "description": "Local observation of one stable same-origin public cache URL. Registers before reading the initial snapshot; does not fetch. Keep the subscription ID and revision on this account session only.",
+      "fields": [
+        {
+          "name": "url",
+          "wireName": "url",
+          "type": "String",
+          "required": true,
+          "description": "Stable same-origin public media URL to observe in the local cache."
+        }
+      ]
+    },
+    {
+      "name": "WaitMediaCacheCommitRequest",
+      "description": "Wait for a strictly higher local commit revision. Re-reads the registered key only. A null snapshot means no newer revision arrived in 15 seconds; continue with the same afterRevision. Commits can coalesce.",
+      "fields": [
+        {
+          "name": "subscriptionId",
+          "wireName": "subscriptionId",
+          "type": "String",
+          "required": true,
+          "description": "Watch subscription identifier returned by watchCache."
+        },
+        {
+          "name": "afterRevision",
+          "wireName": "afterRevision",
+          "type": "String",
+          "required": true,
+          "description": "Decimal u64 string of the last observed revision."
+        }
+      ]
+    },
+    {
+      "name": "CloseMediaCacheWatchRequest",
+      "description": "Release the watch on the same SDK handle and account session. Returns true on removal, false for an unknown or already closed ID.",
+      "fields": [
+        {
+          "name": "subscriptionId",
+          "wireName": "subscriptionId",
+          "type": "String",
+          "required": true,
+          "description": "Watch subscription identifier to release."
+        }
+      ]
+    },
+    {
+      "name": "MediaCacheWatchSnapshot",
+      "description": "One account session's local media key at a monotonic commit revision. sessionGeneration and revision are decimal u64 strings. A null entry means no indexed file currently survives.",
+      "fields": [
+        {
+          "name": "subscriptionId",
+          "wireName": "subscriptionId",
+          "type": "String",
+          "required": true,
+          "description": "Watch subscription identifier."
+        },
+        {
+          "name": "sessionGeneration",
+          "wireName": "sessionGeneration",
+          "type": "String",
+          "required": true,
+          "description": "Decimal u64 string identifying the owning account session generation."
+        },
+        {
+          "name": "mediaKey",
+          "wireName": "mediaKey",
+          "type": "String",
+          "required": true,
+          "description": "Normalized local media cache key."
+        },
+        {
+          "name": "revision",
+          "wireName": "revision",
+          "type": "String",
+          "required": true,
+          "description": "Monotonic decimal u64 commit revision for this watch."
+        },
+        {
+          "name": "entry",
+          "wireName": "entry",
+          "type": "MediaCacheEntry",
+          "required": false,
+          "description": "Current surviving local cache entry, or null if absent."
+        }
+      ]
+    },
+    {
+      "name": "MediaCacheCommitWait",
+      "description": "The latest snapshot above the requested revision, or null on wait timeout.",
+      "fields": [
+        {
+          "name": "snapshot",
+          "wireName": "snapshot",
+          "type": "MediaCacheWatchSnapshot",
+          "required": false,
+          "description": "Updated watch snapshot when a newer commit landed, or null on timeout."
+        }
+      ]
+    },
+    {
+      "name": "CloseMediaCacheWatchResponse",
+      "description": "Whether this call removed the subscription.",
+      "fields": [
+        {
+          "name": "closed",
+          "wireName": "closed",
+          "type": "Boolean",
+          "required": true,
+          "description": "True when the subscription was active and removed."
+        }
+      ]
+    },
+
+    {
       "name": "MediaCacheStats",
       "description": "Local cache inventory, including the effective capacity limit in bytes.",
       "fields": [

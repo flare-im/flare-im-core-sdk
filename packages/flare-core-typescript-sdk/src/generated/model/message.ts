@@ -56,6 +56,8 @@ export interface Message {
   sender: DisplayName;
   /** wire: `senderAvatar`.  */
   senderAvatar: string;
+  /** wire: `senderAvatarLocalPath`. This device's cached copy of `senderAvatar`, written by the core when it reads the message; absent until the file is cached. */
+  senderAvatarLocalPath?: string;
   /** wire: `senderDisplayName`. 旧字段：身份缓存里发送者的资料名（是真名字时），否则为空，永不为 id。读发送者名用 `sender`。 */
   senderDisplayName: string;
   /** wire: `senderId`. 发送者 */

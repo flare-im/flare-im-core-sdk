@@ -38,6 +38,8 @@ import {
   BuildVideoMessageRequest,
   BuildWithContentMessageRequest,
   ClearPushTokenRequest,
+  CloseMediaCacheWatchRequest,
+  CloseMediaCacheWatchResponse,
   CloseViewRequest,
   CloseViewResponse,
   CompleteConnectTokenRefreshRequest,
@@ -101,8 +103,10 @@ import {
   LoadNewerTimelineViewRequest,
   LoadOlderTimelineViewRequest,
   MediaAccessUrl,
+  MediaCacheCommitWait,
   MediaCacheEntry,
   MediaCacheStats,
+  MediaCacheWatchSnapshot,
   MediaResolvedAccess,
   MediaSaveKind,
   MediaSavePlanItem,
@@ -260,8 +264,10 @@ import {
   ViewOpenResponse,
   ViewSnapshot,
   ViewUpdate,
+  WaitMediaCacheCommitRequest,
   WakeRequest,
   WakeResult,
+  WatchMediaCacheRequest,
 } from '../../model';
 import {
   boolValue, field, intValue, listOfMaps, mediaSourceFromJson, recordValue,
@@ -2056,6 +2062,47 @@ export function mediaCacheEntryToMap(request: MediaCacheEntry): Record<string, u
   };
 }
 
+export function watchMediaCacheRequestToMap(request: WatchMediaCacheRequest): Record<string, unknown> {
+  return {
+  url: request.url,
+  };
+}
+
+export function waitMediaCacheCommitRequestToMap(request: WaitMediaCacheCommitRequest): Record<string, unknown> {
+  return {
+  subscriptionId: request.subscriptionId,
+  afterRevision: request.afterRevision,
+  };
+}
+
+export function closeMediaCacheWatchRequestToMap(request: CloseMediaCacheWatchRequest): Record<string, unknown> {
+  return {
+  subscriptionId: request.subscriptionId,
+  };
+}
+
+export function mediaCacheWatchSnapshotToMap(request: MediaCacheWatchSnapshot): Record<string, unknown> {
+  return {
+  subscriptionId: request.subscriptionId,
+  sessionGeneration: request.sessionGeneration,
+  mediaKey: request.mediaKey,
+  revision: request.revision,
+  ...(request.entry !== undefined ? { entry: mediaCacheEntryToMap(request.entry) } : {}),
+  };
+}
+
+export function mediaCacheCommitWaitToMap(request: MediaCacheCommitWait): Record<string, unknown> {
+  return {
+  ...(request.snapshot !== undefined ? { snapshot: mediaCacheWatchSnapshotToMap(request.snapshot) } : {}),
+  };
+}
+
+export function closeMediaCacheWatchResponseToMap(request: CloseMediaCacheWatchResponse): Record<string, unknown> {
+  return {
+  closed: request.closed,
+  };
+}
+
 export function mediaCacheStatsToMap(request: MediaCacheStats): Record<string, unknown> {
   return {
   effectiveRoot: request.effectiveRoot,
@@ -2284,6 +2331,7 @@ export function messageToWireMap(message: Message): Record<string, unknown> {
     ...(content !== undefined ? { content } : {}),
     senderName: message.senderName,
     senderAvatar: message.senderAvatar,
+    ...(message.senderAvatarLocalPath !== undefined ? { senderAvatarLocalPath: message.senderAvatarLocalPath } : {}),
     senderDisplayName: message.senderDisplayName,
     ...(message.replyTo !== undefined ? { replyTo: message.replyTo } : {}),
     ...(message.quotePreview !== undefined ? { quotePreview: message.quotePreview } : {}),
@@ -2638,6 +2686,7 @@ export function messageFromJson(value: unknown | undefined): Message {
     ...(content !== undefined ? { content } : {}),
     senderName: requiredStringField(json, 'senderName', 'Message'),
     senderAvatar: requiredStringField(json, 'senderAvatar', 'Message'),
+    senderAvatarLocalPath: optionalWireStringField(json, 'senderAvatarLocalPath', 'Message'),
     senderDisplayName: requiredStringField(json, 'senderDisplayName', 'Message'),
     sender: requiredDisplayNameField(json, 'sender', 'Message'),
     replyTo: field(json, 'replyTo') as string | undefined,

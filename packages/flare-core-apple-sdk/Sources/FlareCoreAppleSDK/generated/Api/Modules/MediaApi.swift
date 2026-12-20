@@ -13,6 +13,9 @@ public protocol MediaApiProtocol: AnyObject {
     func getTempDownloadUrl(_ request: [String: AnySendable]) async throws -> MediaAccessUrl
     func resolveMediaAccess(_ request: [String: AnySendable]) async throws -> MediaResolvedAccess
     func cacheRemoteMedia(_ request: [String: AnySendable]) async throws -> MediaCacheEntry
+    func watchCache(_ request: WatchMediaCacheRequest) async throws -> MediaCacheWatchSnapshot
+    func waitCacheCommit(_ request: WaitMediaCacheCommitRequest) async throws -> MediaCacheCommitWait
+    func closeCacheWatch(_ request: CloseMediaCacheWatchRequest) async throws -> CloseMediaCacheWatchResponse
     func getMediaCacheStats() async throws -> MediaCacheStats
     func setMediaCacheMaxBytes(_ request: [String: AnySendable]) async throws -> Void
     func setMediaCacheRoot(_ request: [String: AnySendable]) async throws -> Void

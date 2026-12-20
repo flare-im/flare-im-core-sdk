@@ -24,6 +24,12 @@ abstract interface class MediaApi {
   Future<MediaResolvedAccess> resolveMediaAccess(Map<String, Object?> request);
   /// cacheRemoteMedia maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `cache_remote`. Operation: `media.cache_remote`.
   Future<MediaCacheEntry> cacheRemoteMedia(Map<String, Object?> request);
+  /// watchCache maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `watch_cache`. Operation: `media.watch_cache`.
+  Future<MediaCacheWatchSnapshot> watchCache(WatchMediaCacheRequest request);
+  /// waitCacheCommit maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `wait_cache_commit`. Operation: `media.wait_cache_commit`.
+  Future<MediaCacheCommitWait> waitCacheCommit(WaitMediaCacheCommitRequest request);
+  /// closeCacheWatch maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `close_cache_watch`. Operation: `media.close_cache_watch`.
+  Future<CloseMediaCacheWatchResponse> closeCacheWatch(CloseMediaCacheWatchRequest request);
   /// getMediaCacheStats maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `cache_stats`. Operation: `media.cache_stats`.
   Future<MediaCacheStats> getMediaCacheStats();
   /// setMediaCacheMaxBytes maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `set_cache_max_bytes`. Operation: `media.set_cache_max_bytes`.

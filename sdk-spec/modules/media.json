@@ -111,6 +111,45 @@
       "stability": "stable"
     },
     {
+      "name": "watchCache",
+      "operation": "media.watch_cache",
+      "source": "local",
+      "auth": "local",
+      "transport": "media-dispatch-json",
+      "cApi": "flare_media_dispatch_json",
+      "dispatchOp": "watch_cache",
+      "request": "WatchMediaCacheRequest",
+      "response": "MediaCacheWatchSnapshot",
+      "stability": "stable",
+      "description": "Local observation of one stable same-origin public cache URL. Registers before reading the initial snapshot; does not fetch. Keep the subscription ID and revision on this account session only."
+    },
+    {
+      "name": "waitCacheCommit",
+      "operation": "media.wait_cache_commit",
+      "source": "local",
+      "auth": "local",
+      "transport": "media-dispatch-json",
+      "cApi": "flare_media_dispatch_json",
+      "dispatchOp": "wait_cache_commit",
+      "request": "WaitMediaCacheCommitRequest",
+      "response": "MediaCacheCommitWait",
+      "stability": "stable",
+      "description": "Wait for a strictly higher local commit revision. Confirms pending writes with a read of the registered key only and retries temporary read errors. A null snapshot means no newer revision was confirmed in 15 seconds; continue with the same afterRevision. Commits can coalesce."
+    },
+    {
+      "name": "closeCacheWatch",
+      "operation": "media.close_cache_watch",
+      "source": "local",
+      "auth": "local",
+      "transport": "media-dispatch-json",
+      "cApi": "flare_media_dispatch_json",
+      "dispatchOp": "close_cache_watch",
+      "request": "CloseMediaCacheWatchRequest",
+      "response": "CloseMediaCacheWatchResponse",
+      "stability": "stable",
+      "description": "Release the watch on the same SDK handle and account session. Returns true on removal, false for an unknown or already closed ID."
+    },
+    {
       "name": "getMediaCacheStats",
       "operation": "media.cache_stats",
       "source": "local",

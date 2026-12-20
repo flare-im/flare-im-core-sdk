@@ -51,6 +51,8 @@ public struct Message: Sendable {
     public let sender: DisplayName
     /// wire: `senderAvatar`. 
     public let senderAvatar: String
+    /// wire: `senderAvatarLocalPath`. This device's cached copy of `senderAvatar`, written by the core when it reads the message; absent until the file is cached.
+    public let senderAvatarLocalPath: String?
     /// wire: `senderDisplayName`. 旧字段：身份缓存里发送者的资料名（是真名字时），否则为空，永不为 id。读发送者名用 `sender`。
     public let senderDisplayName: String
     /// wire: `senderId`. 发送者
@@ -78,7 +80,7 @@ public struct Message: Sendable {
     /// wire: `receipt`. Core-computed receipt projection (status and, on the viewer's own group messages, the read summary); always present on messages the SDK returns.
     public let receipt: MessageReceiptView?
 
-    public init(attributes: [String: String] = [:], channelId: String = "", clientCreatedAt: UInt64 = 0, clientMsgId: String = "", content: MessageContent? = nil, conversationId: String = "", conversationSeq: UInt64 = 0, conversationType: Int32 = 0, createdAt: UInt64 = 0, extensions: [String: [UInt8]] = [:], isEdited: Bool = false, isRead: Bool = false, isRecalled: Bool = false, localState: MessageLocalState? = nil, mentionAll: Bool = false, mentionUsers: [String] = [], messageType: Int32 = 0, quotePreview: String? = nil, reactions: [ReactionEntry] = [], replyTo: String? = nil, retentionPolicy: String? = nil, retentionState: MessageRetentionState? = nil, sender: DisplayName, senderAvatar: String = "", senderDisplayName: String = "", senderId: String = "", senderName: String = "", serverId: String = "", source: Int32 = 0, status: Int32 = 0, textPreview: String = "", threadId: String? = nil, updatedAt: UInt64 = 0, version: UInt64 = 0, timelineKey: String = "", timelineSortTs: UInt64 = 0, receipt: MessageReceiptView? = nil) {
+    public init(attributes: [String: String] = [:], channelId: String = "", clientCreatedAt: UInt64 = 0, clientMsgId: String = "", content: MessageContent? = nil, conversationId: String = "", conversationSeq: UInt64 = 0, conversationType: Int32 = 0, createdAt: UInt64 = 0, extensions: [String: [UInt8]] = [:], isEdited: Bool = false, isRead: Bool = false, isRecalled: Bool = false, localState: MessageLocalState? = nil, mentionAll: Bool = false, mentionUsers: [String] = [], messageType: Int32 = 0, quotePreview: String? = nil, reactions: [ReactionEntry] = [], replyTo: String? = nil, retentionPolicy: String? = nil, retentionState: MessageRetentionState? = nil, sender: DisplayName, senderAvatar: String = "", senderAvatarLocalPath: String? = nil, senderDisplayName: String = "", senderId: String = "", senderName: String = "", serverId: String = "", source: Int32 = 0, status: Int32 = 0, textPreview: String = "", threadId: String? = nil, updatedAt: UInt64 = 0, version: UInt64 = 0, timelineKey: String = "", timelineSortTs: UInt64 = 0, receipt: MessageReceiptView? = nil) {
         self.attributes = attributes
         self.channelId = channelId
         self.clientCreatedAt = clientCreatedAt
@@ -103,6 +105,7 @@ public struct Message: Sendable {
         self.retentionState = retentionState
         self.sender = sender
         self.senderAvatar = senderAvatar
+        self.senderAvatarLocalPath = senderAvatarLocalPath
         self.senderDisplayName = senderDisplayName
         self.senderId = senderId
         self.senderName = senderName

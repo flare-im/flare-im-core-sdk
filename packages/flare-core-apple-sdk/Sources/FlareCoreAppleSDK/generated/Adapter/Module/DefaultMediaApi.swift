@@ -58,6 +58,21 @@ public final class DefaultMediaApi: MediaApiProtocol {
         return try mediaCacheEntryFromJson(raw)
     }
 
+    public func watchCache(_ request: WatchMediaCacheRequest) async throws -> MediaCacheWatchSnapshot {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.mediaWatchCache, request: watchMediaCacheRequestToMap(request))
+        return try mediaCacheWatchSnapshotFromJson(raw)
+    }
+
+    public func waitCacheCommit(_ request: WaitMediaCacheCommitRequest) async throws -> MediaCacheCommitWait {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.mediaWaitCacheCommit, request: waitMediaCacheCommitRequestToMap(request))
+        return try mediaCacheCommitWaitFromJson(raw)
+    }
+
+    public func closeCacheWatch(_ request: CloseMediaCacheWatchRequest) async throws -> CloseMediaCacheWatchResponse {
+        let raw = try await invokeMap(bridge, descriptor: NativeCallMap.mediaCloseCacheWatch, request: closeMediaCacheWatchRequestToMap(request))
+        return try closeMediaCacheWatchResponseFromJson(raw)
+    }
+
     public func getMediaCacheStats() async throws -> MediaCacheStats {
         let raw = try await invokeMap(bridge, descriptor: NativeCallMap.mediaCacheStats, request: nil)
         return try mediaCacheStatsFromJson(raw)

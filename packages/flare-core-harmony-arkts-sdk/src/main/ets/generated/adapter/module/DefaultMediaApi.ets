@@ -1,9 +1,9 @@
 // GENERATED. Do not edit by hand.
 import { NativeBridge, NativeCallMap } from '../../contract/BridgeContract';
 import type { MediaApi } from '../../api/modules/media';
-import type { AttachmentPlan, CopyableImageRequest, CopyableImageResponse, DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, PlanAttachmentsRequest, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
+import type { AttachmentPlan, CloseMediaCacheWatchRequest, CloseMediaCacheWatchResponse, CopyableImageRequest, CopyableImageResponse, DeleteMediaFileResponse, MediaAccessUrl, MediaCacheCommitWait, MediaCacheEntry, MediaCacheStats, MediaCacheWatchSnapshot, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, PlanAttachmentsRequest, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult, WaitMediaCacheCommitRequest, WatchMediaCacheRequest } from '../../model';
 import { invokeBool, invokeMap, invokeVoid } from '../codec/NativeInvoke';
-import { attachmentPlanFromJson, copyableImageRequestToMap, copyableImageResponseFromJson, deleteMediaFileResponseFromJson, mediaAccessUrlFromJson, mediaCacheEntryFromJson, mediaCacheStatsFromJson, mediaResolvedAccessFromJson, mediaSavePlanResponseFromJson, mediaSavedKeyRequestToMap, mediaSavedKeyResponseFromJson, mediaTransferCancellationFromJson, mediaTransferRequestToMap, mediaUploadRecoveryFromJson, mediaUploadRecoveryRequestToMap, mediaUploadResponseFromJson, planAttachmentsRequestToMap, saveMessageMediaRequestToMap, saveMessageMediaResponseFromJson, userDownloadDirectoryFromJson, userDownloadSavedPathResponseFromJson, userDownloadSubfolderResponseFromJson, userFileDownloadResultFromJson } from '../codec/WireCodec';
+import { attachmentPlanFromJson, closeMediaCacheWatchRequestToMap, closeMediaCacheWatchResponseFromJson, copyableImageRequestToMap, copyableImageResponseFromJson, deleteMediaFileResponseFromJson, mediaAccessUrlFromJson, mediaCacheCommitWaitFromJson, mediaCacheEntryFromJson, mediaCacheStatsFromJson, mediaCacheWatchSnapshotFromJson, mediaResolvedAccessFromJson, mediaSavePlanResponseFromJson, mediaSavedKeyRequestToMap, mediaSavedKeyResponseFromJson, mediaTransferCancellationFromJson, mediaTransferRequestToMap, mediaUploadRecoveryFromJson, mediaUploadRecoveryRequestToMap, mediaUploadResponseFromJson, planAttachmentsRequestToMap, saveMessageMediaRequestToMap, saveMessageMediaResponseFromJson, userDownloadDirectoryFromJson, userDownloadSavedPathResponseFromJson, userDownloadSubfolderResponseFromJson, userFileDownloadResultFromJson, waitMediaCacheCommitRequestToMap, watchMediaCacheRequestToMap } from '../codec/WireCodec';
 
 export class DefaultMediaApi implements MediaApi {
   constructor(private readonly bridge: NativeBridge) {}
@@ -56,6 +56,21 @@ export class DefaultMediaApi implements MediaApi {
   async cacheRemoteMedia(request: Record<string, Object>): Promise<MediaCacheEntry> {
     const raw = await invokeMap(this.bridge, NativeCallMap.mediaCacheRemote, request);
     return mediaCacheEntryFromJson(raw);
+  }
+
+  async watchCache(request: WatchMediaCacheRequest): Promise<MediaCacheWatchSnapshot> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaWatchCache, watchMediaCacheRequestToMap(request));
+    return mediaCacheWatchSnapshotFromJson(raw);
+  }
+
+  async waitCacheCommit(request: WaitMediaCacheCommitRequest): Promise<MediaCacheCommitWait> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaWaitCacheCommit, waitMediaCacheCommitRequestToMap(request));
+    return mediaCacheCommitWaitFromJson(raw);
+  }
+
+  async closeCacheWatch(request: CloseMediaCacheWatchRequest): Promise<CloseMediaCacheWatchResponse> {
+    const raw = await invokeMap(this.bridge, NativeCallMap.mediaCloseCacheWatch, closeMediaCacheWatchRequestToMap(request));
+    return closeMediaCacheWatchResponseFromJson(raw);
   }
 
   async getMediaCacheStats(): Promise<MediaCacheStats> {

@@ -15,6 +15,9 @@ public interface MediaApi {
     func getTempDownloadUrl(requestJson: String): MediaAccessUrl
     func resolveMediaAccess(requestJson: String): MediaResolvedAccess
     func cacheRemoteMedia(requestJson: String): MediaCacheEntry
+    func watchCache(request: WatchMediaCacheRequest): MediaCacheWatchSnapshot
+    func waitCacheCommit(request: WaitMediaCacheCommitRequest): MediaCacheCommitWait
+    func closeCacheWatch(request: CloseMediaCacheWatchRequest): CloseMediaCacheWatchResponse
     func getMediaCacheStats(): MediaCacheStats
     func setMediaCacheMaxBytes(requestJson: String): Unit
     func setMediaCacheRoot(requestJson: String): Unit

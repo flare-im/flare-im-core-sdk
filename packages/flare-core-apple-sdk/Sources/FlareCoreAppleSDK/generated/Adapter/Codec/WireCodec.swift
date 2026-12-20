@@ -1073,6 +1073,7 @@ func messageToWireMap(_ message: Message) -> [String: AnySendable] {
         "timelineSortTs": AnySendable(message.timelineSortTs),
     ]
     if let content = message.content { out["content"] = AnySendable(messageContentToWireMap(content).mapValues { $0.value }) }
+    if let senderAvatarLocalPath = message.senderAvatarLocalPath { out["senderAvatarLocalPath"] = AnySendable(senderAvatarLocalPath) }
     if let policy = message.retentionPolicy { out["retentionPolicy"] = AnySendable(policy) }
     if let replyTo = message.replyTo { out["replyTo"] = AnySendable(replyTo) }
     if let quotePreview = message.quotePreview { out["quotePreview"] = AnySendable(quotePreview) }
@@ -2147,6 +2148,7 @@ public func messageFromJson(_ value: Any) throws -> Message {
         retentionState: try retentionStateFromJson(json["retentionState"]),
         sender: try requiredDisplayNameField(json, "sender", "Message"),
         senderAvatar: try requiredStringField(json, "senderAvatar", "Message"),
+        senderAvatarLocalPath: json["senderAvatarLocalPath"] as? String,
         senderDisplayName: try requiredStringField(json, "senderDisplayName", "Message"),
         senderId: try requiredStringField(json, "senderId", "Message"),
         senderName: try requiredStringField(json, "senderName", "Message"),

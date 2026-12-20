@@ -56,6 +56,8 @@ final class Message {
   final DisplayName sender;
   /// wire: `senderAvatar`. 
   final String senderAvatar;
+  /// wire: `senderAvatarLocalPath`. This device's cached copy of `senderAvatar`, written by the core when it reads the message; absent until the file is cached.
+  final String? senderAvatarLocalPath;
   /// wire: `senderDisplayName`. 旧字段：身份缓存里发送者的资料名（是真名字时），否则为空，永不为 id。读发送者名用 `sender`。
   final String senderDisplayName;
   /// wire: `senderId`. 发送者
@@ -108,6 +110,7 @@ final class Message {
     this.retentionState,
     required this.sender,
     this.senderAvatar = '',
+    this.senderAvatarLocalPath,
     this.senderDisplayName = '',
     this.senderId = '',
     this.senderName = '',
@@ -147,6 +150,7 @@ final class Message {
     retentionState: retentionState,
     sender: sender,
     senderAvatar: senderAvatar,
+    senderAvatarLocalPath: senderAvatarLocalPath,
     senderDisplayName: senderDisplayName,
     senderId: senderId,
     senderName: senderName,

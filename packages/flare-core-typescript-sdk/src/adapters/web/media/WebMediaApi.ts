@@ -1,8 +1,12 @@
 import type { MediaApi } from '../../../generated/api/modules/media';
 import type {
   AttachmentPlan,
+  CloseMediaCacheWatchRequest,
+  CloseMediaCacheWatchResponse,
   CopyableImageRequest,
   CopyableImageResponse,
+  MediaCacheCommitWait,
+  MediaCacheWatchSnapshot,
   PlanAttachmentsRequest,
   MediaSavePlanResponse,
   MediaSavedKeyRequest,
@@ -13,6 +17,8 @@ import type {
   MediaUploadRecoveryRequest,
   SaveMessageMediaRequest,
   SaveMessageMediaResponse,
+  WaitMediaCacheCommitRequest,
+  WatchMediaCacheRequest,
 } from '../../../generated/model';
 import type {
   CacheRemoteMediaRequest,
@@ -193,6 +199,18 @@ export class WebMediaApi implements MediaApi {
 
   async copyableImage(request: CopyableImageRequest): Promise<CopyableImageResponse> {
     return this.inner.copyableImage(request);
+  }
+
+  async watchCache(request: WatchMediaCacheRequest): Promise<MediaCacheWatchSnapshot> {
+    return this.inner.watchCache(request);
+  }
+
+  async waitCacheCommit(request: WaitMediaCacheCommitRequest): Promise<MediaCacheCommitWait> {
+    return this.inner.waitCacheCommit(request);
+  }
+
+  async closeCacheWatch(request: CloseMediaCacheWatchRequest): Promise<CloseMediaCacheWatchResponse> {
+    return this.inner.closeCacheWatch(request);
   }
 
   async savePlan(request: SaveMessageMediaRequest): Promise<MediaSavePlanResponse> {

@@ -3,7 +3,7 @@
  *
  * Module API: `media` — Media access URL and local cache operations.
  */
-import type { AttachmentPlan, CopyableImageRequest, CopyableImageResponse, DeleteMediaFileResponse, MediaAccessUrl, MediaCacheEntry, MediaCacheStats, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, PlanAttachmentsRequest, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult } from '../../model';
+import type { AttachmentPlan, CloseMediaCacheWatchRequest, CloseMediaCacheWatchResponse, CopyableImageRequest, CopyableImageResponse, DeleteMediaFileResponse, MediaAccessUrl, MediaCacheCommitWait, MediaCacheEntry, MediaCacheStats, MediaCacheWatchSnapshot, MediaResolvedAccess, MediaSavePlanResponse, MediaSavedKeyRequest, MediaSavedKeyResponse, MediaTransferCancellation, MediaTransferRequest, MediaUploadRecovery, MediaUploadRecoveryRequest, MediaUploadResponse, PlanAttachmentsRequest, SaveMessageMediaRequest, SaveMessageMediaResponse, UserDownloadDirectory, UserDownloadSavedPathResponse, UserDownloadSubfolderResponse, UserFileDownloadResult, WaitMediaCacheCommitRequest, WatchMediaCacheRequest } from '../../model';
 import type { CacheRemoteMediaRequest, CancelUserFileDownloadRequest, DeleteMediaFileRequest, DeleteUserDownloadRecordRequest, DownloadFileToDownloadsRequest, DownloadToUserDirectoryRequest, GetMediaUrlRequest, GetUserDownloadSavedPathRequest, ResolveAttachmentRequest, ResolveMediaAccessRequest, SetMediaCacheMaxBytesRequest, SetMediaCacheRootRequest, SetUserDownloadDirectoryRequest, SetUserDownloadSubfolderRequest, TempDownloadUrlRequest, UploadBytesRequest, UploadFileRequest } from '../types';
 
 /** Media access URL and local cache operations. */
@@ -30,6 +30,12 @@ export interface MediaApi {
   resolveDisplayUrl(request: ResolveMediaAccessRequest): Promise<string>;
   /** cacheRemoteMedia maps to `flare_media_dispatch_json`, dispatch op `cache_remote`. Operation: `media.cache_remote`. */
   cacheRemoteMedia(request: CacheRemoteMediaRequest): Promise<MediaCacheEntry>;
+  /** watchCache maps to `flare_media_dispatch_json`, dispatch op `watch_cache`. Operation: `media.watch_cache`. */
+  watchCache(request: WatchMediaCacheRequest): Promise<MediaCacheWatchSnapshot>;
+  /** waitCacheCommit maps to `flare_media_dispatch_json`, dispatch op `wait_cache_commit`. Operation: `media.wait_cache_commit`. */
+  waitCacheCommit(request: WaitMediaCacheCommitRequest): Promise<MediaCacheCommitWait>;
+  /** closeCacheWatch maps to `flare_media_dispatch_json`, dispatch op `close_cache_watch`. Operation: `media.close_cache_watch`. */
+  closeCacheWatch(request: CloseMediaCacheWatchRequest): Promise<CloseMediaCacheWatchResponse>;
   /** getMediaCacheStats maps to `flare_media_dispatch_json`, dispatch op `cache_stats`. Operation: `media.cache_stats`. */
   getMediaCacheStats(): Promise<MediaCacheStats>;
   /** setMediaCacheMaxBytes maps to `flare_media_dispatch_json`, dispatch op `set_cache_max_bytes`. Operation: `media.set_cache_max_bytes`. */

@@ -62,6 +62,21 @@ public class DefaultMediaApi <: MediaApi {
         return mediaCacheEntryFromJson(raw)
     }
 
+    public func watchCache(request: WatchMediaCacheRequest): MediaCacheWatchSnapshot {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaWatchCache, requestJson: wireEncodeRequest(watchMediaCacheRequestToJson(request)))
+        return mediaCacheWatchSnapshotFromJson(raw)
+    }
+
+    public func waitCacheCommit(request: WaitMediaCacheCommitRequest): MediaCacheCommitWait {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaWaitCacheCommit, requestJson: wireEncodeRequest(waitMediaCacheCommitRequestToJson(request)))
+        return mediaCacheCommitWaitFromJson(raw)
+    }
+
+    public func closeCacheWatch(request: CloseMediaCacheWatchRequest): CloseMediaCacheWatchResponse {
+        let raw = bridge.invoke(descriptor: NativeCallMap.mediaCloseCacheWatch, requestJson: wireEncodeRequest(closeMediaCacheWatchRequestToJson(request)))
+        return closeMediaCacheWatchResponseFromJson(raw)
+    }
+
     public func getMediaCacheStats(): MediaCacheStats {
         let raw = bridge.invoke(descriptor: NativeCallMap.mediaCacheStats, requestJson: wireEncodeRequest("{}"))
         return mediaCacheStatsFromJson(raw)

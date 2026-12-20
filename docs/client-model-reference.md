@@ -335,6 +335,7 @@ SDK 层消息类型：与 message.proto 的 Message 属性一致，content 为�
 | `retentionState` | `retentionState` | `MessageRetentionState` | no | 保留/过期生命周期（服务端权威）。 |
 | `sender` | `sender` | `DisplayName` | yes | 发送者名：别名、群会话里的会话内昵称、资料名、发送时快照（`sender_name`），都没有时为 结构化的「无名」。读取时由核心投影，不落库；SDK 交出的消息都带它。 |
 | `senderAvatar` | `senderAvatar` | `String` | yes |  |
+| `senderAvatarLocalPath` | `senderAvatarLocalPath` | `String` | no | This device's cached copy of `senderAvatar`, written by the core when it reads the message; absent until the file is cached. |
 | `senderDisplayName` | `senderDisplayName` | `String` | yes | 旧字段：身份缓存里发送者的资料名（是真名字时），否则为空，永不为 id。读发送者名用 `sender`。 |
 | `senderId` | `senderId` | `String` | yes | 发送者 |
 | `senderName` | `senderName` | `String` | yes |  |
@@ -2404,6 +2405,59 @@ File cached on this device. Paths and updates are local to the active account.
 | `mimeType` | `mimeType` | `String` | yes |  |
 | `sizeBytes` | `sizeBytes` | `Int64` | yes |  |
 | `updatedAtMs` | `updatedAtMs` | `Int64` | yes |  |
+
+### WatchMediaCacheRequest
+
+Local observation of one stable same-origin public cache URL. Registers before reading the initial snapshot; does not fetch. Keep the subscription ID and revision on this account session only.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `url` | `url` | `String` | yes | Stable same-origin public media URL to observe in the local cache. |
+
+### WaitMediaCacheCommitRequest
+
+Wait for a strictly higher local commit revision. Re-reads the registered key only. A null snapshot means no newer revision arrived in 15 seconds; continue with the same afterRevision. Commits can coalesce.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `subscriptionId` | `subscriptionId` | `String` | yes | Watch subscription identifier returned by watchCache. |
+| `afterRevision` | `afterRevision` | `String` | yes | Decimal u64 string of the last observed revision. |
+
+### CloseMediaCacheWatchRequest
+
+Release the watch on the same SDK handle and account session. Returns true on removal, false for an unknown or already closed ID.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `subscriptionId` | `subscriptionId` | `String` | yes | Watch subscription identifier to release. |
+
+### MediaCacheWatchSnapshot
+
+One account session's local media key at a monotonic commit revision. sessionGeneration and revision are decimal u64 strings. A null entry means no indexed file currently survives.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `subscriptionId` | `subscriptionId` | `String` | yes | Watch subscription identifier. |
+| `sessionGeneration` | `sessionGeneration` | `String` | yes | Decimal u64 string identifying the owning account session generation. |
+| `mediaKey` | `mediaKey` | `String` | yes | Normalized local media cache key. |
+| `revision` | `revision` | `String` | yes | Monotonic decimal u64 commit revision for this watch. |
+| `entry` | `entry` | `MediaCacheEntry` | no | Current surviving local cache entry, or null if absent. |
+
+### MediaCacheCommitWait
+
+The latest snapshot above the requested revision, or null on wait timeout.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `snapshot` | `snapshot` | `MediaCacheWatchSnapshot` | no | Updated watch snapshot when a newer commit landed, or null on timeout. |
+
+### CloseMediaCacheWatchResponse
+
+Whether this call removed the subscription.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `closed` | `closed` | `Boolean` | yes | True when the subscription was active and removed. |
 
 ### MediaCacheStats
 

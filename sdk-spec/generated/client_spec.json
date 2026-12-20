@@ -2345,6 +2345,13 @@
               "wireName": "senderAvatar"
             },
             {
+              "description": "This device's cached copy of `senderAvatar`, written by the core when it reads the message; absent until the file is cached.",
+              "name": "senderAvatarLocalPath",
+              "required": false,
+              "type": "String",
+              "wireName": "senderAvatarLocalPath"
+            },
+            {
               "description": "旧字段：身份缓存里发送者的资料名（是真名字时），否则为空，永不为 id。读发送者名用 `sender`。",
               "name": "senderDisplayName",
               "required": true,
@@ -8728,6 +8735,119 @@
           "name": "MediaCacheEntry"
         },
         {
+          "description": "Local observation of one stable same-origin public cache URL. Registers before reading the initial snapshot; does not fetch. Keep the subscription ID and revision on this account session only.",
+          "fields": [
+            {
+              "description": "Stable same-origin public media URL to observe in the local cache.",
+              "name": "url",
+              "required": true,
+              "type": "String",
+              "wireName": "url"
+            }
+          ],
+          "name": "WatchMediaCacheRequest"
+        },
+        {
+          "description": "Wait for a strictly higher local commit revision. Re-reads the registered key only. A null snapshot means no newer revision arrived in 15 seconds; continue with the same afterRevision. Commits can coalesce.",
+          "fields": [
+            {
+              "description": "Watch subscription identifier returned by watchCache.",
+              "name": "subscriptionId",
+              "required": true,
+              "type": "String",
+              "wireName": "subscriptionId"
+            },
+            {
+              "description": "Decimal u64 string of the last observed revision.",
+              "name": "afterRevision",
+              "required": true,
+              "type": "String",
+              "wireName": "afterRevision"
+            }
+          ],
+          "name": "WaitMediaCacheCommitRequest"
+        },
+        {
+          "description": "Release the watch on the same SDK handle and account session. Returns true on removal, false for an unknown or already closed ID.",
+          "fields": [
+            {
+              "description": "Watch subscription identifier to release.",
+              "name": "subscriptionId",
+              "required": true,
+              "type": "String",
+              "wireName": "subscriptionId"
+            }
+          ],
+          "name": "CloseMediaCacheWatchRequest"
+        },
+        {
+          "description": "One account session's local media key at a monotonic commit revision. sessionGeneration and revision are decimal u64 strings. A null entry means no indexed file currently survives.",
+          "fields": [
+            {
+              "description": "Watch subscription identifier.",
+              "name": "subscriptionId",
+              "required": true,
+              "type": "String",
+              "wireName": "subscriptionId"
+            },
+            {
+              "description": "Decimal u64 string identifying the owning account session generation.",
+              "name": "sessionGeneration",
+              "required": true,
+              "type": "String",
+              "wireName": "sessionGeneration"
+            },
+            {
+              "description": "Normalized local media cache key.",
+              "name": "mediaKey",
+              "required": true,
+              "type": "String",
+              "wireName": "mediaKey"
+            },
+            {
+              "description": "Monotonic decimal u64 commit revision for this watch.",
+              "name": "revision",
+              "required": true,
+              "type": "String",
+              "wireName": "revision"
+            },
+            {
+              "description": "Current surviving local cache entry, or null if absent.",
+              "name": "entry",
+              "required": false,
+              "type": "MediaCacheEntry",
+              "wireName": "entry"
+            }
+          ],
+          "name": "MediaCacheWatchSnapshot"
+        },
+        {
+          "description": "The latest snapshot above the requested revision, or null on wait timeout.",
+          "fields": [
+            {
+              "description": "Updated watch snapshot when a newer commit landed, or null on timeout.",
+              "name": "snapshot",
+              "required": false,
+              "type": "MediaCacheWatchSnapshot",
+              "wireName": "snapshot"
+            }
+          ],
+          "name": "MediaCacheCommitWait"
+        },
+        {
+          "description": "Whether this call removed the subscription.",
+          "fields": [
+            {
+              "description": "True when the subscription was active and removed.",
+              "name": "closed",
+              "required": true,
+              "type": "Boolean",
+              "wireName": "closed"
+            }
+          ],
+          "name": "CloseMediaCacheWatchResponse"
+        },
+        {
           "description": "Local cache inventory, including the effective capacity limit in bytes.",
           "fields": [
             {
@@ -11908,6 +12028,69 @@
           "operation": "media.cache_remote",
           "request": "CacheRemoteMediaRequest",
           "response": "MediaCacheEntry",
+          "stability": "stable",
+          "transport": "media-dispatch-json"
+        },
+        {
+          "auth": "local",
+          "cApi": "flare_media_dispatch_json",
+          "description": "Local observation of one stable same-origin public cache URL. Registers before reading the initial snapshot; does not fetch. Keep the subscription ID and revision on this account session only.",
+          "dispatchOp": "watch_cache",
+          "name": "watchCache",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "typed-ffi",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "media.watch_cache",
+          "request": "WatchMediaCacheRequest",
+          "response": "MediaCacheWatchSnapshot",
+          "source": "local",
+          "stability": "stable",
+          "transport": "media-dispatch-json"
+        },
+        {
+          "auth": "local",
+          "cApi": "flare_media_dispatch_json",
+          "description": "Wait for a strictly higher local commit revision. Confirms pending writes with a read of the registered key only and retries temporary read errors. A null snapshot means no newer revision was confirmed in 15 seconds; continue with the same afterRevision. Commits can coalesce.",
+          "dispatchOp": "wait_cache_commit",
+          "name": "waitCacheCommit",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "typed-ffi",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "media.wait_cache_commit",
+          "request": "WaitMediaCacheCommitRequest",
+          "response": "MediaCacheCommitWait",
+          "source": "local",
+          "stability": "stable",
+          "transport": "media-dispatch-json"
+        },
+        {
+          "auth": "local",
+          "cApi": "flare_media_dispatch_json",
+          "description": "Release the watch on the same SDK handle and account session. Returns true on removal, false for an unknown or already closed ID.",
+          "dispatchOp": "close_cache_watch",
+          "name": "closeCacheWatch",
+          "nativeBinding": {
+            "asyncReturn": "i32 immediate_submit_code",
+            "callback": "FlareResultCallback",
+            "handlePolicy": "client-handle",
+            "requestEncoding": "typed-ffi",
+            "responseEncoding": "json-object",
+            "returnMode": "callback"
+          },
+          "operation": "media.close_cache_watch",
+          "request": "CloseMediaCacheWatchRequest",
+          "response": "CloseMediaCacheWatchResponse",
+          "source": "local",
           "stability": "stable",
           "transport": "media-dispatch-json"
         },

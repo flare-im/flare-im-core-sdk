@@ -1826,6 +1826,48 @@ abstract final class NativeCallMap {
       dispatchOp: "cache_remote",
       callback: "FlareResultCallback");
 
+  /// watchCache maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `watch_cache`. Operation: `media.watch_cache`.
+  static const mediaWatchCache = NativeCallDescriptor(
+      module: "media",
+      method: "watchCache",
+      operation: "media.watch_cache",
+      transport: "media-dispatch-json",
+      cApi: "flare_media_dispatch_json",
+      requestEncoding: "typed-ffi",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "watch_cache",
+      callback: "FlareResultCallback");
+
+  /// waitCacheCommit maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `wait_cache_commit`. Operation: `media.wait_cache_commit`.
+  static const mediaWaitCacheCommit = NativeCallDescriptor(
+      module: "media",
+      method: "waitCacheCommit",
+      operation: "media.wait_cache_commit",
+      transport: "media-dispatch-json",
+      cApi: "flare_media_dispatch_json",
+      requestEncoding: "typed-ffi",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "wait_cache_commit",
+      callback: "FlareResultCallback");
+
+  /// closeCacheWatch maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `close_cache_watch`. Operation: `media.close_cache_watch`.
+  static const mediaCloseCacheWatch = NativeCallDescriptor(
+      module: "media",
+      method: "closeCacheWatch",
+      operation: "media.close_cache_watch",
+      transport: "media-dispatch-json",
+      cApi: "flare_media_dispatch_json",
+      requestEncoding: "typed-ffi",
+      responseEncoding: "json-object",
+      returnMode: "callback",
+      handlePolicy: "client-handle",
+      dispatchOp: "close_cache_watch",
+      callback: "FlareResultCallback");
+
   /// getMediaCacheStats maps to `flare_media_dispatch_json` via `media-dispatch-json`, dispatch op `cache_stats`. Operation: `media.cache_stats`.
   static const mediaCacheStats = NativeCallDescriptor(
       module: "media",

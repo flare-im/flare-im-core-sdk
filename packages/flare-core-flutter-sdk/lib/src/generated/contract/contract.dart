@@ -136,6 +136,9 @@ abstract final class SdkOperations {
   static const String mediaTempDownloadUrl = 'media.temp_download_url';
   static const String mediaResolveAccess = 'media.resolve_access';
   static const String mediaCacheRemote = 'media.cache_remote';
+  static const String mediaWatchCache = 'media.watch_cache';
+  static const String mediaWaitCacheCommit = 'media.wait_cache_commit';
+  static const String mediaCloseCacheWatch = 'media.close_cache_watch';
   static const String mediaCacheStats = 'media.cache_stats';
   static const String mediaSetCacheMaxBytes = 'media.set_cache_max_bytes';
   static const String mediaSetCacheRoot = 'media.set_cache_root';

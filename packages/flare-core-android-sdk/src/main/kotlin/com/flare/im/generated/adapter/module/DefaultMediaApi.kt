@@ -74,6 +74,18 @@ class DefaultMediaApi(
         return mediaCacheEntryFromJson(invokeMap(bridge, NativeCallMap.MEDIA_CACHE_REMOTE, request))
     }
 
+    override suspend fun watchCache(request: WatchMediaCacheRequest): MediaCacheWatchSnapshot {
+        return mediaCacheWatchSnapshotFromJson(invokeMap(bridge, NativeCallMap.MEDIA_WATCH_CACHE, watchMediaCacheRequestToMap(request)))
+    }
+
+    override suspend fun waitCacheCommit(request: WaitMediaCacheCommitRequest): MediaCacheCommitWait {
+        return mediaCacheCommitWaitFromJson(invokeMap(bridge, NativeCallMap.MEDIA_WAIT_CACHE_COMMIT, waitMediaCacheCommitRequestToMap(request)))
+    }
+
+    override suspend fun closeCacheWatch(request: CloseMediaCacheWatchRequest): CloseMediaCacheWatchResponse {
+        return closeMediaCacheWatchResponseFromJson(invokeMap(bridge, NativeCallMap.MEDIA_CLOSE_CACHE_WATCH, closeMediaCacheWatchRequestToMap(request)))
+    }
+
     override suspend fun getMediaCacheStats(): MediaCacheStats {
         return mediaCacheStatsFromJson(invokeMap(bridge, NativeCallMap.MEDIA_CACHE_STATS))
     }
