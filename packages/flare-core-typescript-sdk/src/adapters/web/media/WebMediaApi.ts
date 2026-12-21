@@ -63,6 +63,7 @@ import {
   setBrowserMediaCacheMaxBytes,
 } from './browserMediaCache';
 import {
+  downloadedImageType,
   fetchBlob,
   forgetDownloadDirectory,
   forgetSavedDownload,
@@ -445,7 +446,15 @@ export class WebMediaApi implements MediaApi {
    * otherwise through the browser's download flow (`savedVia`). Pictures fetched here are cached.
    */
   async downloadToUserDirectory(request: DownloadToUserDirectoryRequest): Promise<UserFileDownloadResult> {
-    const scope = this.#cacheScope('media.download_to_user_directory');
+    const operation = 'media.download_to_user_directory';
+    const scope = this.#cacheScope(operation);
+    if (request.targetDirectory != null) {
+      throw new FlareSdkException('capabilityUnavailable', 'a web page cannot write to a native path', operation);
+    }
+    if (request.requireImage != null && typeof request.requireImage !== 'boolean') {
+      throw new FlareSdkException('invalidParameter', 'requireImage must be a boolean', operation);
+    }
+    const requireImage = request.requireImage === true;
     const fileId = stringField(request, 'fileId', 'remoteFileId', 'mediaId');
     const sourceUrl = stringField(request, 'sourceUrl', 'sourceHttpUrl');
     if (!fileId && !sourceUrl) {
@@ -496,20 +505,32 @@ export class WebMediaApi implements MediaApi {
           blob = await fetchBlob(url, signal, onProgress);
         } catch (error) {
           if (signal.aborted) throw error;
+          if (requireImage) {
+            throw new FlareSdkException('operationFailed', 'could not read the original image', operation);
+          }
           // Let the browser stream the URL when the page cannot read or buffer it.
           await forgetSavedDownload(key);
           signal.throwIfAborted();
           saveThroughBrowser(url, wanted);
           return this.savedResult(key, '', wanted, 0, false, 'browser');
         }
-        if (fileId && !cacheAccess?.signal.aborted && blob.type.startsWith('image/') && blob.size <= CACHE_ENTRY_MAX_BYTES) {
-          void cacheBrowserMediaBlob(fileId, blob, scope, cacheAccess?.signal).catch(() => undefined);
-        }
       } else {
         onProgress?.(blob.size, blob.size);
       }
       signal.throwIfAborted();
-      const named = withExtensionFor(wanted, blob.type);
+      let named = withExtensionFor(wanted, blob.type);
+      if (requireImage) {
+        const format = await downloadedImageType(blob);
+        signal.throwIfAborted();
+        if (!format) {
+          throw new FlareSdkException('invalidParameter', 'downloaded bytes are not a recognized image', operation);
+        }
+        named = `${wanted.replace(/\.[A-Za-z0-9]{1,8}$/, '')}.${format.extension}`;
+        if (blob.type !== format.mime) blob = blob.slice(0, blob.size, format.mime);
+      }
+      if (!fromCache && fileId && !cacheAccess?.signal.aborted && blob.type.startsWith('image/') && blob.size <= CACHE_ENTRY_MAX_BYTES) {
+        void cacheBrowserMediaBlob(fileId, blob, scope, cacheAccess?.signal).catch(() => undefined);
+      }
       const saved = await saveBlobToPickedDirectory(blob, named).catch(() => undefined);
       signal.throwIfAborted();
       if (saved) {

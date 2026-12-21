@@ -12,6 +12,6 @@ export interface SavedMediaFile {
   sizeBytes: number;
   /** wire: `fromCache`. Copied from the local media cache instead of downloaded. */
   fromCache: boolean;
-  /** wire: `downloadKey`. The key Core recorded the save under (media.user_download_get_saved_path). */
+  /** wire: `downloadKey`. The transfer key. Saves to the user's download location also record the saved path under this key. */
   downloadKey: string;
 }

@@ -7,9 +7,12 @@ public struct SaveMessageMediaRequest: Codable, Sendable {
     public let messageId: String
     /// wire: `imageIndex`. The picture of an album to save, by position; omitted saves every picture.
     public let imageIndex: UInt32?
+    /// wire: `targetDirectory`. For saveMessageMedia only: an existing absolute writable native directory, fixed for this call. Omit to use the user's download location and record the saved path.
+    public let targetDirectory: String?
 
-    public init(messageId: String = "", imageIndex: UInt32? = nil) {
+    public init(messageId: String = "", imageIndex: UInt32? = nil, targetDirectory: String? = nil) {
         self.messageId = messageId
         self.imageIndex = imageIndex
+        self.targetDirectory = targetDirectory
     }
 }

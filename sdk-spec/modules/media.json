@@ -259,6 +259,7 @@
     },
     {
       "name": "downloadToUserDirectory",
+      "description": "Downloads a file using the SDK cache or the resolved attachment. Optional targetDirectory is an existing absolute writable native path for this download only and skips the saved-path record. Native paths are unavailable on web. Optional requireImage validates the actual image format, uses its extension, and requires a readable response on web.",
       "operation": "media.download_to_user_directory",
       "transport": "media-dispatch-json",
       "cApi": "flare_media_dispatch_json",
@@ -306,7 +307,7 @@
     },
     {
       "name": "saveMessageMedia",
-      "description": "Saves every item of savePlan to the download location (native hosts). Fails when the message is not on this device or carries nothing to save.",
+      "description": "Native save of a local message's media, authorizing stored attachments with the message reference on a cache miss. It uses one directory for the entire call. With targetDirectory present it skips the saved-path record. Success returns committed files in message order. A failure stops the remaining saves; previous files in the batch have already been committed. A missing message, invalid input or unrecognized image fails; an unusable target directory is denied. Cancel an active item by its download key. No new pagination, events or idempotency record.",
       "operation": "media.save_message_media",
       "dispatchOp": "save_message_media",
       "request": "SaveMessageMediaRequest",

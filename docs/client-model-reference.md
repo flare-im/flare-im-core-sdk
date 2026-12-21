@@ -2642,6 +2642,7 @@ media.save_message_media request.
 |-------|-----------|------|----------|-------------|
 | `messageId` | `messageId` | `String` | yes | The message (client or server id) whose media is saved. |
 | `imageIndex` | `imageIndex` | `UInt32` | no | The picture of an album to save, by position; omitted saves every picture. |
+| `targetDirectory` | `targetDirectory` | `String` | no | For saveMessageMedia only: an existing absolute writable native directory, fixed for this call. Omit to use the user's download location and record the saved path. |
 
 ### MediaSavePlanItem
 
@@ -2674,7 +2675,7 @@ Where one saved file landed.
 | `fileName` | `fileName` | `String` | yes | The name it was saved under (a number is added when the name was taken). |
 | `sizeBytes` | `sizeBytes` | `UInt64` | yes | Size of the saved file. |
 | `fromCache` | `fromCache` | `Boolean` | yes | Copied from the local media cache instead of downloaded. |
-| `downloadKey` | `downloadKey` | `String` | yes | The key Core recorded the save under (media.user_download_get_saved_path). |
+| `downloadKey` | `downloadKey` | `String` | yes | The transfer key. Saves to the user's download location also record the saved path under this key. |
 
 ### SaveMessageMediaResponse
 

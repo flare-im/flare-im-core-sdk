@@ -25,6 +25,28 @@ void main() {
     expect(image.pngBase64, 'iVBORw==');
     expect([image.width, image.height], [2, 3]);
   });
+
+  test('message save passes a one-time directory and decodes the saved file',
+      () async {
+    final media = FlareCoreSdk.createClientWithBridge(_MediaBridge()).media;
+    final scoped = await media.saveMessageMedia(const SaveMessageMediaRequest(
+      messageId: 'original',
+      imageIndex: 1,
+      targetDirectory: '/tmp/album',
+    ));
+    final file = scoped.saved.single;
+    expect(file.path, '/tmp/album/IMG_01.png');
+    expect(file.directory, '/tmp/album');
+    expect(file.fileName, 'IMG_01.png');
+    expect(file.sizeBytes, 68);
+    expect(file.fromCache, isTrue);
+    expect(file.downloadKey, 'image-1');
+
+    final normal = await media.saveMessageMedia(
+      const SaveMessageMediaRequest(messageId: 'original'),
+    );
+    expect(normal.saved.single.directory, '/downloads');
+  });
 }
 
 class _MediaBridge implements NativeBridge {
@@ -56,6 +78,26 @@ class _MediaBridge implements NativeBridge {
       case 'flare.media.copyable_image':
         expect(request, {'messageId': 'quote', 'imageIndex': 1, 'quoted': true});
         return <String, Object?>{'pngBase64': 'iVBORw==', 'width': 2, 'height': 3} as T;
+      case 'media.save_message_media':
+        final staging = (request as Map)['targetDirectory'] != null;
+        expect(request, {
+          'messageId': 'original',
+          if (staging) 'imageIndex': 1,
+          if (staging) 'targetDirectory': '/tmp/album',
+        });
+        final directory = staging ? '/tmp/album' : '/downloads';
+        return <String, Object?>{
+          'saved': [
+            {
+              'path': '$directory/IMG_01.png',
+              'directory': directory,
+              'fileName': 'IMG_01.png',
+              'sizeBytes': 68,
+              'fromCache': true,
+              'downloadKey': 'image-1',
+            },
+          ],
+        } as T;
       default:
         throw StateError(descriptor.operation);
     }

@@ -769,6 +769,14 @@
           "type": "UInt32",
           "required": false,
           "description": "The picture of an album to save, by position; omitted saves every picture."
+        },
+        {
+          "name": "targetDirectory",
+          "wireName": "targetDirectory",
+          "type": "String",
+          "required": false,
+          "cangjie": { "default": null },
+          "description": "For saveMessageMedia only: an existing absolute writable native directory, fixed for this call. Omit to use the user's download location and record the saved path."
         }
       ]
     },
@@ -870,7 +878,7 @@
           "wireName": "downloadKey",
           "type": "String",
           "required": true,
-          "description": "The key Core recorded the save under (media.user_download_get_saved_path)."
+          "description": "The transfer key. Saves to the user's download location also record the saved path under this key."
         }
       ]
     },

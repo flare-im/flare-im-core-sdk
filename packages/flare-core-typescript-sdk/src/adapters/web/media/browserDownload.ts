@@ -194,6 +194,38 @@ export function withExtensionFor(fileName: string, mimeType: string): string {
   return ext ? `${fileName}.${ext}` : fileName;
 }
 
+/** The original image's type from a bounded header read of the downloaded bytes. */
+export async function downloadedImageType(blob: Blob): Promise<{ mime: string; extension: string } | undefined> {
+  const bytes = new Uint8Array(await blob.slice(0, 4096).arrayBuffer());
+  const text = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end));
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { mime: "image/jpeg", extension: "jpg" };
+  }
+  if (text(0, 8) === "\x89PNG\r\n\x1a\n") return { mime: "image/png", extension: "png" };
+  if (text(0, 6) === "GIF87a" || text(0, 6) === "GIF89a") return { mime: "image/gif", extension: "gif" };
+  if (text(0, 4) === "RIFF" && text(8, 12) === "WEBP") return { mime: "image/webp", extension: "webp" };
+  if (text(0, 2) === "BM") return { mime: "image/bmp", extension: "bmp" };
+  if (text(0, 4) === "II*\x00" || text(0, 4) === "MM\x00*") return { mime: "image/tiff", extension: "tiff" };
+  if (text(4, 8) === "ftyp") {
+    switch (text(8, 12)) {
+      case "avif":
+      case "avis":
+        return { mime: "image/avif", extension: "avif" };
+      case "heic":
+      case "heix":
+      case "hevc":
+      case "hevx":
+        return { mime: "image/heic", extension: "heic" };
+      case "mif1":
+      case "msf1":
+        return { mime: "image/heif", extension: "heif" };
+    }
+  }
+  const svg = /^\s*(?:(?:<\?[^?]*\?>|<!--[\s\S]*?-->|<!DOCTYPE\s+svg\b[^>]*>)\s*)*<(?:[\w.-]+:)?svg(?=[\s/>])/u;
+  if (svg.test(new TextDecoder().decode(bytes))) return { mime: "image/svg+xml", extension: "svg" };
+  return undefined;
+}
+
 /** Characters no file system accepts, and path separators, become `_`. */
 export function sanitizeDownloadFileName(raw: string): string {
   const base = raw.trim().split(/[\\/]/).filter(Boolean).pop() ?? '';

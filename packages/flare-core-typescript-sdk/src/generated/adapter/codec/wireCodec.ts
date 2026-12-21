@@ -2248,6 +2248,7 @@ export function saveMessageMediaRequestToMap(request: SaveMessageMediaRequest): 
   return {
   messageId: request.messageId,
   ...(request.imageIndex !== undefined ? { imageIndex: request.imageIndex } : {}),
+  ...(request.targetDirectory !== undefined ? { targetDirectory: request.targetDirectory } : {}),
   };
 }
 

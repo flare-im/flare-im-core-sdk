@@ -8,9 +8,12 @@ public class SaveMessageMediaRequest {
     public let messageId: String
     // wire: `imageIndex`. Optional. The picture of an album to save, by position; omitted saves every picture.
     public let imageIndex: ?UInt32
+    // wire: `targetDirectory`. Optional. For saveMessageMedia only: an existing absolute writable native directory, fixed for this call. Omit to use the user's download location and record the saved path.
+    public let targetDirectory: ?String
 
-    public init(messageId!: String, imageIndex!: ?UInt32) {
+    public init(messageId!: String, imageIndex!: ?UInt32, targetDirectory!: ?String = None) {
         this.messageId = messageId
         this.imageIndex = imageIndex
+        this.targetDirectory = targetDirectory
     }
 }

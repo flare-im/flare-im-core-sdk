@@ -45,6 +45,10 @@ class MockCache {
 }
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]);
+const ORIGINAL_PNG = Uint8Array.from(Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aIZ8AAAAASUVORK5CYII=",
+  "base64",
+));
 
 function innerApi(): MediaApi {
   return {
@@ -120,6 +124,50 @@ describe("WebMediaApi downloads", () => {
     expect(unnamed.fileName).toBe("IMG_1.png");
     expect(second.fromCache).toBe(true);
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["application/octet-stream", "original"],
+    ["image/jpeg", "original.jpg"],
+  ])("saves the original PNG with its real suffix with %s", async (type, fileName) => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(ORIGINAL_PNG, { headers: { "content-type": type } })));
+    const api = WebMediaApi.fromInner(innerApi());
+    const request = { fileId: "original", fileName, messageId: "image-message", requireImage: true };
+    const saved = await api.downloadToUserDirectory(request);
+    expect(saved).toMatchObject({ savedVia: "browser", fileName: "original.png", fromCache: false });
+    const exported = vi.mocked(URL.createObjectURL).mock.calls[0][0] as Blob;
+    expect(exported.type).toBe("image/png");
+    expect(new Uint8Array(await exported.arrayBuffer())).toEqual(ORIGINAL_PNG);
+    expect(anchors[0]).toMatchObject({ href: "blob:saved", download: "original.png", clicked: true });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const cached = await api.downloadToUserDirectory(request);
+    expect(cached).toMatchObject({ fileName: "original.png", fromCache: true });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses non-image and unreadable responses for image saves without dispatching an anchor", async () => {
+    const api = WebMediaApi.fromInner(innerApi());
+    const request = { sourceUrl: "https://media.example/original", fileName: "IMG_1", requireImage: true };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>expired</html>", {
+      headers: { "content-type": "image/png" },
+    })));
+    await expect(api.downloadToUserDirectory(request)).rejects.toThrow();
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    await expect(api.downloadToUserDirectory(request)).rejects.toThrow();
+    expect(anchors).toHaveLength(0);
+  });
+
+  it("keeps SVG source bytes and rejects native paths in the web download API", async () => {
+    const svg = '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>';
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(svg, { headers: { "content-type": "text/plain" } })));
+    const api = WebMediaApi.fromInner(innerApi());
+    const request = { sourceUrl: "https://media.example/original", fileName: "IMG_1", requireImage: true };
+    await expect(api.downloadToUserDirectory({ ...request, targetDirectory: "/tmp/stage" })).rejects.toThrow();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await api.downloadToUserDirectory(request)).toMatchObject({ fileName: "IMG_1.svg" });
+    const exported = vi.mocked(URL.createObjectURL).mock.calls[0][0] as Blob;
+    expect(exported.type).toBe("image/svg+xml");
+    expect(await exported.text()).toBe(svg);
   });
 
   it("writes into the picked folder when the browser allows it", async () => {

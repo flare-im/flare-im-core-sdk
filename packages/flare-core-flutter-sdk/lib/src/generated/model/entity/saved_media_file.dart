@@ -12,7 +12,7 @@ final class SavedMediaFile {
   final int sizeBytes;
   /// wire: `fromCache`. Copied from the local media cache instead of downloaded.
   final bool fromCache;
-  /// wire: `downloadKey`. The key Core recorded the save under (media.user_download_get_saved_path).
+  /// wire: `downloadKey`. The transfer key. Saves to the user's download location also record the saved path under this key.
   final String downloadKey;
 
   const SavedMediaFile({
