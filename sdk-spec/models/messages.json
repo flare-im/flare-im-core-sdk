@@ -3,6 +3,11 @@
   "description": "Message models mirrored from flare-im-core-engine/src/domain/message/model/message.rs and src/domain/content/model/message_elem/.",
   "enums": [
     {
+      "name": "BodyLinkActivation",
+      "description": "Decision required before a message body link can be opened.",
+      "values": ["direct", "confirmHidden", "confirmSuspicious"]
+    },
+    {
       "name": "MessageRetentionLifecycle",
       "description": "Server retention lifecycle.",
       "values": [
@@ -503,6 +508,33 @@
           "type": "String",
           "required": false
         }
+      ]
+    },
+    {
+      "name": "BodyLinkTarget",
+      "description": "A normalized HTTP(S) destination and its activation decision.",
+      "fields": [
+        { "name": "url", "wireName": "url", "type": "String", "required": true, "description": "Normalized HTTP or HTTPS destination." },
+        { "name": "host", "wireName": "host", "type": "String", "required": true, "description": "Normalized destination host for presentation." },
+        { "name": "activation", "wireName": "activation", "type": "BodyLinkActivation", "required": true, "description": "Core's decision on direct activation or confirmation." }
+      ]
+    },
+    {
+      "name": "BodyLinkRange",
+      "description": "UTF-16 code units within the referenced text field.",
+      "fields": [
+        { "name": "start", "wireName": "start", "type": "UInt32", "required": true, "description": "Zero-based offset from the start of the text field." },
+        { "name": "length", "wireName": "length", "type": "UInt32", "required": true, "description": "Number of UTF-16 code units in the link span." }
+      ]
+    },
+    {
+      "name": "BodyLink",
+      "description": "An actionable, display-only annotation of a timeline message body.",
+      "fields": [
+        { "name": "path", "wireName": "path", "type": "String", "required": true, "description": "JSON Pointer from the content payload (message.content on the wire, message.content.data in the SDK). At any docJson field, continue into the parsed RichDoc. The empty pointer identifies a root link card." },
+        { "name": "range", "wireName": "range", "type": "BodyLinkRange", "required": false, "description": "Omitted for the entire RichDoc link node or link card." },
+        { "name": "rawUrl", "wireName": "rawUrl", "type": "String", "required": true, "description": "Complete source address on every span of a RichDoc link, before normalization. Use it for routing." },
+        { "name": "target", "wireName": "target", "type": "BodyLinkTarget", "required": true, "description": "Destination and activation decision for the annotated text or node." }
       ]
     },
     {

@@ -346,6 +346,7 @@ SDK 层消息类型：与 message.proto 的 Message 属性一致，content 为�
 | `threadId` | `threadId` | `String` | no | 话题/线程根消息 ID；普通消息为空，话题回复使用该 typed field。 |
 | `updatedAt` | `updatedAt` | `UInt64` | yes |  |
 | `version` | `version` | `UInt64` | yes |  |
+| `bodyLinks` | `bodyLinks` | `BodyLinkList` | no | Rust-derived activations on full timeline bodies. An absent field provides no actionable links. |
 | `timelineKey` | `timelineKey` | `String` | yes | Core-computed stable row key for timeline rendering. |
 | `timelineSortTs` | `timelineSortTs` | `UInt64` | yes | Core-computed timeline sort timestamp in milliseconds. |
 | `receipt` | `receipt` | `MessageReceiptView` | no | Core-computed receipt projection (status and, on the viewer's own group messages, the read summary); always present on messages the SDK returns. |
@@ -1216,6 +1217,8 @@ Message models mirrored from flare-im-core-engine/src/domain/message/model/messa
 
 ### Enums
 
+- `BodyLinkActivation`: Decision required before a message body link can be opened. Values: `direct`, `confirmHidden`, `confirmSuspicious`
+
 - `MessageRetentionLifecycle`: Server retention lifecycle. Values: `unspecified`, `none`, `active`, `scheduled`, `expired`, `purged`
 
 - `ContentVisibility`: Server projection of content availability. Values: `unspecified`, `available`, `hidden`, `redacted`, `purged`
@@ -1338,6 +1341,36 @@ Persisted carries the server ID and conversation sequence; failed carries the te
 | `serverId` | `serverId` | `String` | no |  |
 | `conversationSeq` | `conversationSeq` | `UInt64` | no |  |
 | `reason` | `reason` | `String` | no |  |
+
+### BodyLinkTarget
+
+A normalized HTTP(S) destination and its activation decision.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `url` | `url` | `String` | yes | Normalized HTTP or HTTPS destination. |
+| `host` | `host` | `String` | yes | Normalized destination host for presentation. |
+| `activation` | `activation` | `BodyLinkActivation` | yes | Core's decision on direct activation or confirmation. |
+
+### BodyLinkRange
+
+UTF-16 code units within the referenced text field.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `start` | `start` | `UInt32` | yes | Zero-based offset from the start of the text field. |
+| `length` | `length` | `UInt32` | yes | Number of UTF-16 code units in the link span. |
+
+### BodyLink
+
+An actionable, display-only annotation of a timeline message body.
+
+| Field | Wire name | Type | Required | Description |
+|-------|-----------|------|----------|-------------|
+| `path` | `path` | `String` | yes | JSON Pointer from the content payload (message.content on the wire, message.content.data in the SDK). At any docJson field, continue into the parsed RichDoc. The empty pointer identifies a root link card. |
+| `range` | `range` | `BodyLinkRange` | no | Omitted for the entire RichDoc link node or link card. |
+| `rawUrl` | `rawUrl` | `String` | yes | Complete source address on every span of a RichDoc link, before normalization. Use it for routing. |
+| `target` | `target` | `BodyLinkTarget` | yes | Destination and activation decision for the annotated text or node. |
 
 ### CreateTextMessageRequest
 

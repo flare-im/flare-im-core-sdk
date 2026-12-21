@@ -1778,6 +1778,10 @@ public func messageFromObject(object: CjJsonObject): Message {
             case Some(value) => messageReceiptViewFromValue(value)
             case None => None
         }
+    let bodyLinks: ?String = match (object.get("bodyLinks")) {
+        case Some(_) => Some(jsonRawField(object, "bodyLinks", "[]"))
+        case None => None
+    }
     return Message(
         serverId: serverId,
         clientMsgId: clientMsgId,
@@ -1790,6 +1794,7 @@ public func messageFromObject(object: CjJsonObject): Message {
         createdAt: createdAt,
         clientCreatedAt: clientCreatedAt,
         messageType: messageType,
+        bodyLinks: bodyLinks,
         content: content,
         senderName: senderName,
         senderAvatar: senderAvatar,

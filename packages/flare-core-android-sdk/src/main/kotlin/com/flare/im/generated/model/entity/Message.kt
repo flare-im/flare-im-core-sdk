@@ -73,6 +73,8 @@ data class Message(
     val updatedAt: Long = 0L,
     /** wire: `version`.  */
     val version: Long = 0L,
+    /** wire: `bodyLinks`. Rust-derived activations on full timeline bodies. An absent field provides no actionable links. */
+    val bodyLinks: List<BodyLink>? = null,
     /** wire: `timelineKey`. Core-computed stable row key for timeline rendering. */
     val timelineKey: String = "",
     /** wire: `timelineSortTs`. Core-computed timeline sort timestamp in milliseconds. */

@@ -73,6 +73,8 @@ public struct Message: Sendable {
     public let updatedAt: UInt64
     /// wire: `version`. 
     public let version: UInt64
+    /// wire: `bodyLinks`. Rust-derived activations on full timeline bodies. An absent field provides no actionable links.
+    public let bodyLinks: [BodyLink]?
     /// wire: `timelineKey`. Core-computed stable row key for timeline rendering.
     public let timelineKey: String
     /// wire: `timelineSortTs`. Core-computed timeline sort timestamp in milliseconds.
@@ -80,7 +82,7 @@ public struct Message: Sendable {
     /// wire: `receipt`. Core-computed receipt projection (status and, on the viewer's own group messages, the read summary); always present on messages the SDK returns.
     public let receipt: MessageReceiptView?
 
-    public init(attributes: [String: String] = [:], channelId: String = "", clientCreatedAt: UInt64 = 0, clientMsgId: String = "", content: MessageContent? = nil, conversationId: String = "", conversationSeq: UInt64 = 0, conversationType: Int32 = 0, createdAt: UInt64 = 0, extensions: [String: [UInt8]] = [:], isEdited: Bool = false, isRead: Bool = false, isRecalled: Bool = false, localState: MessageLocalState? = nil, mentionAll: Bool = false, mentionUsers: [String] = [], messageType: Int32 = 0, quotePreview: String? = nil, reactions: [ReactionEntry] = [], replyTo: String? = nil, retentionPolicy: String? = nil, retentionState: MessageRetentionState? = nil, sender: DisplayName, senderAvatar: String = "", senderAvatarLocalPath: String? = nil, senderDisplayName: String = "", senderId: String = "", senderName: String = "", serverId: String = "", source: Int32 = 0, status: Int32 = 0, textPreview: String = "", threadId: String? = nil, updatedAt: UInt64 = 0, version: UInt64 = 0, timelineKey: String = "", timelineSortTs: UInt64 = 0, receipt: MessageReceiptView? = nil) {
+    public init(attributes: [String: String] = [:], channelId: String = "", clientCreatedAt: UInt64 = 0, clientMsgId: String = "", content: MessageContent? = nil, conversationId: String = "", conversationSeq: UInt64 = 0, conversationType: Int32 = 0, createdAt: UInt64 = 0, extensions: [String: [UInt8]] = [:], isEdited: Bool = false, isRead: Bool = false, isRecalled: Bool = false, localState: MessageLocalState? = nil, mentionAll: Bool = false, mentionUsers: [String] = [], messageType: Int32 = 0, quotePreview: String? = nil, reactions: [ReactionEntry] = [], replyTo: String? = nil, retentionPolicy: String? = nil, retentionState: MessageRetentionState? = nil, sender: DisplayName, senderAvatar: String = "", senderAvatarLocalPath: String? = nil, senderDisplayName: String = "", senderId: String = "", senderName: String = "", serverId: String = "", source: Int32 = 0, status: Int32 = 0, textPreview: String = "", threadId: String? = nil, updatedAt: UInt64 = 0, version: UInt64 = 0, bodyLinks: [BodyLink]? = nil, timelineKey: String = "", timelineSortTs: UInt64 = 0, receipt: MessageReceiptView? = nil) {
         self.attributes = attributes
         self.channelId = channelId
         self.clientCreatedAt = clientCreatedAt
@@ -116,6 +118,7 @@ public struct Message: Sendable {
         self.threadId = threadId
         self.updatedAt = updatedAt
         self.version = version
+        self.bodyLinks = bodyLinks
         self.timelineKey = timelineKey
         self.timelineSortTs = timelineSortTs
         self.receipt = receipt

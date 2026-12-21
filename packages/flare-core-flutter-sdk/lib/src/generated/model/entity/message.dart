@@ -1,4 +1,5 @@
 // GENERATED. Do not edit by hand.
+import 'body_link.dart';
 import 'display_name.dart';
 import 'message_content.dart';
 import 'message_local_state.dart';
@@ -78,6 +79,8 @@ final class Message {
   final int updatedAt;
   /// wire: `version`. 
   final int version;
+  /// wire: `bodyLinks`. Rust-derived activations on full timeline bodies. An absent field provides no actionable links.
+  final List<BodyLink>? bodyLinks;
   /// wire: `timelineKey`. Core-computed stable row key for timeline rendering.
   final String timelineKey;
   /// wire: `timelineSortTs`. Core-computed timeline sort timestamp in milliseconds.
@@ -121,6 +124,7 @@ final class Message {
     this.threadId,
     this.updatedAt = 0,
     this.version = 0,
+    this.bodyLinks,
     this.timelineKey = '',
     this.timelineSortTs = 0,
     this.receipt,
@@ -161,6 +165,7 @@ final class Message {
     threadId: threadId,
     updatedAt: updatedAt,
     version: version,
+    bodyLinks: bodyLinks,
     timelineKey: timelineKey,
     timelineSortTs: timelineSortTs,
     receipt: receipt,

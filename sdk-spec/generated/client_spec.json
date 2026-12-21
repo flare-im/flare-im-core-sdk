@@ -2422,6 +2422,14 @@
               "wireName": "version"
             },
             {
+              "description": "Rust-derived activations on full timeline bodies. An absent field provides no actionable links.",
+              "name": "bodyLinks",
+              "required": false,
+              "source": "TimelineMessageWire",
+              "type": "BodyLinkList",
+              "wireName": "bodyLinks"
+            },
+            {
               "description": "Core-computed stable row key for timeline rendering.",
               "name": "timelineKey",
               "required": true,
@@ -5064,6 +5072,15 @@
       "description": "Message models mirrored from flare-im-core-engine/src/domain/message/model/message.rs and src/domain/content/model/message_elem/.",
       "enums": [
         {
+          "description": "Decision required before a message body link can be opened.",
+          "name": "BodyLinkActivation",
+          "values": [
+            "direct",
+            "confirmHidden",
+            "confirmSuspicious"
+          ]
+        },
+        {
           "description": "Server retention lifecycle.",
           "name": "MessageRetentionLifecycle",
           "values": [
@@ -5464,6 +5481,87 @@
             }
           ],
           "name": "SendConfirmation"
+        },
+        {
+          "description": "A normalized HTTP(S) destination and its activation decision.",
+          "fields": [
+            {
+              "description": "Normalized HTTP or HTTPS destination.",
+              "name": "url",
+              "required": true,
+              "type": "String",
+              "wireName": "url"
+            },
+            {
+              "description": "Normalized destination host for presentation.",
+              "name": "host",
+              "required": true,
+              "type": "String",
+              "wireName": "host"
+            },
+            {
+              "description": "Core's decision on direct activation or confirmation.",
+              "name": "activation",
+              "required": true,
+              "type": "BodyLinkActivation",
+              "wireName": "activation"
+            }
+          ],
+          "name": "BodyLinkTarget"
+        },
+        {
+          "description": "UTF-16 code units within the referenced text field.",
+          "fields": [
+            {
+              "description": "Zero-based offset from the start of the text field.",
+              "name": "start",
+              "required": true,
+              "type": "UInt32",
+              "wireName": "start"
+            },
+            {
+              "description": "Number of UTF-16 code units in the link span.",
+              "name": "length",
+              "required": true,
+              "type": "UInt32",
+              "wireName": "length"
+            }
+          ],
+          "name": "BodyLinkRange"
+        },
+        {
+          "description": "An actionable, display-only annotation of a timeline message body.",
+          "fields": [
+            {
+              "description": "JSON Pointer from the content payload (message.content on the wire, message.content.data in the SDK). At any docJson field, continue into the parsed RichDoc. The empty pointer identifies a root link card.",
+              "name": "path",
+              "required": true,
+              "type": "String",
+              "wireName": "path"
+            },
+            {
+              "description": "Omitted for the entire RichDoc link node or link card.",
+              "name": "range",
+              "required": false,
+              "type": "BodyLinkRange",
+              "wireName": "range"
+            },
+            {
+              "description": "Complete source address on every span of a RichDoc link, before normalization. Use it for routing.",
+              "name": "rawUrl",
+              "required": true,
+              "type": "String",
+              "wireName": "rawUrl"
+            },
+            {
+              "description": "Destination and activation decision for the annotated text or node.",
+              "name": "target",
+              "required": true,
+              "type": "BodyLinkTarget",
+              "wireName": "target"
+            }
+          ],
+          "name": "BodyLink"
         },
         {
           "description": "Create a text message draft for a conversation.",

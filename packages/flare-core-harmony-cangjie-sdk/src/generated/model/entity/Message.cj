@@ -74,6 +74,8 @@ public class Message {
     public let updatedAt: UInt64
     // wire: `version`. 
     public let version: UInt64
+    // wire: `bodyLinks`. Optional. Rust-derived activations on full timeline bodies. An absent field provides no actionable links.
+    public let bodyLinks: ?String
     // wire: `timelineKey`. Core-computed stable row key for timeline rendering.
     public let timelineKey: String
     // wire: `timelineSortTs`. Core-computed timeline sort timestamp in milliseconds.
@@ -81,7 +83,7 @@ public class Message {
     // wire: `receipt`. Optional. Core-computed receipt projection (status and, on the viewer's own group messages, the read summary); always present on messages the SDK returns.
     public let receipt: ?MessageReceiptView
 
-    public init(attributes!: String, channelId!: String, clientCreatedAt!: UInt64, clientMsgId!: String, content!: ?MessageContent, conversationId!: String, conversationSeq!: UInt64, conversationType!: Int32, createdAt!: UInt64, extensions!: String, isEdited!: Bool, isRead!: Bool, isRecalled!: Bool, localState!: ?MessageLocalState, mentionAll!: Bool, mentionUsers!: String, messageType!: Int32, quotePreview!: ?String, reactions!: String, replyTo!: ?String, retentionPolicy!: ?String, retentionState!: ?MessageRetentionState, sender!: DisplayName, senderAvatar!: String, senderAvatarLocalPath!: ?String, senderDisplayName!: String, senderId!: String, senderName!: String, serverId!: String, source!: Int32, status!: Int32, textPreview!: String, threadId!: ?String, updatedAt!: UInt64, version!: UInt64, timelineKey!: String, timelineSortTs!: UInt64, receipt!: ?MessageReceiptView) {
+    public init(attributes!: String, channelId!: String, clientCreatedAt!: UInt64, clientMsgId!: String, content!: ?MessageContent, conversationId!: String, conversationSeq!: UInt64, conversationType!: Int32, createdAt!: UInt64, extensions!: String, isEdited!: Bool, isRead!: Bool, isRecalled!: Bool, localState!: ?MessageLocalState, mentionAll!: Bool, mentionUsers!: String, messageType!: Int32, quotePreview!: ?String, reactions!: String, replyTo!: ?String, retentionPolicy!: ?String, retentionState!: ?MessageRetentionState, sender!: DisplayName, senderAvatar!: String, senderAvatarLocalPath!: ?String, senderDisplayName!: String, senderId!: String, senderName!: String, serverId!: String, source!: Int32, status!: Int32, textPreview!: String, threadId!: ?String, updatedAt!: UInt64, version!: UInt64, bodyLinks!: ?String, timelineKey!: String, timelineSortTs!: UInt64, receipt!: ?MessageReceiptView) {
         this.attributes = attributes
         this.channelId = channelId
         this.clientCreatedAt = clientCreatedAt
@@ -117,6 +119,7 @@ public class Message {
         this.threadId = threadId
         this.updatedAt = updatedAt
         this.version = version
+        this.bodyLinks = bodyLinks
         this.timelineKey = timelineKey
         this.timelineSortTs = timelineSortTs
         this.receipt = receipt

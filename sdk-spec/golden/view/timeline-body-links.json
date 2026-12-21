@@ -1,0 +1,452 @@
+{
+  "open": {
+    "revision": 1,
+    "snapshot": {
+      "data": {
+        "attachedToLatest": true,
+        "conversation": {
+          "avatarUrl": "",
+          "businessType": "",
+          "channelId": "c1",
+          "conversationId": "c1",
+          "conversationType": "group",
+          "createdAt": 0,
+          "displayName": "",
+          "ext": {},
+          "isArchived": false,
+          "isMuted": false,
+          "isPinned": false,
+          "lastReadSeq": 0,
+          "lastSenderAvatarUrl": "",
+          "lastSenderNickname": "",
+          "maxSeq": 2,
+          "memberPreview": [],
+          "membersCount": 0,
+          "mentionCount": 0,
+          "mentionMe": false,
+          "notifyAll": false,
+          "participantVersion": 0,
+          "participants": [],
+          "peerReadSeq": 0,
+          "title": {
+            "entity": "group",
+            "idTail": "",
+            "kind": "unnamed"
+          },
+          "unreadCount": 0,
+          "unreadState": {
+            "hasUnread": false,
+            "lastReadSeq": 0,
+            "maxSeq": 2,
+            "mentionCount": 0,
+            "mentionMe": false,
+            "needsAttention": false,
+            "unreadCount": 0
+          },
+          "updatedAt": 0,
+          "version": 0,
+          "visibleAfterSeq": 0
+        },
+        "freshness": {
+          "firstSyncComplete": false,
+          "lastSyncedAt": null,
+          "localVersion": null
+        },
+        "hasNewer": false,
+        "hasOlder": true,
+        "messages": [
+          {
+            "attributes": {},
+            "bodyLinks": [
+              {
+                "path": "/currentContent/items/0/content/docJson/children/0/children/0",
+                "rawUrl": "https://www.bing.com",
+                "target": {
+                  "activation": "confirmHidden",
+                  "host": "www.bing.com",
+                  "url": "https://www.bing.com/"
+                }
+              },
+              {
+                "path": "/currentContent/items/0/content/docJson/children/0/children/1",
+                "rawUrl": "https://other.test",
+                "target": {
+                  "activation": "confirmSuspicious",
+                  "host": "other.test",
+                  "url": "https://other.test/"
+                }
+              },
+              {
+                "path": "/currentContent/items/0/content/docJson/children/0/children/3/text",
+                "range": {
+                  "length": 12,
+                  "start": 3
+                },
+                "rawUrl": "https://example.org",
+                "target": {
+                  "activation": "direct",
+                  "host": "example.org",
+                  "url": "https://example.org/"
+                }
+              },
+              {
+                "path": "/currentContent/items/0/content/docJson/children/0/children/4/text",
+                "range": {
+                  "length": 7,
+                  "start": 0
+                },
+                "rawUrl": "https://example.org",
+                "target": {
+                  "activation": "direct",
+                  "host": "example.org",
+                  "url": "https://example.org/"
+                }
+              }
+            ],
+            "channelId": "",
+            "clientCreatedAt": 0,
+            "clientMsgId": "m2",
+            "content": {
+              "contentType": "quote",
+              "currentContent": {
+                "contentType": "forward",
+                "items": [
+                  {
+                    "content": {
+                      "contentSchema": "rich_doc",
+                      "contentType": "rich_text",
+                      "docJson": "{\"children\":[{\"children\":[{\"children\":[{\"text\":\"必应\",\"type\":\"text\"}],\"href\":\"https://www.bing.com\",\"type\":\"link\"},{\"children\":[{\"text\":\"example.\",\"type\":\"text\"},{\"text\":\"com\",\"type\":\"text\"}],\"href\":\"https://other.test\",\"type\":\"link\"},{\"children\":[{\"text\":\"Email\",\"type\":\"text\"}],\"href\":\"mailto:help@example.com\",\"type\":\"link\"},{\"text\":\"看看 https://exam\",\"type\":\"text\"},{\"marks\":[{\"type\":\"bold\"}],\"text\":\"ple.org\",\"type\":\"text\"}],\"type\":\"paragraph\"}],\"type\":\"doc\",\"version\":2}",
+                      "plainText": "必应 example.com Email 看看 https://example.org",
+                      "sourcePayload": {}
+                    },
+                    "messageType": 15,
+                    "plainText": "summary https://forward-preview.example"
+                  },
+                  {
+                    "messageType": 1,
+                    "plainText": "summary-only https://summary.example"
+                  }
+                ],
+                "mode": 2
+              },
+              "quotedContent": {
+                "contentType": "text",
+                "mentions": [],
+                "text": "https://quoted.example"
+              },
+              "quotedMessageId": "",
+              "quotedSenderId": "",
+              "quotedTextPreview": "quote https://quote-preview.example"
+            },
+            "conversationId": "c1",
+            "conversationSeq": 2,
+            "conversationType": 0,
+            "createdAt": 0,
+            "extensions": {},
+            "isEdited": false,
+            "isRead": false,
+            "isRecalled": false,
+            "localState": {
+              "failed": false,
+              "isLocal": false,
+              "pendingUploads": [],
+              "sendOriginal": false,
+              "sending": false,
+              "sortTs": 0,
+              "uploadProgress": 0,
+              "uploading": false
+            },
+            "mentionAll": false,
+            "mentionUsers": [],
+            "messageType": 13,
+            "quotePreview": "quote https://quote-preview.example",
+            "reactions": [],
+            "receipt": {
+              "status": "sent"
+            },
+            "sender": {
+              "entity": "person",
+              "idTail": "u2",
+              "kind": "unnamed"
+            },
+            "senderAvatar": "",
+            "senderDisplayName": "",
+            "senderId": "u2",
+            "senderName": "",
+            "serverId": "s2",
+            "source": 0,
+            "status": 0,
+            "textPreview": "{\"k\":\"im.preview.quote\",\"a\":{\"inner\":{\"k\":\"im.preview.forward_many\",\"a\":{\"first\":{\"k\":\"im.preview.rich_text\",\"a\":{\"body\":\"必应 example.com Email 看看 https://example.org\"}},\"n\":2}}}}",
+            "timelineKey": "server:s2",
+            "timelineSortTs": 0,
+            "updatedAt": 0,
+            "version": 0
+          }
+        ]
+      },
+      "viewType": "timeline"
+    },
+    "viewId": "timeline:1"
+  },
+  "updates": [
+    {
+      "delta": {
+        "append": [],
+        "attachedToLatest": true,
+        "hasNewer": false,
+        "hasOlder": false,
+        "prepend": [
+          {
+            "attributes": {},
+            "bodyLinks": [
+              {
+                "path": "/text",
+                "range": {
+                  "length": 19,
+                  "start": 3
+                },
+                "rawUrl": "https://example.org",
+                "target": {
+                  "activation": "direct",
+                  "host": "example.org",
+                  "url": "https://example.org/"
+                }
+              }
+            ],
+            "channelId": "",
+            "clientCreatedAt": 0,
+            "clientMsgId": "m1",
+            "content": {
+              "contentType": "text",
+              "mentions": [],
+              "text": "🙂 https://example.org"
+            },
+            "conversationId": "c1",
+            "conversationSeq": 1,
+            "conversationType": 0,
+            "createdAt": 0,
+            "extensions": {},
+            "isEdited": false,
+            "isRead": false,
+            "isRecalled": false,
+            "localState": {
+              "failed": false,
+              "isLocal": false,
+              "pendingUploads": [],
+              "sendOriginal": false,
+              "sending": false,
+              "sortTs": 0,
+              "uploadProgress": 0,
+              "uploading": false
+            },
+            "mentionAll": false,
+            "mentionUsers": [],
+            "messageType": 1,
+            "reactions": [],
+            "receipt": {
+              "status": "sent"
+            },
+            "sender": {
+              "entity": "person",
+              "idTail": "u2",
+              "kind": "unnamed"
+            },
+            "senderAvatar": "",
+            "senderDisplayName": "",
+            "senderId": "u2",
+            "senderName": "",
+            "serverId": "s1",
+            "source": 0,
+            "status": 0,
+            "textPreview": "{\"k\":\"im.preview.user_text\",\"a\":{\"t\":\"🙂 https://example.org\"}}",
+            "timelineKey": "server:s1",
+            "timelineSortTs": 0,
+            "updatedAt": 0,
+            "version": 0
+          }
+        ],
+        "remove": [],
+        "upsert": [],
+        "viewType": "timeline"
+      },
+      "kind": "delta",
+      "revision": 2,
+      "viewId": "timeline:1"
+    },
+    {
+      "delta": {
+        "append": [
+          {
+            "attributes": {},
+            "bodyLinks": [
+              {
+                "path": "",
+                "rawUrl": "https://example.net",
+                "target": {
+                  "activation": "direct",
+                  "host": "example.net",
+                  "url": "https://example.net/"
+                }
+              }
+            ],
+            "channelId": "",
+            "clientCreatedAt": 0,
+            "clientMsgId": "m3",
+            "content": {
+              "contentType": "link_card",
+              "description": "",
+              "siteName": "",
+              "thumbnailUrl": "",
+              "title": "https://example.net",
+              "url": "https://example.net"
+            },
+            "conversationId": "c1",
+            "conversationSeq": 3,
+            "conversationType": 0,
+            "createdAt": 0,
+            "extensions": {},
+            "isEdited": false,
+            "isRead": false,
+            "isRecalled": false,
+            "localState": {
+              "failed": false,
+              "isLocal": false,
+              "pendingUploads": [],
+              "sendOriginal": false,
+              "sending": false,
+              "sortTs": 0,
+              "uploadProgress": 0,
+              "uploading": false
+            },
+            "mentionAll": false,
+            "mentionUsers": [],
+            "messageType": 10,
+            "reactions": [],
+            "receipt": {
+              "status": "sent"
+            },
+            "sender": {
+              "entity": "person",
+              "idTail": "u2",
+              "kind": "unnamed"
+            },
+            "senderAvatar": "",
+            "senderDisplayName": "",
+            "senderId": "u2",
+            "senderName": "",
+            "serverId": "s3",
+            "source": 0,
+            "status": 0,
+            "textPreview": "{\"k\":\"im.preview.link\",\"a\":{\"t\":\"https://example.net\"}}",
+            "timelineKey": "server:s3",
+            "timelineSortTs": 0,
+            "updatedAt": 0,
+            "version": 0
+          }
+        ],
+        "attachedToLatest": true,
+        "hasNewer": false,
+        "hasOlder": false,
+        "prepend": [],
+        "remove": [],
+        "upsert": [],
+        "viewType": "timeline"
+      },
+      "kind": "delta",
+      "revision": 3,
+      "viewId": "timeline:1"
+    },
+    {
+      "delta": {
+        "append": [],
+        "attachedToLatest": true,
+        "hasNewer": false,
+        "hasOlder": false,
+        "prepend": [],
+        "remove": [],
+        "upsert": [
+          {
+            "attributes": {},
+            "bodyLinks": [
+              {
+                "path": "/currentContent/text",
+                "range": {
+                  "length": 21,
+                  "start": 5
+                },
+                "rawUrl": "example.org:8443/path",
+                "target": {
+                  "activation": "direct",
+                  "host": "example.org",
+                  "url": "https://example.org:8443/path"
+                }
+              }
+            ],
+            "channelId": "",
+            "clientCreatedAt": 0,
+            "clientMsgId": "m2",
+            "content": {
+              "contentType": "quote",
+              "currentContent": {
+                "contentType": "text",
+                "mentions": [],
+                "text": "去 🙂 example.org:8443/path example.com://other.test"
+              },
+              "quotedContent": null,
+              "quotedMessageId": "",
+              "quotedSenderId": "",
+              "quotedTextPreview": "quote https://quote-preview.example"
+            },
+            "conversationId": "c1",
+            "conversationSeq": 2,
+            "conversationType": 0,
+            "createdAt": 0,
+            "extensions": {},
+            "isEdited": false,
+            "isRead": false,
+            "isRecalled": false,
+            "localState": {
+              "failed": false,
+              "isLocal": false,
+              "pendingUploads": [],
+              "sendOriginal": false,
+              "sending": false,
+              "sortTs": 0,
+              "uploadProgress": 0,
+              "uploading": false
+            },
+            "mentionAll": false,
+            "mentionUsers": [],
+            "messageType": 13,
+            "quotePreview": "quote https://quote-preview.example",
+            "reactions": [],
+            "receipt": {
+              "status": "sent"
+            },
+            "sender": {
+              "entity": "person",
+              "idTail": "u2",
+              "kind": "unnamed"
+            },
+            "senderAvatar": "",
+            "senderDisplayName": "",
+            "senderId": "u2",
+            "senderName": "",
+            "serverId": "s2",
+            "source": 0,
+            "status": 0,
+            "textPreview": "{\"k\":\"im.preview.quote\",\"a\":{\"inner\":{\"k\":\"im.preview.user_text\",\"a\":{\"t\":\"去 🙂 example.org:8443/path example.com://other.test\"}}}}",
+            "timelineKey": "server:s2",
+            "timelineSortTs": 0,
+            "updatedAt": 0,
+            "version": 2
+          }
+        ],
+        "viewType": "timeline"
+      },
+      "kind": "delta",
+      "revision": 4,
+      "viewId": "timeline:1"
+    }
+  ]
+}

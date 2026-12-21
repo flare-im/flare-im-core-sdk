@@ -1,4 +1,5 @@
 /** GENERATED. Do not edit by hand. */
+import type { BodyLink } from './body_link';
 import type { DisplayName } from './display_name';
 import type { MessageContent } from './message_content';
 import type { MessageLocalState } from './message_local_state';
@@ -78,6 +79,8 @@ export interface Message {
   updatedAt: number;
   /** wire: `version`.  */
   version: number;
+  /** wire: `bodyLinks`. Rust-derived activations on full timeline bodies. An absent field provides no actionable links. */
+  bodyLinks?: BodyLink[];
   /** wire: `timelineKey`. Core-computed stable row key for timeline rendering. */
   timelineKey: string;
   /** wire: `timelineSortTs`. Core-computed timeline sort timestamp in milliseconds. */

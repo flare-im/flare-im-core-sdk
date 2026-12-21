@@ -5,6 +5,7 @@ import {
   AttachmentCandidate,
   CopyableImageRequest,
   PlanAttachmentsRequest,
+  BodyLink,
   MessageKey,
   MessageLookupResponse,
   MediaUploadRecoveryRequest,
@@ -1318,8 +1319,10 @@ export function messageFromJson(value: Object | undefined): Message {
         data: messageContentDataFromJson(rawContent),
       }
     : undefined;
+  const links = field(json, 'bodyLinks');
   return {
     attributes: stringRecord(field(json, 'attributes')),
+    ...(Array.isArray(links) ? { bodyLinks: links as BodyLink[] } : {}),
     channelId: String(field(json, 'channelId') ?? ''),
     clientCreatedAt: intValue(field(json, 'clientCreatedAt')),
     clientMsgId: String(field(json, 'clientMsgId') ?? ''),
